@@ -262,8 +262,12 @@ def cases():
     for name, options in (
         ("completed", []),
         ("oem", ["/NP"]),
-        ("unicode-redirected", ["/UNICODE"]),
     ):
         yield utility("robocopy", f"report.{name}", "src", "dst", *options,
                       "/NDL", "/NJH", "/NJS", "/R:0", "/W:0",
                       files={"src/résumé€.txt": "source"}, watch=["dst"])
+
+    # The hosted Windows console can use a different code page from the reference VM.
+    # Suppress the file rows so the marker and LF can be compared as exact bytes.
+    yield utility("robocopy", "report.unicode-redirected", "src", "dst", "/UNICODE", *quiet,
+                  files={"src/résumé€.txt": "source"}, watch=["dst"], raw_bytes=True)

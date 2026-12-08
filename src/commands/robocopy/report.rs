@@ -22,6 +22,8 @@ pub(super) struct Report<'a> {
     log: Option<LogOutput>,
     console: bool,
     unicode: bool,
+    #[cfg(windows)]
+    unicode_code_page: Option<u32>,
     unicode_log: bool,
     started: Instant,
     pub(super) directories: Counts,
@@ -84,10 +86,15 @@ impl<'a> Report<'a> {
                 })
             })
             .transpose()?;
+        let unicode = request.flag("/UNICODE");
         let report = Self {
             streams,
             console: log.is_none() || request.flag("/TEE"),
-            unicode: request.flag("/UNICODE"),
+            unicode,
+            #[cfg(windows)]
+            unicode_code_page: unicode
+                .then(crate::platform::code_page::console_output_code_page)
+                .flatten(),
             unicode_log: request.log.as_ref().is_some_and(|log| log.unicode),
             log,
             started: Instant::now(),
@@ -126,6 +133,12 @@ impl<'a> Report<'a> {
             return self.streams.write_stdout_line(line);
         }
         let stream = self.streams.stdout_mut();
+        #[cfg(windows)]
+        if let Some(page) = self.unicode_code_page {
+            let encoded = crate::platform::code_page::encode_lossy(line, page)?;
+            stream.write_all(&encoded)?;
+            return stream.write_all(b"\n");
+        }
         let encoded: Vec<_> = line.chars().map(crate::io::oem437::encode_char).collect();
         stream.write_all(&encoded)?;
         if self.unicode {

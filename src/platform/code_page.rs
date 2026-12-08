@@ -8,14 +8,20 @@ use windows_sys::Win32::Globalization::{
 };
 use windows_sys::Win32::System::Console::GetConsoleOutputCP;
 
+pub(crate) fn console_output_code_page() -> Option<u32> {
+    // SAFETY: The query takes no pointers or handles. Zero means no console is available.
+    let page = unsafe { GetConsoleOutputCP() };
+    (page != 0).then_some(page)
+}
+
 pub(crate) fn legacy_console_code_page() -> u32 {
     // SAFETY: These calls query system code pages without taking pointers or handles.
     unsafe {
-        match GetConsoleOutputCP() {
-            0 => GetOEMCP(),
+        match console_output_code_page() {
+            None => GetOEMCP(),
             // The stock legacy job format uses the ANSI page on a UTF-8 console.
-            CP_UTF8 => GetACP(),
-            page => page,
+            Some(CP_UTF8) => GetACP(),
+            Some(page) => page,
         }
     }
 }
@@ -45,6 +51,17 @@ pub(crate) fn decode(bytes: &[u8], page: u32) -> io::Result<String> {
 }
 
 pub(crate) fn encode(text: &str, page: u32) -> io::Result<Vec<u8>> {
+    let bytes = encode_lossy(text, page)?;
+    if decode(&bytes, page)? != text {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "Text cannot be represented in the active code page",
+        ));
+    }
+    Ok(bytes)
+}
+
+pub(crate) fn encode_lossy(text: &str, page: u32) -> io::Result<Vec<u8>> {
     if text.is_empty() {
         return Ok(Vec::new());
     }
@@ -84,12 +101,6 @@ pub(crate) fn encode(text: &str, page: u32) -> io::Result<Vec<u8>> {
         return Err(io::Error::last_os_error());
     }
     bytes.truncate(written as usize);
-    if decode(&bytes, page)? != text {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "Text cannot be represented in the active code page",
-        ));
-    }
     Ok(bytes)
 }
 

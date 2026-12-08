@@ -2787,7 +2787,7 @@
       "reference": "b4e3a39221bf61bb"
     },
     "robocopy-torture.report.unicode-redirected": {
-      "fingerprint": "fe94fdbdeb4a523f16bb74667e0be14aa7b7b47bdfea4ced59647e640bb5bff6",
+      "fingerprint": "59c2b86cec398f3ae621da60d5b1429c9f95904703b34238a4d70185ce19daa5",
       "observation": {
         "artifacts": {
           "dst": {
@@ -2800,7 +2800,10 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\u00a0\u25a0\n\t    New File  \t\t       6\t$ROOT/src/r\u00e9sum\u00e9?.txt\r100%  \n"
+        "stdout": "\u00a0\u25a0\n",
+        "windows_bytes": {
+          "stdout": "//4K"
+        }
       },
       "reference": "b4e3a39221bf61bb"
     },

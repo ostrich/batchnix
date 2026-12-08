@@ -24,7 +24,8 @@ Copy files between directories. The default file mask is *.*.
   /LOG:file /LOG+:file         Write or append a job log.
   /UNILOG:file /UNILOG+:file   Write or append a UTF-16LE job log.
   /TEE                        Also write to console.
-  /UNICODE                    Add an FF FE marker and LF to redirected CP437 text.
+  /UNICODE                    Add an FF FE marker and LF to redirected output.
+                              Use the active output code page on Windows.
   /MT[:n]                     Use up to n workers, default 8 when specified.
   /JOB:name /SAVE:name        Load or save a supported .RCJ job file.
   /QUIT                       Read arguments and report without copying.

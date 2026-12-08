@@ -86,6 +86,38 @@ fn link_creation_respects_metadata_and_empty_file_modes() -> io::Result<()> {
     Ok(())
 }
 
+#[cfg(windows)]
+#[test]
+fn redirected_unicode_uses_the_active_output_code_page() -> io::Result<()> {
+    use windows_sys::Win32::System::Console::GetConsoleOutputCP;
+
+    // SAFETY: This query takes no pointers or handles.
+    let page = unsafe { GetConsoleOutputCP() };
+    let expected: &[u8] = match page {
+        437 => b"r\x82sum\x82?.txt",
+        1252 => b"r\xe9sum\xe9\x80.txt",
+        65001 => "résumé€.txt".as_bytes(),
+        _ => return Ok(()),
+    };
+    let root = tempfile::tempdir()?;
+    fs::create_dir(root.path().join("src"))?;
+    fs::write(root.path().join("src/résumé€.txt"), b"source")?;
+    let output = run(
+        root.path(),
+        "robocopy src dst /UNICODE /NJH /NJS /NDL /NP /R:0 /W:0",
+    )?;
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(output.stdout.starts_with(b"\xff\xfe\n"), "{output:?}");
+    assert!(
+        output
+            .stdout
+            .windows(expected.len() + 1)
+            .any(|row| { row.last() == Some(&b'\n') && row.starts_with(expected) }),
+        "code page {page}: {output:?}"
+    );
+    Ok(())
+}
+
 #[cfg(unix)]
 #[test]
 fn mirror_never_follows_a_destination_symlink() -> io::Result<()> {
