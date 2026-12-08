@@ -21,9 +21,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Test Batchnix against recorded Windows observations
+        id: candidate
         run: python tools/test_runner.py candidate --output target/test-results/candidate
       - name: Validate recorded observations against stock Windows
-        if: runner.os == 'Windows'
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py reference --output target/test-results/reference
       - name: Run the full Batchnix stress profile
         if: github.event_name == 'workflow_dispatch'

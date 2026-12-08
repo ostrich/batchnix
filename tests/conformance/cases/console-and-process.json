@@ -105,7 +105,10 @@
       "CHCP"
     ],
     "script": [
-      "chcp"
+      "for /f \"tokens=2 delims=:.\" %%i in ('chcp') do set \"original_page=%%i\"",
+      "chcp 437 >nul",
+      "chcp",
+      "chcp %original_page% >nul"
     ],
     "invocation": "batch"
   },
@@ -118,11 +121,14 @@
       "ECHO"
     ],
     "script": [
+      "for /f \"tokens=2 delims=:.\" %%i in ('chcp') do set \"original_page=%%i\"",
+      "chcp 437 >nul",
       "for /f \"tokens=2 delims=:.\" %%i in ('chcp') do set \"page=%%i\"",
       "chcp 65001",
       "chcp",
       "chcp %page%",
-      "chcp"
+      "chcp",
+      "chcp %original_page% >nul"
     ],
     "invocation": "batch"
   },

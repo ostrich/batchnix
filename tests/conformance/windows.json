@@ -59,24 +59,24 @@
       "reference": "394ece5c7c57f04b"
     },
     "chcp.query": {
-      "fingerprint": "01402d4439b6238657e2e2203d0a04111f3768e715405250b2caeb577994dead",
+      "fingerprint": "ac6cd384207579a3a98824c26fa62a182dac7f71242c154e02ba45441c82ef75",
       "observation": {
         "artifacts": {},
         "exit": 0,
         "stderr": "",
         "stdout": "Active code page: 437\n"
       },
-      "reference": "394ece5c7c57f04b"
+      "reference": "b4e3a39221bf61bb"
     },
     "chcp.roundtrip": {
-      "fingerprint": "d18dd978e201a6a20e68c2019b769c9d2c845e8d8cc527c64edefd22c32f2c68",
+      "fingerprint": "de44ef9f272df8f722ea3972e34b624fb4e800971834707ee6dce6315866714c",
       "observation": {
         "artifacts": {},
         "exit": 0,
         "stderr": "",
         "stdout": "Active code page: 65001\nActive code page: 65001\nActive code page: 437\nActive code page: 437\n"
       },
-      "reference": "394ece5c7c57f04b"
+      "reference": "b4e3a39221bf61bb"
     },
     "choice.default": {
       "fingerprint": "003e69984b04fe4db5add7f265fc2112e064bf9bf7b108aad02bc984cf07ebca",
