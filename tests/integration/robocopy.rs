@@ -45,6 +45,47 @@ fn unsupported_options_abort_before_mirror_changes() -> io::Result<()> {
     Ok(())
 }
 
+#[test]
+fn malformed_destructive_switches_are_rejected_before_side_effects() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    fs::create_dir(root.path().join("src"))?;
+    fs::create_dir(root.path().join("dst"))?;
+    fs::write(root.path().join("src/source"), b"source")?;
+    fs::write(root.path().join("dst/keep"), b"keep")?;
+
+    for switch in ["/MIR:typo", "/PURGE:", "/MOVE:typo", "/MOV:typo"] {
+        let output = run(
+            root.path(),
+            &format!("robocopy src dst {switch} /LOG:run.log"),
+        )?;
+        assert_eq!(output.status.code(), Some(16), "{switch}: {output:?}");
+        assert_eq!(fs::read(root.path().join("src/source"))?, b"source");
+        assert_eq!(fs::read(root.path().join("dst/keep"))?, b"keep");
+        assert!(!root.path().join("dst/source").exists());
+        assert!(!root.path().join("run.log").exists());
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn link_creation_respects_metadata_and_empty_file_modes() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    fs::create_dir(root.path().join("src"))?;
+    fs::write(root.path().join("target"), b"payload")?;
+    std::os::unix::fs::symlink("../target", root.path().join("src/link"))?;
+
+    let output = run(root.path(), "robocopy src metadata /SL /COPY:T /R:0 /W:0")?;
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert!(fs::symlink_metadata(root.path().join("metadata/link")).is_err());
+    let output = run(root.path(), "robocopy src empty /SL /CREATE /R:0 /W:0")?;
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let placeholder = fs::symlink_metadata(root.path().join("empty/link"))?;
+    assert!(placeholder.is_file());
+    assert_eq!(placeholder.len(), 0);
+    Ok(())
+}
+
 #[cfg(unix)]
 #[test]
 fn mirror_never_follows_a_destination_symlink() -> io::Result<()> {
@@ -74,5 +115,126 @@ fn move_keeps_the_source_when_a_transfer_fails() -> io::Result<()> {
     assert_eq!(output.status.code(), Some(8), "{output:?}");
     assert!(source.exists());
     assert!(!root.path().join("dst/socket").exists());
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn move_preserves_both_files_when_the_destination_is_locked() -> io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
+
+    let root = tempfile::tempdir()?;
+    fs::create_dir(root.path().join("src"))?;
+    fs::create_dir(root.path().join("dst"))?;
+    let source = root.path().join("src/file.bin");
+    let destination = root.path().join("dst/file.bin");
+    fs::write(&source, b"replacement source")?;
+    fs::write(&destination, b"existing destination")?;
+
+    // Permit readers and deny replacing or writing the destination.
+    let lock = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(&destination)?;
+    let output = run(root.path(), "robocopy src dst /MOVE /E /R:0 /W:0")?;
+    drop(lock);
+
+    assert_eq!(output.status.code(), Some(8), "{output:?}");
+    assert_eq!(fs::read(source)?, b"replacement source");
+    assert_eq!(fs::read(destination)?, b"existing destination");
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn mirror_preserves_unreadable_branch_and_copies_accessible_sibling() -> io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_FLAG_BACKUP_SEMANTICS, FILE_LIST_DIRECTORY,
+    };
+
+    let root = tempfile::tempdir()?;
+    let source = root.path().join("src/denied");
+    let destination = root.path().join("dst/denied");
+    fs::create_dir_all(&source)?;
+    fs::create_dir_all(&destination)?;
+    fs::write(source.join("new.bin"), b"source")?;
+    fs::create_dir(root.path().join("src/accessible"))?;
+    fs::write(root.path().join("src/accessible/copy.bin"), b"copy")?;
+    let keep = destination.join("keep.bin");
+    fs::write(&keep, b"existing destination")?;
+
+    let lock = fs::OpenOptions::new()
+        .access_mode(FILE_LIST_DIRECTORY)
+        .share_mode(0)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(&source)?;
+    let listing = fs::read_dir(&source);
+    assert!(
+        listing.is_err(),
+        "The test handle did not block enumeration"
+    );
+    let output = run(root.path(), "robocopy src dst /MIR /R:0 /W:0")?;
+    drop(lock);
+
+    assert_eq!(output.status.code(), Some(9), "{output:?}");
+    assert_eq!(fs::read(keep)?, b"existing destination");
+    assert!(!destination.join("new.bin").exists());
+    assert_eq!(
+        fs::read(root.path().join("dst/accessible/copy.bin"))?,
+        b"copy"
+    );
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn mirror_keeps_source_when_a_blocking_directory_cannot_be_removed() -> io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
+
+    let root = tempfile::tempdir()?;
+    fs::create_dir(root.path().join("src"))?;
+    fs::create_dir_all(root.path().join("dst/block"))?;
+    let source = root.path().join("src/block");
+    let locked = root.path().join("dst/block/keep");
+    fs::write(&source, b"replacement")?;
+    fs::write(&locked, b"locked data")?;
+    let lock = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(&locked)?;
+
+    let output = run(root.path(), "robocopy src dst /MIR /MOVE /R:0 /W:0")?;
+    drop(lock);
+
+    assert_eq!(output.status.code(), Some(10), "{output:?}");
+    assert_eq!(fs::read(source)?, b"replacement");
+    assert_eq!(fs::read(locked)?, b"locked data");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn mirror_preserves_a_link_acting_as_a_type_blocker() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    for name in ["src", "dst", "unrelated"] {
+        fs::create_dir(root.path().join(name))?;
+    }
+    fs::write(root.path().join("src/block"), b"replacement")?;
+    fs::write(root.path().join("unrelated/keep"), b"unrelated data")?;
+    std::os::unix::fs::symlink("../unrelated", root.path().join("dst/block"))?;
+
+    let output = run(root.path(), "robocopy src dst /MIR /R:0 /W:0")?;
+    assert_eq!(output.status.code(), Some(4), "{output:?}");
+    assert_eq!(
+        fs::read_link(root.path().join("dst/block"))?,
+        Path::new("../unrelated")
+    );
+    assert_eq!(
+        fs::read(root.path().join("unrelated/keep"))?,
+        b"unrelated data"
+    );
     Ok(())
 }

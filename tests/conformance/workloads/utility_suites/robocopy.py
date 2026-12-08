@@ -1,6 +1,6 @@
 """Stock ROBOCOPY selection, status, and directory effects."""
 
-from .fixtures import batch, utility
+from .fixtures import _case, batch, utility
 
 
 def cases():
@@ -43,6 +43,38 @@ def cases():
         yield utility("robocopy", name, "src", "dst", *arguments, *quiet,
                       files=files, directories=directories, mtimes=mtimes, watch=["src", "dst"])
 
+    for name, args, initial, folders in (
+        ("extra-beyond-depth", ["/E", "/LEV:2", "/XX"],
+         {"dst/paired/extra/keep.txt": "below the boundary"}, ["src/paired"]),
+        ("mirror-beyond-depth", ["/MIR", "/LEV:1"],
+         {"dst/extra/keep.txt": "below the boundary"}, ["src"]),
+        ("top-level-masked-extra", ["*.txt", "/L"],
+         {"dst/deep/extra.txt": "outside the file mask"}, ["src"]),
+    ):
+        yield utility("robocopy", f"depth.{name}", "src", "dst", *args, *quiet,
+                      files=initial, directories=folders, watch=["src", "dst"])
+
+    for name, args in (
+        ("top-level", []),
+        ("file-mask", ["*.txt"]),
+        ("depth-limit", ["/E", "/LEV:1"]),
+        ("exclude-extras", ["/E", "/XX"]),
+        ("mirror", ["/MIR"]),
+        ("mirror-dry-run", ["/MIR", "/L"]),
+        ("purge", ["/PURGE"]),
+        ("verbose-exclude-extras", ["/E", "/V", "/XX"]),
+        ("verbose-no-directory-list", ["/MIR", "/V", "/NDL"]),
+    ):
+        yield utility("robocopy", f"excluded-extra.{name}", "src", "dst", *args,
+                      "/XD", "keep", "/NJH", "/NFL", "/NP", "/R:0", "/W:0",
+                      files={"dst/keep/local.txt": "preserved"}, directories=["src"],
+                      watch=["src", "dst"], comparison="robocopy-report")
+
+    for name, folders in (("paired-parent", ["src/shared"]), ("paired-directory", ["src/shared/keep"])):
+        yield utility("robocopy", f"excluded-extra.{name}", "src", "dst", "/MIR", "/XD", "keep",
+                      *quiet, files={"dst/shared/keep/local.txt": "preserved"}, directories=folders,
+                      watch=["src", "dst"])
+
     for name, arguments, initial in (
         ("same", [], {"src/a": "same", "dst/a": "same"}),
         ("same-content-not-compared", [], {"src/a": "aaaa", "dst/a": "bbbb"}),
@@ -56,6 +88,41 @@ def cases():
                       files=initial, directories=["src"], watch=["src", "dst"],
                       mtimes={path: 1704067200 for path in initial})
 
+    for kind, initial in (
+        ("file-blocker", {"src/block/child.txt": "source", "dst/block": "file blocker"}),
+        ("directory-blocker", {"src/block": "source", "dst/block/child.txt": "directory blocker"}),
+    ):
+        for operation, args in (
+            ("mirror", ["/MIR"]),
+            ("mirror-dry-run", ["/MIR", "/L"]),
+            ("replace-with-xx", ["/MIR", "/XX"]),
+            ("purge-with-xl", ["/MIR", "/XL"]),
+            ("masked-mirror", ["*.txt", "/MIR", "/L"]),
+        ):
+            yield utility("robocopy", f"blockers.{kind}.{operation}", "src", "dst", *args, *quiet,
+                          files=initial, watch=["src", "dst"])
+
+        for operation, args in (("mirror-summary", ["/MIR"]), ("mismatch-summary", ["/E"])):
+            yield utility("robocopy", f"blockers.{kind}.{operation}", "src", "dst", *args,
+                          *(arg for arg in quiet if arg != "/NJS"),
+                          files=initial, watch=["src", "dst"], comparison="robocopy-report")
+
+    yield utility("robocopy", "blockers.depth-excluded-source-directory", "src", "dst",
+                  "/MIR", "/LEV:1", *quiet,
+                  files={"src/block/child": "below the depth limit", "dst/block": "extra file"},
+                  watch=["src", "dst"])
+    for operation, flags in (("depth-blocked-file", []), ("depth-blocked-file-dry-run", ["/L"])):
+        yield utility("robocopy", f"blockers.{operation}", "src", "dst", "/MIR", "/LEV:1",
+                      *flags, *quiet, files={"src/block": "source", "dst/block/child": "preserved"},
+                      watch=["src", "dst"], comparison="robocopy-report", requires_windows=not flags)
+
+    yield utility("robocopy", "blockers.mirror-with-move", "src", "dst", "/MIR", "/MOVE", *quiet,
+                  files={"src/block": "replacement", "dst/block/child.txt": "old directory"},
+                  watch=["src", "dst"])
+    yield utility("robocopy", "blockers.move-empty-branches", "src", "dst", "/S", "/MOVE", *quiet,
+                  files={"src/copy.txt": "moved"}, directories=["src/empty/deep"],
+                  watch=["src", "dst"])
+
     for name, options in (("default", []), ("sizes", ["/BYTES", "/NC"]), ("full", ["/FP", "/V"])):
         yield utility("robocopy", f"report.{name}", "src", "dst", *options, "/NP", "/R:0", "/W:0",
                       files={"src/a.txt": "data"}, watch=["dst"], comparison="robocopy-report")
@@ -64,6 +131,9 @@ def cases():
         'robocopy "source tree" "backup tree" ' + " ".join(quiet) + " && echo zero || echo nonzero",
         "if errorlevel 8 echo failed",
     ]), files={"source tree/a": "file"}, watch=["backup tree"])
+
+    yield _case("robocopy", "batch.stress", invocation="batch", script_file="robostress.cmd",
+                watch=[f"robo-work/{tree}" for tree in ("source tree", "backup tree", "moved tree")])
 
     for name, log, tail in (
         ("ansi", "/LOG:log.txt", []),
@@ -80,6 +150,34 @@ def cases():
         yield utility("robocopy", f"logging.{name}", "src", "dst", log, *tail, *quiet,
                       files=initial, binary=binary, watch=["dst", "log.txt"],
                       comparison="robocopy-report")
+
+    yield _case("robocopy", "review.active-mirror-log", invocation="batch", script=[
+        r"robocopy src dst /MIR /LOG:dst\run.log /TEE " + " ".join(quiet),
+        'set "copy_status=%errorlevel%"',
+        r"if not exist dst\run.log exit /b 9",
+        "exit /b %copy_status%",
+    ], files={"src/a.txt": "data", "dst/extra.txt": "remove"},
+        watch=["dst/a.txt", "dst/extra.txt"], comparison="robocopy-report")
+
+    for name, switch in (("timestamps", "/COPY:T"), ("attributes", "/COPY:A"), ("nocopy", "/NOCOPY")):
+        yield utility("robocopy", f"review.metadata-new-{name}", "src", "dst", switch, *quiet,
+                      files={"src/a.txt": "source"}, directories=["dst"], watch=["src", "dst"])
+    yield utility("robocopy", "review.metadata-move-existing", "src", "dst", "/MOV", "/COPY:T", *quiet,
+                  files={"src/a.txt": "source", "dst/a.txt": "destination"},
+                  mtimes={"src/a.txt": 1704153600, "dst/a.txt": 1704067200},
+                  watch=["src", "dst"], watch_mtime=["dst/a.txt"])
+
+    for name, flags, hidden, readonly in (
+        ("hidden", [], ["src/a.txt"], []),
+        ("readonly", [], [], ["src/a.txt"]),
+        ("add-hidden", ["/A+:H"], [], []),
+    ):
+        yield utility("robocopy", f"review.attribute-{name}", "src", "dst", *flags, *quiet,
+                      files={"src/a.txt": "data"}, hidden=hidden, readonly=readonly,
+                      watch=["src", "dst"], watch_attributes=True, requires_windows=True)
+    yield utility("robocopy", "review.tweaked", "src", "dst", "/IT", *quiet,
+                  files={"src/a.txt": "new", "dst/a.txt": "old"}, hidden=["src/a.txt"],
+                  watch=["src", "dst"], watch_attributes=True, requires_windows=True)
 
     for name, flags in (
         ("filter-newer", ["/XN"]),
@@ -151,6 +249,15 @@ def cases():
                     f' & {load} /JOB:demo {" ".join(quiet)}',
                     files={"source tree/file name.txt": "selected", "source tree/other.txt": "unselected"},
                     watch=["dest tree"], comparison="robocopy-job", requires_windows=True)
+        yield batch("robocopy", f"review.job-oem-{name}",
+                    f'{save} src dst "%ROBO_MASK%" /R:0 /W:0 /SAVE:demo /QUIT >nul'
+                    f' & {load} /JOB:demo {" ".join(quiet)}',
+                    files={"src/café.txt": "selected", "src/other.txt": "unselected"},
+                    env={"ROBO_MASK": "café.txt"}, watch=["dst"],
+                    comparison="robocopy-job", requires_windows=True)
+    yield utility("robocopy", "review.job-overrides", "/JOB:demo", "src", "dst", *quiet,
+                  files={"demo.rcj": "/NOSD\r\n/NODD\r\n", "src/a.txt": "source"},
+                  watch=["dst"], comparison="robocopy-job")
 
     for name, options in (
         ("completed", []),

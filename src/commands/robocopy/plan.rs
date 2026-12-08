@@ -8,8 +8,8 @@ use std::time::SystemTime;
 
 use chrono::{DateTime, Local};
 
-use super::options::{Mask, Recursion, Request};
-use crate::platform::metadata::same_file;
+use super::options::{Mask, Move, Recursion, Request};
+use crate::platform::metadata::{is_link, same_file};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Class {
@@ -50,6 +50,7 @@ impl Class {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct Entry {
     pub(super) path: PathBuf,
     pub(super) metadata: Metadata,
@@ -67,11 +68,7 @@ impl Entry {
 
     fn links_to_directory(&self) -> bool {
         #[cfg(windows)]
-        {
-            use std::os::windows::fs::MetadataExt;
-            use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_DIRECTORY;
-            self.metadata.file_attributes() & FILE_ATTRIBUTE_DIRECTORY != 0
-        }
+        return crate::platform::metadata::is_directory_entry(&self.metadata);
         #[cfg(unix)]
         {
             self.path.metadata().is_ok_and(|metadata| metadata.is_dir())
@@ -89,7 +86,46 @@ pub(super) struct File {
     pub(super) previous: Option<Entry>,
     pub(super) class: Class,
     pub(super) selected: bool,
-    pub(super) copy: bool,
+    pub(super) action: Option<FileAction>,
+    pub(super) depth_blocked: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum FileAction {
+    Data,
+    EmptyFile,
+    Link,
+    Metadata,
+}
+
+impl File {
+    fn select_action(&mut self, request: &Request) {
+        self.action = if !self.selected || !self.class.copy(request) {
+            None
+        } else if request.flag("/CREATE") {
+            Some(FileAction::EmptyFile)
+        } else if request.file_metadata.data && self.class != Class::Tweaked {
+            Some(if self.source.is_link() {
+                FileAction::Link
+            } else {
+                FileAction::Data
+            })
+        } else if self.previous.is_some() || self.depth_blocked {
+            Some(FileAction::Metadata)
+        } else {
+            None
+        };
+    }
+}
+
+pub(super) struct BranchFailure {
+    pub(super) path: PathBuf,
+    pub(super) error: io::Error,
+}
+
+pub(super) struct Conflict {
+    pub(super) source: Entry,
+    pub(super) destination: Entry,
 }
 
 pub(super) struct Directory {
@@ -97,9 +133,13 @@ pub(super) struct Directory {
     pub(super) destination: PathBuf,
     pub(super) exists: bool,
     pub(super) create: bool,
+    pub(super) blocked: bool,
+    pub(super) conflicts: Vec<Conflict>,
     pub(super) files: Vec<File>,
+    pub(super) excluded_extra_dirs: Vec<Entry>,
     pub(super) extras: Vec<Entry>,
     pub(super) children: Vec<Directory>,
+    pub(super) branch_failures: Vec<BranchFailure>,
 }
 
 impl Directory {
@@ -141,6 +181,7 @@ impl Directory {
             1,
             request,
         )
+        .map_err(|failure| failure.error)
     }
 }
 
@@ -151,10 +192,16 @@ fn pair(
     relative: &Path,
     level: usize,
     request: &Request,
-) -> io::Result<Directory> {
-    let sources = entries(&source.path)?;
+) -> Result<Directory, BranchFailure> {
+    let sources = entries(&source.path).map_err(|error| BranchFailure {
+        path: source.path.clone(),
+        error,
+    })?;
     let mut targets = if exists {
-        entries(&destination)?
+        entries(&destination).map_err(|error| BranchFailure {
+            path: destination.clone(),
+            error,
+        })?
     } else {
         BTreeMap::new()
     };
@@ -163,9 +210,13 @@ fn pair(
         destination,
         exists,
         create: false,
+        blocked: false,
+        conflicts: Vec::new(),
         files: Vec::new(),
+        excluded_extra_dirs: Vec::new(),
         extras: Vec::new(),
         children: Vec::new(),
+        branch_failures: Vec::new(),
     };
     let descend = request.recursion != Recursion::Root && level < request.levels;
     for (key, source) in sources {
@@ -191,44 +242,133 @@ fn pair(
             if matches(&request.exclude_dirs, &source.path, &child) {
                 continue;
             }
-            if previous
-                .as_ref()
-                .is_some_and(|entry| !entry.metadata.is_dir() || entry.is_link())
+            let mut previous = previous;
+            let mut blocked = false;
+            if let Some(entry) = previous.as_ref()
+                && (!entry.metadata.is_dir() || entry.is_link())
             {
-                directory
-                    .files
-                    .push(file(source, target, previous, &child, request)?);
-            } else if descend && (previous.is_some() || !request.flag("/XL")) && !source_is_link {
-                let subtree = pair(
+                let selected = matches(&request.masks, &entry.path, &child)
+                    && !matches(&request.exclude_files, &entry.path, &child);
+                if level >= request.levels && entry.metadata.is_file() && !entry.is_link() {
+                    if selected {
+                        directory.extras.push(previous.take().unwrap());
+                    }
+                    continue;
+                }
+                if selected
+                    && request.purge
+                    && entry.metadata.is_file()
+                    && !entry.is_link()
+                    && !source_is_link
+                    && level < request.levels
+                {
+                    directory.conflicts.push(Conflict {
+                        source: source.clone(),
+                        destination: previous.take().unwrap(),
+                    });
+                } else if !selected && descend && !request.flag("/XL") && !entry.is_link() {
+                    // The destination file is outside the file mask. Stock can
+                    // still attempt to descend into the selected source directory.
+                    previous = None;
+                    blocked = true;
+                } else {
+                    directory
+                        .files
+                        .push(file(source, target, previous, &child, request).map_err(
+                            |error| BranchFailure {
+                                path: directory.source.path.clone(),
+                                error,
+                            },
+                        )?);
+                    continue;
+                }
+            }
+            if descend && (previous.is_some() || !request.flag("/XL")) && !source_is_link {
+                match pair(
                     source,
                     target,
                     previous.is_some(),
                     &child,
                     level + 1,
                     request,
-                )?;
-                if subtree.create || subtree.exists {
-                    directory.children.push(subtree);
+                ) {
+                    Ok(mut subtree) => {
+                        subtree.blocked = blocked;
+                        if subtree.create || subtree.exists || request.moving == Move::Tree {
+                            directory.children.push(subtree);
+                        }
+                    }
+                    Err(failure) => directory.branch_failures.push(failure),
                 }
             } else if descend && source_is_link {
-                return Err(io::Error::other(format!(
-                    "Directory link requires exclusion: {}",
-                    source.path.display()
-                )));
+                directory.branch_failures.push(BranchFailure {
+                    path: source.path,
+                    error: io::Error::new(
+                        io::ErrorKind::Unsupported,
+                        "Directory link requires exclusion",
+                    ),
+                });
             }
         } else {
-            directory
-                .files
-                .push(file(source, target, previous, &child, request)?);
+            let mut planned =
+                file(source, target, previous, &child, request).map_err(|error| BranchFailure {
+                    path: directory.source.path.clone(),
+                    error,
+                })?;
+            if let Some(entry) = planned.previous.as_ref()
+                && entry.metadata.is_dir()
+                && !entry.is_link()
+            {
+                let excluded = matches(&request.exclude_dirs, &entry.path, &child);
+                if level >= request.levels && !planned.source.is_link() {
+                    planned.previous = None;
+                    planned.class = Class::New;
+                    planned.depth_blocked = true;
+                } else if !excluded
+                    && !planned.selected
+                    && level < request.levels
+                    && (request.recursion != Recursion::Root
+                        || request.flag("/X")
+                        || matches(&request.masks, &entry.path, &child))
+                {
+                    directory.extras.push(planned.previous.take().unwrap());
+                } else if !excluded
+                    && planned.selected
+                    && request.purge
+                    && level < request.levels
+                    && !planned.source.is_link()
+                {
+                    directory.conflicts.push(Conflict {
+                        source: planned.source.clone(),
+                        destination: planned.previous.take().unwrap(),
+                    });
+                    planned.class = Class::New;
+                }
+            }
+            planned.select_action(request);
+            directory.files.push(planned);
         }
     }
+    directory
+        .conflicts
+        .sort_by_key(|conflict| conflict.source.metadata.is_dir());
     for (key, entry) in targets {
         if level == 1 && request.purge && key == "system volume information" {
             continue;
         }
         let child = relative.join(entry.path.file_name().unwrap());
         if entry.metadata.is_dir() {
+            // Stock only considers directories inside the requested depth.
+            // A top-level file search also applies its masks to extra directory names.
+            if level >= request.levels
+                || (request.recursion == Recursion::Root
+                    && !request.flag("/X")
+                    && !matches(&request.masks, &entry.path, &child))
+            {
+                continue;
+            }
             if matches(&request.exclude_dirs, &entry.path, &child) {
+                directory.excluded_extra_dirs.push(entry);
                 continue;
             }
         } else if !request.flag("/X")
@@ -239,9 +379,17 @@ fn pair(
         }
         directory.extras.push(entry);
     }
+    directory.extras.sort_by_cached_key(|entry| {
+        entry
+            .path
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .to_lowercase()
+    });
     directory.create = level == 1
         || request.recursion == Recursion::All
-        || directory.files.iter().any(|file| file.copy)
+        || directory.files.iter().any(|file| file.action.is_some())
         || directory.children.iter().any(|child| child.create);
     Ok(directory)
 }
@@ -272,15 +420,17 @@ fn file(
             && attributes & request.exclude_attributes == 0
     };
     let class = classify(&source, previous.as_ref(), request)?;
-    let copy = selected && class.copy(request);
-    Ok(File {
+    let mut planned = File {
         source,
         destination,
         previous,
         class,
         selected,
-        copy,
-    })
+        action: None,
+        depth_blocked: false,
+    };
+    planned.select_action(request);
+    Ok(planned)
 }
 
 fn classify(source: &Entry, destination: Option<&Entry>, request: &Request) -> io::Result<Class> {
@@ -393,15 +543,4 @@ fn resolved(path: &Path) -> io::Result<PathBuf> {
         }
         result => result,
     }
-}
-
-fn is_link(metadata: &Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
-        metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
-    }
-    #[cfg(not(windows))]
-    metadata.is_symlink()
 }

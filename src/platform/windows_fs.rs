@@ -22,11 +22,15 @@ use windows_sys::Win32::Security::{
     TokenImpersonation,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    BY_HANDLE_FILE_INFORMATION, COPYFILE_FLAGS, COPYFILE2_EXTENDED_PARAMETERS, CopyFile2,
-    FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_NORMAL, FILE_FLAG_BACKUP_SEMANTICS, FindClose,
+    BY_HANDLE_FILE_INFORMATION, COPYFILE_FLAGS, COPYFILE2_EXTENDED_PARAMETERS, CopyFile2, DELETE,
+    FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_NORMAL, FILE_DISPOSITION_FLAG_DELETE,
+    FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE, FILE_DISPOSITION_FLAG_POSIX_SEMANTICS,
+    FILE_DISPOSITION_INFO, FILE_DISPOSITION_INFO_EX, FILE_FLAG_BACKUP_SEMANTICS,
+    FILE_FLAG_OPEN_REPARSE_POINT, FileDispositionInfo, FileDispositionInfoEx, FindClose,
     FindFirstFileW, FindFirstStreamW, FindNextFileW, FindNextStreamW, FindStreamInfoStandard,
     GetDiskFreeSpaceExW, GetFileInformationByHandle, GetShortPathNameW, GetVolumeInformationW,
-    GetVolumePathNameW, SetFileAttributesW, WIN32_FIND_DATAW, WIN32_FIND_STREAM_DATA,
+    GetVolumePathNameW, SetFileAttributesW, SetFileInformationByHandle, WIN32_FIND_DATAW,
+    WIN32_FIND_STREAM_DATA,
 };
 
 use windows_sys::Win32::System::Threading::{
@@ -47,6 +51,18 @@ fn file_identity(path: &Path) -> io::Result<(u32, u64)> {
         .access_mode(0)
         .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
         .open(path)?;
+    handle_identity(&file)
+}
+
+pub(super) fn entry_identity(path: &Path) -> io::Result<(u32, u64)> {
+    let file = std::fs::File::options()
+        .access_mode(0)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)?;
+    handle_identity(&file)
+}
+
+pub(super) fn handle_identity(file: &std::fs::File) -> io::Result<(u32, u64)> {
     let mut info = BY_HANDLE_FILE_INFORMATION::default();
     // SAFETY: file owns the live handle and info is a writable output structure.
     if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
@@ -54,6 +70,54 @@ fn file_identity(path: &Path) -> io::Result<(u32, u64)> {
     }
     let index = (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow);
     Ok((info.dwVolumeSerialNumber, index))
+}
+
+pub(super) fn open_for_delete(path: &Path) -> io::Result<std::fs::File> {
+    std::fs::File::options()
+        .access_mode(DELETE)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)
+}
+
+pub(super) fn delete_open_file(file: &std::fs::File) -> io::Result<()> {
+    let disposition = FILE_DISPOSITION_INFO_EX {
+        Flags: FILE_DISPOSITION_FLAG_DELETE
+            | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS
+            | FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE,
+    };
+    // SAFETY: file owns the live delete handle; the initialized buffer matches the info class.
+    if unsafe {
+        SetFileInformationByHandle(
+            file.as_raw_handle(),
+            FileDispositionInfoEx,
+            (&raw const disposition).cast(),
+            size_of::<FILE_DISPOSITION_INFO_EX>() as u32,
+        )
+    } != 0
+    {
+        return Ok(());
+    }
+    let error = io::Error::last_os_error();
+    if !matches!(
+        error.kind(),
+        io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+    ) {
+        return Err(error);
+    }
+    let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+    // SAFETY: the same handle remains live and the legacy info class uses this initialized buffer.
+    if unsafe {
+        SetFileInformationByHandle(
+            file.as_raw_handle(),
+            FileDispositionInfo,
+            (&raw const disposition).cast(),
+            size_of::<FILE_DISPOSITION_INFO>() as u32,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 fn wide_path(path: &Path) -> Vec<u16> {

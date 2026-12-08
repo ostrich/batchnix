@@ -128,12 +128,23 @@ def normalize_observation(case, observation):
         result["stdout"] = "\n".join(lines)
     elif comparison == "robocopy-job":
         value = re.sub(r"(?m)(Job File : [^\n]+)", lambda match: match[0].casefold(), value)
-    if comparison in {"robocopy-job", "robocopy-report"}:
+    if comparison in {"robocopy-job", "robocopy-report", "robocopy-parallel"}:
         value = re.sub(r"(?m)^(\s*(?:Started|Ended) :)[^\n]*", r"\1 $TIME", value)
         value = re.sub(r"(?m)^(\s*Times :)[^\n]*", r"\1 $DURATION", value)
+        value = re.sub(r"(?m)^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}(?= ERROR \d)", "$TIME", value)
         # A zero-duration stock copy omits both rate rows.
         value = re.sub(r"(?m)\n\n^   Speed :[^\n]*\n   Speed :[^\n]*\n", "", value)
         result["stdout"] = value
+    if comparison == "robocopy-parallel":
+        # Quiet /MT runs may report an extra and a copy error in either order.
+        # Keep duplicates and error details, and preserve unrecognized output.
+        records = re.findall(
+            r"(?m)^\$TIME ERROR \d+[^\n]*\n[^\t\n][^\n]*\n"
+            r"|^\t[^\n]*\n|^ERROR: RETRY LIMIT EXCEEDED\.\n|^\n",
+            value,
+        )
+        if "".join(records) == value:
+            result["stdout"] = "".join(sorted(record for record in records if record != "\n"))
     if comparison == "xcopy-source-drive":
         # Windows prefixes a relative source name with the drive of the fixture.
         result["stdout"] = re.sub(r"(?m)^[A-Z]:(?=[^/\\:\r\n]+(?:\n| \(Y/N\)\?))", "", value)

@@ -29,6 +29,22 @@ class CaseContracts(unittest.TestCase):
                 observation = {"stdout": f"{title}\nVolume serial number is 1234-5678\n{body}"}
                 self.assertEqual(normalize_observation(case, observation)["stdout"], "$root/tree\n\\---inner\n")
 
+    def test_robocopy_parallel_keeps_diagnostics_and_duplicate_records(self):
+        case = {"comparison": "robocopy-parallel"}
+        error = ("2026/12/08 12:50:48 ERROR 267 (0x0000010B) Copying Directory src/block\n"
+                 "The directory name is invalid.\r\n")
+        extra = "\t  *EXTRA File \t\t       7\tdst/extra.txt\n"
+        retry = "ERROR: RETRY LIMIT EXCEEDED.\n"
+
+        def observed(output):
+            return normalize_observation(case, {"stdout": output})["stdout"]
+
+        self.assertEqual(observed(extra + error + retry), observed(error + retry + extra))
+        self.assertNotEqual(observed(extra + extra + error + retry), observed(error + retry + extra))
+        self.assertNotEqual(observed(extra + error), observed(error + retry + extra))
+        self.assertNotEqual(observed(extra + error.replace("invalid", "unknown") + retry),
+                            observed(error + retry + extra))
+
     def test_switch_boundaries(self):
         self.assertTrue(contains_help_switch("CHOICE /C choices", "/C"))
         for token in ("/C123", "/CS", "/C_foo", "x/C"):

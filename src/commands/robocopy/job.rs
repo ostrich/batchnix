@@ -5,21 +5,26 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use super::options::Request;
+#[cfg(not(windows))]
+use crate::io::oem437;
+#[cfg(windows)]
+use crate::platform::code_page;
 use crate::shell::Shell;
 
 pub(super) fn expand(
     shell: &Shell,
     arguments: Vec<String>,
-) -> io::Result<(Vec<String>, Vec<PathBuf>)> {
-    let mut result = Vec::new();
+) -> io::Result<(Vec<Vec<String>>, Vec<PathBuf>)> {
+    let mut command_line = Vec::new();
+    let mut layers = Vec::new();
     let mut jobs = Vec::new();
     for argument in arguments {
         let Some((name, value)) = argument.split_once(':') else {
-            result.push(argument);
+            command_line.push(argument);
             continue;
         };
         if !name.eq_ignore_ascii_case("/JOB") {
-            result.push(argument);
+            command_line.push(argument);
             continue;
         }
         let path = resolve(shell, value)?;
@@ -41,11 +46,20 @@ pub(super) fn expand(
                 .collect();
             String::from_utf16(&words)
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?
-        } else {
-            String::from_utf8(content)
+        } else if let Some(bytes) = content.strip_prefix(&[0xef, 0xbb, 0xbf]) {
+            String::from_utf8(bytes.to_vec())
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?
+        } else if content.starts_with(b":: Robocopy Job\r\n") {
+            // Older Batchnix releases used UTF-8 for jobs with this header.
+            match String::from_utf8(content) {
+                Ok(text) => text,
+                Err(error) => decode_legacy(&error.into_bytes())?,
+            }
+        } else {
+            decode_legacy(&content)?
         };
 
+        let mut layer = Vec::new();
         for line in content.lines() {
             let line = line.trim();
             if line.starts_with("::") {
@@ -54,12 +68,18 @@ pub(super) fn expand(
             let line = line
                 .split_once("\t::")
                 .map_or(line, |(text, _)| text.trim());
+            let line = line
+                .strip_prefix('"')
+                .and_then(|value| value.strip_suffix('"'))
+                .unwrap_or(line);
             if !line.is_empty() {
-                result.push(line.to_owned());
+                layer.push(line.to_owned());
             }
         }
+        layers.push(layer);
     }
-    Ok((result, jobs))
+    layers.push(command_line);
+    Ok((layers, jobs))
 }
 
 pub(super) fn save(
@@ -72,15 +92,19 @@ pub(super) fn save(
     let path = resolve(shell, name)?;
     let mut output = tempfile::NamedTempFile::new_in(path.parent().unwrap())?;
     let mut line = |line: &str| -> io::Result<()> {
-        output.write_all(line.as_bytes())?;
+        output.write_all(&encode_legacy(line)?)?;
         output.write_all(b"\r\n")
     };
-    line(":: Robocopy Job")?;
+    line(":: Robocopy Job (Batchnix)")?;
     if let Some(source) = source {
         line(&format!("\t/SD:{}", source.display()))?;
+    } else {
+        line("\t/NOSD")?;
     }
     if let Some(destination) = destination {
         line(&format!("\t/DD:{}", destination.display()))?;
+    } else {
+        line("\t/NODD")?;
     }
     line("\t/IF")?;
     for mask in &request.masks {
@@ -100,6 +124,29 @@ pub(super) fn save(
     }
     output.persist(path).map_err(|error| error.error)?;
     Ok(())
+}
+
+fn decode_legacy(bytes: &[u8]) -> io::Result<String> {
+    #[cfg(windows)]
+    return code_page::decode(bytes, code_page::legacy_console_code_page());
+    #[cfg(not(windows))]
+    Ok(bytes.iter().copied().map(oem437::decode_byte).collect())
+}
+
+fn encode_legacy(text: &str) -> io::Result<Vec<u8>> {
+    #[cfg(windows)]
+    return code_page::encode(text, code_page::legacy_console_code_page());
+    #[cfg(not(windows))]
+    text.chars()
+        .map(|character| {
+            oem437::try_encode(character).ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "Character cannot be written to a code page 437 job file",
+                )
+            })
+        })
+        .collect()
 }
 
 fn resolve(shell: &Shell, name: &str) -> io::Result<PathBuf> {

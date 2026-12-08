@@ -169,6 +169,81 @@ pub(crate) fn clear_readonly(path: &Path) -> io::Result<()> {
     fs::set_permissions(path, permissions)
 }
 
+/// The staged file is on the destination filesystem. Rename without resetting its attributes.
+pub(crate) fn commit_staged(
+    staged: &mut tempfile::NamedTempFile,
+    destination: &Path,
+) -> io::Result<()> {
+    #[cfg(windows)]
+    let readonly = match destination.symlink_metadata() {
+        Ok(metadata)
+            if !super::metadata::is_link(&metadata) && metadata.permissions().readonly() =>
+        {
+            clear_readonly(destination)?;
+            Some(metadata.permissions())
+        }
+        Ok(_) => None,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        Err(error) => return Err(error),
+    };
+    match fs::rename(staged.path(), destination) {
+        Ok(()) => {
+            staged.disable_cleanup(true);
+            Ok(())
+        }
+        Err(error) => {
+            #[cfg(windows)]
+            {
+                if let Some(permissions) = readonly {
+                    fs::set_permissions(destination, permissions)?;
+                }
+                clear_readonly(staged.path())?;
+            }
+            Err(error)
+        }
+    }
+}
+
+pub(crate) fn copy_interruptible(
+    input: &mut fs::File,
+    output: &mut fs::File,
+    interrupt: super::interrupt::InterruptAccess,
+) -> io::Result<()> {
+    use std::io::{Read, Write};
+    let mut buffer = vec![0; 128 * 1024];
+    loop {
+        if interrupt.requested() {
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        let count = input.read(&mut buffer)?;
+        if count == 0 {
+            return Ok(());
+        }
+        output.write_all(&buffer[..count])?;
+    }
+}
+
+pub(crate) fn remove_moved_source(
+    path: &Path,
+    expected: super::metadata::FileIdentity,
+) -> io::Result<()> {
+    use super::metadata::FileIdentity;
+
+    #[cfg(windows)]
+    let file = super::windows_fs::open_for_delete(path)?;
+    #[cfg(windows)]
+    let actual = FileIdentity::from_file(&file)?;
+    #[cfg(unix)]
+    let actual = FileIdentity::at(path)?;
+    if actual != expected {
+        return Err(io::Error::other("Source was replaced during copy"));
+    }
+    #[cfg(windows)]
+    return super::windows_fs::delete_open_file(&file);
+    #[cfg(unix)]
+    fs::remove_file(path)
+}
+
 pub(crate) fn copy_link(source: &Path, destination: &Path) -> io::Result<()> {
     let link = fs::read_link(source)?;
     if destination.symlink_metadata().is_ok() {
@@ -189,5 +264,29 @@ pub(crate) fn copy_link(source: &Path, destination: &Path) -> io::Result<()> {
         } else {
             std::os::windows::fs::symlink_file(link, destination)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::metadata::FileIdentity;
+    use super::*;
+
+    #[test]
+    fn move_cleanup_preserves_a_replacement_source() -> io::Result<()> {
+        let root = tempfile::tempdir()?;
+        let source = root.path().join("source");
+        let original = root.path().join("original");
+        fs::write(&source, b"copied")?;
+        let expected = FileIdentity::at(&source)?;
+        fs::rename(&source, &original)?;
+        fs::write(&source, b"replacement")?;
+
+        assert!(remove_moved_source(&source, expected).is_err());
+        assert_eq!(fs::read(&source)?, b"replacement");
+        assert_eq!(fs::read(&original)?, b"copied");
+        remove_moved_source(&original, expected)?;
+        assert!(!original.exists());
+        Ok(())
     }
 }

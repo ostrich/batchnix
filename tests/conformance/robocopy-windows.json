@@ -18,6 +18,570 @@
       },
       "reference": "b4e3a39221bf61bb"
     },
+    "robocopy-torture.batch.stress": {
+      "fingerprint": "146f2b9f1d2899e78e1b65a7a8667d8b6e5c373bf10225d056f88db1de915033",
+      "observation": {
+        "artifacts": {
+          "robo-work/backup tree": {
+            "tree": {
+              "empty": {
+                "directory": true
+              },
+              "ignored.tmp": {
+                "bytes": "cHJlc2VydmVkIGV4Y2x1c2lvbg0K"
+              },
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVkIGRpcmVjdG9yeQ0K"
+              },
+              "nested": {
+                "directory": true
+              },
+              "nested/empty.dat": {
+                "bytes": ""
+              },
+              "report & notes!.txt": {
+                "bytes": "cGF5bG9hZCB3aXRoIHNwYWNlcw0K"
+              },
+              "second.dat": {
+                "bytes": "c2Vjb25kIHBhcmFsbGVsIHRyYW5zZmVyDQo="
+              }
+            }
+          },
+          "robo-work/moved tree": {
+            "tree": {
+              "report & notes!.txt": {
+                "bytes": "cGF5bG9hZCB3aXRoIHNwYWNlcw0K"
+              }
+            }
+          },
+          "robo-work/source tree": {
+            "tree": {
+              "empty": {
+                "directory": true
+              },
+              "ignored.tmp": {
+                "bytes": "ZXhjbHVkZWQgc291cmNlDQo="
+              },
+              "nested": {
+                "directory": true
+              },
+              "nested/empty.dat": {
+                "bytes": ""
+              },
+              "second.dat": {
+                "bytes": "c2Vjb25kIHBhcmFsbGVsIHRyYW5zZmVyDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "PASS parallel copy\nPASS unchanged copy and append log\n\n\t  *EXTRA File \t\t      12\t$ROOT/robo-work/backup tree/orphan.txt\nPASS dry-run mirror\n\n\t  *EXTRA File \t\t      12\t$ROOT/robo-work/backup tree/orphan.txt\nPASS mirror with exclusions\n\nPASS move selected file\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.depth-blocked-file": {
+      "fingerprint": "abcc8ac3b34397719dcf72611e9ac9f1711da67e44d0850d7a317ff49eceb167",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 8,
+        "stderr": "",
+        "stdout": "\n2026/12/08 13:10:35 ERROR 5 (0x00000005) Copying File $ROOT/src/block\nAccess is denied.\r\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.depth-blocked-file-dry-run": {
+      "fingerprint": "542c863b9a29b88c295275d5a67a6132d12f3ea8266d346b4ecc0e6a979ef44d",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.depth-excluded-source-directory": {
+      "fingerprint": "6e441f855405f8871e68776a6761186970d8459ad857c902005f1b818620e5bf",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child": {
+                "bytes": "YmVsb3cgdGhlIGRlcHRoIGxpbWl0"
+              }
+            }
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t  *EXTRA File \t\t      10\t$ROOT/dst/block\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.masked-mirror": {
+      "fingerprint": "1259f0b6f5b3874861de992ede0fe426429753d140a3c8b3ed4b3be0ca90b15c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "ZGlyZWN0b3J5IGJsb2NrZXI="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t*EXTRA Dir        -1\t$ROOT/dst/block/\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.mirror": {
+      "fingerprint": "2b80f098f7f819eca65078e8e9990efde11a02ef28340d5f916b5695182d7fab",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.mirror-dry-run": {
+      "fingerprint": "feb027870cd3795d28247cd47ef57deca887009a109ea954010d39dccbe0f35f",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "ZGlyZWN0b3J5IGJsb2NrZXI="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.mirror-summary": {
+      "fingerprint": "5ac457adc04a201e688bb730af3c95072f468d0955a44251dff2d399893ccf45",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         1         1         0         0         0         1\n   Bytes :         6         6         0         0         0        17\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               3,000 Bytes/sec.\n   Speed :               0.172 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 1:07:36 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.mismatch-summary": {
+      "fingerprint": "f62162a9e2dd01816f0f71acf2eddf7085eecb609151b1402b60454206ae108c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "ZGlyZWN0b3J5IGJsb2NrZXI="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "",
+        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         1         0         0         1         0         0\n   Bytes :         6         0         0         6         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:07:36 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.purge-with-xl": {
+      "fingerprint": "ecaf351e3cd063af06d1e7b4ce7c7c467cf836493801e293855484effec4251e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.directory-blocker.replace-with-xx": {
+      "fingerprint": "23e3b0000776ec4904bbb25d5fe5ee7418e6fc5020884481bcb8d251321ba25a",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.masked-mirror": {
+      "fingerprint": "2c091f280f35eed1f9379888f6244a8e769d174e34269ddfa03061b84fd1d775",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "ZmlsZSBibG9ja2Vy"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.mirror": {
+      "fingerprint": "9c895b65902a506511cef100f51ba6473672a53229b8046796a8e6854a165f6e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.mirror-dry-run": {
+      "fingerprint": "bd317b2d5057dc5dcf1baa34e471ccc9ad3d9cae337ab935956ae56e3e9896af",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "ZmlsZSBibG9ja2Vy"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.mirror-summary": {
+      "fingerprint": "82f1e870842c6883f4a2c88ca9941f788af291eca81146a8b89358e724faaa24",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         2         1         1         0         0         0\n   Files :         1         1         0         0         0         1\n   Bytes :         6         6         0         0         0        12\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               3,000 Bytes/sec.\n   Speed :               0.172 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 1:07:35 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.mismatch-summary": {
+      "fingerprint": "473054b68c7d94e56bbd59a7c1ff50dd9493bc32622bfb9151b7cb402fd7dc42",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "ZmlsZSBibG9ja2Vy"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "",
+        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         2         0         1         1         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:07:36 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.purge-with-xl": {
+      "fingerprint": "11391725e4092ab10984b280afd933950c9890b5d7d1ce4965fec0d481a98c4d",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.file-blocker.replace-with-xx": {
+      "fingerprint": "f1938735065b3c082c52c2beafc748a7070247038545beb46f0b57ed26ced6c4",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "block": {
+                "directory": true
+              },
+              "block/child.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.mirror-with-move": {
+      "fingerprint": "20924b8c0a170250d2b9cbe7045a282e72f990a19a4980aca4c4c9ba1b59359b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "block": {
+                "bytes": "cmVwbGFjZW1lbnQ="
+              }
+            }
+          },
+          "src": null
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n\t  *MISMATCH   \t\t      11\t$ROOT/src/block\n\t  *EXTRA File \t\t      13\t$ROOT/dst/block/child.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.blockers.move-empty-branches": {
+      "fingerprint": "c15a102ff43148510584540fe77756365dc458a966f2b82cbe367a705d83fdb6",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "copy.txt": {
+                "bytes": "bW92ZWQ="
+              }
+            }
+          },
+          "src": null
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
     "robocopy-torture.copy-older": {
       "fingerprint": "b10fcc2968ac4e4d4449b49bc8791dc8b3417eaf3b3d7e3c6d33f2f6451442f0",
       "observation": {
@@ -277,6 +841,85 @@
       },
       "reference": "b4e3a39221bf61bb"
     },
+    "robocopy-torture.depth.extra-beyond-depth": {
+      "fingerprint": "52ba5e5bc2956a79dd5b2e2c7417821095061adafb81158615ea24494086d0b1",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "paired": {
+                "directory": true
+              },
+              "paired/extra": {
+                "directory": true
+              },
+              "paired/extra/keep.txt": {
+                "bytes": "YmVsb3cgdGhlIGJvdW5kYXJ5"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "paired": {
+                "directory": true
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.depth.mirror-beyond-depth": {
+      "fingerprint": "dceeaa2862e56b1064e461dfc23453a73e2d148770ea71370f9b2c44d9b0ec74",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "YmVsb3cgdGhlIGJvdW5kYXJ5"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.depth.top-level-masked-extra": {
+      "fingerprint": "6558004936fe01a8636b27db25419e31e2644b5f204bf9bc6a5f10f1d138901b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/extra.txt": {
+                "bytes": "b3V0c2lkZSB0aGUgZmlsZSBtYXNr"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
     "robocopy-torture.empty-dirs": {
       "fingerprint": "51dd54d06aec242e57d2633adb7749128040f64a6ad3ad98bd933bb471d4cc1b",
       "observation": {
@@ -524,6 +1167,287 @@
         "exit": 3,
         "stderr": "",
         "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.depth-limit": {
+      "fingerprint": "2aedb7a009fcb0e54a03a8fb798d13eba08a33082bf5a42b359e69c6dca7ebb4",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.exclude-extras": {
+      "fingerprint": "681891cb01fee110b9189362f8475199d42f5707b094d80f6a2577a933437fef",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.file-mask": {
+      "fingerprint": "1ab2c01983211757bc7d9d5450c7e101e49772b6db95e6f5e3c0dc413004acfa",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.mirror": {
+      "fingerprint": "d4d3903fac591f80bb65f8f1d4ec954eb58159f7a107a20b556a326474be33c5",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.mirror-dry-run": {
+      "fingerprint": "db12066bd1c2a9392e5b4fbb02ca25e9dc7ac5a95e4e1f4f53e734812fc3ccb6",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.paired-directory": {
+      "fingerprint": "78904d572f14a867f6ebde2a8d5ac6f636d8825301d07e8267bd5cfa04eb0783",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "shared": {
+                "directory": true
+              },
+              "shared/keep": {
+                "directory": true
+              },
+              "shared/keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "shared": {
+                "directory": true
+              },
+              "shared/keep": {
+                "directory": true
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.paired-parent": {
+      "fingerprint": "3a716ace8155dc830196141c769c6b186099ea8fb7dd66a2383618b93388cabe",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "shared": {
+                "directory": true
+              },
+              "shared/keep": {
+                "directory": true
+              },
+              "shared/keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "shared": {
+                "directory": true
+              }
+            }
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.purge": {
+      "fingerprint": "097c7adceefc9ad5ba229f2367b2a69bc82acdffdde7826aedd24740884e4ae6",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.top-level": {
+      "fingerprint": "9ec3686e4e4e9e13870bd356894e3f65719ebd759a024a9c63ffc2cccea7dac0",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.verbose-exclude-extras": {
+      "fingerprint": "52b87a070fc66c701ad7e1e0bcb8a6768b8f7daf0e6439f8709e656aaf578375",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t                   0\t$ROOT/src/\n\t  *named dir      -1\t$ROOT/dst/keep/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.excluded-extra.verbose-no-directory-list": {
+      "fingerprint": "18e42a84fcf5b6176e35f5b88c4d861c16ee0b385b08b63189bd966a1b76efaf",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep": {
+                "directory": true
+              },
+              "keep/local.txt": {
+                "bytes": "cHJlc2VydmVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1877,6 +2801,302 @@
         "exit": 1,
         "stderr": "",
         "stdout": "\u00a0\u25a0\n\t    New File  \t\t       6\t$ROOT/src/r\u00e9sum\u00e9?.txt\r100%  \n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.active-mirror-log": {
+      "fingerprint": "ad765068b8aa8c7a7f8ebcfaf5396d682bfc67b8eb23b033bd78decd2ff657a0",
+      "observation": {
+        "artifacts": {
+          "dst/a.txt": {
+            "bytes": "ZGF0YQ=="
+          },
+          "dst/extra.txt": null
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "\n Log File : $ROOT/dst/run.log\n\n\t  *EXTRA File \t\t       6\t$ROOT/dst/extra.txt\n\t  *EXTRA File \t\t       0\t$ROOT/dst/run.log\n2026/12/08 13:52:33 ERROR 32 (0x00000020) Deleting Extra File $ROOT/dst/run.log\nThe process cannot access the file because it is being used by another process.\r\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.attribute-add-hidden": {
+      "fingerprint": "ba78a276cbef096dd88adeef670b1211b8f4fefa7f85f0a472d489c1984dadd3",
+      "observation": {
+        "artifacts": {
+          "attributes": {
+            "dst/a.txt": {
+              "hidden": true,
+              "readonly": false
+            },
+            "src/a.txt": {
+              "hidden": false,
+              "readonly": false
+            }
+          },
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.attribute-hidden": {
+      "fingerprint": "448a56764bbbc37534775ec3ea162a332bad492ec5c6accc0b4bba6984ad5ef2",
+      "observation": {
+        "artifacts": {
+          "attributes": {
+            "dst/a.txt": {
+              "hidden": true,
+              "readonly": false
+            },
+            "src/a.txt": {
+              "hidden": true,
+              "readonly": false
+            }
+          },
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.attribute-readonly": {
+      "fingerprint": "d4b6da09c3e8a866c9a4b11322c19a02d4cf457b01dd33c1053e2b152490acfb",
+      "observation": {
+        "artifacts": {
+          "attributes": {
+            "dst/a.txt": {
+              "hidden": false,
+              "readonly": true
+            },
+            "src/a.txt": {
+              "hidden": false,
+              "readonly": true
+            }
+          },
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.job-oem-stock-loads": {
+      "fingerprint": "0c97fb33660d9e259a8a7c6025575245261c44336021b30018d090c0ae0d5f61",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "caf\u00e9.txt": {
+                "bytes": "c2VsZWN0ZWQ="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.job-oem-stock-saves": {
+      "fingerprint": "3f989c4064ab39b404c8812b6b90c95701b0e01ecb7861045426346c93bfc7e7",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "caf\u00e9.txt": {
+                "bytes": "c2VsZWN0ZWQ="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.job-overrides": {
+      "fingerprint": "af6196a8c91b258f19e71b8803f5b8f009dc6163b8b8244370a4c734ec94fed8",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.metadata-move-existing": {
+      "fingerprint": "608b275bf7b0a219f139400272b889d1cb8e3f7a806ac1cf32b284f6e434f32c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGVzdGluYXRpb24="
+              }
+            }
+          },
+          "mtime": {
+            "dst/a.txt": 1704153600000000000
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.metadata-new-attributes": {
+      "fingerprint": "1a77a9587a86677d0a848760d47e8c37d643cd7eb8bd813cbb86e8eb505f68b7",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.metadata-new-nocopy": {
+      "fingerprint": "1546c02a45bb355de357e5279072bc1b150fa5f8f2187bc7ba90ef4295a34381",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.metadata-new-timestamps": {
+      "fingerprint": "e0edf323f0b8634235459c9593d9ef983486329154db36128eb400d855930757",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c291cmNl"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.tweaked": {
+      "fingerprint": "18c71e769322ec9e543d8a31351daf06cb48ebfbb94ca809f8f213b0b3cc515b",
+      "observation": {
+        "artifacts": {
+          "attributes": {
+            "dst/a.txt": {
+              "hidden": true,
+              "readonly": false
+            },
+            "src/a.txt": {
+              "hidden": true,
+              "readonly": false
+            }
+          },
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
       },
       "reference": "b4e3a39221bf61bb"
     },

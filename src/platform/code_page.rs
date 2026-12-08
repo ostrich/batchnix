@@ -1,0 +1,98 @@
+//! Native Windows code-page conversion for external file formats.
+
+use std::io;
+use std::ptr::{null, null_mut};
+
+use windows_sys::Win32::Globalization::{
+    CP_UTF8, GetACP, GetOEMCP, MultiByteToWideChar, WideCharToMultiByte,
+};
+use windows_sys::Win32::System::Console::GetConsoleOutputCP;
+
+pub(crate) fn legacy_console_code_page() -> u32 {
+    // SAFETY: These calls query system code pages without taking pointers or handles.
+    unsafe {
+        match GetConsoleOutputCP() {
+            0 => GetOEMCP(),
+            // The stock legacy job format uses the ANSI page on a UTF-8 console.
+            CP_UTF8 => GetACP(),
+            page => page,
+        }
+    }
+}
+
+pub(crate) fn decode(bytes: &[u8], page: u32) -> io::Result<String> {
+    if bytes.is_empty() {
+        return Ok(String::new());
+    }
+    let capacity = length(bytes.len())?;
+    let mut wide = vec![0; bytes.len()];
+    // SAFETY: Both buffers are valid for the supplied counts and do not overlap.
+    let count = unsafe {
+        MultiByteToWideChar(
+            page,
+            0,
+            bytes.as_ptr(),
+            capacity,
+            wide.as_mut_ptr(),
+            capacity,
+        )
+    };
+    if count == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    String::from_utf16(&wide[..count as usize])
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
+}
+
+pub(crate) fn encode(text: &str, page: u32) -> io::Result<Vec<u8>> {
+    if text.is_empty() {
+        return Ok(Vec::new());
+    }
+    let wide: Vec<_> = text.encode_utf16().collect();
+    let count = length(wide.len())?;
+    // SAFETY: A null output with zero capacity queries the storage required by the input.
+    let capacity = unsafe {
+        WideCharToMultiByte(
+            page,
+            0,
+            wide.as_ptr(),
+            count,
+            null_mut(),
+            0,
+            null(),
+            null_mut(),
+        )
+    };
+    if capacity == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    let mut bytes = vec![0; capacity as usize];
+    // SAFETY: The output has the capacity returned by the size query for this input.
+    let written = unsafe {
+        WideCharToMultiByte(
+            page,
+            0,
+            wide.as_ptr(),
+            count,
+            bytes.as_mut_ptr(),
+            capacity,
+            null(),
+            null_mut(),
+        )
+    };
+    if written == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    bytes.truncate(written as usize);
+    if decode(&bytes, page)? != text {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "Text cannot be represented in the active code page",
+        ));
+    }
+    Ok(bytes)
+}
+
+fn length(count: usize) -> io::Result<i32> {
+    i32::try_from(count).map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))
+}

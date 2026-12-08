@@ -2,7 +2,7 @@
 
 use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Local};
@@ -19,7 +19,7 @@ const DIVIDER: &str =
 
 pub(super) struct Report<'a> {
     streams: &'a mut Streams,
-    log: Option<File>,
+    log: Option<LogOutput>,
     console: bool,
     unicode: bool,
     unicode_log: bool,
@@ -27,6 +27,12 @@ pub(super) struct Report<'a> {
     pub(super) directories: Counts,
     pub(super) files: Counts,
     pub(super) bytes: Counts,
+}
+
+struct LogOutput {
+    file: File,
+    path: PathBuf,
+    initial_len: u64,
 }
 
 #[derive(Default)]
@@ -66,11 +72,16 @@ impl<'a> Report<'a> {
                     .write(true)
                     .truncate(!log.append)
                     .append(log.append)
-                    .open(path)?;
-                if log.unicode && file.metadata()?.len() == 0 {
+                    .open(&path)?;
+                let initial_len = file.metadata()?.len();
+                if log.unicode && initial_len == 0 {
                     file.write_all(&[0xff, 0xfe])?;
                 }
-                Ok::<_, io::Error>(file)
+                Ok::<_, io::Error>(LogOutput {
+                    file,
+                    path: path.canonicalize()?,
+                    initial_len,
+                })
             })
             .transpose()?;
         let report = Self {
@@ -90,9 +101,19 @@ impl<'a> Report<'a> {
         Ok(report)
     }
 
+    pub(super) fn log_path(&self) -> Option<&Path> {
+        self.log.as_ref().map(|log| log.path.as_path())
+    }
+
+    pub(super) fn log_initial_len(&self, entry: &Path) -> Option<u64> {
+        self.log.as_ref().and_then(|log| {
+            (entry.canonicalize().ok().as_ref() == Some(&log.path)).then_some(log.initial_len)
+        })
+    }
+
     pub(super) fn line(&mut self, line: &str) -> io::Result<()> {
         if let Some(log) = &mut self.log {
-            write_line(log, line, self.unicode_log)?;
+            write_line(&mut log.file, line, self.unicode_log)?;
         }
         if self.console {
             self.console_line(line)?;
@@ -109,6 +130,9 @@ impl<'a> Report<'a> {
         stream.write_all(&encoded)?;
         if self.unicode {
             stream.write_all(b"\n")
+        } else if line.ends_with('\r') {
+            // Stock diagnostics retain the CR from the system message before the record ending.
+            stream.write_all(b"\r\n")
         } else {
             stream.write_line_ending()
         }
@@ -178,7 +202,7 @@ impl<'a> Report<'a> {
         let prefix = if request.flag("/NC") {
             ""
         } else if exists {
-            "                "
+            "            "
         } else {
             "  New Dir   "
         };
@@ -233,7 +257,13 @@ impl<'a> Report<'a> {
         let size = if request.flag("/NS") {
             String::new()
         } else {
-            format!("{:>8}", entry.len())
+            let size = if class == Class::Extra {
+                self.log_initial_len(&entry.path)
+                    .unwrap_or_else(|| entry.len())
+            } else {
+                entry.len()
+            };
+            format!("{size:>8}")
         };
         let full = request.flag("/FP")
             || request.flag("/NDL")
@@ -258,8 +288,78 @@ impl<'a> Report<'a> {
         self.line(&format!("\t{label}\t\t{size}\t{timestamp}{name}{progress}"))
     }
 
+    pub(super) fn mismatch(&mut self, entry: &Entry) -> io::Result<()> {
+        if entry.metadata.is_dir() {
+            self.line(&format!(
+                "\t*MISMATCH         -1\t{}",
+                path(&entry.path, true)
+            ))
+        } else {
+            self.line(&format!(
+                "\t  *MISMATCH   \t\t{:>8}\t{}",
+                entry.len(),
+                path(&entry.path, false)
+            ))
+        }
+    }
+
+    pub(super) fn directory_blocker(&mut self, operation: &str, entry: &Path) -> io::Result<()> {
+        self.blocker_error(
+            operation,
+            entry,
+            true,
+            267,
+            "The directory name is invalid.",
+        )
+    }
+
+    pub(super) fn file_blocker(&mut self, entry: &Path) -> io::Result<()> {
+        self.blocker_error("Copying File", entry, false, 5, "Access is denied.")
+    }
+
+    pub(super) fn log_delete_blocked(&mut self, entry: &Path) -> io::Result<()> {
+        self.blocker_error(
+            "Deleting Extra File",
+            entry,
+            false,
+            32,
+            "The process cannot access the file because it is being used by another process.",
+        )
+    }
+
+    fn blocker_error(
+        &mut self,
+        operation: &str,
+        entry: &Path,
+        directory: bool,
+        code: u32,
+        message: &str,
+    ) -> io::Result<()> {
+        let now = chrono::Local::now().format("%Y/%m/%d %H:%M:%S");
+        self.line(&format!(
+            "{now} ERROR {code} (0x{code:08X}) {operation} {}",
+            path(entry, directory)
+        ))?;
+        self.line(&format!("{message}\r"))?;
+        self.line("")
+    }
+
     pub(super) fn extra_directory(&mut self, entry: &Path) -> io::Result<()> {
         self.line(&format!("\t*EXTRA Dir        -1\t{}", path(entry, true)))
+    }
+
+    pub(super) fn excluded_extra_directory(
+        &mut self,
+        request: &Request,
+        entry: &Path,
+    ) -> io::Result<()> {
+        let label = if request.flag("/NC") {
+            ""
+        } else {
+            "  *named dir"
+        };
+        let size = if request.flag("/NS") { "" } else { "      -1" };
+        self.line(&format!("\t{label}{size}\t{}", path(entry, true)))
     }
 
     pub(super) fn summary(&mut self, request: &Request) -> io::Result<()> {

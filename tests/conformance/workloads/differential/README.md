@@ -95,3 +95,11 @@ Use `--profile robocopy --command robocopy` for seeded directory and file-select
 scenarios. Each invocation runs against stock Windows and Batchnix on separately
 prepared trees. The generator bounds retries and uses only fixture-relative
 source and destination paths, including for mirror cases.
+
+Use `--profile robocopy-stress --command robocopy` to add deeper trees,
+file/directory collisions, case differences, read-only entries, move and mirror
+interactions, and several worker counts. The original `robocopy` profile keeps
+its existing seed mapping. The runner saves each mismatch with the seed,
+case index, arguments, and both observations. Parallel cases compare complete
+report records independent of their emission order, retaining duplicate lines
+and diagnostic details.

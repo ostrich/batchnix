@@ -116,7 +116,7 @@ impl Request {
         self.flags.iter().any(|flag| flag == value)
     }
 
-    pub(super) fn parse(args: Vec<String>) -> Result<Self, String> {
+    pub(super) fn parse(layers: Vec<Vec<String>>) -> Result<Self, String> {
         let mut request = Self {
             source: String::new(),
             destination: String::new(),
@@ -155,15 +155,39 @@ impl Request {
             #[cfg(windows)]
             reset_archive: false,
         };
-        let mut args = args.into_iter().peekable();
-        let mut no_source = false;
-        let mut no_destination = false;
+        for arguments in layers {
+            request.parse_layer(arguments)?;
+        }
+        let save_only = request.save.is_some() && request.flag("/QUIT");
+        if (request.source.is_empty() || request.destination.is_empty()) && !save_only {
+            return Err(if request.source.is_empty() {
+                "No Source Directory Specified.".into()
+            } else {
+                "No Destination Directory Specified.".into()
+            });
+        }
+        if request.flag("/SECFIX") && !request.file_metadata.security {
+            return Err("/SECFIX requires a security copy mask".into());
+        }
+        if request.masks.is_empty() {
+            request.masks.push(Mask::new("*.*".into()));
+        }
+        Ok(request)
+    }
+
+    fn parse_layer(&mut self, arguments: Vec<String>) -> Result<(), String> {
+        let request = self;
+        let mut args = arguments.into_iter().peekable();
+        let mut source_set = false;
+        let mut destination_set = false;
         while let Some(arg) = args.next() {
             if !switch(&arg) {
-                if request.source.is_empty() {
+                if !source_set {
                     request.source = arg;
-                } else if request.destination.is_empty() {
+                    source_set = true;
+                } else if !destination_set {
                     request.destination = arg;
+                    destination_set = true;
                 } else {
                     request.masks.push(Mask::new(arg));
                 }
@@ -172,6 +196,36 @@ impl Request {
             let (name, value) = arg.split_once(':').unwrap_or((&arg, ""));
             let upper = name.to_ascii_uppercase();
             let invalid = || format!("Invalid Parameter: \"{arg}\"");
+            if arg.contains(':')
+                && !matches!(
+                    upper.as_str(),
+                    "/SD"
+                        | "/DD"
+                        | "/SAVE"
+                        | "/MT"
+                        | "/IA"
+                        | "/XA"
+                        | "/A+"
+                        | "/A-"
+                        | "/LEV"
+                        | "/COPY"
+                        | "/DCOPY"
+                        | "/MIN"
+                        | "/MAX"
+                        | "/MINAGE"
+                        | "/MAXAGE"
+                        | "/MINLAD"
+                        | "/MAXLAD"
+                        | "/R"
+                        | "/W"
+                        | "/LOG"
+                        | "/LOG+"
+                        | "/UNILOG"
+                        | "/UNILOG+"
+                )
+            {
+                return Err(invalid());
+            }
             let number = || value.parse::<u64>().map_err(|_| invalid());
             let date = || {
                 let today = Local::now().date_naive();
@@ -190,10 +244,16 @@ impl Request {
                 request.job_options.push(arg.clone());
             }
             match upper.as_str() {
-                "/SD" if !value.is_empty() => request.source = value.into(),
-                "/DD" if !value.is_empty() => request.destination = value.into(),
-                "/NOSD" if value.is_empty() => no_source = true,
-                "/NODD" if value.is_empty() => no_destination = true,
+                "/SD" if !value.is_empty() => {
+                    request.source = value.into();
+                    source_set = true;
+                }
+                "/DD" if !value.is_empty() => {
+                    request.destination = value.into();
+                    destination_set = true;
+                }
+                "/NOSD" => request.source.clear(),
+                "/NODD" => request.destination.clear(),
                 "/SAVE" if !value.is_empty() => request.save = Some(value.into()),
                 "/MT" => {
                     request.threads = Some(if arg.contains(':') {
@@ -295,27 +355,7 @@ impl Request {
                 _ => return Err(unsupported(&arg)),
             }
         }
-        if no_source {
-            request.source.clear();
-        }
-        if no_destination {
-            request.destination.clear();
-        }
-        let save_only = request.save.is_some() && request.flag("/QUIT");
-        if (request.source.is_empty() || request.destination.is_empty()) && !save_only {
-            return Err(if request.source.is_empty() {
-                "No Source Directory Specified.".into()
-            } else {
-                "No Destination Directory Specified.".into()
-            });
-        }
-        if request.flag("/SECFIX") && !request.file_metadata.security {
-            return Err("/SECFIX requires a security copy mask".into());
-        }
-        if request.masks.is_empty() {
-            request.masks.push(Mask::new("*.*".into()));
-        }
-        Ok(request)
+        Ok(())
     }
 }
 

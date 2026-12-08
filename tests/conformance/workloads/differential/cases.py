@@ -248,6 +248,31 @@ def robocopy_cases(rng, _profile):
                     directories=["src/empty", "dst"], watch=["src", "dst"])
 
 
+def robocopy_stress_cases(rng, _profile):
+    paths = ("top.txt", "base.bin", "a/b/c/d/deep.txt", "a/b/c/d/deep.tmp",
+             "a/b/c/peer.txt", "a/empty/leaf.dat", "space dir/long file name.txt")
+    files = {f"src/{path}": f"source:{path}" for path in paths if rng.random() < .8}
+    files.update({f"dst/{path}": f"target:{path}" for path in paths if rng.random() < .5})
+    files.update({"src/Report.TXT": "new case spelling", "dst/report.txt": "old case spelling"})
+    if rng.choice((False, True)):
+        files.update({"src/file-block/inside": "source child", "dst/file-block": "file blocker"})
+    if rng.choice((False, True)):
+        files.update({"src/dir-block": "source file", "dst/dir-block/inside": "directory blocker"})
+    files["dst/obsolete/deep/old.txt"] = "destination extra"
+    readonly = [path for path in files if path.startswith("dst/") and rng.random() < .2]
+    mtimes = {path: MIDNIGHT + rng.choice((-86400, 0, 86400)) for path in files}
+    options = rng.choice(([], [["/S"]], [["/E"]], [["/MIR"]], [["/E"], ["/LEV:3"]]))
+    options += rng.choice(([], [["/MOV"]], [["/MOVE"]]))
+    options += rng.choice(([], [["/MT:1"]], [["/MT:8"]], [["/MT:32"]]))
+    options += choose(rng, "/L", "/XC", "/XN", "/XO", "/XL", "/XX")
+    options += [[flag] for flag in ("/NJH", "/NJS", "/NDL", "/NFL", "/NP", "/R:0", "/W:0")]
+    masks = rng.choice(([], ["*.txt"], ["*.txt", "*.tmp"]))
+    comparison = "robocopy-parallel" if any(group[0].startswith("/MT:") for group in options) else "robocopy-report"
+    return scenario("robocopy", options, ["src", "dst", *masks], files=files, mtimes=mtimes,
+                    readonly=readonly, directories=["src/empty/deep/leaf", "dst"],
+                    watch=["src", "dst"], comparison=comparison)
+
+
 GENERATORS = {
     "copy": copy_cases,
     "xcopy": xcopy_cases,
@@ -260,6 +285,7 @@ PROFILE_COMMANDS = {
     "quick": GENERATORS,
     "sort-memory": {"sort": sort_cases},
     "robocopy": {"robocopy": robocopy_cases},
+    "robocopy-stress": {"robocopy": robocopy_stress_cases},
     "interactions": INTERACTION_GENERATORS,
     "extended": EXTENDED_GENERATORS,
 }

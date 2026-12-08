@@ -53,7 +53,7 @@ def compare_case(case, binary, programs):
 
 
 def inputs(args):
-    profile = f"{args.profile}." if args.profile in {"interactions", "extended"} else ""
+    profile = f"{args.profile}." if args.profile in {"interactions", "extended", "robocopy-stress"} else ""
     for command in dict.fromkeys(args.command or PROFILE_COMMANDS[args.profile]):
         for index in range(args.start, args.start + args.count):
             identifier = f"{command}-generated.{profile}{args.seed}.{index}"
