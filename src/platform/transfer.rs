@@ -154,7 +154,13 @@ fn punch_macos_blocks(output: &fs::File, start: u64, end: u64, block: u64) -> io
 pub(crate) fn clear_readonly(path: &Path) -> io::Result<()> {
     let mut permissions = path.metadata()?.permissions();
     #[cfg(windows)]
-    permissions.set_readonly(false);
+    #[allow(
+        clippy::permissions_set_readonly_false,
+        reason = "Windows clears only the read-only attribute"
+    )]
+    {
+        permissions.set_readonly(false);
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
