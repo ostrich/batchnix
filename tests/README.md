@@ -54,3 +54,5 @@ Review the new snapshot. Check it on Windows with `run.py reference --expectatio
 Observations contain exit status, stdout, stderr, and declared filesystem effects. The default comparison normalizes line endings and temporary workspace paths in streams. Files use exact bytes unless listed in `watch_text`. Use `windows_bytes` for exact redirected stream bytes on Windows or `raw_bytes` and `raw_stderr` for exact bytes on every host. For binary fixtures use `files_base64` and `stdin_base64`.
 
 When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure.
+
+Use `--suite robocopy` for ROBOCOPY snapshots and native metadata cases. The [ROBOCOPY compatibility notes](../docs/robocopy.md) describe the tested feature sets and reference host.

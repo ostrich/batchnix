@@ -1,6 +1,6 @@
 # Batchnix
 
-Batchnix runs Windows batch scripts (`.bat` and `.cmd`) on Linux, macOS, and Windows. It includes an interactive command prompt and utilities such as FINDSTR, SORT, FC, and XCOPY.
+Batchnix runs Windows batch scripts (`.bat` and `.cmd`) on Linux, macOS, and Windows. It includes an interactive command prompt and utilities such as FINDSTR, SORT, FC, XCOPY, and ROBOCOPY.
 
 ## Quick start
 

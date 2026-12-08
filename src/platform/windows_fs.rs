@@ -341,6 +341,10 @@ pub fn archived(path: &Path) -> io::Result<bool> {
 pub fn clear_archive(path: &Path) -> io::Result<()> {
     use std::os::windows::fs::MetadataExt;
     let attributes = path.metadata()?.file_attributes() & !FILE_ATTRIBUTE_ARCHIVE;
+    set_attributes(path, attributes)
+}
+
+pub(crate) fn set_attributes(path: &Path, attributes: u32) -> io::Result<()> {
     let path = wide_path(path);
     let attributes = if attributes == 0 {
         FILE_ATTRIBUTE_NORMAL
@@ -355,13 +359,35 @@ pub fn clear_archive(path: &Path) -> io::Result<()> {
 }
 
 pub fn copy_security(source: &Path, destination: &Path, audit: bool) -> io::Result<()> {
+    copy_security_parts(
+        source,
+        destination,
+        OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
+        audit,
+    )
+}
+
+pub(crate) fn copy_dacl(source: &Path, destination: &Path) -> io::Result<()> {
+    copy_security_parts(source, destination, DACL_SECURITY_INFORMATION, false)
+}
+
+fn copy_security_parts(
+    source: &Path,
+    destination: &Path,
+    mut parts: u32,
+    audit: bool,
+) -> io::Result<()> {
     let _audit_access = audit.then(AuditAccess::enable).transpose()?;
 
     let source = wide_path(source);
     let destination = wide_path(destination);
-    let mut parts = OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
     let mut owner = null_mut();
     let mut access = null_mut();
+    let owner_ptr = if parts & OWNER_SECURITY_INFORMATION != 0 {
+        &mut owner
+    } else {
+        null_mut()
+    };
     let mut auditing = null_mut();
     let mut descriptor = null_mut();
     let auditing_ptr = if audit {
@@ -377,7 +403,7 @@ pub fn copy_security(source: &Path, destination: &Path, audit: bool) -> io::Resu
             source.as_ptr(),
             SE_FILE_OBJECT,
             parts,
-            &mut owner,
+            owner_ptr,
             null_mut(),
             &mut access,
             auditing_ptr,

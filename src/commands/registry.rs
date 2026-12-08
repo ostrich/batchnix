@@ -4,8 +4,8 @@ use std::io;
 
 use super::{
     cd_pushd_popd, chcp, choice, cls, copy, del, dir, echo, exit, fc, find, findstr, forfiles,
-    goto, md, more, move_and_rename, pause, prompt, rd, rem, set, setlocal_endlocal, sort, start,
-    timeout, tree, type_command, ver, where_command, xcopy,
+    goto, md, more, move_and_rename, pause, prompt, rd, rem, robocopy, set, setlocal_endlocal,
+    sort, start, timeout, tree, type_command, ver, where_command, xcopy,
 };
 use crate::io::{OutputEncoding, Streams};
 use crate::shell::{ExecutionResult, Shell};
@@ -198,6 +198,7 @@ commands! {
     TYPE: Builtin "TYPE" => type_command::run, 1, 1, "help/type.txt";
     VER: Builtin "VER" => ver::run, 1, 1, "help/ver.txt";
     WHERE: Companion "WHERE" => where_command::run, 0, 0, "help/where.txt";
+    ROBOCOPY: Companion "ROBOCOPY" => robocopy::run, 16, 1, "help/robocopy.txt";
     XCOPY: Companion "XCOPY" => xcopy::run, 0, 1, "help/xcopy.txt";
 }
 

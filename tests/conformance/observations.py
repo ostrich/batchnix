@@ -1,9 +1,13 @@
 """Capture filesystem effects and normalize reference observations."""
 
 import base64
+import datetime
 import hashlib
+import os
 import re
 import stat
+import subprocess
+from pathlib import Path
 
 from workspace import NATIVE, fixture_path
 
@@ -92,7 +96,7 @@ def normalize_observation(case, observation):
         if command == "PAUSE":
             has_usage = "Press any key to continue" in value
         else:
-            has_usage = re.search(rf"(?m)^\s*{command}\b|(?m:^\s*[^\n]*\|\s*{command}\b)", value)
+            has_usage = re.search(rf"(?m)^\s*(?:Usage :: )?{command}\b|(?m:^\s*[^\n]*\|\s*{command}\b)", value)
         tokens = sorted(option for option in case.get("help_options", [])
                         if contains_help_switch(value, option))
         result["stdout"] = {"command": command, "usage": bool(has_usage), "options": tokens}
@@ -122,7 +126,15 @@ def normalize_observation(case, observation):
         if lines and lines[0].startswith("$ROOT/"):
             lines[0] = lines[0].casefold()
         result["stdout"] = "\n".join(lines)
-    elif comparison == "xcopy-source-drive":
+    elif comparison == "robocopy-job":
+        value = re.sub(r"(?m)(Job File : [^\n]+)", lambda match: match[0].casefold(), value)
+    if comparison in {"robocopy-job", "robocopy-report"}:
+        value = re.sub(r"(?m)^(\s*(?:Started|Ended) :)[^\n]*", r"\1 $TIME", value)
+        value = re.sub(r"(?m)^(\s*Times :)[^\n]*", r"\1 $DURATION", value)
+        # A zero-duration stock copy omits both rate rows.
+        value = re.sub(r"(?m)\n\n^   Speed :[^\n]*\n   Speed :[^\n]*\n", "", value)
+        result["stdout"] = value
+    if comparison == "xcopy-source-drive":
         # Windows prefixes a relative source name with the drive of the fixture.
         result["stdout"] = re.sub(r"(?m)^[A-Z]:(?=[^/\\:\r\n]+(?:\n| \(Y/N\)\?))", "", value)
     return result
@@ -137,6 +149,27 @@ def collect_observation(workspace_root, case, result):
                                hash_large="stress" in case or case.get("suite") == "torture",
                                text_paths=case.get("watch_text", ())),
     }
+    for name in case.get("watch_builtin_users_read", ()):
+        system = Path(os.environ["SystemRoot"]) / "System32"
+        path = fixture_path(workspace_root, name)
+        output = subprocess.check_output([str(system / "icacls.exe"), str(path)], timeout=8)
+        observation["artifacts"].setdefault("builtin_users_read", {})[name] = b"BUILTIN\\Users:(R)" in output
+    for name in case.get("watch_streams", ()):
+        base, stream = name.split(":")
+        path = Path(f"{fixture_path(workspace_root, base)}:{stream}")
+        try:
+            value = encoded(path.read_bytes())
+        except FileNotFoundError:
+            value = None
+        observation["artifacts"].setdefault("streams", {})[name] = value
+    for name in case.get("watch_mtime", ()):
+        path = fixture_path(workspace_root, name)
+        timestamp = path.stat().st_mtime_ns if path.exists() else None
+        if timestamp is not None:
+            seconds, nanos = divmod(timestamp, 10**9)
+            wall_time = datetime.datetime.fromtimestamp(seconds).replace(tzinfo=datetime.timezone.utc)
+            timestamp = int(wall_time.timestamp()) * 10**9 + nanos
+        observation["artifacts"].setdefault("mtime", {})[name] = timestamp
     if case.get("watch_attributes"):
         attributes = {}
         for root in case.get("watch", ()):

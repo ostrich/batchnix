@@ -266,6 +266,16 @@
   },
   {
     "names": [
+      "ROBOCOPY"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy",
+    "interface": "source and destination directories, file masks, selection, replication, metadata and reporting",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
       "SET"
     ],
     "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1",

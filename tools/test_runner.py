@@ -75,6 +75,7 @@ def conformance_script(script, *arguments):
 
 
 def planned_steps(args, binary, output, snapshot):
+    supplied_binary = getattr(args, "binary", None)
     job = args.job
     if job in ("candidate", "reference", "record"):
         filters = ["--suite", args.suite]
@@ -84,12 +85,12 @@ def planned_steps(args, binary, output, snapshot):
         full_standard = args.suite == "standard" and not args.only
         filters += ["--stress-profile", args.stress_profile]
     if job == "candidate":
-        if full_standard and not args.binary:
+        if full_standard and not supplied_binary:
             yield "format", ["cargo", "fmt", "--check"]
             yield "clippy", ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
             yield "rust-tests", ["cargo", "test", "--locked"]
             yield "python-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests/conformance"]
-        if not args.binary:
+        if not supplied_binary:
             yield "build", ["cargo", "build", "--locked"]
         options = ["--binary", binary, *filters]
         if full_standard:
@@ -106,7 +107,7 @@ def planned_steps(args, binary, output, snapshot):
             filters += ["--refresh", prefix]
         yield "record", conformance_script("run.py", "record", "--expectations", snapshot, *filters)
     else:
-        if not args.binary:
+        if not supplied_binary:
             yield "build", ["cargo", "build", "--locked"]
         if job == "wildcards":
             yield "wildcards", conformance_script("wildcards.py", "--binary", binary,

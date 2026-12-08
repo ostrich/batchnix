@@ -235,6 +235,19 @@ def dir_cases(rng, _profile):
     )
 
 
+def robocopy_cases(rng, _profile):
+    paths = ("a.txt", "b.txt", "notes", "deep/a.txt", "deep/b.tmp", "deep/inner/c.txt")
+    files = {f"src/{path}": f"new:{path}" for path in paths if rng.random() < .8}
+    files.update({f"dst/{path}": f"old:{path}" for path in paths if rng.random() < .55})
+    mtimes = {path: MIDNIGHT + rng.choice((-86400, 0, 86400)) for path in files}
+    options = rng.choice(([], [["/S"]], [["/E"]], [["/MIR"]], [["/E"], ["/LEV:2"]]))
+    options += choose(rng, "/L", "/XC", "/XN", "/XO", "/XL", "/XX")
+    options += [[flag] for flag in ("/NJH", "/NJS", "/NDL", "/NFL", "/NP", "/R:0", "/W:0")]
+    masks = rng.choice(([], ["*.txt"], ["*.txt", "*.tmp"]))
+    return scenario("robocopy", options, ["src", "dst", *masks], files=files, mtimes=mtimes,
+                    directories=["src/empty", "dst"], watch=["src", "dst"])
+
+
 GENERATORS = {
     "copy": copy_cases,
     "xcopy": xcopy_cases,
@@ -246,6 +259,7 @@ GENERATORS = {
 PROFILE_COMMANDS = {
     "quick": GENERATORS,
     "sort-memory": {"sort": sort_cases},
+    "robocopy": {"robocopy": robocopy_cases},
     "interactions": INTERACTION_GENERATORS,
     "extended": EXTENDED_GENERATORS,
 }

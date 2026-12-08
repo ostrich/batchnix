@@ -104,6 +104,10 @@ impl Shell {
         Ok(ControlFlow::Continue)
     }
 
+    pub(crate) fn interrupt_access(&self) -> InterruptAccess {
+        self.interrupt_access
+    }
+
     pub(crate) fn errorlevel(&self) -> i32 {
         self.status.errorlevel
     }

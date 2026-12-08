@@ -197,6 +197,11 @@ def main():
         name = "windows.json" if args.suite == "standard" else f"{args.suite}-windows.json"
         args.expectations = HERE / name
     cases = [case for case in all_cases if case["id"].startswith(args.only)]
+    if args.mode == "run" and not NATIVE:
+        skipped = sum(bool(case.get("requires_windows")) for case in cases)
+        cases = [case for case in cases if not case.get("requires_windows")]
+        if skipped:
+            print(f"Skipping {skipped} case(s) requiring Windows")
     if args.mode != "record" and args.stress_profile == "quick":
         cases = [case for case in cases if case.get("stress", {}).get("profile") != "full"]
     if not cases:

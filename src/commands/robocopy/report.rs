@@ -1,0 +1,372 @@
+//! ROBOCOPY console output, job logs, and counters.
+
+use std::fs::{File, OpenOptions};
+use std::io::{self, Write};
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+use chrono::{DateTime, Local};
+
+use super::options::{Recursion, Request};
+use super::plan::{Class, Entry};
+use crate::io::Streams;
+use crate::shell::Shell;
+
+const BANNER: &str =
+    "-------------------------------------------------------------------------------";
+const DIVIDER: &str =
+    "------------------------------------------------------------------------------";
+
+pub(super) struct Report<'a> {
+    streams: &'a mut Streams,
+    log: Option<File>,
+    console: bool,
+    unicode: bool,
+    unicode_log: bool,
+    started: Instant,
+    pub(super) directories: Counts,
+    pub(super) files: Counts,
+    pub(super) bytes: Counts,
+}
+
+#[derive(Default)]
+pub(super) struct Counts {
+    pub(super) total: u64,
+    pub(super) copied: u64,
+    pub(super) skipped: u64,
+    pub(super) mismatch: u64,
+    pub(super) failed: u64,
+    pub(super) extras: u64,
+}
+
+impl Counts {
+    pub(super) fn row(&self) -> String {
+        format!(
+            "{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}",
+            self.total, self.copied, self.skipped, self.mismatch, self.failed, self.extras
+        )
+    }
+}
+
+impl<'a> Report<'a> {
+    pub(super) fn new(
+        shell: &Shell,
+        streams: &'a mut Streams,
+        request: &Request,
+    ) -> io::Result<Self> {
+        let log = request
+            .log
+            .as_ref()
+            .map(|log| {
+                let path = shell.paths.resolve_path(&log.path)?;
+                streams.write_stdout_line("")?;
+                streams.write_stdout_line(&format!(" Log File : {}", path.display()))?;
+                let mut file = OpenOptions::new()
+                    .create(true)
+                    .write(true)
+                    .truncate(!log.append)
+                    .append(log.append)
+                    .open(path)?;
+                if log.unicode && file.metadata()?.len() == 0 {
+                    file.write_all(&[0xff, 0xfe])?;
+                }
+                Ok::<_, io::Error>(file)
+            })
+            .transpose()?;
+        let report = Self {
+            streams,
+            console: log.is_none() || request.flag("/TEE"),
+            unicode: request.flag("/UNICODE"),
+            unicode_log: request.log.as_ref().is_some_and(|log| log.unicode),
+            log,
+            started: Instant::now(),
+            directories: Counts::default(),
+            files: Counts::default(),
+            bytes: Counts::default(),
+        };
+        if report.unicode && report.console && !report.streams.stdout().is_terminal() {
+            report.streams.stdout_mut().write_all(&[0xff, 0xfe])?;
+        }
+        Ok(report)
+    }
+
+    pub(super) fn line(&mut self, line: &str) -> io::Result<()> {
+        if let Some(log) = &mut self.log {
+            write_line(log, line, self.unicode_log)?;
+        }
+        if self.console {
+            self.console_line(line)?;
+        }
+        Ok(())
+    }
+
+    fn console_line(&mut self, line: &str) -> io::Result<()> {
+        if self.streams.stdout().is_terminal() {
+            return self.streams.write_stdout_line(line);
+        }
+        let stream = self.streams.stdout_mut();
+        let encoded: Vec<_> = line.chars().map(crate::io::oem437::encode_char).collect();
+        stream.write_all(&encoded)?;
+        if self.unicode {
+            stream.write_all(b"\n")
+        } else {
+            stream.write_line_ending()
+        }
+    }
+
+    pub(super) fn header(
+        &mut self,
+        request: &Request,
+        source: &Path,
+        destination: &Path,
+    ) -> io::Result<()> {
+        self.line("")?;
+        if request.flag("/NJH") && !request.flag("/QUIT") {
+            return Ok(());
+        }
+        self.line(BANNER)?;
+        self.line(
+            "   ROBOCOPY     ::     Robust File Copy for Windows                              ",
+        )?;
+        self.line(BANNER)?;
+        self.line("")?;
+        self.line(&format!("  Started : {}", date(Local::now())))?;
+        let separator = if request.flag("/QUIT") { '-' } else { ':' };
+        self.line(&format!("   Source {separator} {}", path(source, true)))?;
+        self.line(&format!(
+            "     Dest {separator} {}",
+            path(destination, true)
+        ))?;
+        self.line("")?;
+        for (index, mask) in request.masks.iter().enumerate() {
+            let label = if index == 0 { "    Files : " } else { "\t    " };
+            self.line(&format!("{label}{}", mask.text))?;
+        }
+        self.line("\t    ")?;
+        self.masks("Exc Dirs", &request.exclude_dirs)?;
+        self.masks("Exc Files", &request.exclude_files)?;
+        self.line(&format!("  Options : {} ", option_line(request)))?;
+        self.line("")?;
+        self.line(DIVIDER)?;
+        self.line("")
+    }
+
+    fn masks(&mut self, label: &str, masks: &[super::options::Mask]) -> io::Result<()> {
+        for (index, mask) in masks.iter().enumerate() {
+            if index == 0 {
+                self.line(&format!("{label:>9} : {}", mask.text))?;
+            } else {
+                self.line(&format!("\t    {}", mask.text))?;
+            }
+        }
+        if !masks.is_empty() {
+            self.line("\t    ")?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn directory(
+        &mut self,
+        request: &Request,
+        entry: &Path,
+        exists: bool,
+        count: usize,
+    ) -> io::Result<()> {
+        if request.flag("/NDL") || request.threads.is_some() {
+            return Ok(());
+        }
+        let prefix = if request.flag("/NC") {
+            ""
+        } else if exists {
+            "                "
+        } else {
+            "  New Dir   "
+        };
+        let count = if request.flag("/NS") {
+            String::new()
+        } else {
+            format!("{count:>8}")
+        };
+        self.line(&format!("\t{prefix}{count}\t{}", path(entry, true)))
+    }
+
+    pub(super) fn file(
+        &mut self,
+        request: &Request,
+        class: Class,
+        entry: &Entry,
+    ) -> io::Result<()> {
+        self.file_row(request, class, entry, "")
+    }
+
+    pub(super) fn file_progress(
+        &mut self,
+        request: &Request,
+        class: Class,
+        entry: &Entry,
+    ) -> io::Result<()> {
+        let progress = if request.threads.is_some() {
+            "\r  0%  \r100%  "
+        } else {
+            "\r100%  "
+        };
+        self.file_row(request, class, entry, progress)
+    }
+
+    fn file_row(
+        &mut self,
+        request: &Request,
+        class: Class,
+        entry: &Entry,
+        progress: &str,
+    ) -> io::Result<()> {
+        if request.flag("/NFL") && !(request.purge && class == Class::Extra) {
+            return Ok(());
+        }
+        let label = if request.flag("/NC") {
+            "  ".to_owned()
+        } else if class == Class::Extra {
+            "  *EXTRA File ".to_owned()
+        } else {
+            format!("{:>12}  ", class.label())
+        };
+        let size = if request.flag("/NS") {
+            String::new()
+        } else {
+            format!("{:>8}", entry.len())
+        };
+        let full = request.flag("/FP")
+            || request.flag("/NDL")
+            || request.threads.is_some()
+            || class == Class::Extra;
+        let name = if full {
+            path(&entry.path, false)
+        } else {
+            entry
+                .path
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        };
+        let timestamp = if request.flag("/TS") {
+            let modified = DateTime::<Local>::from(entry.metadata.modified()?);
+            format!(" {}\t", modified.format("%Y/%m/%d %H:%M:%S"))
+        } else {
+            String::new()
+        };
+        self.line(&format!("\t{label}\t\t{size}\t{timestamp}{name}{progress}"))
+    }
+
+    pub(super) fn extra_directory(&mut self, entry: &Path) -> io::Result<()> {
+        self.line(&format!("\t*EXTRA Dir        -1\t{}", path(entry, true)))
+    }
+
+    pub(super) fn summary(&mut self, request: &Request) -> io::Result<()> {
+        if request.flag("/NJS") {
+            return Ok(());
+        }
+        let elapsed = self.started.elapsed();
+        self.line("")?;
+        self.line(DIVIDER)?;
+        self.line("")?;
+        self.line("               Total    Copied   Skipped  Mismatch    FAILED    Extras")?;
+        self.line(&format!("    Dirs :{}", self.directories.row()))?;
+        self.line(&format!("   Files :{}", self.files.row()))?;
+        self.line(&format!("   Bytes :{}", self.bytes.row()))?;
+        self.line(&format!(
+            "   Times :{:>10}{:>10}                      {:>9}{:>10}",
+            duration(elapsed),
+            duration(elapsed),
+            duration(Duration::ZERO),
+            duration(Duration::ZERO)
+        ))?;
+        if self.bytes.copied != 0 && !request.flag("/L") && !request.flag("/CREATE") {
+            let bytes_per_second = self.bytes.copied as f64 / elapsed.as_secs_f64().max(0.001);
+            self.line("")?;
+            self.line("")?;
+            self.line(&format!("   Speed : {:>19.0} Bytes/sec.", bytes_per_second))?;
+            self.line(&format!(
+                "   Speed : {:>19.3} MegaBytes/min.",
+                bytes_per_second * 60.0 / 1_048_576.0
+            ))?;
+        }
+        self.line(&format!("   Ended : {}", date(Local::now())))?;
+        self.line("")
+    }
+}
+
+fn option_line(request: &Request) -> String {
+    let mut values = Vec::new();
+    if request.masks.len() == 1 && request.masks[0].text == "*.*" {
+        values.push("*.*".to_owned());
+    }
+    for flag in [
+        "/X", "/V", "/TS", "/FP", "/BYTES", "/NS", "/NC", "/NDL", "/NFL", "/NJH", "/NJS", "/L",
+    ] {
+        if request.flag(flag) {
+            values.push(flag.into());
+        }
+    }
+    match request.recursion {
+        Recursion::Root => {}
+        Recursion::NonEmpty => values.push("/S".into()),
+        Recursion::All => values.extend(["/S".into(), "/E".into()]),
+    }
+    values.push(format!("/DCOPY:{}", metadata_flags(&request.dir_metadata)));
+    values.push(format!("/COPY:{}", metadata_flags(&request.file_metadata)));
+    if request.flag("/NP") {
+        values.push("/NP".into());
+    }
+    values.push(format!("/R:{}", request.retries));
+    values.push(format!("/W:{}", request.wait));
+    values.join(" ")
+}
+
+fn metadata_flags(metadata: &super::options::Metadata) -> String {
+    [
+        (metadata.data, 'D'),
+        (metadata.attributes, 'A'),
+        (metadata.times, 'T'),
+        (metadata.skip_streams, 'X'),
+        (metadata.security, 'S'),
+    ]
+    .into_iter()
+    .filter_map(|(enabled, letter)| enabled.then_some(letter))
+    .collect()
+}
+
+fn write_line(output: &mut impl Write, line: &str, unicode: bool) -> io::Result<()> {
+    if unicode {
+        for character in line.encode_utf16().chain([13, 10]) {
+            output.write_all(&character.to_le_bytes())?;
+        }
+    } else {
+        let encoded: Vec<_> = line.chars().map(crate::io::oem437::encode_char).collect();
+        output.write_all(&encoded)?;
+        output.write_all(b"\r\n")?;
+    }
+    Ok(())
+}
+
+fn path(path: &Path, directory: bool) -> String {
+    let mut text = path.to_string_lossy().into_owned();
+    if directory && !text.is_empty() && !text.ends_with(std::path::MAIN_SEPARATOR) {
+        text.push(std::path::MAIN_SEPARATOR);
+    }
+    text
+}
+
+fn date(time: DateTime<Local>) -> String {
+    time.format("%A, %B %-d, %Y %-I:%M:%S %p").to_string()
+}
+
+fn duration(value: Duration) -> String {
+    let seconds = value.as_secs();
+    format!(
+        "{}:{:02}:{:02}",
+        seconds / 3600,
+        seconds / 60 % 60,
+        seconds % 60
+    )
+}

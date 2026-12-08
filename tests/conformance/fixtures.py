@@ -92,6 +92,13 @@ def prepare(root, case, programs):
             program = None
         if workload.prepare:
             workload.prepare(root, case, program)
+    for name in case.get("grant_builtin_users_read", ()):
+        system = Path(os.environ["SystemRoot"]) / "System32"
+        subprocess.run([str(system / "icacls.exe"), str(fixture_path(root, name)),
+                        "/grant", "*S-1-5-32-545:(R)"], check=True, capture_output=True, timeout=8)
+    for name, content in case.get("streams", {}).items():
+        base, stream = name.split(":")
+        Path(f"{fixture_path(root, base)}:{stream}").write_bytes(content.encode("utf-8"))
     # Creating a child updates its parent mtime, so set fixture dates last.
     for name, timestamp in case.get("mtimes", {}).items():
         calendar = datetime.datetime.fromtimestamp(timestamp, datetime.timezone.utc).replace(tzinfo=None)

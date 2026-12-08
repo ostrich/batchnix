@@ -567,5 +567,15 @@
     "directories": [
       "working folder"
     ]
+  },
+  {
+    "id": "robocopy.help",
+    "covers": ["ROBOCOPY"],
+    "switches": ["ROBOCOPY:/?"],
+    "invocation": "utility",
+    "direct": ["robocopy", "/?"],
+    "comparison": "help-options",
+    "help_command": "ROBOCOPY",
+    "help_options": ["/S", "/E", "/MIR", "/L", "/PURGE", "/MOV", "/MOVE", "/NP", "/NJH", "/NJS"]
   }
 ]

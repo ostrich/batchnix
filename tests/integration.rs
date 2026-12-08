@@ -12,3 +12,6 @@ mod language;
 mod support;
 #[path = "integration/text.rs"]
 mod text;
+
+#[path = "integration/robocopy.rs"]
+mod robocopy;

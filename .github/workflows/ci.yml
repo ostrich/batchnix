@@ -26,6 +26,11 @@ jobs:
       - name: Validate recorded observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py reference --output target/test-results/reference
+      - name: Replay the ROBOCOPY corpus
+        run: python tools/test_runner.py candidate --suite robocopy --output target/test-results/robocopy
+      - name: Validate ROBOCOPY observations against stock Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: python tools/test_runner.py reference --suite robocopy --output target/test-results/robocopy-reference
       - name: Run the full Batchnix stress profile
         if: github.event_name == 'workflow_dispatch'
         run: python tools/test_runner.py candidate --only stress --stress-profile full --output target/test-results/stress

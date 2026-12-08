@@ -22,6 +22,7 @@ fn command_help_uses_one_body_for_both_routes_and_all_aliases() {
         for name in names.split_whitespace() {
             let usage_status = match name {
                 "FC" => -1,
+                "ROBOCOPY" => 16,
                 "FOR" | "IF" | "REM" => 0,
                 _ => i32::from(builtin),
             };

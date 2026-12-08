@@ -19,9 +19,9 @@ Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The stock refere
 | --- | --- |
 | `CHCP`, `CHOICE`, `TIMEOUT` | Manage console code-page state, select an option, or wait. |
 | `FC`, `FIND`, `FINDSTR`, `MORE`, `SORT` | Compare, search, page, and sort text or files. |
-| `FORFILES`, `TREE`, `WHERE`, `XCOPY` | Select files, display directories, locate commands, and copy files or trees. |
+| `FORFILES`, `ROBOCOPY`, `TREE`, `WHERE`, `XCOPY` | Select files, replicate trees, display directories, locate commands, and copy files or trees. |
 
-Other programs, such as `REG` and `ROBOCOPY`, must be installed on the host and available through native program lookup.
+Other programs, such as `REG`, must be installed on the host and available through native program lookup.
 
 ## Batch language
 
@@ -57,3 +57,8 @@ On Windows, CHCP queries and changes the native console code page. On Linux and 
 START can launch native programs, Batchnix commands, and batch files. `/D` sets the child’s working directory, `/I` uses the startup environment, and `/WAIT` sets `ERRORLEVEL` to the child's exit status. A successful asynchronous launch preserves `ERRORLEVEL`.
 
 On Windows, START can open a new console and set the child’s process priority class. On Linux and macOS, START reuses the terminal or redirected streams and host scheduling defaults. START uses the default window title and presentation. Processor affinity, processor selection, and document, directory, and URL associations are unavailable. For a persistent child shell, use `START "" cmd /K command`. When a child from `START /B /WAIT` stays open after running a batch file, use `EXIT` to return a status or send EOF to return 0.
+
+
+## ROBOCOPY
+
+Bare `ROBOCOPY` and `ROBOCOPY.EXE` use the bundled command under the normal companion lookup rules. On Windows, use an explicit path such as `"%SystemRoot%\System32\robocopy.exe"` to select the stock utility. [ROBOCOPY compatibility details](robocopy.md)

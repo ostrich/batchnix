@@ -1,5 +1,30 @@
 {
   "cases": {
+    "robocopy.help": {
+      "fingerprint": "084f29c375d54a48ea9f12413a26bdad28e463d7e71a6165e45c7edd52ef7669",
+      "observation": {
+        "artifacts": {},
+        "exit": 16,
+        "stderr": "",
+        "stdout": {
+          "command": "ROBOCOPY",
+          "options": [
+            "/E",
+            "/L",
+            "/MIR",
+            "/MOV",
+            "/MOVE",
+            "/NJH",
+            "/NJS",
+            "/NP",
+            "/PURGE",
+            "/S"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
     "batch-fixture.arguments": {
       "fingerprint": "9d7764f9e58610c4b94b01a1551226e9f8fff47927c35c524b34eeb6fedf0986",
       "observation": {

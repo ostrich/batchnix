@@ -1,0 +1,34 @@
+ROBOCOPY source destination [file [file]...] [options]
+
+Copy files between directories. The default file mask is *.*.
+  /S /E /LEV:n                Recurse, include empty directories, limit depth.
+  /PURGE /MIR                 Delete destination extras, or mirror the tree.
+  /MOV /MOVE                  Remove copied files, or copied files and directories.
+  /COPY:DAT /DCOPY:DA          File and directory data, attributes, and times.
+  /NOCOPY /NODCOPY /TIMFIX     Skip metadata or update times on skipped files.
+  /XF files /XD dirs          Exclude file or directory names or paths.
+  /XC /XN /XO /XX /XL         Exclude changed, newer, older, extra, or lonely files.
+  /IS /IT                     Include same or attribute-changed files.
+  /MIN:n /MAX:n                Limit file size in bytes.
+  /MINAGE:n /MAXAGE:n           Limit age by days or YYYYMMDD.
+  /MINLAD:n /MAXLAD:n           Limit last-access date.
+  /FFT /DST                   Allow FAT time precision or daylight time differences.
+  /CREATE /L                  Create empty files, or list without changing either tree.
+  /XJ /XJD /XJF /SL           Exclude links or copy symbolic links as links.
+  /R:n /W:n                   Set retry count and seconds between retries.
+  /V /X /TS /FP /BYTES         Report skipped files, extras, times, paths, or byte sizes.
+  /NC /NS /NFL /NDL /NP        Suppress selected columns, listings, or progress.
+  /NJH /NJS                   Suppress the job header or summary.
+  /LOG:file /LOG+:file         Write or append a job log.
+  /UNILOG:file /UNILOG+:file   Write or append a Unicode job log.
+  /TEE /UNICODE               Also write to console, or use the stock redirected output marker.
+  /MT[:n]                     Use up to n workers, default 8 when specified.
+  /JOB:name /SAVE:name        Load or save a supported .RCJ job file.
+  /QUIT                       Read arguments and report without copying.
+  /COPY:DATX                  Skip named file streams on Windows.
+  /A /M /IA /XA /A+ /A-      Select or change Windows file attributes.
+  /SEC /COPY:DATS /SECFIX     Copy or repair Windows discretionary ACLs.
+
+Exit status combines copied (1), extras (2), mismatches (4), and failures (8).
+A rejected invocation returns 16. Advanced Windows metadata, transfer and scheduling
+features are unavailable.

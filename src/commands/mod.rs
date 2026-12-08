@@ -23,6 +23,7 @@ mod prompt;
 mod rd;
 mod registry;
 mod rem;
+mod robocopy;
 mod set;
 mod setlocal_endlocal;
 mod sort;

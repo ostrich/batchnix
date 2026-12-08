@@ -16,11 +16,11 @@ CASE_FIELDS = {
     "watch", "watch_sha256", "watch_sparse", "archive_flags", "workload",
     "stress", "timeout", "host_expectations", "comparison",
     "help_command", "help_options", "windows_bytes", "raw_bytes", "raw_stderr", "watch_text",
-    "suite", "contract",
+    "suite", "contract", "requires_windows", "watch_mtime", "streams", "watch_streams", "grant_builtin_users_read", "watch_builtin_users_read",
 }
 COMPARISONS = {
     "help-options", "host-version", "copy-help-options", "dir-listing",
-    "dir-listing-owner", "tree-header", "xcopy-source-drive",
+    "dir-listing-owner", "robocopy-job", "robocopy-report", "tree-header", "xcopy-source-drive",
 }
 STRESS_FIELDS = {"profile", "mode", "seed", "records", "depth", "checkpoint", "status"}
 SUITE_PREFIXES = {
@@ -45,6 +45,8 @@ def validate_case(case, subjects, switches):
     require(case.get("covers") and set(case["covers"]) <= subjects, "invalid command coverage")
     suite = case.get("suite", "standard")
     require(suite in SUITE_PREFIXES, "unknown suite")
+    require(not case.get("requires_windows") or suite != "standard",
+            "native-only probes belong to a standalone suite")
     require(all(name.startswith(prefix) == (suite == key)
                 for key, prefix in SUITE_PREFIXES.items() if prefix), "incorrect suite case ID")
     require("contract" not in case or (case["contract"], case.get("workload"), case.get("suite"))
@@ -69,9 +71,19 @@ def validate_case(case, subjects, switches):
     require(isinstance(case.get("timeout", 8), (int, float)) and case.get("timeout", 8) > 0,
             "timeout must be positive")
     for field in ("files", "files_base64", "directories", "mtimes", "readonly", "sparse_files",
-                  "sort_records", "watch", "watch_text", "watch_sha256", "watch_sparse", "archive_flags"):
+                  "sort_records", "watch", "watch_text", "watch_sha256", "watch_sparse", "archive_flags", "watch_mtime"):
         for name in case.get(field, ()):
             fixture_path(HERE, name)
+    for field in ("grant_builtin_users_read", "watch_builtin_users_read"):
+        for name in case.get(field, ()):
+            require(case.get("requires_windows"), "ACL fixtures require Windows")
+            fixture_path(HERE, name)
+    for field in ("streams", "watch_streams"):
+        for name in case.get(field, ()):
+            base, separator, stream = name.partition(":")
+            require(case.get("requires_windows") and separator and stream.isascii()
+                    and stream.replace("_", "").isalnum(), "invalid NTFS stream fixture")
+            fixture_path(HERE, base)
     require(all(any(path == watched or path.startswith(watched + "/") for watched in case.get("watch", ()))
                 for path in case.get("watch_text", ())), "normalized text must be inside a watched artifact")
     require(not (set(case.get("files", ())) & set(case.get("files_base64", ()))),
