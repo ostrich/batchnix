@@ -115,7 +115,9 @@ def normalize_observation(case, observation):
         result["stdout"] = "\n".join(lines) + ("\n" if lines and value.endswith("\n") else "")
     elif comparison == "tree-header":
         lines = value.split("\n")
-        if len(lines) >= 2 and lines[0] == "Folder PATH listing" and lines[1].startswith("Volume serial number is "):
+        if (len(lines) >= 2
+                and (lines[0] == "Folder PATH listing" or lines[0].startswith("Folder PATH listing for volume "))
+                and lines[1].startswith("Volume serial number is ")):
             lines = lines[2:]
         if lines and lines[0].startswith("$ROOT/"):
             lines[0] = lines[0].casefold()

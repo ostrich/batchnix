@@ -21,6 +21,14 @@ from run import check_coverage, record
 
 
 class CaseContracts(unittest.TestCase):
+    def test_tree_ignores_volume_label_and_serial(self):
+        case = {"comparison": "tree-header"}
+        body = "$ROOT/TREE\n\\---inner\n"
+        for title in ("Folder PATH listing", "Folder PATH listing for volume Windows"):
+            with self.subTest(title=title):
+                observation = {"stdout": f"{title}\nVolume serial number is 1234-5678\n{body}"}
+                self.assertEqual(normalize_observation(case, observation)["stdout"], "$root/tree\n\\---inner\n")
+
     def test_switch_boundaries(self):
         self.assertTrue(contains_help_switch("CHOICE /C choices", "/C"))
         for token in ("/C123", "/CS", "/C_foo", "x/C"):
