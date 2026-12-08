@@ -1,0 +1,6 @@
+Returns to the directory saved by the most recent PUSHD.
+
+POPD
+
+Restores the saved working-directory and drive state. With an empty stack
+there is no directory to restore.

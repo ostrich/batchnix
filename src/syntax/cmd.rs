@@ -1,0 +1,57 @@
+//! CMD's common startup switches, shared by each invocation path.
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CommandMode {
+    Run,
+    KeepOpen,
+}
+
+pub(crate) enum CmdSwitch {
+    Command(CommandMode),
+    Extensions(bool),
+    DelayedExpansion(bool),
+    Quiet,
+    OemOutput,
+    UnicodeOutput,
+    StripCommandQuotes,
+    DisableAutoRun,
+}
+
+impl CmdSwitch {
+    pub(crate) fn parse(word: &str) -> Option<Self> {
+        let switch = match word.as_bytes() {
+            [b'/', b'c' | b'C'] => Self::Command(CommandMode::Run),
+            [b'/', b'k' | b'K'] => Self::Command(CommandMode::KeepOpen),
+            [b'/', b'q' | b'Q'] => Self::Quiet,
+            [b'/', b'a' | b'A'] => Self::OemOutput,
+            [b'/', b'u' | b'U'] => Self::UnicodeOutput,
+            [b'/', b'd' | b'D'] => Self::DisableAutoRun,
+            [b'/', b's' | b'S'] => Self::StripCommandQuotes,
+            [b'/', flag, b':', value @ ..] if matches!(flag, b'e' | b'E' | b'v' | b'V') => {
+                let enabled = match value {
+                    value if value.eq_ignore_ascii_case(b"on") => true,
+                    value if value.eq_ignore_ascii_case(b"off") => false,
+                    _ => return None,
+                };
+                if flag.eq_ignore_ascii_case(&b'e') {
+                    Self::Extensions(enabled)
+                } else {
+                    Self::DelayedExpansion(enabled)
+                }
+            }
+            _ => return None,
+        };
+        Some(switch)
+    }
+}
+
+pub(crate) fn strip_command_quotes(command: &str) -> std::borrow::Cow<'_, str> {
+    let Some(tail) = command.trim_start().strip_prefix('"') else {
+        return std::borrow::Cow::Borrowed(command);
+    };
+    match tail.rsplit_once('"') {
+        Some((command, "")) => std::borrow::Cow::Borrowed(command),
+        Some((command, suffix)) => std::borrow::Cow::Owned([command, suffix].concat()),
+        None => std::borrow::Cow::Borrowed(tail),
+    }
+}

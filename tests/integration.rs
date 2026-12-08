@@ -1,0 +1,14 @@
+#[path = "integration/console.rs"]
+mod console;
+#[path = "integration/dispatch.rs"]
+mod dispatch;
+#[path = "integration/filesystem.rs"]
+mod filesystem;
+#[path = "integration/help.rs"]
+mod help;
+#[path = "integration/language.rs"]
+mod language;
+#[path = "integration/support.rs"]
+mod support;
+#[path = "integration/text.rs"]
+mod text;

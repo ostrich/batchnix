@@ -1,0 +1,29 @@
+Copies files or joins several inputs into one destination.
+
+COPY [/D] [/V] [/N] [/Y | /-Y] [/Z] [/L] [/A | /B] source [/A | /B]
+     [+ source [/A | /B] [+ ...]] [destination [/A | /B]]
+
+  source       File or wildcard pattern to copy.
+  destination  Output file, directory, or wildcard name. If omitted, COPY
+               uses the current directory or, for concatenation, the
+               first source as the destination.
+  /A           ASCII transfer. When applied to a source, stops at Ctrl+Z.
+               When applied to the destination, adds a Ctrl+Z terminator.
+  /B           Binary transfer. Reads or writes the complete byte stream.
+  /D           Allows a decrypted destination on Windows.
+  /V           Checks the bytes written to the destination.
+  /N           Requests short names on Windows when the filesystem supplies
+               them.
+  /Y           Suppresses overwrite confirmation.
+  /-Y          Prompts before overwriting. Overrides /Y from COPYCMD.
+  /Z           Requests restartable Windows transfer. Network restart
+               behavior depends on the host and filesystem.
+  /L           Copies a symbolic link itself.
+
+Join source operands with + to write them in order to one file. Single-file
+copies default to binary. Concatenation can use ASCII mode unless overridden
+with /B. Specify modes at the affected operand when mixing text and binary.
+DOS wildcard and Windows file metadata edge cases remain partial.
+
+  COPY /B first.bin+second.bin combined.bin
+  COPY first.txt /A + tail.txt /B joined.txt /A

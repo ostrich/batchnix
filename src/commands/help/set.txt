@@ -1,0 +1,28 @@
+Displays, changes, or removes environment variables.
+
+SET [variable=[string]]
+
+  variable     Variable name. Without =, lists variables with that prefix.
+  string       Value to assign. An empty value removes the variable.
+
+Type SET without arguments to list the current environment. Use quotes
+around a complete assignment to protect spaces and special characters.
+
+With command extensions enabled:
+
+SET /A expression
+SET /P variable=[prompt]
+
+  /A           Evaluates integer arithmetic and can assign variables.
+               Operators include parentheses, unary + - ! ~, * / %, + -,
+               shifts, bitwise & ^ |, assignment and the comma operator.
+               Numbers can be decimal, 0x hexadecimal, or leading-zero
+               octal. Undefined variables in arithmetic are treated as 0.
+               Quote expressions that contain shell operators.
+  /P           Displays the prompt and reads one line into variable.
+
+Use SETLOCAL and ENDLOCAL to limit changes to a batch scope.
+
+  SET "log=build notes.txt"
+  SET /A "count+=1"
+  SET /P "answer=Continue? "

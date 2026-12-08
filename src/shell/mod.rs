@@ -1,0 +1,214 @@
+//! Interpreter state, status, and child shell construction.
+
+mod batch;
+mod control;
+mod dispatch;
+mod environment;
+mod execute;
+mod expansion;
+mod launch;
+mod program_lookup;
+mod prompt;
+mod replace;
+#[cfg(test)]
+pub(crate) mod trace;
+
+pub(crate) use environment::{Environment, ExpansionModes};
+pub(crate) use launch::StartRequest;
+
+use std::collections::BTreeMap;
+use std::io;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::AtomicU16;
+
+use crate::filesystem::ShellPaths;
+use crate::io::Streams;
+use crate::platform::interrupt::InterruptAccess;
+use crate::syntax::PreparedStatement;
+use batch::BatchFrame;
+use program_lookup::is_batch;
+
+pub(crate) struct Shell {
+    pub(crate) paths: ShellPaths,
+    pub(crate) env: Environment,
+    startup_env: Environment,
+    status: Status,
+    interrupt_access: InterruptAccess,
+    pub(crate) echo: bool,
+    pub(crate) extensions: bool,
+    pub(crate) delayed: bool,
+    pub(crate) console_code_page: Arc<AtomicU16>,
+    directory_stack: Vec<ShellPaths>,
+    frames: Vec<BatchFrame>,
+    for_variables: BTreeMap<char, String>,
+    executable: Option<Arc<PathBuf>>,
+    pub(crate) command_line: Option<Arc<str>>,
+    program_lookup_cache: program_lookup::ProgramLookupCache,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Status {
+    command: i32,
+    errorlevel: i32,
+}
+
+#[derive(Debug)]
+pub(crate) enum ControlFlow {
+    Continue,
+    JumpToLabel(String),
+    ReturnFromBatch,
+    ExitShell,
+}
+
+pub(crate) type ExecutionResult = io::Result<ControlFlow>;
+
+impl Shell {
+    pub(crate) fn new() -> io::Result<Self> {
+        let mut env = Environment::from_host();
+        let executable = std::env::current_exe().ok().map(Arc::new);
+        if let Some(path) = &executable {
+            env.insert("COMSPEC".into(), path.to_string_lossy().into_owned());
+        }
+        if env.get("PATHEXT").is_none() {
+            env.insert("PATHEXT".into(), ".COM;.EXE;.BAT;.CMD".into());
+        }
+        Ok(Self {
+            paths: ShellPaths::new()?,
+            startup_env: env.fork(),
+            env,
+            status: Status::default(),
+            interrupt_access: InterruptAccess::default(),
+            executable,
+            command_line: None,
+            program_lookup_cache: program_lookup::ProgramLookupCache::default(),
+            echo: true,
+            extensions: true,
+            delayed: false,
+            console_code_page: Arc::new(AtomicU16::new(437)),
+            directory_stack: Vec::new(),
+            frames: Vec::new(),
+            for_variables: BTreeMap::new(),
+        })
+    }
+
+    /// Let && proceed while leaving %ERRORLEVEL% at its previous value.
+    pub(crate) fn succeed_preserving_errorlevel(&mut self) -> ExecutionResult {
+        self.status.command = 0;
+        Ok(ControlFlow::Continue)
+    }
+
+    pub(crate) fn complete_with_status(&mut self, code: i32) -> ExecutionResult {
+        self.status.errorlevel = code;
+        self.status.command = code;
+        Ok(ControlFlow::Continue)
+    }
+
+    pub(crate) fn errorlevel(&self) -> i32 {
+        self.status.errorlevel
+    }
+
+    pub(crate) fn set_errorlevel(&mut self, code: i32) {
+        self.status.errorlevel = code;
+    }
+
+    pub(crate) fn command_status(&self) -> i32 {
+        self.status.command
+    }
+
+    pub(crate) fn set_command_status(&mut self, code: i32) {
+        self.status.command = code;
+    }
+
+    pub(crate) fn in_batch(&self) -> bool {
+        !self.frames.is_empty()
+    }
+
+    pub(crate) fn push_directory(&mut self, directory: &str) -> io::Result<()> {
+        let previous = self.paths.clone();
+        self.paths.change_working_dir(directory, true)?;
+        self.directory_stack.push(previous);
+        Ok(())
+    }
+
+    pub(crate) fn pop_directory(&mut self) {
+        if let Some(previous) = self.directory_stack.pop() {
+            self.paths = previous;
+        }
+    }
+
+    pub(crate) fn expand_late(&self, text: &str) -> String {
+        self.expand_delayed(&self.expand_for_variables(text))
+            .into_owned()
+    }
+
+    pub(crate) fn execute_with_for_variables(
+        &mut self,
+        values: Vec<(char, String)>,
+        body: &PreparedStatement<'_>,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        let old: Vec<_> = values
+            .into_iter()
+            .map(|(key, value)| (key, self.for_variables.insert(key, value)))
+            .collect();
+        let result = self.execute_statement(body, streams);
+        for (key, value) in old.into_iter().rev() {
+            self.restore_for_binding(key, value);
+        }
+        result
+    }
+
+    pub(crate) fn execute_with_for_variable(
+        &mut self,
+        key: char,
+        value: String,
+        body: &PreparedStatement<'_>,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        let prior = self.for_variables.insert(key, value);
+        let result = self.execute_statement(body, streams);
+        self.restore_for_binding(key, prior);
+        result
+    }
+
+    fn restore_for_binding(&mut self, key: char, previous: Option<String>) {
+        if let Some(value) = previous {
+            self.for_variables.insert(key, value);
+        } else {
+            self.for_variables.remove(&key);
+        }
+    }
+
+    /// Pipeline stages and FORFILES keep a private copy of the caller's batch
+    /// frames and scope journals. Writes detach from the shared environment.
+    pub(crate) fn child_inheriting_batch_context(&self) -> Self {
+        self.child(self.env.fork_with_scopes(), self.frames.clone())
+    }
+
+    /// A nested interpreter starts with the current environment and loop
+    /// bindings, with its own batch frames and environment scopes.
+    fn detached_child(&self) -> Self {
+        self.child(self.env.fork(), Vec::new())
+    }
+
+    fn child(&self, env: Environment, frames: Vec<BatchFrame>) -> Self {
+        Self {
+            paths: self.paths.clone(),
+            env,
+            startup_env: self.startup_env.fork(),
+            status: self.status,
+            interrupt_access: self.interrupt_access,
+            echo: self.echo,
+            extensions: self.extensions,
+            delayed: self.delayed,
+            console_code_page: Arc::clone(&self.console_code_page),
+            directory_stack: self.directory_stack.clone(),
+            frames,
+            for_variables: self.for_variables.clone(),
+            executable: self.executable.clone(),
+            command_line: self.command_line.clone(),
+            program_lookup_cache: self.program_lookup_cache.clone(),
+        }
+    }
+}

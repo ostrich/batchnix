@@ -1,0 +1,17 @@
+Deletes one or more files.
+
+DEL [/P] [/F] [/S] [/Q] [/A[:attributes]] names
+ERASE [/P] [/F] [/S] [/Q] [/A[:attributes]] names
+
+  names        One or more file operands or wildcard patterns.
+  /P           Confirms each selected file.
+  /F           Allows deletion of read-only files.
+  /S           Searches subdirectories as well as the starting directory.
+  /Q           Suppresses the confirmation for an all-files wildcard.
+  /A           Filters by attributes. Use R for read-only, H for hidden,
+               S for system, A for archive, I for not indexed, L for
+               reparse points, and D for directories. Prefix a letter
+               with - to exclude the attribute.
+
+Attribute availability depends on the host. Batchnix does not delete
+directory operands with DEL. Use RD to remove directories.

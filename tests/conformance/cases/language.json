@@ -1,0 +1,1667 @@
+[
+  {
+    "id": "shell.variables",
+    "covers": [
+      "SET",
+      "ECHO",
+      "REM",
+      "SETLOCAL",
+      "ENDLOCAL"
+    ],
+    "script": [
+      "set VALUE=old",
+      "setlocal enabledelayedexpansion",
+      "set VALUE=new",
+      "rem ignore",
+      "echo !VALUE!",
+      "endlocal",
+      "echo %VALUE%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.if-forms",
+    "covers": [
+      "IF",
+      "ECHO"
+    ],
+    "script": [
+      "set MYVAR=x",
+      "if defined MYVAR echo defined",
+      "if not exist missing echo absent",
+      "if /i \"a\"==\"A\" echo equal",
+      "if 3 GEQ 2 (echo high) else (echo low)",
+      "if cmdextversion 2 echo extensions"
+    ],
+    "switches": [
+      "IF:/I"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.flow",
+    "covers": [
+      "CALL",
+      "GOTO",
+      "EXIT",
+      "SHIFT"
+    ],
+    "script": [
+      "call :label x \"two words\" z",
+      "echo returned=%ERRORLEVEL%",
+      "goto :eof",
+      ":label",
+      "echo before=%1",
+      "shift /1",
+      "echo after=%~1",
+      "exit /b 7"
+    ],
+    "switches": [
+      "EXIT:/B",
+      "SHIFT:/1"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.for-basic",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "script": [
+      "for %%i in (red blue) do echo %%i",
+      "for /l %%i in (3,-1,1) do echo %%i",
+      "for /f \"tokens=2 delims=,\" %%i in (\"red,blue\") do echo %%i"
+    ],
+    "switches": [
+      "FOR:/F",
+      "FOR:/L"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.for-file",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "script": [
+      "for /f \"tokens=1,* delims=;\" %%i in (records.txt) do echo %%i:^<%%j^>"
+    ],
+    "files": {
+      "records.txt": "red;two words\r\nblue;last\r\n"
+    },
+    "switches": [
+      "FOR:/F"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.set-arithmetic",
+    "covers": [
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "set /a \"value=0x10+010, value<<=1, value|=3\"",
+      "echo value=%value%"
+    ],
+    "switches": [
+      "SET:/A"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.set-p",
+    "covers": [
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "set /p ANSWER=answer:",
+      "echo [%ANSWER%]"
+    ],
+    "stdin": "response\r\n",
+    "switches": [
+      "SET:/P"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.prompt",
+    "covers": [
+      "PROMPT",
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "prompt $P$G",
+      "echo prompt=%PROMPT%",
+      "prompt",
+      "echo reset=[%PROMPT%]"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.ver",
+    "covers": [
+      "VER"
+    ],
+    "script": [
+      "ver"
+    ],
+    "invocation": "batch",
+    "comparison": "host-version"
+  },
+  {
+    "id": "shell.cls-redirected",
+    "covers": [
+      "CLS"
+    ],
+    "script": [
+      "cls"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.pause-redirected",
+    "covers": [
+      "PAUSE",
+      "ECHO"
+    ],
+    "script": [
+      "pause >nul",
+      "echo resumed"
+    ],
+    "stdin": "x\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.help",
+    "covers": [
+      "HELP"
+    ],
+    "script": [
+      "help copy"
+    ],
+    "invocation": "batch",
+    "comparison": "copy-help-options"
+  },
+  {
+    "id": "shell.shift-0",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /0",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/0"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-2",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /2",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/2"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-3",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /3",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/3"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-4",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /4",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/4"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-5",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /5",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/5"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-6",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /6",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/6"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-7",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /7",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/7"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.shift-8",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "echo before=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "shift /8",
+      "echo after=[%0][%1][%2][%3][%4][%5][%6][%7][%8][%9]",
+      "echo all=[%*]"
+    ],
+    "args": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k"
+    ],
+    "switches": [
+      "SHIFT:/8"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.for-dirs",
+    "covers": [
+      "FOR"
+    ],
+    "script": [
+      "for /d %%i in (s*) do echo %%i"
+    ],
+    "directories": [
+      "sub"
+    ],
+    "files": {
+      "sample": "file"
+    },
+    "switches": [
+      "FOR:/D"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.for-recursive",
+    "covers": [
+      "FOR"
+    ],
+    "script": [
+      "for /r sub %%i in (*.txt) do echo %%~nxi"
+    ],
+    "files": {
+      "sub/nested/item.txt": "nested",
+      "ignored.txt": "outside"
+    },
+    "switches": [
+      "FOR:/R"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.block-expansion",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal enabledelayedexpansion",
+      "set \"item=before\"",
+      "(",
+      "  set \"item=after\"",
+      "  echo outer-percent=[%item%]",
+      "  echo outer-delayed=[!item!]",
+      "  (",
+      "    set \"item=inner\"",
+      "    echo inner-percent=[%item%]",
+      "    echo inner-delayed=[!item!]",
+      "  )",
+      ")",
+      "endlocal"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.block-iteration",
+    "covers": [
+      "FOR",
+      "SET",
+      "ECHO",
+      "SETLOCAL",
+      "ENDLOCAL"
+    ],
+    "script": [
+      "setlocal enabledelayedexpansion",
+      "set \"item=outer\"",
+      "for %%I in (red blue) do (",
+      "  set \"item=%%I\"",
+      "  echo [%%I][%item%][!item!]",
+      ")",
+      "endlocal"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.delayed-metachar",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "set \"item=a&b|c>d\"",
+      "setlocal enabledelayedexpansion",
+      "echo delayed=[!item!]",
+      "endlocal"
+    ],
+    "watch": [
+      "d"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.call-quoted",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "call \"sub folder\\show args.cmd\" \"two words\" \"a&b\" \"\"",
+      "echo status=[%ERRORLEVEL%]"
+    ],
+    "files": {
+      "sub folder/show args.cmd": "@echo off\r\necho A=[%1][%~1]\r\necho B=[%2][%~2]\r\necho C=[%3][%~3]\r\nexit /b 19\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.call-double-expansion",
+    "covers": [
+      "CALL",
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "set \"left=one\"",
+      "set \"right=two words\"",
+      "call echo expanded=[%%left%%][%%right%%]",
+      "call :pass \"%%right%%\"",
+      "exit /b 0",
+      ":pass",
+      "echo arg=[%1]",
+      "exit /b"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.forf-pipe",
+    "covers": [
+      "FOR",
+      "FIND",
+      "TYPE",
+      "ECHO"
+    ],
+    "script": [
+      "for /f \"delims=\" %%i in ('type input.txt ^| find \"needle\"') do echo found=[%%i]"
+    ],
+    "files": {
+      "input.txt": "ignore\r\nneedle with spaces\r\nsecond needle\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.forf-usebackq-pipe",
+    "covers": [
+      "FOR",
+      "FIND",
+      "TYPE",
+      "ECHO"
+    ],
+    "script": [
+      "for /f \"usebackq tokens=1,* delims=:\" %%i in (`type \"input file.txt\" ^| find \"hit\"`) do echo found=[%%i][%%j]"
+    ],
+    "files": {
+      "input file.txt": "one:hit text\r\nno:skip me\r\ntwo:hit tail\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.forf-stderr",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "script": [
+      "for /f \"delims=\" %%i in ('echo stdout ^& echo stderr 1^>^&2') do echo result=[%%i]"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.redirect-stdout-then-stderr",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "call noise.cmd > combined.txt 2>&1",
+      "echo status=[%ERRORLEVEL%]"
+    ],
+    "files": {
+      "noise.cmd": "@echo off\r\necho OUT\r\necho ERR 1>&2\r\nexit /b 7\r\n"
+    },
+    "watch": [
+      "combined.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.redirect-stderr-then-stdout",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "call noise.cmd 2>&1 > stdout.txt",
+      "echo status=[%ERRORLEVEL%]"
+    ],
+    "files": {
+      "noise.cmd": "@echo off\r\necho OUT\r\necho ERR 1>&2\r\nexit /b 7\r\n"
+    },
+    "watch": [
+      "stdout.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.redirect-group",
+    "covers": [
+      "ECHO",
+      "TYPE"
+    ],
+    "script": [
+      "(echo before&echo err 1>&2&echo after) > together.txt 2>&1",
+      "type together.txt"
+    ],
+    "watch": [
+      "together.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.redirect-overrides-pipe",
+    "covers": [
+      "ECHO",
+      "FIND"
+    ],
+    "script": [
+      "echo bypass> saved.txt | find \"bypass\"",
+      "echo pipe=[%ERRORLEVEL%]",
+      "type saved.txt"
+    ],
+    "watch": [
+      "saved.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.pipe-delayed-block",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO",
+      "FIND"
+    ],
+    "script": [
+      "setlocal enabledelayedexpansion",
+      "set \"item=before\"",
+      "(set \"item=after\"&echo percent=[%item%]&echo delayed=[!item!]) | find \"=[\"",
+      "echo parent=[%item%]",
+      "endlocal"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.status-and-or",
+    "covers": [
+      "CALL",
+      "EXIT",
+      "ECHO"
+    ],
+    "script": [
+      "call :fail && echo unexpected || echo failed",
+      "echo after=[%ERRORLEVEL%]",
+      "call :ok || echo unexpected && echo succeeded",
+      "echo final=[%ERRORLEVEL%]",
+      "exit /b 0",
+      ":fail",
+      "exit /b 17",
+      ":ok",
+      "exit /b 0"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.status-if-found",
+    "covers": [
+      "CALL",
+      "IF",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "call :fail",
+      "if exist present.txt echo exists",
+      "echo preserved=[%ERRORLEVEL%]",
+      "if not exist absent.txt echo absent",
+      "echo still=[%ERRORLEVEL%]",
+      "exit /b 0",
+      ":fail",
+      "exit /b 17"
+    ],
+    "files": {
+      "present.txt": ""
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "prepared.phases",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO",
+      "CALL"
+    ],
+    "script": [
+      "setlocal enabledelayedexpansion",
+      "set \"mixed=left&echo right\"",
+      "echo %mixed%",
+      "echo !mixed!",
+      "endlocal",
+      "set reveal=percent",
+      "call echo %%reveal%%",
+      "exit /b 0"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "prepared.loop-redirection",
+    "covers": [
+      "FOR",
+      "IF",
+      "ECHO",
+      "TYPE"
+    ],
+    "script": [
+      "setlocal enabledelayedexpansion",
+      "set \"part=live\"",
+      "for /l %%i in (1,1,3) do (",
+      "  if %%i EQU 2 (echo alternate) else (echo !part!-%%i)",
+      ")> result.txt",
+      "if 1==2 (echo side> skipped.txt)",
+      "type result.txt",
+      "exit /b 0"
+    ],
+    "watch": [
+      "result.txt",
+      "skipped.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "prepared.pipeline",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "FIND",
+      "FOR",
+      "REM"
+    ],
+    "script": [
+      "echo contin^",
+      "ued",
+      "(",
+      "  call echo pipeline",
+      ") | find /c \"pipeline\"",
+      "echo data | (",
+      "  echo before",
+      "  (",
+      "    rem nested",
+      "    echo inner",
+      "  )",
+      "  echo after",
+      ") > abandoned.txt",
+      "echo status=%errorlevel%",
+      "for /f \"delims=\" %%i in ('echo capture') do echo %%i",
+      "exit /b 0"
+    ],
+    "watch": [
+      "abandoned.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "prepared.lookup-live",
+    "covers": [
+      "CALL",
+      "COPY",
+      "PUSHD",
+      "POPD",
+      "SET"
+    ],
+    "files": {
+      "first/source.cmd": "@echo first\r\n@exit /b 0\r\n",
+      "second/probe.cmd": "@echo second\r\n@exit /b 0\r\n",
+      "work/.keep": "",
+      "first/source.bat": "@echo bat\r\n@exit /b 0\r\n"
+    },
+    "script": [
+      "set \"PATH=..\\first;..\\second\"",
+      "pushd work",
+      "call probe",
+      "copy ..\\first\\source.cmd ..\\first\\probe.cmd >nul",
+      "call probe",
+      "set \"PATHEXT=.BAT;.CMD\"",
+      "copy ..\\first\\source.bat ..\\first\\probe.bat >nul",
+      "call probe",
+      "popd",
+      "exit /b 0"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "prepared.redirect-handles",
+    "covers": [
+      "ECHO",
+      "TYPE"
+    ],
+    "script": [
+      "1>&2 2>empty.txt echo first",
+      "2>result.txt 1>&2 echo second",
+      ">>result.txt echo third",
+      "type result.txt",
+      "exit /b 0"
+    ],
+    "watch": [
+      "empty.txt",
+      "result.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "prepared.physical-labels",
+    "covers": [
+      "GOTO",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "goto same",
+      "echo skipped first",
+      ":same",
+      "echo first",
+      "(",
+      "  goto same",
+      "  echo skipped in block",
+      ")",
+      ":same",
+      "echo second",
+      "exit /b 0"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-output",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=nul\"",
+      "echo hidden>!sink!",
+      "echo shown"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-input",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=nul\"",
+      "set \"value=unchanged\"",
+      "set /p \"value=\"<!sink!",
+      "echo [!value!]"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-append",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=nul\"",
+      "echo first>>!sink!",
+      "echo second>>\"!sink!\"",
+      "echo done"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-expanded-file-append",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO",
+      "TYPE"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=target log.txt\"",
+      "echo first>\"!sink!\"",
+      "echo second>>\"!sink!\"",
+      "type \"target log.txt\""
+    ],
+    "watch": [
+      "nul",
+      "target log.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-duplicate-before",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=nul\"",
+      "(echo output&echo diagnostic 1>&2) 2>&1 >!sink!",
+      "echo done"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-duplicate-after",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=nul\"",
+      "(echo output&echo diagnostic 1>&2) >!sink! 2>&1",
+      "echo done"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-numbered-duplicate",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"sink=nul\"",
+      "echo discarded 3>!sink! 1>&3",
+      "echo kept"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-for-target",
+    "covers": [
+      "SETLOCAL",
+      "ECHO",
+      "FOR"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "for %%i in (nul) do echo hidden>%%i",
+      "echo shown"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.expanded-redirect-empty",
+    "covers": [
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "echo hidden>!BNIX_MISSING_TARGET!",
+      "echo shown"
+    ],
+    "watch": [
+      "nul"
+    ],
+    "env": {
+      "BNIX_MISSING_TARGET": ""
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.pipeline-context-for",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO",
+      "FOR",
+      "FIND"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"shared=parent\"",
+      "for %%i in (value) do echo [%%i-!shared!] | find /c \"[\"",
+      "echo [!shared!]"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "parser.pipeline-context-group",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ECHO",
+      "FIND"
+    ],
+    "script": [
+      "setlocal EnableDelayedExpansion",
+      "set \"shared=parent\"",
+      "(set \"shared=child\"& echo [!shared!]) | find /v \"not present\"",
+      "echo [!shared!]"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.if-command-tail",
+    "covers": [
+      "IF",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "if 0==1 (echo wrong) & echo wrong",
+      "if 0==1 (echo wrong) && echo wrong",
+      "if 0==1 (echo wrong) || echo wrong",
+      "if 0==1 echo wrong | echo wrong & echo wrong",
+      "if 0==0 (echo first) & echo second",
+      "if 0==0 (echo then) else (echo wrong) & echo wrong",
+      "if 0==1 (echo wrong) else (echo else) & echo tail",
+      "(if 0==1 echo wrong) & echo outside",
+      "(if 0==1 echo wrong & echo wrong",
+      "echo next-line)",
+      "if 1==1 (cmd /d /c exit 2) || echo recovered"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.for-command-tail",
+    "covers": [
+      "FOR",
+      "IF",
+      "ECHO"
+    ],
+    "script": [
+      "if 1==1 for %%i in (one two) do (echo %%i) & echo per-iteration",
+      "(for %%i in (three four) do (echo %%i)) & echo outside"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.if-suppressed-groups",
+    "covers": [
+      "IF",
+      "ECHO"
+    ],
+    "script": [
+      "@if 0==1 @(echo wrong",
+      ") else @(echo else",
+      " @if exist fixture.txt @(",
+      "echo nested",
+      ") else @ (echo wrong)",
+      ") & echo tail",
+      "@if 1==1 @ (echo yes",
+      ") else @(echo wrong)",
+      "echo done"
+    ],
+    "files": {
+      "fixture.txt": ""
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.if-empty-path",
+    "covers": [
+      "IF",
+      "ECHO",
+      "SET"
+    ],
+    "script": [
+      "set \"BN_MISSING=\"",
+      "if exist \"\" (echo wrong) else (echo empty)",
+      "if not exist \"%BN_MISSING%\" echo negated",
+      "if exist \".\" echo cwd",
+      "if exist \"path with spaces.txt\" echo file"
+    ],
+    "files": {
+      "path with spaces.txt": ""
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.redirected-errors",
+    "covers": [
+      "PUSHD",
+      "ECHO",
+      "TYPE"
+    ],
+    "script": [
+      "pushd \"item.txt\" >nul 2>nul && echo wrong || echo caught-file",
+      "(pushd nope) 2>nul || echo caught-group",
+      "pushd \"item.txt\" 2>diagnostic.txt || echo caught-file-again",
+      "type diagnostic.txt"
+    ],
+    "files": {
+      "item.txt": "fixture"
+    },
+    "watch": [
+      "diagnostic.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.batch-delimiters",
+    "covers": [
+      "CALL",
+      "SHIFT",
+      "GOTO",
+      "ECHO"
+    ],
+    "script": [
+      "call args.cmd /p:Audit=1,2;3+4 \"/p:Quoted=5,6;7\" \"\"",
+      "call :args,first=second;third",
+      "call args.cmd ,head=a^,b",
+      "args.cmd,direct=tail",
+      "echo wrong",
+      "goto :eof",
+      ":args",
+      "echo sub:[%1][%2][%3] raw:[%*]",
+      "goto :eof"
+    ],
+    "files": {
+      "args.cmd": "@echo [%1][%2][%3][%4][%5][%6] raw:[%*]\r\n@shift /1\r\n@echo shifted:[%1][%2] raw:[%*]\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.echo-expansion",
+    "covers": [
+      "ECHO",
+      "PROMPT",
+      "SET",
+      "CALL"
+    ],
+    "env": {
+      "PROMPT": "trace$G"
+    },
+    "script": [
+      "set \"BN_VALUE=expanded\"",
+      "set \"BN_MISSING=\"",
+      "@echo on",
+      "  echo %BN_VALUE%",
+      "%BN_MISSING%",
+      "@echo suppressed",
+      "echo left ^& right",
+      "call echo %%BN_VALUE%%",
+      "echo first ^",
+      " second",
+      "echo.",
+      "@echo off"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.environment-spelling",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "set \"BN_MiXeD_Key=first\"",
+      "set \"bn_mixed_key=second\"",
+      "set bn_mixed_key",
+      "setlocal enabledelayedexpansion",
+      "set \"BN_MIXED_KEY=\"",
+      "set \"bn_MIXED_key=inner\"",
+      "echo [!BN_MIXED_KEY!]",
+      "set bn_mixed_key",
+      "endlocal",
+      "set BN_MIXED",
+      "echo [%bn_mixed_key%]",
+      "set /a BN_CaSe_Math=42",
+      "set bn_case_math"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.real-world.if-group-redirections",
+    "covers": [
+      "IF",
+      "ECHO",
+      "TYPE"
+    ],
+    "script": [
+      "if 1==1 (echo left) >\"left else.txt\" 2>&1 else (echo wrong)",
+      "if 0==1 (echo wrong) >skipped.txt else @(echo right) >right.txt & echo tail",
+      "type \"left else.txt\"",
+      "type right.txt"
+    ],
+    "watch": [
+      "left else.txt",
+      "right.txt",
+      "skipped.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "for.f-operator-in-skipped-branch",
+    "covers": [
+      "FOR",
+      "IF"
+    ],
+    "invocation": "batch",
+    "script": [
+      "if 1==0 (",
+      "  for /f \"usebackq delims=\" %%A in ('x || y') do echo unexpected",
+      " )",
+      "echo reached"
+    ]
+  },
+  {
+    "id": "shell.transitions.nested-cmd-keep-open-eof",
+    "covers": [
+      "EXIT",
+      "ECHO",
+      "SET"
+    ],
+    "invocation": "batch",
+    "script": [
+      "set PROMPT=child$G",
+      "cmd /d /q /k child.cmd <nul",
+      "echo nested=%ERRORLEVEL%"
+    ],
+    "files": {
+      "child.cmd": "@exit /b 7\r\n"
+    }
+  },
+  {
+    "id": "shell.transitions.nested-cmd-keep-open",
+    "covers": [
+      "EXIT",
+      "ECHO",
+      "SET",
+      "IF"
+    ],
+    "script": [
+      "cmd /d /q /k \"exit 6\" <nul",
+      "echo nested=%ERRORLEVEL%",
+      "cmd /d /q /c \"set BN_CHILD=live\"",
+      "if not defined BN_CHILD echo child-isolated"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.transitions.directory-stack",
+    "covers": [
+      "CD",
+      "PUSHD",
+      "POPD",
+      "ECHO"
+    ],
+    "directories": [
+      "first/second"
+    ],
+    "script": [
+      "set \"BN_HOME=%CD%\"",
+      "pushd first",
+      "pushd second",
+      "pushd missing >nul 2>nul && echo unexpected",
+      "echo second=%CD%",
+      "popd",
+      "echo first=%CD%",
+      "popd",
+      "echo home=%CD%",
+      "popd",
+      "echo still-home=%CD%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "shell.transitions.chain-status",
+    "covers": [
+      "EXIT",
+      "ECHO",
+      "CALL",
+      "GOTO"
+    ],
+    "script": [
+      "call :status 0 || echo wrong && echo also-wrong",
+      "call :status 6 && echo wrong || echo caught=%ERRORLEVEL%",
+      "call :status 0 && call :status 7 || echo recovery",
+      "echo final=%ERRORLEVEL%",
+      "goto :eof",
+      ":status",
+      "exit /b %1"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "literal.substitution.ascii",
+    "covers": [
+      "SET",
+      "ECHO",
+      "SETLOCAL"
+    ],
+    "script": [
+      "set \"REPLACE_TEST=AAAAa.a[a[ab\"",
+      "echo repeat=[%REPLACE_TEST:aa=X%]",
+      "echo before-first=[%REPLACE_TEST:*a[=Q%]",
+      "echo punctuation=[%REPLACE_TEST:[=_%]",
+      "echo remove=[%REPLACE_TEST:a=%]",
+      "echo no-match=[%REPLACE_TEST:*missing=X%]",
+      "set \"REPLACE_TEST=AbabaB\"",
+      "echo replacement=[%REPLACE_TEST:ab=$1=x%]",
+      "setlocal enabledelayedexpansion",
+      "echo delayed=[!REPLACE_TEST:ab=X!]",
+      "echo delayed-empty=[!REPLACE_TEST:=X!]",
+      "set REPLACE_TEST=",
+      "echo undefined=[%REPLACE_TEST:*=X%]",
+      "echo undefined-delayed=[!REPLACE_TEST:*=X!]"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "literal.substitution.unicode",
+    "covers": [
+      "CHCP",
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "chcp 65001 >nul",
+      "set \"REPLACE_TEST=AáÁa KkK Ssſ Σσς ßẞ 𐐀𐐨\"",
+      "echo latin=[%REPLACE_TEST:á=X%]",
+      "echo greek=[%REPLACE_TEST:σ=X%]",
+      "echo ascii=[%REPLACE_TEST:k=X%]",
+      "echo supplementary=[%REPLACE_TEST:𐐨=X%]",
+      "set \"REPLACE_TEST=ⱥ-Ⱥ-ⱥ-😀\"",
+      "echo widths=[%REPLACE_TEST:Ⱥ=x%]",
+      "echo prefix=[%REPLACE_TEST:*Ⱥ=x%]",
+      "chcp 437 >nul"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "literal.substitution.empty-search",
+    "covers": [
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "set \"REPLACE_TEST=abc\"",
+      "echo [%REPLACE_TEST:=X%]",
+      "echo unreachable"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "literal.substitution.empty-prefix-search",
+    "covers": [
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "set \"REPLACE_TEST=abc\"",
+      "echo [%REPLACE_TEST:*=X%]",
+      "echo unreachable"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "literal.substitution.call-empty-search",
+    "covers": [
+      "CALL",
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "set \"REPLACE_TEST=abc\"",
+      "call echo [%%REPLACE_TEST:=X%%] && echo unreachable || echo caught",
+      "echo status=%ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.call.missing-script",
+    "covers": [
+      "CALL"
+    ],
+    "script": [
+      "call missing.cmd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.call.missing-label",
+    "covers": [
+      "CALL"
+    ],
+    "script": [
+      "call :missing",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.goto.missing-label",
+    "covers": [
+      "GOTO"
+    ],
+    "script": [
+      "goto missing",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.help.unknown-subject",
+    "covers": [
+      "HELP"
+    ],
+    "script": [
+      "help batchnix_nonexistent_command",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.setlocal.invalid-option",
+    "covers": [
+      "SETLOCAL"
+    ],
+    "script": [
+      "setlocal bogus",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.shift.invalid-switch",
+    "covers": [
+      "SHIFT"
+    ],
+    "script": [
+      "shift /9",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "batch-fixture.core",
+    "covers": [
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "IF",
+      "FOR",
+      "CALL",
+      "TYPE"
+    ],
+    "invocation": "batch",
+    "script_file": "probe.cmd",
+    "args": [],
+    "watch": [
+      "observed.txt"
+    ]
+  },
+  {
+    "id": "batch-fixture.status",
+    "covers": [
+      "CALL",
+      "SHIFT",
+      "SETLOCAL",
+      "ENDLOCAL"
+    ],
+    "invocation": "batch",
+    "script_file": "status.bat",
+    "args": []
+  },
+  {
+    "id": "batch-fixture.arguments",
+    "covers": [
+      "CHOICE",
+      "EXIT"
+    ],
+    "invocation": "batch",
+    "script_file": "probe.bat",
+    "args": [
+      "one",
+      "two"
+    ]
+  },
+  {
+    "id": "for.f-caret-options",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "switches": [
+      "FOR:/F"
+    ],
+    "invocation": "batch",
+    "files": {
+      "release metadata.txt": "  \"browser_download_url\": \"https://example.invalid/Linux.zip\",\r\n  \"browser_download_url\": \"https://example.invalid/Windows-x64.zip\",\r\n"
+    },
+    "script": [
+      "for /f tokens^=4^ delims^=^\" %%A in (\"alpha\") do echo unexpected",
+      "for /f usebackq^ tokens^=4^ delims^=^\" %%A in (\"release metadata.txt\") do echo [%%A]"
+    ]
+  },
+  {
+    "id": "for.f-caret-options-quote-eol",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "switches": [
+      "FOR:/F"
+    ],
+    "invocation": "batch",
+    "files": {
+      "records.txt": "\"ignored this\r\na b\r\n"
+    },
+    "script": [
+      "for /f eol^=^\"^ tokens^=2 %%A in (records.txt) do echo [%%A]"
+    ]
+  },
+  {
+    "id": "for.f-caret-options-release-pipeline",
+    "covers": [
+      "FOR",
+      "IF",
+      "FINDSTR",
+      "SET",
+      "GOTO",
+      "ECHO"
+    ],
+    "switches": [
+      "FOR:/F",
+      "FINDSTR:/I",
+      "FINDSTR:/C:"
+    ],
+    "invocation": "batch",
+    "files": {
+      "release metadata.txt": "  \"browser_download_url\": \"https://example.invalid/Linux.zip\",\r\n  \"browser_download_url\": \"https://example.invalid/Windows-x64.zip\",\r\n"
+    },
+    "script": [
+      "set \"url=\"",
+      "if not defined url (",
+      "  for /f tokens^=4^ delims^=^\" %%A in ('findstr /i /c:\"browser_download_url\" \"release metadata.txt\" ^| findstr /i /c:\"Windows-\" ^| findstr /i /c:\".zip\"') do (",
+      "    set \"url=%%A\"",
+      "    goto found",
+      "  )",
+      ")",
+      "exit /b 1",
+      ":found",
+      "echo url=[%url%]"
+    ]
+  },
+  {
+    "id": "workflow.launcher-restore-environment",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "IF",
+      "SET"
+    ],
+    "invocation": "batch",
+    "script": [
+      "set \"PATH=C:\\original tools\"",
+      "set \"PROMPT=original$G\"",
+      "set \"FIXTURE_ACTIVE=\"",
+      "call \"script files\\activate.cmd\"",
+      "echo first=[%PATH%][%PROMPT%]",
+      "call \"script files\\activate.cmd\"",
+      "echo second=[%PATH%][%PROMPT%]",
+      "set \"FIXTURE_MODE=restore\"",
+      "call \"script files\\activate.cmd\"",
+      "echo restored=[%PATH%][%PROMPT%][%FIXTURE_ACTIVE%]"
+    ],
+    "files": {
+      "script files/activate.cmd": "@echo off\r\nif \"%FIXTURE_MODE%\"==\"restore\" goto restore\r\nif defined FIXTURE_ACTIVE exit /b 0\r\nset \"SAVED_PATH=%PATH%\"\r\nset \"SAVED_PROMPT=%PROMPT%\"\r\nset \"PATH=C:\\other tools;%PATH%\"\r\nset \"PROMPT=active$G\"\r\nset \"FIXTURE_ACTIVE=1\"\r\nexit /b 0\r\n:restore\r\nset \"PATH=%SAVED_PATH%\"\r\nset \"PROMPT=%SAVED_PROMPT%\"\r\nset \"FIXTURE_ACTIVE=\"\r\nexit /b 0\r\n"
+    },
+    "env": {
+      "FIXTURE_MODE": ""
+    }
+  },
+  {
+    "id": "workflow.launcher-capture-sibling",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "FOR"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call \"script files\\capture.cmd\" \"two words\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "script files/capture.cmd": "@echo off\r\nfor /f \"delims=\" %%I in ('call \"%~dp0sibling.cmd\" %1') do echo captured=[%%I]\r\n",
+      "script files/sibling.cmd": "@echo off\r\necho sibling=[%~1]\r\n"
+    }
+  }
+]

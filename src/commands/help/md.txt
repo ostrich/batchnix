@@ -1,0 +1,9 @@
+Creates a directory.
+
+MKDIR [drive:]path
+MD [drive:]path
+
+    path       Directory to create. Quote a path containing spaces.
+
+With command extensions enabled, missing parent directories are created.
+With extensions disabled, the parent directory must already exist.

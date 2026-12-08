@@ -1,0 +1,935 @@
+{
+  "cases": {
+    "sort-torture.capacity.rec128-125-crlf-file": {
+      "fingerprint": "d489b729f3ddba6d09d7270019795e9f90a04ab0d29f9d3c2f49430188c0ad42",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-125-crlf-stdin": {
+      "fingerprint": "168c49650907161af9b8cc7e3a07249d2f98869d7d60a093576974f89180cc28",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-125-eof-file": {
+      "fingerprint": "195f3ac75bf6bd09842517562db5690f25cbb983451c34bf9c5ce0ea4d09ce22",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-125-eof-stdin": {
+      "fingerprint": "c9ebe7a8345e72a44d341889ccd1299b8d2c151d4fba2c7abf3fa713164ccbcb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-126-crlf-file": {
+      "fingerprint": "5c04950bdb3a2df6ff7012fe2d7d298a1e5e49655d00424ba659b7af97d42723",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-126-crlf-stdin": {
+      "fingerprint": "06d58bff11bdc9440b21e75d7b3457d54a83a38d0f44e24694ff8b49f3519ef0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-126-eof-file": {
+      "fingerprint": "60ea5edf32b89dbe88abb06e5bf5a161ee58405a450d5eddbdf9640352494210",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-126-eof-stdin": {
+      "fingerprint": "e335cf97da382ee573e7482a448f49c06209423cb242c53ad1c475d8fbc896f7",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-127-crlf-file": {
+      "fingerprint": "e2630d6e9a503112158a6a3bb0f95bf31a1ebdfcfc5d11dbb1427501314552ea",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-127-crlf-stdin": {
+      "fingerprint": "1d18ba59c20d43d49f3784c9adf42a52d763c66645f041b38f7b8be40ae67848",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-127-eof-file": {
+      "fingerprint": "91af2ca3e54822c00a673ef538eed2eb3a44ca62eb58719498843407ff70b088",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWloNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-127-eof-stdin": {
+      "fingerprint": "ebbf22729ac79a7bf5e247ebb2ccc719083db56f3e76d6f7e2e09439f06c434d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "first\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3QNClpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWloNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-128-crlf-file": {
+      "fingerprint": "6ad14ec70ae81703a2cf7c671f6c33c15baecbae04957192f22563b2eca83f8c",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-128-crlf-stdin": {
+      "fingerprint": "01c741a8ff8c5734bb9c0b354cf0fca7e0daa80a07705fd824a60334c981a985",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-128-eof-file": {
+      "fingerprint": "8b552b0368752455a847de0a0c341e07e28c38da7e3248d09d832894524f5666",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-128-eof-stdin": {
+      "fingerprint": "c1c8bdffed5e8af2d2612e2f5f7c10b9a549292a8503a5b130253b66d1262b70",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-129-crlf-file": {
+      "fingerprint": "955c621c39c672cceee3dc5eff4d18225c3aa0664378131c222e481ca6fc815c",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-129-crlf-stdin": {
+      "fingerprint": "3884dba4dc1bf6fb6a4599aa11df54113d1b7285f02778c4e05e6b323ee8966b",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-129-eof-file": {
+      "fingerprint": "5c2a99c68a5b2e3d4bbe0145a0c09561ebea81fd19d4287dc8c3bae46d210e17",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.capacity.rec128-129-eof-stdin": {
+      "fingerprint": "40fa6ac1bfdf36b3d5c8e71cdc239deaf6fc4b35c4d1cbf891b8593e6907c990",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.collation.c": {
+      "fingerprint": "202958453ee5197a1c17b05ef4c7bb1f2f3fd018825dcc22170a7e5a77ef23fb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\t\n 2 two\n!\n-2 two\n.\n10 two\n2 two\n2+two\n2-two\n2.two\n2_two\na-lpha\na_lpha\nAlpha\nALPHA\nalpha\nspace\n\u00e9cho\n\u00c9CHO\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "DQoJDQogMiB0d28NCiENCi0yIHR3bw0KLg0KMTAgdHdvDQoyIHR3bw0KMit0d28NCjItdHdvDQoyLnR3bw0KMl90d28NCmEtbHBoYQ0KYV9scGhhDQpBbHBoYQ0KQUxQSEENCmFscGhhDQpzcGFjZQ0KgmNobw0KkENITw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.collation.c-unique": {
+      "fingerprint": "206006a131b7dc7b7db66e52c45c4c2d639ed27d90a0405f93bc8e882eaa8d15",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\t\n 2 two\n!\n-2 two\n.\n10 two\n2 two\n2+two\n2-two\n2.two\n2_two\na-lpha\na_lpha\nAlpha\nspace\n\u00e9cho\n\u00c9CHO\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "DQoJDQogMiB0d28NCiENCi0yIHR3bw0KLg0KMTAgdHdvDQoyIHR3bw0KMit0d28NCjItdHdvDQoyLnR3bw0KMl90d28NCmEtbHBoYQ0KYV9scGhhDQpBbHBoYQ0Kc3BhY2UNCoJjaG8NCpBDSE8NCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.collation.default": {
+      "fingerprint": "5785ff408a5bdcbb92ddd00baaeeb2d59487370c8db037abfae78674bd847515",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n-2 two\n 2 two\n\t\n!\n.\n10 two\n2-two\n2 two\n2.two\n2_two\n2+two\na-lpha\na_lpha\nAlpha\nALPHA\nalpha\n\u00c9CHO\n\u00e9cho\nspace\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "DQotMiB0d28NCiAyIHR3bw0KCQ0KIQ0KLg0KMTAgdHdvDQoyLXR3bw0KMiB0d28NCjIudHdvDQoyX3R3bw0KMit0d28NCmEtbHBoYQ0KYV9scGhhDQpBbHBoYQ0KQUxQSEENCmFscGhhDQqQQ0hPDQqCY2hvDQpzcGFjZQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.collation.default-unique": {
+      "fingerprint": "86786823e3f59c5fa2ed3bf9389a5c54a386adaa9491bd99ee562f1b00bb1c93",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n-2 two\n 2 two\n\t\n!\n.\n10 two\n2-two\n2 two\n2.two\n2_two\n2+two\na-lpha\na_lpha\nAlpha\n\u00c9CHO\n\u00e9cho\nspace\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "DQotMiB0d28NCiAyIHR3bw0KCQ0KIQ0KLg0KMTAgdHdvDQoyLXR3bw0KMiB0d28NCjIudHdvDQoyX3R3bw0KMit0d28NCmEtbHBoYQ0KYV9scGhhDQpBbHBoYQ0KkENITw0KgmNobw0Kc3BhY2UNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.collation.reverse-col2-unique": {
+      "fingerprint": "e45d21c04bfbfa8e3afde38ef61c637ab654844c385fb7a692c686c13412e254",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "space\nAlpha\n\u00c9CHO\n\u00e9cho\n 2 two\n-2 two\n10 two\n2+two\n2_two\na_lpha\n2.two\n2 two\n2-two\na-lpha\n.\n!\n\t\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "c3BhY2UNCkFscGhhDQqQQ0hPDQqCY2hvDQogMiB0d28NCi0yIHR3bw0KMTAgdHdvDQoyK3R3bw0KMl90d28NCmFfbHBoYQ0KMi50d28NCjIgdHdvDQoyLXR3bw0KYS1scGhhDQouDQohDQoJDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.memory.unique-across-runs": {
+      "fingerprint": "3f9f81f8e0dbabc19efe7d2a490ac93633de7c21f9587edafbfc82af69401442",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "MDAwDQpBbHBoYQ0KQkVUQQ0Kenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6eg0K"
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.memory.unique-first-merge-key": {
+      "fingerprint": "f6c075527c1a8d3f16433f316aeac3548857cf979aa031d5846c75b446645817",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "flplZA0Kenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6eg0K"
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.output.input-missing": {
+      "fingerprint": "86075485e09b8879623656fb2279b39567ee6acbde7e9fa156c44b6ef1702072",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "S0VFUA=="
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 1,
+        "stderr": "missing.datThe system cannot find the file specified.\r\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "bWlzc2luZy5kYXRUaGUgc3lzdGVtIGNhbm5vdCBmaW5kIHRoZSBmaWxlIHNwZWNpZmllZC4NDQo=",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.output.invalid-column": {
+      "fingerprint": "644f01993ec07cfa8eece85cc40d4e0cc55a2cfd78a987691377707beeeb5b08",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "S0VFUA=="
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 1,
+        "stderr": "Sort position must be greater than zero.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "U29ydCBwb3NpdGlvbiBtdXN0IGJlIGdyZWF0ZXIgdGhhbiB6ZXJvLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.output.records-too-long": {
+      "fingerprint": "64f7fa0a877060682f5d2bea9069a86c01d87fa39eb073e19eaace6df896395f",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "S0VFUA=="
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 1,
+        "stderr": "Input record exceeds maximum length.  Specify larger maximum.\r\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "SW5wdXQgcmVjb3JkIGV4Y2VlZHMgbWF4aW11bSBsZW5ndGguICBTcGVjaWZ5IGxhcmdlciBtYXhpbXVtLg0NCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.output.success": {
+      "fingerprint": "cb61c63c8e552c2a1cccb90c73dbab875bf1a82ed2643ff88a64ceed52574f4b",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIHNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDEgU2FtZQ0KIDggWg0KLS1bQV0NCg=="
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.output.temporary-dir-missing": {
+      "fingerprint": "55e050fd9f9d78741816bd3aab318133e21cc7877f39469c8cda54aa2d01583b",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "LS1bQV0NCiA4IFoNCjAxIFNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDMgYWxwaGENCjA5IDkNCjEwIFNBTUUNCg=="
+          },
+          "temp": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.records.ctrl-z": {
+      "fingerprint": "48b21b7abc445fde0a5a5d27980627f70e65b29230bb29ef16cfcc6e7781d242",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "Wg0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.records.lf-crlf": {
+      "fingerprint": "34ae7762dd9e0f91ebfc6da33967c3bf3a3b18051c69d57127c98bb34aa1cc3f",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "DQphDQpiDQpaDQo="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.records.nul": {
+      "fingerprint": "c2158773ebe1e8879691c11a5aec434de3ea4190cf7b5d0a915fe8ebd64c6dd1",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "QQ0KWA0KWQ0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.records.utf16le": {
+      "fingerprint": "279147f13fa1b5653f58df2747773db678408cd37e86187500ce03db445f3c13",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "YQ0Keg0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.records.utf8-bom": {
+      "fingerprint": "93df89bf5fe1f724396683846d83bf9aa3e28e479b93437a36dd981585c56d61",
+      "observation": {
+        "artifacts": {
+          "result.dat": {
+            "bytes": "77u/Wg0KQQ0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-forward-all-c": {
+      "fingerprint": "942007947edc7d1a0ce5cdf50455f7150014f57cc9c3abf131434975694c04c2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n--[A]\n01 Same\n02 Alpha\n02 alpha\n02 same\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KLS1bQV0NCjAxIFNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDMgYWxwaGENCjA5IDkNCjEwIFNBTUUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-forward-all-default": {
+      "fingerprint": "c89c66fed970ce5b57eec99bbc08aea36624c17d996cb727094bb4dd5b238bc3",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "--[A]\n 8 Z\n01 Same\n02 Alpha\n02 alpha\n02 same\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "LS1bQV0NCiA4IFoNCjAxIFNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDMgYWxwaGENCjA5IDkNCjEwIFNBTUUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-forward-unique-c": {
+      "fingerprint": "815131db166872489294e62f54ff5897356848b937af4da4bc775e6935e877cc",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n--[A]\n01 Same\n02 Alpha\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KLS1bQV0NCjAxIFNhbWUNCjAyIEFscGhhDQowMiBzYW1lDQowMyBhbHBoYQ0KMDkgOQ0KMTAgU0FNRQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-forward-unique-default": {
+      "fingerprint": "033a3462805a6bee15623d4fdf39719d4ad55b0c17864151da9fa1a6e4e5d6f0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "--[A]\n 8 Z\n01 Same\n02 Alpha\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "LS1bQV0NCiA4IFoNCjAxIFNhbWUNCjAyIEFscGhhDQowMiBzYW1lDQowMyBhbHBoYQ0KMDkgOQ0KMTAgU0FNRQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-reverse-all-c": {
+      "fingerprint": "cd886cd3ec298540935b42472cbd2d78edae9fcc1e67517b63dcc68275b99021",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 same\n02 Alpha\n02 alpha\n01 Same\n--[A]\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIHNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDEgU2FtZQ0KLS1bQV0NCiA4IFoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-reverse-all-default": {
+      "fingerprint": "b7b8d4f71c2350cdbb0291d83b60c18d309d9f7d74197de7008b646eb28f9a16",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 same\n02 Alpha\n02 alpha\n01 Same\n 8 Z\n--[A]\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIHNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDEgU2FtZQ0KIDggWg0KLS1bQV0NCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-reverse-unique-c": {
+      "fingerprint": "bcb3013d56a157c42b3ab7525db62c00852eded617b1297110ea863874b47641",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 Alpha\n01 Same\n--[A]\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIEFscGhhDQowMSBTYW1lDQotLVtBXQ0KIDggWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col1-reverse-unique-default": {
+      "fingerprint": "09b17d567b3b5de5bdb7629347179f424edbad62d73d4d8e7de1920f69cb689d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 Alpha\n01 Same\n 8 Z\n--[A]\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIEFscGhhDQowMSBTYW1lDQogOCBaDQotLVtBXQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-forward-all-c": {
+      "fingerprint": "c9cbe12b957f3df038b452a4c7a9f70aec9ac482fc9fa0a31b47182566c18d94",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n--[A]\n01 Same\n02 Alpha\n02 alpha\n02 same\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KLS1bQV0NCjAxIFNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDMgYWxwaGENCjA5IDkNCjEwIFNBTUUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-forward-all-default": {
+      "fingerprint": "e3c7f561fb45517914e6b7ec26a07cab896a725e6d31ee97532ba9595a54d4d2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "--[A]\n 8 Z\n01 Same\n02 Alpha\n02 alpha\n02 same\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "LS1bQV0NCiA4IFoNCjAxIFNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDMgYWxwaGENCjA5IDkNCjEwIFNBTUUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-forward-unique-c": {
+      "fingerprint": "a2c386d44a6b6d4d3d85d906b5ea11213172269701ac42c42b83af51b4720373",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n--[A]\n01 Same\n02 Alpha\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KLS1bQV0NCjAxIFNhbWUNCjAyIEFscGhhDQowMiBzYW1lDQowMyBhbHBoYQ0KMDkgOQ0KMTAgU0FNRQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-forward-unique-default": {
+      "fingerprint": "b7bc3a13aac8bad23da79a5930507308fbce52d17700b1cbcce9f7a179863e48",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "--[A]\n 8 Z\n01 Same\n02 Alpha\n02 same\n03 alpha\n09 9\n10 SAME\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "LS1bQV0NCiA4IFoNCjAxIFNhbWUNCjAyIEFscGhhDQowMiBzYW1lDQowMyBhbHBoYQ0KMDkgOQ0KMTAgU0FNRQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-reverse-all-c": {
+      "fingerprint": "dd6bf13ac846b85b2bd991c2dbabe4902198c20a52ca4f775e60ff71e246927c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 same\n02 Alpha\n02 alpha\n01 Same\n--[A]\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIHNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDEgU2FtZQ0KLS1bQV0NCiA4IFoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-reverse-all-default": {
+      "fingerprint": "d488ec2894441610ca9968fcd5e7062b261d0fe5b747e59fbcf8ba083fbfd1e9",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 same\n02 Alpha\n02 alpha\n01 Same\n 8 Z\n--[A]\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIHNhbWUNCjAyIEFscGhhDQowMiBhbHBoYQ0KMDEgU2FtZQ0KIDggWg0KLS1bQV0NCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-reverse-unique-c": {
+      "fingerprint": "fed0e5a6b4b951d68c536ab87babadaeeedce1d1ca7914a78e468fdd767192ff",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 Alpha\n01 Same\n--[A]\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIEFscGhhDQowMSBTYW1lDQotLVtBXQ0KIDggWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col12-reverse-unique-default": {
+      "fingerprint": "173495f7dbbebd5d716772ebd3705f9db95ff0e8bad6bc40aea7185fc9d2b860",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 SAME\n09 9\n03 alpha\n02 same\n02 Alpha\n01 Same\n 8 Z\n--[A]\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTAgU0FNRQ0KMDkgOQ0KMDMgYWxwaGENCjAyIHNhbWUNCjAyIEFscGhhDQowMSBTYW1lDQogOCBaDQotLVtBXQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-forward-all-c": {
+      "fingerprint": "e02a9165880d3c143907d3b2c8d929b3578f557d054ba911d826902ea7c26efe",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "09 9\n--[A]\n02 Alpha\n02 alpha\n03 alpha\n01 Same\n02 same\n02 same\n10 SAME\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MDkgOQ0KLS1bQV0NCjAyIEFscGhhDQowMiBhbHBoYQ0KMDMgYWxwaGENCjAxIFNhbWUNCjAyIHNhbWUNCjAyIHNhbWUNCjEwIFNBTUUNCiA4IFoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-forward-all-default": {
+      "fingerprint": "4b0bdfb8df750a9aae9dbc088957a6281b67b92a3700a132072fad184470cca3",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "09 9\n--[A]\n02 Alpha\n02 alpha\n03 alpha\n01 Same\n02 same\n02 same\n10 SAME\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MDkgOQ0KLS1bQV0NCjAyIEFscGhhDQowMiBhbHBoYQ0KMDMgYWxwaGENCjAxIFNhbWUNCjAyIHNhbWUNCjAyIHNhbWUNCjEwIFNBTUUNCiA4IFoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-forward-unique-c": {
+      "fingerprint": "811161f5ebc36ba050fa599b7b68cc759e5ddb44e99d0ad68ceed6df1cef62ae",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "09 9\n--[A]\n02 Alpha\n03 alpha\n01 Same\n02 same\n10 SAME\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MDkgOQ0KLS1bQV0NCjAyIEFscGhhDQowMyBhbHBoYQ0KMDEgU2FtZQ0KMDIgc2FtZQ0KMTAgU0FNRQ0KIDggWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-forward-unique-default": {
+      "fingerprint": "0e03faf66ec1a42d52ee1fa9067e3dbbcc25cfca8408e324ffa1c40f2e1070c8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "09 9\n--[A]\n02 Alpha\n03 alpha\n01 Same\n02 same\n10 SAME\n 8 Z\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MDkgOQ0KLS1bQV0NCjAyIEFscGhhDQowMyBhbHBoYQ0KMDEgU2FtZQ0KMDIgc2FtZQ0KMTAgU0FNRQ0KIDggWg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-reverse-all-c": {
+      "fingerprint": "c72bb93645a03e237e5007743ab2d1b9e68f32c80a2124f0b8508d562b7b3543",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n10 SAME\n02 same\n02 same\n01 Same\n03 alpha\n02 Alpha\n02 alpha\n--[A]\n09 9\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KMTAgU0FNRQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDEgU2FtZQ0KMDMgYWxwaGENCjAyIEFscGhhDQowMiBhbHBoYQ0KLS1bQV0NCjA5IDkNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-reverse-all-default": {
+      "fingerprint": "862788d6c393c04ee3b28459c88c8e82a0b27a5193ee07596429a0dc90388255",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n10 SAME\n02 same\n02 same\n01 Same\n03 alpha\n02 Alpha\n02 alpha\n--[A]\n09 9\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KMTAgU0FNRQ0KMDIgc2FtZQ0KMDIgc2FtZQ0KMDEgU2FtZQ0KMDMgYWxwaGENCjAyIEFscGhhDQowMiBhbHBoYQ0KLS1bQV0NCjA5IDkNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-reverse-unique-c": {
+      "fingerprint": "73b9abd3f9559e05946381fa60a3e41430e7341d97d7d97c191a9a98316de0ac",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n10 SAME\n02 same\n01 Same\n03 alpha\n02 Alpha\n--[A]\n09 9\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KMTAgU0FNRQ0KMDIgc2FtZQ0KMDEgU2FtZQ0KMDMgYWxwaGENCjAyIEFscGhhDQotLVtBXQ0KMDkgOQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "sort-torture.ties.col4-reverse-unique-default": {
+      "fingerprint": "27d9b5b1a8ae61aba64ec4e20d4c2680d71590b9efb81a96ea4d60b151f0d7f6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " 8 Z\n10 SAME\n02 same\n01 Same\n03 alpha\n02 Alpha\n--[A]\n09 9\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "IDggWg0KMTAgU0FNRQ0KMDIgc2FtZQ0KMDEgU2FtZQ0KMDMgYWxwaGENCjAyIEFscGhhDQotLVtBXQ0KMDkgOQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

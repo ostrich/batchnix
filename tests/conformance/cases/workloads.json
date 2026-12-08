@@ -1,0 +1,98 @@
+[
+  {
+    "id": "workflow.stage-and-check",
+    "covers": [
+      "XCOPY",
+      "DIR",
+      "SORT",
+      "FIND",
+      "FC",
+      "SET",
+      "IF",
+      "ECHO"
+    ],
+    "script": [
+      "xcopy source dest /e /i /y /q >nul",
+      "if errorlevel 1 exit /b 41",
+      "dir /b /a:-d dest | sort > manifest.txt",
+      "find /c \".txt\" < manifest.txt",
+      "fc /b source\\alpha.txt dest\\alpha.txt >nul",
+      "if errorlevel 1 exit /b 42",
+      "echo staged"
+    ],
+    "files": {
+      "source/alpha.txt": "one",
+      "source/beta.txt": "two"
+    },
+    "watch": [
+      "dest",
+      "manifest.txt"
+    ],
+    "switches": [
+      "DIR:/A",
+      "DIR:/B",
+      "FC:/B",
+      "FIND:/C",
+      "XCOPY:/E",
+      "XCOPY:/I",
+      "XCOPY:/Q",
+      "XCOPY:/Y"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "workflow.inspect-and-remove",
+    "covers": [
+      "DIR",
+      "FIND",
+      "FORFILES",
+      "DEL",
+      "WHERE"
+    ],
+    "script": [
+      "where /r input /q first.txt",
+      "if errorlevel 1 exit /b 41",
+      "dir /b input\\*.txt|find /c \".txt\"",
+      "forfiles /p input /m *.tmp /c \"cmd /c del @path\" >nul",
+      "if exist input\\scratch.tmp exit /b 42",
+      "echo clean"
+    ],
+    "files": {
+      "input/first.txt": "one",
+      "input/scratch.tmp": "delete"
+    },
+    "watch": [
+      "input"
+    ],
+    "switches": [
+      "DIR:/B",
+      "FIND:/C",
+      "FORFILES:/C",
+      "FORFILES:/M",
+      "FORFILES:/P",
+      "WHERE:/Q"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "workflow.input-branch",
+    "covers": [
+      "CHOICE",
+      "IF",
+      "SET",
+      "ECHO"
+    ],
+    "script": [
+      "choice /c YN /t 0 /d N >nul",
+      "set choice_result=%ERRORLEVEL%",
+      "if errorlevel 2 echo default-no",
+      "echo choice=%choice_result%"
+    ],
+    "switches": [
+      "CHOICE:/C",
+      "CHOICE:/D",
+      "CHOICE:/T"
+    ],
+    "invocation": "batch"
+  }
+]

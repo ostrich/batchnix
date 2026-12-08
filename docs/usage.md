@@ -1,0 +1,76 @@
+# Using Batchnix
+
+[Build Batchnix](../README.md#quick-start) with Rust 1.88 or newer and a native linker. The examples below use the executable from the release build.
+
+## Run a script or command
+
+Save this as `hello.cmd`.
+
+```bat
+@echo off
+echo Hello %~1
+```
+
+### Linux and macOS
+
+```sh
+./target/release/batchnix hello.cmd "Ada Lovelace"
+./target/release/batchnix /C 'echo ready | findstr /L ready'
+./target/release/batchnix /K 'echo ready'
+```
+
+### Windows PowerShell
+
+```powershell
+.\target\release\batchnix.exe hello.cmd 'Ada Lovelace'
+.\target\release\batchnix.exe /C 'echo ready | findstr /L ready'
+.\target\release\batchnix.exe /K 'echo ready'
+```
+
+`/C` runs a command and exits. `/K` runs a command and then accepts more input. Quote the command string as one argument so the launching shell leaves Batchnix metacharacters such as `|` and `&` intact. When using Command Prompt to launch Batchnix, use double quotes around the command string.
+
+Run Batchnix without a script or command to open its prompt. The prompt supports line editing, history, and filename completion with Tab. Use `EXIT` to leave. Use `HELP` to list commands and `HELP COPY` or `COPY /?` to view command help.
+
+## Startup options
+
+Put startup options before the script name, `/C`, or `/K`.
+
+| Option | Effect |
+| --- | --- |
+| `-h`, `--help`, `/?` | Print startup help. |
+| `-v`, `--version` | Print the Batchnix version. |
+| `-d`, `--drive C=/path` | Map a Windows drive letter to an existing absolute directory on Linux or macOS. Repeat for multiple drives. |
+| `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
+| `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |
+| `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
+| `/Q` | Start with command echoing off. |
+| `/A` | Write redirected shell text in OEM code page 437. |
+| `/U` | Write redirected shell text as UTF-16LE. |
+| `/S` | Strip outer quotes from the `/C` or `/K` command. |
+| `/D` | Disable AutoRun, which Batchnix always skips. |
+
+## Script encodings
+
+Batchnix reads scripts as UTF-8 by default and accepts LF or CRLF line endings. Choose an explicit encoding for a legacy script.
+
+```sh
+./target/release/batchnix --encoding windows-1252 legacy.cmd
+```
+
+```powershell
+.\target\release\batchnix.exe --encoding windows-1252 legacy.cmd
+```
+
+`--encoding` sets script decoding. See [compatibility](compatibility.md#encoding-and-console) for console encoding and utility behavior.
+
+## Drive mapping and external programs
+
+On Linux and macOS, map a drive letter when a script expects a path such as `C:\input.txt`.
+
+```sh
+./target/release/batchnix --drive "C=$PWD" /C 'C: & dir /b C:\'
+```
+
+Mapped paths work with built-ins, redirections, and program lookup. Native programs run with the resolved host working directory and receive their original argument values. Pass a host path when a native program needs to open a file.
+
+Shell built-ins take precedence over program lookup. For bundled utilities such as FINDSTR, an unqualified name checks the current directory, then the bundled utility, then PATH. Use an explicit executable path to select a particular program. Windows-only tools require an installed Windows executable and a host that can run it.

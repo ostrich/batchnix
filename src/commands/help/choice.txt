@@ -1,0 +1,23 @@
+
+CHOICE [/C choices] [/N] [/CS] [/T seconds /D choice] [/M text]
+
+Description:
+    Reads a single choice key and returns its position as ERRORLEVEL.
+
+Parameter List:
+    /C choices     Lists the allowed keys in order. The default is YN.
+    /N             Hides the list of keys in the prompt.
+    /CS            Matches keys case-sensitively.
+    /T seconds     Waits for the specified number of seconds. Use 0 to
+                   select the default immediately.
+    /D choice      Selects a key from /C at timeout. Use /D and /T together.
+    /M text        Displays text before the prompt.
+    /?             Displays this help.
+
+    The first choice returns 1, the second 2, and so on. Invalid input
+    without a usable choice or a command error can return 255. Console
+    code-page handling and redirected timeouts can differ from Windows.
+
+Examples:
+    CHOICE /C YN /M "Continue"
+    CHOICE /T 0 /D N

@@ -1,0 +1,10 @@
+Displays a directory tree.
+
+TREE [drive:][path] [/F] [/A]
+
+  path         Starting directory. Defaults to the current directory.
+  /F           Includes file names below each directory.
+  /A           Uses ASCII branch characters.
+
+Volume headers and some ordering and display details differ from native
+Windows TREE.

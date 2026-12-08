@@ -1,0 +1,1782 @@
+{
+  "cases": {
+    "copy-torture.effects.ascii-output-from-null": {
+      "fingerprint": "d6c2d630536ef3a6072538693d777e7d6bb6bcf20069a416572ba2510d93190d",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "Gg=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.dash-and-dot": {
+      "fingerprint": "d1b4b6a81a124793852463eeca0d8d7a15d7c5d4bc25f77d059f63ec7149b970",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space & dot.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.destination-is-concat-member": {
+      "fingerprint": "79863601884defd7934cfa17f3c8f8cac3c01a280071ebb5fa82d9f314bd7d4d",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.destination-is-source": {
+      "fingerprint": "6e927b114df3f3ac2946122a59e185055049b1a827400084711237f8e771a11e",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "The file cannot be copied onto itself.\n        0 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.duplicate-source": {
+      "fingerprint": "b0ca3a5a1812f800b5a6352222ba54fbe85844b9e674395e3f89fbeff00b5f08",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkENChp0YWlsLWEADQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\a.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.empty-glob": {
+      "fingerprint": "4038d3aacfd9e6bcae169429fc4da4ede286ba35281164e59bc49001fc3cb3e0",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "The system cannot find the file specified.\n",
+        "stdout": "input\\*.zzz \n        0 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.empty-glob-part": {
+      "fingerprint": "51d333d7ef7887163fc4ffcf19055c3123d97a38ad6df70065b5c3c275da2702",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv8="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.extensionless": {
+      "fingerprint": "a1883d7a6bb0d1a365634218804cf3a4670b01d17ffd37a0e2bb647be76b51fb",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "c.bak": {
+                "bytes": "QwANCg=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\c\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.file-blocks-parent": {
+      "fingerprint": "008cd1999033e4e766fdb07ff4f6ac4a1c2a40fb7e16c4dadffeb1444df5cc85",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "The system cannot find the path specified.\n",
+        "stdout": "        0 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.implicit-destination": {
+      "fingerprint": "6afec279e463828b6d1c6719825ba1aa6752858b56d675357818854231fffd48",
+      "observation": {
+        "artifacts": {
+          "a.txt": {
+            "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv8="
+          },
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.leading-missing": {
+      "fingerprint": "2735a8b7c5b4e5d727d328ade8be78bbf6eaa83dc6dfb3b1b090459c817164ca",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "The system cannot find the file specified.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.middle-missing": {
+      "fingerprint": "a019296181e90ffabf9e17e2a97840937b9c9b0cc9f87928eeb1895680123547",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv8="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.null-destination": {
+      "fingerprint": "8bfed827467bbc789f49867ab94a859dcedc22db7bf640202ed774756c2da927",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.null-output-skips-later-null-source": {
+      "fingerprint": "24e266e55d08a2a074243f1e4809b29cd7b4c108499c2c4c278a233ddbf36cde",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.null-source": {
+      "fingerprint": "c1ecc05bd610a177215d78c120782ab85a2b70ad4303b6cb3beb3126105add97",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QgoadGFpbC1i/w=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "NUL\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.effects.trailing-missing": {
+      "fingerprint": "558344e3322c5a7ab7c43e8b716fe9822446e62c919959fd5bc6b111cec3664c",
+      "observation": {
+        "artifacts": {
+          "a.txt": null,
+          "input": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "c": {
+                "bytes": "QwANCg=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          },
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv8="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-aa-a": {
+      "fingerprint": "8ae3d957a943746974fe5f210205699ca8d5e1bf31a74f67ff70aa0be85eaf00",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KQgoa"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-aa-b": {
+      "fingerprint": "862bd2144e0e7b3d04fd13332ba4fd7623276f93585d78d5cb361c4603d23af6",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KQgo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-ab-a": {
+      "fingerprint": "52e1cde8a983f799ee36fdc5e156aef5602074cdc4c3c0b6fa8d2a8a186a82dc",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KQgoadGFpbC1i/xo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-ab-b": {
+      "fingerprint": "295dd8ed27d3be7f6e34ae6f4274ed4b8c80402067afb2faab0d7544d9cde72c",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KQgoadGFpbC1i/w=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-ba-a": {
+      "fingerprint": "8f39f80e48befa4ad468bc3f07e78c97189168c09d1e97854ea309ac8cdb1f9e",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGg=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-ba-b": {
+      "fingerprint": "a8ad7543d4d622aa56a67b94967def0ecc43c85056be0e2b3962e9a1ad79ab72",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIK"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-bb-a": {
+      "fingerprint": "012fdbdcac57a6e054c0953a98a388d87a796a219be6c34594fb7d575cddcfbc",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv8a"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.modes.concat-bb-b": {
+      "fingerprint": "6465bb45c4fb3b1fdbe56295a1c971f050890be81113ce580989b85be0ff355c",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv8="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.all-after-no": {
+      "fingerprint": "38d12a20ad1f2f0170e82e5617de9bc5ae5a8c94d7fdfccf9bd02e1fe04f8f0a",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\b.txt\nOverwrite out\\b.txt? (Yes/No/All): A\ninput\\space name.txt\n        2 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.concat-continues-under-next-name": {
+      "fingerprint": "07608f2fe71d9b9186198c6ad786a99b42a2ad33b1ac4d65d29a7cbedf4b4904",
+      "observation": {
+        "artifacts": {
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/0ENChp0YWlsLWEADQoa"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\b.txt\ninput\\a.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.concat-final-mask-directory": {
+      "fingerprint": "39ba88fd5d0856daa4dfe0b2d8c17d4a3f546c5868802355add907f970d1cfcc",
+      "observation": {
+        "artifacts": {
+          "out": {
+            "tree": {
+              "a.bak": {
+                "bytes": "ZXhpc3Rpbmc="
+              },
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\b.txt\ninput\\space name.txt\n        2 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.concat-final-mask-mask": {
+      "fingerprint": "1f311cd03c263fb2a9d492d4137766112878419d307ee3cdbd325e5891953f9b",
+      "observation": {
+        "artifacts": {
+          "out": {
+            "tree": {
+              "a.bak": {
+                "bytes": "ZXhpc3Rpbmc="
+              },
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.bak": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.bak": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.bak? (Yes/No/All): N\ninput\\a.txt\nOverwrite out\\a.bak? (Yes/No/All): N\ninput\\b.txt\ninput\\space name.txt\n        2 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.concat-leaves-single-source": {
+      "fingerprint": "911ae5fb97c6382a8ad3163991a9f27c806c53e7274f85d157d058de942dedc5",
+      "observation": {
+        "artifacts": {
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.concat-restarts-at-literal": {
+      "fingerprint": "88efd077f60280ed59007e97b08938977c60cb6d05f45e51e0ac0178e54ee12e",
+      "observation": {
+        "artifacts": {
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "c": {
+                "bytes": "QwANCkENCkIKdHdvIHdvcmRzDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\c\ninput\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.env-no": {
+      "fingerprint": "e2ef5478b859261ed1f348c740e9489102015adba9045f0209bfe9d5b5aecc57",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEI="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "b2xkIHNwYWNlZA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\b.txt\nOverwrite out\\b.txt? (Yes/No/All): \ninput\\space name.txt\nOverwrite out\\space name.txt? (Yes/No/All): \n        0 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.env-yes": {
+      "fingerprint": "82d05209efc9cbb066b61ed0afdda08501145c81e7cfd79a103e099f36af62a3",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.explicit-no-wins": {
+      "fingerprint": "fecf96ffccfa0197de296c3dfd1e74fc6448d8092331263a738c99d61889c1f1",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEI="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "b2xkIHNwYWNlZA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\nOverwrite out\\a.txt? (Yes/No/All): N\ninput\\b.txt\nOverwrite out\\b.txt? (Yes/No/All): \ninput\\space name.txt\nOverwrite out\\space name.txt? (Yes/No/All): \n        0 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.explicit-yes-wins": {
+      "fingerprint": "a0b1958f3184963b2192e8452e86598ff50dc8d0535640c259a64ae2df47e17d",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.wildcard-mode-first-wildcard-match": {
+      "fingerprint": "1a260a5a7fedf94bc7709a9e5cd228e4ce1d7a653beb88dda42326261f9e4006",
+      "observation": {
+        "artifacts": {
+          "out/fixed.dat": {
+            "bytes": "QUFBQkJCRQ=="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\lead.dat\nOverwrite out\\fixed.dat? (Yes/No/All): N\ninput\\a space.txt\nOverwrite out\\fixed.dat? (Yes/No/All): Y\ninput\\a.txt\ninput\\b space.txt\ninput\\b.txt\ninput\\end.dat\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.prompt.wildcard-mode-later-wildcard-match": {
+      "fingerprint": "fdf8abfc1f86d3cf17c783571f0c667bc5a54797a4956a805283b1d7cbd14f35",
+      "observation": {
+        "artifacts": {
+          "out/fixed.dat": {
+            "bytes": "QRp0YWlsLUFCQhp0YWlsLUJCQhp0YWlsLUJF"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\lead.dat\nOverwrite out\\fixed.dat? (Yes/No/All): N\ninput\\a space.txt\nOverwrite out\\fixed.dat? (Yes/No/All): N\ninput\\a.txt\nOverwrite out\\fixed.dat? (Yes/No/All): Y\ninput\\b space.txt\ninput\\b.txt\ninput\\end.dat\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.a-directory": {
+      "fingerprint": "b431305b65bdc89043d4fba83cb90188c7bcfad1ee8a5e58d9b2c1ada02e2f7d",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGg=="
+              },
+              "b.txt": {
+                "bytes": "Qgoa"
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQoa"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.a-extension": {
+      "fingerprint": "6baa2d709183b43cc78f321cc549b96d36451a4980124aed32279656d51c21cf",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.bin": {
+                "bytes": "QQ0KGg=="
+              },
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.bin": {
+                "bytes": "Qgoa"
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.bin": {
+                "bytes": "dHdvIHdvcmRzDQoa"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.a-fixed": {
+      "fingerprint": "436659c2f910f7c1b17c4e9b255edf274be827782180767bf32284813a08d279",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KQgp0d28gd29yZHMNCho="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.a-prefix": {
+      "fingerprint": "9fb40fd8b18f5d455add932ce7b763de18dfd94025bc254710c57221726b34d1",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "pre.txt": {
+                "bytes": "Qgoa"
+              },
+              "prece name.txt": {
+                "bytes": "dHdvIHdvcmRzDQoa"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.b-directory": {
+      "fingerprint": "3fe32d7e4eb1218f6dbcc90165b8296fc6a093b90c0bde411dd092f95618a41c",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "b.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.b-extension": {
+      "fingerprint": "79fdf6c1811b8242fe19762c3a7360cd982a51fb40d33e5751a5369015622acc",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.bin": {
+                "bytes": "QQ0KGnRhaWwtYQANCg=="
+              },
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "b.bin": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "space name.bin": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.b-fixed": {
+      "fingerprint": "bab68785ec26d07f21eb61def1458f4e385aad1f610193b889e06723c589464f",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "QQ0KGnRhaWwtYQANCkIKGnRhaWwtYv90d28gd29yZHMNCg=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.b-prefix": {
+      "fingerprint": "10ba487dc01deb6af61888cdb307987dc035fbaf007711d3c5310afac38d6c95",
+      "observation": {
+        "artifacts": {
+          "keep": {
+            "tree": {
+              "marker": {
+                "bytes": "dW50b3VjaGVk"
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.txt": {
+                "bytes": "c2F2ZW1lDQo="
+              },
+              "fixed.dat": {
+                "bytes": "cHJlLWV4aXN0aW5nAA=="
+              },
+              "pre.txt": {
+                "bytes": "QgoadGFpbC1i/w=="
+              },
+              "prece name.txt": {
+                "bytes": "dHdvIHdvcmRzDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\space name.txt\n        3 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.concat-many-then-literal": {
+      "fingerprint": "78f9480ba965d0535b4c75fe90d94807be516a4a25e77b7d0fa87c374a97b5a5",
+      "observation": {
+        "artifacts": {
+          "out/fixed.dat": {
+            "bytes": "QQ0KQgpBDQoadGFpbC1hAA0KQgo="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\b.txt\ninput\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.concat-one-then-literal": {
+      "fingerprint": "3486a272abc7fb51cf8c50936fcc60b3c06d3cfab0a324f4b7acdce1bcc24fa4",
+      "observation": {
+        "artifacts": {
+          "out/fixed.dat": {
+            "bytes": "QQ0KQQ0KQgo="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a.txt\ninput\\a.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.paired-derived-target": {
+      "fingerprint": "5f8f0aab9816225212c8c4cbdde13c834ef51e0c415efd39b2fce97c082fad8f",
+      "observation": {
+        "artifacts": {
+          "input": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUEadGFpbC1BQQ=="
+              },
+              "a.txt": {
+                "bytes": "QRp0YWlsLUE="
+              },
+              "b space.txt": {
+                "bytes": "QkIadGFpbC1CQg=="
+              },
+              "b.txt": {
+                "bytes": "Qhp0YWlsLUI="
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a space.bak": {
+                "bytes": "QUEadGFpbC1BQUJCGg=="
+              },
+              "a.bak": {
+                "bytes": "QRp0YWlsLUFCGg=="
+              },
+              "fixed.dat": {
+                "bytes": "b3JpZ2luYWw="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a space.txt\ninput\\b space.txt\ninput\\a.txt\ninput\\b.txt\n        2 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.paired-fixed-target-after-decline": {
+      "fingerprint": "d43b88b5f99783b6b3e7757a01e702f5dceee5220e52f117a043e081865f5ff3",
+      "observation": {
+        "artifacts": {
+          "input": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUEadGFpbC1BQQ=="
+              },
+              "a.txt": {
+                "bytes": "QRp0YWlsLUE="
+              },
+              "b space.txt": {
+                "bytes": "QkIadGFpbC1CQg=="
+              },
+              "b.txt": {
+                "bytes": "Qhp0YWlsLUI="
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.bak": {
+                "bytes": "b3JpZ2luYWw="
+              },
+              "fixed.dat": {
+                "bytes": "QRp0YWlsLUFCQUFBQkJCGg=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a space.txt\nOverwrite out\\fixed.dat? (Yes/No/All): N\ninput\\a.txt\nOverwrite out\\fixed.dat? (Yes/No/All): Y\ninput\\b.txt\ninput\\a space.txt\ninput\\a.txt\ninput\\b space.txt\ninput\\b.txt\n        1 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.paired-missing-partner": {
+      "fingerprint": "08494eb27f53cf765e97dbe64e9055e49eddec5dedd18ead1be615cd02ca95df",
+      "observation": {
+        "artifacts": {
+          "input": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUEadGFpbC1BQQ=="
+              },
+              "a.txt": {
+                "bytes": "QRp0YWlsLUE="
+              },
+              "b space.txt": {
+                "bytes": "QkIadGFpbC1CQg=="
+              },
+              "b.txt": {
+                "bytes": "Qhp0YWlsLUI="
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUFvdGhlcho="
+              },
+              "a.bak": {
+                "bytes": "b3JpZ2luYWw="
+              },
+              "a.txt": {
+                "bytes": "QRo="
+              },
+              "fixed.dat": {
+                "bytes": "b3JpZ2luYWw="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a space.txt\nother\\a space.txt\ninput\\a.txt\nother\\a.txt\n        2 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.paired-target-is-primary": {
+      "fingerprint": "e7aba9a07b2f63ac8925f49bc57c509551e45278e8915cd28c38bce2ef65ce97",
+      "observation": {
+        "artifacts": {
+          "input": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUEadGFpbC1BQQ=="
+              },
+              "a.txt": {
+                "bytes": "QRp0YWlsLUE="
+              },
+              "b space.txt": {
+                "bytes": "QkIadGFpbC1CQg=="
+              },
+              "b.txt": {
+                "bytes": "Qhp0YWlsLUI="
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a.bak": {
+                "bytes": "b3JpZ2luYWw="
+              },
+              "fixed.dat": {
+                "bytes": "b3JpZ2luYWw="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "The process cannot access the file because it is being used by another process.\n",
+        "stdout": "input\\a space.txt\n        0 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "copy-torture.wildcards.paired-three-masks": {
+      "fingerprint": "2d3c05963601414fed29035318f9fbc2953c55577c81b57d9e42ed59ab6e7629",
+      "observation": {
+        "artifacts": {
+          "input": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUEadGFpbC1BQQ=="
+              },
+              "a.txt": {
+                "bytes": "QRp0YWlsLUE="
+              },
+              "b space.txt": {
+                "bytes": "QkIadGFpbC1CQg=="
+              },
+              "b.txt": {
+                "bytes": "Qhp0YWlsLUI="
+              }
+            }
+          },
+          "out": {
+            "tree": {
+              "a space.txt": {
+                "bytes": "QUFCQm90aGVyGg=="
+              },
+              "a.bak": {
+                "bytes": "b3JpZ2luYWw="
+              },
+              "a.txt": {
+                "bytes": "QUIa"
+              },
+              "fixed.dat": {
+                "bytes": "b3JpZ2luYWw="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input\\a space.txt\ninput\\b space.txt\nother\\a space.txt\ninput\\a.txt\ninput\\b.txt\nother\\a.txt\n        2 file(s) copied.\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

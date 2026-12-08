@@ -1,0 +1,19 @@
+Saves the environment and shell options for the current batch scope.
+
+SETLOCAL [ENABLEEXTENSIONS | DISABLEEXTENSIONS]
+         [ENABLEDELAYEDEXPANSION | DISABLEDELAYEDEXPANSION]
+
+  ENABLEEXTENSIONS          Enables command extensions inside the scope.
+  DISABLEEXTENSIONS         Disables command extensions inside the scope.
+  ENABLEDELAYEDEXPANSION    Enables !name! expansion inside the scope.
+  DISABLEDELAYEDEXPANSION   Disables !name! expansion inside the scope.
+
+Scopes can be nested. ENDLOCAL restores the most recent saved state.
+Outstanding scopes are restored when the current batch context ends.
+With no switches, saves the current extension and expansion settings.
+Outside a batch file, SETLOCAL has no effect.
+
+  SETLOCAL ENABLEDELAYEDEXPANSION
+  SET "value=local"
+  ECHO !value!
+  ENDLOCAL

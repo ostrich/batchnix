@@ -1,0 +1,187 @@
+//! Native file transfer and permission operations.
+
+use std::{fs, io, path::Path};
+
+#[cfg(windows)]
+pub(crate) use super::windows_fs::{copy_security, decrypt};
+
+pub(crate) struct CopyOptions {
+    #[cfg(windows)]
+    pub(crate) allow_decrypted: bool,
+    #[cfg(windows)]
+    pub(crate) unbuffered: bool,
+    pub(crate) sparse: bool,
+    pub(crate) dense: bool,
+    pub(crate) no_clone: bool,
+    #[cfg(windows)]
+    pub(crate) compress: bool,
+    #[cfg(windows)]
+    pub(crate) restartable: bool,
+}
+
+pub(crate) fn copy_with_options(
+    file: &Path,
+    destination: &Path,
+    options: CopyOptions,
+) -> io::Result<()> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Storage::FileSystem::{
+            COPY_FILE_ALLOW_DECRYPTED_DESTINATION, COPY_FILE_ENABLE_SPARSE_COPY,
+            COPY_FILE_NO_BUFFERING, COPY_FILE_NO_OFFLOAD, COPY_FILE_REQUEST_COMPRESSED_TRAFFIC,
+            COPY_FILE_RESTARTABLE,
+        };
+        let mut flags = 0;
+        for (requested, flag) in [
+            (
+                options.allow_decrypted,
+                COPY_FILE_ALLOW_DECRYPTED_DESTINATION,
+            ),
+            (options.unbuffered, COPY_FILE_NO_BUFFERING),
+            (
+                options.sparse && !options.dense,
+                COPY_FILE_ENABLE_SPARSE_COPY,
+            ),
+            (options.no_clone, COPY_FILE_NO_OFFLOAD),
+            (options.compress, COPY_FILE_REQUEST_COMPRESSED_TRAFFIC),
+            (options.restartable, COPY_FILE_RESTARTABLE),
+        ] {
+            if requested {
+                flags |= flag;
+            }
+        }
+        crate::platform::windows_fs::copy(file, destination, flags)?;
+    }
+    #[cfg(unix)]
+    {
+        #[cfg(target_os = "macos")]
+        let dense_by_default = {
+            use std::os::unix::fs::MetadataExt;
+            let metadata = file.metadata()?;
+            metadata.blocks().saturating_mul(512) < metadata.len()
+        };
+        #[cfg(not(target_os = "macos"))]
+        let dense_by_default = false;
+        if options.sparse || options.dense || options.no_clone || dense_by_default {
+            copy_posix(file, destination, options.sparse && !options.dense)?;
+        } else {
+            fs::copy(file, destination)?;
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn copy_binary(source: &Path, destination: &Path, _restartable: bool) -> io::Result<()> {
+    #[cfg(windows)]
+    if _restartable {
+        use windows_sys::Win32::Storage::FileSystem::COPY_FILE_RESTARTABLE;
+        return super::windows_fs::copy(source, destination, COPY_FILE_RESTARTABLE);
+    }
+    fs::copy(source, destination).map(|_| ())
+}
+
+#[cfg(unix)]
+fn copy_posix(source: &Path, destination: &Path, sparse: bool) -> io::Result<()> {
+    use std::io::{Read, Seek, Write};
+    use std::os::unix::fs::MetadataExt;
+
+    let mut input = fs::File::open(source)?;
+    let metadata = input.metadata()?;
+    let sparse = sparse && metadata.blocks().saturating_mul(512) < metadata.len();
+    let mut output = fs::File::create(destination)?;
+    #[cfg(target_os = "macos")]
+    let mut holes = Vec::new();
+    let mut hole = 0u64;
+    let mut block = [0; 64 * 1024];
+    loop {
+        let read = input.read(&mut block)?;
+        let data = &block[..read];
+        if read != 0 && sparse && data.iter().all(|&byte| byte == 0) {
+            hole += read as u64;
+            continue;
+        }
+        if hole != 0 {
+            let end = output.seek(std::io::SeekFrom::Current(hole as i64))?;
+            #[cfg(target_os = "macos")]
+            holes.push((end - hole, end));
+            #[cfg(not(target_os = "macos"))]
+            let _ = end;
+            hole = 0;
+        }
+        if read == 0 {
+            break;
+        }
+        output.write_all(data)?;
+    }
+    let length = output.stream_position()?;
+    output.set_len(length)?;
+    #[cfg(target_os = "macos")]
+    if !holes.is_empty() {
+        let block = output.metadata()?.blksize().max(1);
+        // Extending the file can allocate blocks across a gap on APFS.
+        // Punch coalesced ranges after the last write and length change.
+        for (start, end) in holes {
+            punch_macos_blocks(&output, start, end, block)?;
+        }
+    }
+    output.set_permissions(metadata.permissions())
+}
+
+#[cfg(target_os = "macos")]
+fn punch_macos_blocks(output: &fs::File, start: u64, end: u64, block: u64) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+
+    let offset = start.next_multiple_of(block);
+    let length = (end / block * block).saturating_sub(offset);
+    if length != 0 {
+        let hole = libc::fpunchhole_t {
+            fp_flags: 0,
+            reserved: 0,
+            fp_offset: offset as libc::off_t,
+            fp_length: length as libc::off_t,
+        };
+        // SAFETY: output owns the live fd and F_PUNCHHOLE reads the initialized hole.
+        if unsafe { libc::fcntl(output.as_raw_fd(), libc::F_PUNCHHOLE, &hole) } == -1 {
+            let error = io::Error::last_os_error();
+            if error.kind() != io::ErrorKind::Unsupported {
+                return Err(error);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn clear_readonly(path: &Path) -> io::Result<()> {
+    let mut permissions = path.metadata()?.permissions();
+    #[cfg(windows)]
+    permissions.set_readonly(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        permissions.set_mode(permissions.mode() | 0o200);
+    }
+    fs::set_permissions(path, permissions)
+}
+
+pub(crate) fn copy_link(source: &Path, destination: &Path) -> io::Result<()> {
+    let link = fs::read_link(source)?;
+    if destination.symlink_metadata().is_ok() {
+        if destination.is_dir() && cfg!(windows) {
+            fs::remove_dir(destination)?;
+        } else {
+            fs::remove_file(destination)?;
+        }
+    }
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(link, destination)
+    }
+    #[cfg(windows)]
+    {
+        if source.is_dir() {
+            std::os::windows::fs::symlink_dir(link, destination)
+        } else {
+            std::os::windows::fs::symlink_file(link, destination)
+        }
+    }
+}

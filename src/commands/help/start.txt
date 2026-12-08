@@ -1,0 +1,32 @@
+Launches a command or program, optionally waiting for it to finish.
+
+START ["title"] [/D path] [/I] [/MIN | /MAX] [/SEPARATE | /SHARED]
+      [/LOW | /NORMAL | /HIGH | /REALTIME | /ABOVENORMAL | /BELOWNORMAL]
+      [/B] [/WAIT] [command [arguments]]
+
+  "title"      The first quoted field is the window title. Put "" before
+               a quoted executable path. The platform uses its default
+               title and presentation.
+  /D path      Sets the child's starting directory.
+  /I           Gives the child the original startup environment.
+  /MIN         Accepted. The window uses its default presentation.
+  /MAX         Accepted. The window uses its default presentation.
+  /SEPARATE    Accepted for compatibility. Has no effect.
+  /SHARED      Accepted for compatibility. Has no effect.
+  /LOW, /NORMAL, /HIGH, /REALTIME, /ABOVENORMAL, /BELOWNORMAL
+               Select a process priority class on Windows. Unix children
+               use the host default.
+  /B           Runs in the existing console. Unix uses the existing
+               terminal or redirected streams in either mode.
+  /WAIT        Waits for the child and returns its status in ERRORLEVEL.
+  command      A program, batch script, or internal command.
+
+Processor selection through /NODE, /AFFINITY, or /MACHINE is unavailable.
+Stock document, directory, and URL associations are unavailable.
+START /B /WAIT on a batch script keeps the child shell open after the script.
+Use EXIT in the child shell to return a specific status. EOF returns 0.
+Use an unquoted script name from PATH when passing quoted arguments.
+Use START "" cmd /K command to keep other child shells open.
+After a successful launch without /WAIT, the previous ERRORLEVEL is kept.
+
+  START "" /B /WAIT "build tools\compiler.exe" "input file"

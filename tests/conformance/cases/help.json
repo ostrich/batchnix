@@ -1,0 +1,897 @@
+[
+  {
+    "id": "help.call",
+    "covers": [
+      "CALL"
+    ],
+    "switches": [
+      "CALL:/?"
+    ],
+    "help_command": "CALL",
+    "script": [
+      "CALL /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.cd",
+    "covers": [
+      "CD"
+    ],
+    "switches": [
+      "CD:/?"
+    ],
+    "help_command": "CD",
+    "script": [
+      "CD /?"
+    ],
+    "help_options": [
+      "/D"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.chdir",
+    "covers": [
+      "CHDIR"
+    ],
+    "switches": [
+      "CD:/?"
+    ],
+    "help_command": "CHDIR",
+    "script": [
+      "CHDIR /?"
+    ],
+    "help_options": [
+      "/D"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.cls",
+    "covers": [
+      "CLS"
+    ],
+    "switches": [
+      "CLS:/?"
+    ],
+    "help_command": "CLS",
+    "script": [
+      "CLS /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.copy",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/?"
+    ],
+    "help_command": "COPY",
+    "script": [
+      "COPY /?"
+    ],
+    "help_options": [
+      "/A",
+      "/B",
+      "/D",
+      "/V",
+      "/N",
+      "/Y",
+      "/-Y",
+      "/Z",
+      "/L"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.del",
+    "covers": [
+      "DEL"
+    ],
+    "switches": [
+      "DEL:/?"
+    ],
+    "help_command": "DEL",
+    "script": [
+      "DEL /?"
+    ],
+    "help_options": [
+      "/P",
+      "/F",
+      "/S",
+      "/Q",
+      "/A"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.erase",
+    "covers": [
+      "ERASE"
+    ],
+    "switches": [
+      "DEL:/?"
+    ],
+    "help_command": "ERASE",
+    "script": [
+      "ERASE /?"
+    ],
+    "help_options": [
+      "/P",
+      "/F",
+      "/S",
+      "/Q",
+      "/A"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.dir",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/?"
+    ],
+    "help_command": "DIR",
+    "script": [
+      "DIR /?"
+    ],
+    "help_options": [
+      "/P",
+      "/Q",
+      "/W",
+      "/D",
+      "/A",
+      "/O",
+      "/T",
+      "/S",
+      "/B",
+      "/L",
+      "/N",
+      "/X",
+      "/C",
+      "/4",
+      "/R"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.echo",
+    "covers": [
+      "ECHO"
+    ],
+    "switches": [
+      "ECHO:/?"
+    ],
+    "help_command": "ECHO",
+    "script": [
+      "ECHO /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.endlocal",
+    "covers": [
+      "ENDLOCAL"
+    ],
+    "switches": [
+      "ENDLOCAL:/?"
+    ],
+    "help_command": "ENDLOCAL",
+    "script": [
+      "ENDLOCAL /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.exit",
+    "covers": [
+      "EXIT"
+    ],
+    "switches": [
+      "EXIT:/?"
+    ],
+    "help_command": "EXIT",
+    "script": [
+      "EXIT /?"
+    ],
+    "help_options": [
+      "/B"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.for",
+    "covers": [
+      "FOR"
+    ],
+    "switches": [
+      "FOR:/?"
+    ],
+    "help_command": "FOR",
+    "script": [
+      "FOR /?"
+    ],
+    "help_options": [
+      "/D",
+      "/R",
+      "/L",
+      "/F"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.goto",
+    "covers": [
+      "GOTO"
+    ],
+    "switches": [
+      "GOTO:/?"
+    ],
+    "help_command": "GOTO",
+    "script": [
+      "GOTO /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.if",
+    "covers": [
+      "IF"
+    ],
+    "switches": [
+      "IF:/?"
+    ],
+    "help_command": "IF",
+    "script": [
+      "IF /?"
+    ],
+    "help_options": [
+      "/I"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.md",
+    "covers": [
+      "MD"
+    ],
+    "switches": [
+      "MD:/?"
+    ],
+    "help_command": "MD",
+    "script": [
+      "MD /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.mkdir",
+    "covers": [
+      "MKDIR"
+    ],
+    "switches": [
+      "MD:/?"
+    ],
+    "help_command": "MKDIR",
+    "script": [
+      "MKDIR /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.move",
+    "covers": [
+      "MOVE"
+    ],
+    "switches": [
+      "MOVE:/?"
+    ],
+    "help_command": "MOVE",
+    "script": [
+      "MOVE /?"
+    ],
+    "help_options": [
+      "/Y",
+      "/-Y"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.pause",
+    "covers": [
+      "PAUSE"
+    ],
+    "switches": [
+      "PAUSE:/?"
+    ],
+    "help_command": "PAUSE",
+    "script": [
+      "PAUSE /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.popd",
+    "covers": [
+      "POPD"
+    ],
+    "switches": [
+      "POPD:/?"
+    ],
+    "help_command": "POPD",
+    "script": [
+      "POPD /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.prompt",
+    "covers": [
+      "PROMPT"
+    ],
+    "switches": [
+      "PROMPT:/?"
+    ],
+    "help_command": "PROMPT",
+    "script": [
+      "PROMPT /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.pushd",
+    "covers": [
+      "PUSHD"
+    ],
+    "switches": [
+      "PUSHD:/?"
+    ],
+    "help_command": "PUSHD",
+    "script": [
+      "PUSHD /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.rd",
+    "covers": [
+      "RD"
+    ],
+    "switches": [
+      "RD:/?"
+    ],
+    "help_command": "RD",
+    "script": [
+      "RD /?"
+    ],
+    "help_options": [
+      "/S",
+      "/Q"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.rmdir",
+    "covers": [
+      "RMDIR"
+    ],
+    "switches": [
+      "RD:/?"
+    ],
+    "help_command": "RMDIR",
+    "script": [
+      "RMDIR /?"
+    ],
+    "help_options": [
+      "/S",
+      "/Q"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.rem",
+    "covers": [
+      "REM"
+    ],
+    "switches": [
+      "REM:/?"
+    ],
+    "help_command": "REM",
+    "script": [
+      "REM /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.ren",
+    "covers": [
+      "REN"
+    ],
+    "switches": [
+      "REN:/?"
+    ],
+    "help_command": "REN",
+    "script": [
+      "REN /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.rename",
+    "covers": [
+      "RENAME"
+    ],
+    "switches": [
+      "REN:/?"
+    ],
+    "help_command": "RENAME",
+    "script": [
+      "RENAME /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.set",
+    "covers": [
+      "SET"
+    ],
+    "switches": [
+      "SET:/?"
+    ],
+    "help_command": "SET",
+    "script": [
+      "SET /?"
+    ],
+    "help_options": [
+      "/A",
+      "/P"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.setlocal",
+    "covers": [
+      "SETLOCAL"
+    ],
+    "switches": [
+      "SETLOCAL:/?"
+    ],
+    "help_command": "SETLOCAL",
+    "script": [
+      "SETLOCAL /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.shift",
+    "covers": [
+      "SHIFT"
+    ],
+    "switches": [
+      "SHIFT:/?"
+    ],
+    "help_command": "SHIFT",
+    "script": [
+      "SHIFT /?"
+    ],
+    "help_options": [
+      "/2"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.type",
+    "covers": [
+      "TYPE"
+    ],
+    "switches": [
+      "TYPE:/?"
+    ],
+    "help_command": "TYPE",
+    "script": [
+      "TYPE /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.ver",
+    "covers": [
+      "VER"
+    ],
+    "switches": [
+      "VER:/?"
+    ],
+    "help_command": "VER",
+    "script": [
+      "VER /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.choice",
+    "covers": [
+      "CHOICE"
+    ],
+    "switches": [
+      "CHOICE:/?"
+    ],
+    "help_command": "CHOICE",
+    "direct": [
+      "choice",
+      "/?"
+    ],
+    "help_options": [
+      "/C",
+      "/N",
+      "/CS",
+      "/T",
+      "/D",
+      "/M"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.fc",
+    "covers": [
+      "FC"
+    ],
+    "switches": [
+      "FC:/?"
+    ],
+    "help_command": "FC",
+    "direct": [
+      "fc",
+      "/?"
+    ],
+    "help_options": [
+      "/A",
+      "/B",
+      "/C",
+      "/L",
+      "/N",
+      "/OFF",
+      "/T",
+      "/U",
+      "/W"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.find",
+    "covers": [
+      "FIND"
+    ],
+    "switches": [
+      "FIND:/?"
+    ],
+    "help_command": "FIND",
+    "direct": [
+      "find",
+      "/?"
+    ],
+    "help_options": [
+      "/V",
+      "/C",
+      "/N",
+      "/I",
+      "/OFF"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.forfiles",
+    "covers": [
+      "FORFILES"
+    ],
+    "switches": [
+      "FORFILES:/?"
+    ],
+    "help_command": "FORFILES",
+    "direct": [
+      "forfiles",
+      "/?"
+    ],
+    "help_options": [
+      "/P",
+      "/M",
+      "/S",
+      "/C",
+      "/D"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.more",
+    "covers": [
+      "MORE"
+    ],
+    "switches": [
+      "MORE:/?"
+    ],
+    "help_command": "MORE",
+    "direct": [
+      "more",
+      "/?"
+    ],
+    "help_options": [
+      "/E",
+      "/C",
+      "/P",
+      "/S"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.sort",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/?"
+    ],
+    "help_command": "SORT",
+    "direct": [
+      "sort",
+      "/?"
+    ],
+    "help_options": [
+      "/R",
+      "/+",
+      "/M",
+      "/L",
+      "/REC",
+      "/T",
+      "/O"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.timeout",
+    "covers": [
+      "TIMEOUT"
+    ],
+    "switches": [
+      "TIMEOUT:/?"
+    ],
+    "help_command": "TIMEOUT",
+    "direct": [
+      "timeout",
+      "/?"
+    ],
+    "help_options": [
+      "/T",
+      "/NOBREAK"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.tree",
+    "covers": [
+      "TREE"
+    ],
+    "switches": [
+      "TREE:/?"
+    ],
+    "help_command": "TREE",
+    "direct": [
+      "tree",
+      "/?"
+    ],
+    "help_options": [
+      "/F",
+      "/A"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.where",
+    "covers": [
+      "WHERE"
+    ],
+    "switches": [
+      "WHERE:/?"
+    ],
+    "help_command": "WHERE",
+    "direct": [
+      "where",
+      "/?"
+    ],
+    "help_options": [
+      "/R",
+      "/Q",
+      "/F",
+      "/T"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.xcopy",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/?"
+    ],
+    "help_command": "XCOPY",
+    "direct": [
+      "xcopy",
+      "/?"
+    ],
+    "help_options": [
+      "/W",
+      "/P",
+      "/C",
+      "/V",
+      "/Q",
+      "/F",
+      "/L",
+      "/G",
+      "/D",
+      "/U",
+      "/I",
+      "/S",
+      "/E",
+      "/T",
+      "/K",
+      "/R",
+      "/H",
+      "/A",
+      "/M",
+      "/N",
+      "/O",
+      "/X",
+      "/EXCLUDE",
+      "/Y",
+      "/-Y",
+      "/Z",
+      "/B",
+      "/J",
+      "/COMPRESS"
+    ],
+    "invocation": "utility",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.chcp",
+    "covers": [
+      "CHCP"
+    ],
+    "switches": [
+      "CHCP:/?"
+    ],
+    "help_command": "CHCP",
+    "script": [
+      "CHCP /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.findstr",
+    "covers": [
+      "FINDSTR"
+    ],
+    "switches": [
+      "FINDSTR:/B",
+      "FINDSTR:/E",
+      "FINDSTR:/L",
+      "FINDSTR:/R",
+      "FINDSTR:/S",
+      "FINDSTR:/I",
+      "FINDSTR:/X",
+      "FINDSTR:/V",
+      "FINDSTR:/N",
+      "FINDSTR:/M",
+      "FINDSTR:/C:",
+      "FINDSTR:/P",
+      "FINDSTR:/D:",
+      "FINDSTR:/A:",
+      "FINDSTR:/OFF",
+      "FINDSTR:/Q:",
+      "FINDSTR:/?"
+    ],
+    "help_command": "FINDSTR",
+    "script": [
+      "FINDSTR /?"
+    ],
+    "help_options": [
+      "/B",
+      "/E",
+      "/L",
+      "/R",
+      "/S",
+      "/I",
+      "/X",
+      "/V",
+      "/N",
+      "/M",
+      "/C:",
+      "/P",
+      "/D:",
+      "/A:",
+      "/OFF",
+      "/Q:"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "help.help",
+    "covers": [
+      "HELP"
+    ],
+    "switches": [
+      "HELP:/?"
+    ],
+    "help_command": "HELP",
+    "script": [
+      "HELP /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  }
+]

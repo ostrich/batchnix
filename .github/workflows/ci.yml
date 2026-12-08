@@ -1,0 +1,39 @@
+name: CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Batchnix against recorded Windows observations
+        run: python tools/test_runner.py candidate --output target/test-results/candidate
+      - name: Validate recorded observations against stock Windows
+        if: runner.os == 'Windows'
+        run: python tools/test_runner.py reference --output target/test-results/reference
+      - name: Run the full Batchnix stress profile
+        if: github.event_name == 'workflow_dispatch'
+        run: python tools/test_runner.py candidate --only stress --stress-profile full --output target/test-results/stress
+      - name: Run the full stock Windows stress profile
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
+        run: python tools/test_runner.py reference --only stress --stress-profile full --output target/test-results/reference-stress
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: target/test-results
+          if-no-files-found: ignore

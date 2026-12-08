@@ -1,0 +1,216 @@
+use super::support::*;
+use std::fs;
+
+#[test]
+fn short_startup_options_match_long_forms() {
+    let root = Fixture::new();
+    let help = root.run(&["--help"]);
+    assert!(help.status.success());
+    assert!(help.stderr.is_empty());
+    assert!(text(&help.stdout).contains("-e, --encoding LABEL"));
+    expect(&root.run(&["-h"]), 0, &text(&help.stdout));
+    expect(&root.run(&["/Q", "-h"]), 0, &text(&help.stdout));
+
+    let version = format!("batchnix {}\n", env!("CARGO_PKG_VERSION"));
+    expect(&root.run(&["-v"]), 0, &version);
+    expect(&root.run(&["/Q", "-v"]), 0, &version);
+
+    fs::write(
+        root.0.join("legacy.cmd"),
+        b"@echo off\r\necho caf\xe9 %1\r\n",
+    )
+    .unwrap();
+    expect(
+        &root.run(&["-e", "windows-1252", "legacy.cmd", "-h"]),
+        0,
+        "café -h\n",
+    );
+}
+
+#[test]
+fn redirection_and_search_commands() {
+    let root = Fixture::new();
+    root.write("b.txt", "beta\n");
+    root.write("a.txt", "alpha\n");
+    let output = root.run(&["/C", "dir /b *.txt|findstr /l .txt|sort /r"]);
+    expect(&output, 0, "b.txt\na.txt\n");
+    let output = root.run(&[
+        "/C",
+        "echo alpha>created.txt&echo beta>>created.txt&find /i /v ALPHA <created.txt",
+    ]);
+    expect(&output, 0, "beta\n");
+    assert_eq!(
+        text(&fs::read(root.0.join("created.txt")).unwrap()),
+        "alpha\nbeta\n"
+    );
+
+    let output = root.run(&["/C", "missing_batchnix_program 2>&1 >nul"]);
+    assert!(text(&output.stdout).contains("missing_batchnix_program"));
+    assert!(output.stderr.is_empty());
+    let output = root.run(&["/C", "missing_batchnix_program >nul 2>&1"]);
+    assert!(output.stdout.is_empty());
+    assert!(output.stderr.is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn unix_drives_and_native_processes() {
+    let root = Fixture::new();
+    fs::create_dir_all(root.0.join("root/Folder")).unwrap();
+    fs::create_dir(root.0.join("secondary")).unwrap();
+    root.write("root/Folder/Foo.txt", "first\n");
+    let first = format!("C={}", root.0.join("root").display());
+    let second = format!("D={}", root.0.join("secondary").display());
+    let args = [
+        "--drive",
+        &first,
+        "-d",
+        &second,
+        "/C",
+        r"C:&cd folder&cd D:\&type C:foo.txt&echo %COMSPEC%>nul&D:&C:&cd",
+    ];
+    expect(&root.run(&args), 0, "first\nC:\\Folder\n");
+
+    #[cfg(target_os = "linux")]
+    {
+        root.write("root/Folder/FOO.txt", "second\n");
+        let output = root.run(&["--drive", &first, "/C", r"type C:\folder\foo.txt"]);
+        assert!(!output.status.success());
+        assert!(text(&output.stderr).contains("Ambiguous mapped path component"));
+    }
+
+    let output = root.run(&["/C", r#"/bin/echo "two words""#]);
+    expect(&output, 0, "two words\n");
+}
+
+#[cfg(unix)]
+#[test]
+fn unix_child_environment_preserves_variable_spelling() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let root = Fixture::new();
+    root.write(
+        "env-probe",
+        "#!/bin/sh\nprintf '%s/%s/%s\\n' \"$BnChildProbe\" \"$bnchildprobe\" \"$BNCHILDPROBE\"\n",
+    );
+    fs::set_permissions(root.0.join("env-probe"), fs::Permissions::from_mode(0o700)).unwrap();
+    root.write(
+        "env.cmd",
+        "@echo off\nset BnChildProbe=first\nset bnchildprobe=second\nsetlocal\nset BNCHILDPROBE=\nset bnchildprobe=inner\n./env-probe\nendlocal\n./env-probe\n",
+    );
+    expect(&root.run(&["env.cmd"]), 0, "/inner/\nsecond//\n");
+}
+
+#[test]
+fn direct_script_arguments_preserve_native_argument_boundaries() {
+    let root = Fixture::new();
+    root.write("args.cmd", "@echo [%~1][%~2][\"%~3\"]\n");
+    expect(
+        &root.run(&["args.cmd", "/p:Audit=1,2", "x;y", "caret^value"]),
+        0,
+        "[/p:Audit=1,2][x;y][\"caret^value\"]\n",
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_native_command_line() {
+    let root = Fixture::new();
+    expect(
+        &root.run(&[
+            "/C",
+            r#""%SystemRoot%\System32\cmd.exe" /D /C "echo native process""#,
+        ]),
+        0,
+        "native process\n",
+    );
+}
+
+#[test]
+fn nested_cmd_keep_open_reads_its_redirected_input_and_returns_status() {
+    let root = Fixture::new();
+    root.write("commands.txt", "echo %BN_CHILD%\r\nexit 7\r\n");
+    root.write(
+        "outer.cmd",
+        "@echo off\r\nset PROMPT=child$G\r\nset BN_CHILD=outer\r\ncmd /D /Q /K \"set BN_CHILD=inner\" <commands.txt\r\necho status=%ERRORLEVEL% value=%BN_CHILD%\r\n",
+    );
+    expect(
+        &root.run(&["outer.cmd"]),
+        0,
+        "\nchild>inner\n\nchild>status=7 value=outer\n",
+    );
+}
+
+#[test]
+fn cmd_unicode_output_applies_to_redirected_shell_text_and_builtin_type() {
+    let root = Fixture::new();
+    fs::write(root.0.join("legacy.txt"), b"caf\x82\r\n\x1aignored").unwrap();
+    root.write(
+        "unicode.cmd",
+        concat!(
+            "@echo off\n",
+            "echo café>echo.txt\n",
+            "type legacy.txt>type.txt\n",
+            "echo one|find /c \"one\"\n",
+            "cmd /c echo child\n",
+            "cmd /u /c echo unicode>child.txt\n",
+            "echo diagnostic 1>&2\n",
+        ),
+    );
+    let result = root.run(&["/U", "unicode.cmd"]);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(text(&result.stdout), "1\nchild\n");
+    let utf16 = |value: &str| {
+        value
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(result.stderr, utf16("diagnostic \r\n"));
+    for (file, expected) in [
+        ("echo.txt", "café\r\n"),
+        ("type.txt", "café\r\n"),
+        ("child.txt", "unicode\r\n"),
+    ] {
+        assert_eq!(
+            fs::read(root.0.join(file)).unwrap(),
+            utf16(expected),
+            "{file}"
+        );
+    }
+}
+
+#[test]
+fn cmd_last_output_encoding_switch_wins() {
+    let root = Fixture::new();
+    root.write("prompt.cmd", "@echo off\nset /p value=café:\n");
+    let output = root.run_with_input(&["/U", "/A", "prompt.cmd"], b"yes\r\n");
+    assert!(
+        output.status.success() && output.stderr.is_empty(),
+        "{output:?}"
+    );
+    assert_eq!(output.stdout, b"caf\x82:");
+    let output = root.run_with_input(&["/A", "/U", "prompt.cmd"], b"yes\r\n");
+    assert!(
+        output.status.success() && output.stderr.is_empty(),
+        "{output:?}"
+    );
+    assert_eq!(output.stdout, b"c\0a\0f\0\xe9\0:\0");
+}
+
+#[test]
+fn cmd_s_removes_the_outer_quotes_and_preserves_trailing_text() {
+    let root = Fixture::new();
+    expect(
+        &root.run(&["/S", "/C", r#""echo value" tail"#]),
+        0,
+        "value tail\n",
+    );
+    expect(
+        &root.run(&["/S", "/C", r#"echo "value""#]),
+        0,
+        "\"value\"\n",
+    );
+    root.write("nested.cmd", "@echo off\ncmd /s /c \"echo value\" tail\n");
+    expect(&root.run(&["nested.cmd"]), 0, "value tail\n");
+}

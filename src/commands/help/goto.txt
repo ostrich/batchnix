@@ -1,0 +1,9 @@
+Continues a batch file from a labeled line.
+
+GOTO label
+
+  label        Name of a line beginning with : in the current batch file.
+               The label is matched without regard to case.
+
+With command extensions enabled, GOTO :EOF returns from the current batch
+context without requiring an explicit :EOF label.

@@ -1,0 +1,11 @@
+Shifts the numbered arguments in the current batch file.
+
+SHIFT [/n]
+
+  /n           Starts shifting at position n, from /0 through /8.
+               This option requires command extensions.
+
+Without a switch, %1 moves to %0, %2 moves to %1, and so on. SHIFT makes
+later arguments available in the numbered slots. SHIFT leaves %* intact.
+
+  SHIFT /2

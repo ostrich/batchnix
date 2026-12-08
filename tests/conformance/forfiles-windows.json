@@ -1,0 +1,352 @@
+{
+  "cases": {
+    "forfiles-torture.boundary.absent-root": {
+      "fingerprint": "ee3ebaef4538587b993caefae2fe2ee2020dd7f09767581bfe52149197cfaaf8",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "ERROR: The specified directory does not exist.\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.future-date": {
+      "fingerprint": "85fd0d428dc0f5cc69c5747834667ae0f3d777f3492c3aed53797e258ba89813",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "ERROR: No files found with the specified search criteria.\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.invalid-date": {
+      "fingerprint": "e2da55f26a4d15d8d202598c55890beb40972ec961f1d5e860b7aae0c69d4fd0",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "ERROR: Invalid date specified.\nType \"FORFILES /?\" for usage.\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.midnight-since": {
+      "fingerprint": "a4f5ad12207f837baa31e0317aec07e051480a2c880ba64c6975da4e077f5ff8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"half second closer to next day.txt\"\n\"half second closer.txt\"\n\"midnight.txt\"\n\"next midnight.txt\"\n\"noon.txt\"\n\"two seconds before next day.txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.midnight-through": {
+      "fingerprint": "34863bcd6ae8de74d1f39698103292d85ae67ba1f5e8ab69cc36906bf72d5e24",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"half second closer.txt\"\n\"midnight.txt\"\n\"noon.txt\"\n\"two seconds before next day.txt\"\n\"two seconds before.txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.missing-command": {
+      "fingerprint": "9430a69e0a2b9acc04a623d0993fc51cafe16163883ef30a6073692fbd85ec68",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "ERROR: Value for '/C' option cannot be empty.\nType \"FORFILES /?\" for usage.\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.old-relative": {
+      "fingerprint": "5b3f54423052e7afd87ab0c6f35e68a3dc29145e39935f4857204036dfba6ec2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"older.txt\"\n\"one space.txt\"\n\"percent%bang!.txt\"\n\"q & carets^.txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.boundary.zero-matches": {
+      "fingerprint": "67f7a0c861aec934a126efcf6cd79c62ca7ab67d6f7140eb56a9eaf76ce941e8",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "ERROR: Files of type \"*.zzz\" not found. \n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-dot-star-none": {
+      "fingerprint": "4649f5a97416a607a5911e789c777afe2adecf6af2d82f6b6607910d89f89171",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-dot-star-since": {
+      "fingerprint": "a9dd59732d733f9f70b51822a3610d3c7dd5f09355651faee9bc1426a9f91853",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-dot-star-through": {
+      "fingerprint": "1a99d850237cbc590038e5fab078b347cd28b7865eed6bc77967fb6d79743edb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-star-none": {
+      "fingerprint": "8fec529dda567844a7584ac0b4fc8eb84708e0c876b44e5f06d3f6c6264a4a02",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\readme\" FALSE 15\n\".\\sub\" TRUE 0\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-star-since": {
+      "fingerprint": "4861f95325da34a4cee36cfca50337b5a5aac6268b8208ee9032a8d61f5ea3df",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\readme\" FALSE 15\n\".\\sub\" TRUE 0\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-star-through": {
+      "fingerprint": "340c37a4917ba2dbe8916cb8bba0199d861fcde65770133b7b28595c53fe144c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-txt-none": {
+      "fingerprint": "23f5fbb9d564468418c594cd0b827962b81d2c7431f01e01e19287d99f2b3d13",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-txt-since": {
+      "fingerprint": "ee786aa31b9e085c9da1c25559fb493eb5c1fff4522a1c5f0f91c25c610c952d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.local-txt-through": {
+      "fingerprint": "583a832e33889b6fd96dcb9a32f41232020427db078f42adaa8dcb0d43aa44e5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-dot-star-none": {
+      "fingerprint": "6c06b7cfdebc0a515cb1eb8dc454efd3ba3008df4ac72c571e93883bc9ac53d0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\sub\\leaf.dat\" FALSE 17\n\".\\sub\\newer.txt\" FALSE 15\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-dot-star-since": {
+      "fingerprint": "8b9e9fc53551bd290c410e3dca55a29179453f27a8b6c6c145e0ea9041969e38",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\sub\\leaf.dat\" FALSE 17\n\".\\sub\\newer.txt\" FALSE 15\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-dot-star-through": {
+      "fingerprint": "39b544e4ef17f08d4eb56f7a224c859a7074a5eaaa95734d709522340162c8aa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-star-none": {
+      "fingerprint": "a33b2aec6fb7d620831a16e936b3db4ea5f964226747e85c5400127cdc2299d2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\readme\" FALSE 15\n\".\\sub\" TRUE 0\n\".\\sub\\empty\" TRUE 0\n\".\\sub\\leaf.dat\" FALSE 17\n\".\\sub\\newer.txt\" FALSE 15\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-star-since": {
+      "fingerprint": "d1785fa1de39adf909018e6e96595a005749c148e156962c28fd1dab80fb175e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\readme\" FALSE 15\n\".\\sub\" TRUE 0\n\".\\sub\\empty\" TRUE 0\n\".\\sub\\leaf.dat\" FALSE 17\n\".\\sub\\newer.txt\" FALSE 15\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-star-through": {
+      "fingerprint": "47677d92ea183ebc0d6f0536568b441b1110749740090513611d4a23278980ab",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-txt-none": {
+      "fingerprint": "ae4f254f17271c3b61131496d6e26553e0a93fdd102589b46b52b7cbabb182f8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\sub\\newer.txt\" FALSE 15\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-txt-since": {
+      "fingerprint": "a239b7c9f1d20eb9db19b1befa4657e49312ed069b4d6438ca894d64f9692dae",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\percent%bang!.txt\" FALSE 5\n\".\\q & carets^.txt\" FALSE 5\n\".\\sub\\newer.txt\" FALSE 15\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.selection.recursive-txt-through": {
+      "fingerprint": "ba37e921c76988b5a9fd6ad06941c4516ba1327b91998e322da62c7189c2abb9",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\".\\older.txt\" FALSE 5\n\".\\one space.txt\" FALSE 5\n\".\\sub\\older.txt\" FALSE 15\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.child-failure": {
+      "fingerprint": "ad69c149f988e2f2b7b05301301c84e8519abd4841a140db9909f2bbb2200160",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.directory-branch": {
+      "fingerprint": "b6dbc3c6d2a6e4edc658bf6a2198d6f10317dd79d51e9d8edcca4963c77d76e7",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\nFILE \".\\older.txt\"\nFILE \".\\one space.txt\"\nFILE \".\\percent%bang!.txt\"\nFILE \".\\q & carets^.txt\"\nFILE \".\\readme\"\nDIR \".\\sub\"\nDIR \".\\sub\\empty\"\nFILE \".\\sub\\leaf.dat\"\nFILE \".\\sub\\newer.txt\"\nFILE \".\\sub\\older.txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.hex-escapes": {
+      "fingerprint": "a1450dabd5618cc98aa72cf55ac1645e3b98a707da19330c7f905042c9959043",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n[5] \"literal\"\n[5] \"literal\"\n[5] \"literal\"\n[5] \"literal\"\n[15] \"literal\"\n[0] \"literal\"\n[0] \"literal\"\n[17] \"literal\"\n[15] \"literal\"\n[15] \"literal\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.literal-metacharacters": {
+      "fingerprint": "fcca91f65e487ffe97748000e504e460941d96fbdaee43951fc57ac182a9f1c4",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"older.txt\" \"older\"\n\"one space.txt\" \"one space\"\n\"percent%bang!.txt\" \"percent%bang!\"\n\"q & carets^.txt\" \"q & carets^\"\n\"readme\" \"readme\"\n\"sub\" \"sub\"\n\"empty\" \"empty\"\n\"leaf.dat\" \"leaf\"\n\"newer.txt\" \"newer\"\n\"older.txt\" \"older\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.names": {
+      "fingerprint": "1c235d6878fe6f36192b238babe95ff2a706d0edd8ef2bb9ac3c3e957bb112fd",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"older.txt\" \"older\" \"txt\"\n\"one space.txt\" \"one space\" \"txt\"\n\"percent%bang!.txt\" \"percent%bang!\" \"txt\"\n\"q & carets^.txt\" \"q & carets^\" \"txt\"\n\"readme\" \"readme\" \"\"\n\"sub\" \"sub\" \"\"\n\"empty\" \"empty\" \"\"\n\"leaf.dat\" \"leaf\" \"dat\"\n\"newer.txt\" \"newer\" \"txt\"\n\"older.txt\" \"older\" \"txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.paths": {
+      "fingerprint": "09cf20062fc08650c7a02d352be8a45822d7ba2d6717797852b477e32a615edb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"$ROOT/src/older.txt\" \".\\older.txt\"\n\"$ROOT/src/one space.txt\" \".\\one space.txt\"\n\"$ROOT/src/percent%bang!.txt\" \".\\percent%bang!.txt\"\n\"$ROOT/src/q & carets^.txt\" \".\\q & carets^.txt\"\n\"$ROOT/src/readme\" \".\\readme\"\n\"$ROOT/src/sub\" \".\\sub\"\n\"$ROOT/src/sub/empty\" \".\\sub\\empty\"\n\"$ROOT/src/sub/leaf.dat\" \".\\sub\\leaf.dat\"\n\"$ROOT/src/sub/newer.txt\" \".\\sub\\newer.txt\"\n\"$ROOT/src/sub/older.txt\" \".\\sub\\older.txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.placeholder-prefixes": {
+      "fingerprint": "bd038ed895dd00b334260fc32d5bb219ab634448adfc7e590c8181b5cffd349d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"older.txt\"name \"older.txt\"_ FALSEX @unknown\n\"one space.txt\"name \"one space.txt\"_ FALSEX @unknown\n\"percent%bang!.txt\"name \"percent%bang!.txt\"_ FALSEX @unknown\n\"q & carets^.txt\"name \"q & carets^.txt\"_ FALSEX @unknown\n\"readme\"name \"readme\"_ FALSEX @unknown\n\"sub\"name \"sub\"_ TRUEX @unknown\n\"empty\"name \"empty\"_ TRUEX @unknown\n\"leaf.dat\"name \"leaf.dat\"_ FALSEX @unknown\n\"newer.txt\"name \"newer.txt\"_ FALSEX @unknown\n\"older.txt\"name \"older.txt\"_ FALSEX @unknown\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "forfiles-torture.substitute.timestamp": {
+      "fingerprint": "1e5402293507ab35bd10d94cb131d7d12c086d80fce17323a48ad51f97533294",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"older.txt\" 1/1/2024 11:59:59 PM\n\"one space.txt\" 1/2/2024 12:00:00 AM\n\"percent%bang!.txt\" 1/3/2024 12:00:00 AM\n\"q & carets^.txt\" 1/3/2024 12:00:00 AM\n\"readme\" 1/3/2024 12:00:00 AM\n\"sub\" 1/3/2024 12:00:00 AM\n\"empty\" 1/3/2024 12:00:00 AM\n\"leaf.dat\" 1/3/2024 12:00:00 AM\n\"newer.txt\" 1/3/2024 12:00:00 AM\n\"older.txt\" 1/1/2024 11:59:59 PM\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

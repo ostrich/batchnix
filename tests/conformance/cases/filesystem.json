@@ -1,0 +1,3604 @@
+[
+  {
+    "id": "files.directory-stack",
+    "covers": [
+      "PUSHD",
+      "POPD",
+      "CD",
+      "CHDIR",
+      "MD",
+      "MKDIR"
+    ],
+    "script": [
+      "md container\\nested",
+      "mkdir alternate",
+      "pushd container\\nested",
+      "cd /d ..\\..",
+      "chdir alternate",
+      "popd",
+      "if exist container\\nested echo nested",
+      "if exist alternate echo alternate"
+    ],
+    "watch": [
+      "container",
+      "alternate"
+    ],
+    "switches": [
+      "CD:/D"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.type",
+    "covers": [
+      "TYPE"
+    ],
+    "script": [
+      "type one.txt"
+    ],
+    "files": {
+      "one.txt": "one\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "files.copy-overwrite",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /y src.txt dest.txt >nul"
+    ],
+    "files": {
+      "src.txt": "payload",
+      "dest.txt": "old"
+    },
+    "watch": [
+      "dest.txt"
+    ],
+    "switches": [
+      "COPY:/Y"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.copy-concatenate",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /b src.txt+next.txt dest.txt >nul"
+    ],
+    "files": {
+      "src.txt": "left",
+      "next.txt": "right"
+    },
+    "watch": [
+      "dest.txt"
+    ],
+    "switches": [
+      "COPY:/B"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.move",
+    "covers": [
+      "MOVE"
+    ],
+    "script": [
+      "move /y src.txt dest.txt >nul"
+    ],
+    "files": {
+      "src.txt": "payload",
+      "dest.txt": "old"
+    },
+    "watch": [
+      "src.txt",
+      "dest.txt"
+    ],
+    "switches": [
+      "MOVE:/Y"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.rename",
+    "covers": [
+      "REN",
+      "RENAME"
+    ],
+    "script": [
+      "rename first.txt second.txt",
+      "ren second.txt third.txt"
+    ],
+    "files": {
+      "first.txt": "payload"
+    },
+    "watch": [
+      "first.txt",
+      "second.txt",
+      "third.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.rename-wildcard",
+    "covers": [
+      "REN"
+    ],
+    "script": [
+      "ren *.txt *.bak"
+    ],
+    "files": {
+      "one.txt": "1",
+      "two.txt": "2"
+    },
+    "watch": [
+      "one.txt",
+      "two.txt",
+      "one.bak",
+      "two.bak"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.delete-aliases",
+    "covers": [
+      "DEL",
+      "ERASE"
+    ],
+    "script": [
+      "del /q a.txt",
+      "erase /q b.txt"
+    ],
+    "files": {
+      "a.txt": "a",
+      "b.txt": "b"
+    },
+    "watch": [
+      "a.txt",
+      "b.txt"
+    ],
+    "switches": [
+      "DEL:/Q"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.delete-recursive",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del /s /q subtree\\*.tmp >nul"
+    ],
+    "files": {
+      "subtree/root.tmp": "a",
+      "subtree/nested/outer.tmp": "b",
+      "subtree/nested/keep.txt": "c"
+    },
+    "watch": [
+      "subtree"
+    ],
+    "switches": [
+      "DEL:/Q",
+      "DEL:/S"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.rmdir",
+    "covers": [
+      "RD",
+      "RMDIR"
+    ],
+    "script": [
+      "rd empty",
+      "rmdir /s /q subtree"
+    ],
+    "directories": [
+      "empty"
+    ],
+    "files": {
+      "subtree/nested/keep.txt": "a"
+    },
+    "watch": [
+      "empty",
+      "subtree"
+    ],
+    "switches": [
+      "RD:/Q",
+      "RD:/S"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.bare-name-sort",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /on listing"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "switches": [
+      "DIR:/B"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.bare-filter",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a:-d /o:-s listing"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "switches": [
+      "DIR:/A",
+      "DIR:/B",
+      "DIR:/O"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.bare-directories",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a:d listing"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "switches": [
+      "DIR:/A",
+      "DIR:/B"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.recursive",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /s /b /a:-d /on listing\\*.txt"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "switches": [
+      "DIR:/A",
+      "DIR:/B",
+      "DIR:/S"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.lowercase",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /l /o:n listing"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "switches": [
+      "DIR:/B",
+      "DIR:/L",
+      "DIR:/O"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.modification-sort",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /t:w /o:d listing\\*.txt"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "mtimes": {
+      "listing/a.txt": 1710000000,
+      "listing/z.txt": 1700000000
+    },
+    "switches": [
+      "DIR:/B",
+      "DIR:/O",
+      "DIR:/T"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.empty-match",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b listing\\*.nothing"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "switches": [
+      "DIR:/B"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.dircmd",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /o:n listing"
+    ],
+    "files": {
+      "listing/a.txt": "a",
+      "listing/z.txt": "abc",
+      "listing/nested/k.txt": "k",
+      "listing/P.BIN": "ab"
+    },
+    "env": {
+      "DIRCMD": "/b"
+    },
+    "switches": [
+      "DIR:/O"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.invalid-option",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /invalid"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "where.missing-quiet",
+    "covers": [
+      "WHERE"
+    ],
+    "direct": [
+      "where",
+      "/q",
+      "random-missing-j9.exe"
+    ],
+    "switches": [
+      "WHERE:/Q"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "where.current-quoted",
+    "covers": [
+      "WHERE"
+    ],
+    "direct": [
+      "where",
+      "/f",
+      "one.txt"
+    ],
+    "files": {
+      "one.txt": "test"
+    },
+    "switches": [
+      "WHERE:/F"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "where.recursive",
+    "covers": [
+      "WHERE"
+    ],
+    "direct": [
+      "where",
+      "/r",
+      "tree",
+      "/q",
+      "*.txt"
+    ],
+    "files": {
+      "tree/d/x.txt": "file"
+    },
+    "switches": [
+      "WHERE:/Q",
+      "WHERE:/R"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "where.environment",
+    "covers": [
+      "WHERE"
+    ],
+    "direct": [
+      "where",
+      "/q",
+      "$LOOKHERE:input.txt"
+    ],
+    "env": {
+      "LOOKHERE": "tree"
+    },
+    "files": {
+      "tree/input.txt": "file"
+    },
+    "switches": [
+      "WHERE:/Q"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "tree.ascii",
+    "covers": [
+      "TREE"
+    ],
+    "direct": [
+      "tree",
+      "/a",
+      "/f",
+      "tree"
+    ],
+    "files": {
+      "tree/inner/one.txt": "test"
+    },
+    "switches": [
+      "TREE:/A",
+      "TREE:/F"
+    ],
+    "invocation": "utility",
+    "comparison": "tree-header"
+  },
+  {
+    "id": "forfiles.fields",
+    "covers": [
+      "FORFILES"
+    ],
+    "script": [
+      "forfiles /p tree /m *.txt /c \"cmd /c echo @file @fname @ext @isdir @fsize @relpath\""
+    ],
+    "files": {
+      "tree/one.txt": "abc"
+    },
+    "switches": [
+      "FORFILES:/C",
+      "FORFILES:/M",
+      "FORFILES:/P"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "forfiles.absolute-date",
+    "covers": [
+      "FORFILES"
+    ],
+    "script": [
+      "forfiles /p tree /m *.txt /d +01/03/2024 /c \"cmd /c echo @file @fdate @ftime\""
+    ],
+    "files": {
+      "tree/old.txt": "a",
+      "tree/new.txt": "b"
+    },
+    "mtimes": {
+      "tree/old.txt": 1704110400,
+      "tree/new.txt": 1704456000
+    },
+    "switches": [
+      "FORFILES:/C",
+      "FORFILES:/D",
+      "FORFILES:/M",
+      "FORFILES:/P"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "forfiles.relative-date",
+    "covers": [
+      "FORFILES"
+    ],
+    "script": [
+      "forfiles /p tree /m *.txt /d -1 /c \"cmd /c echo @file\""
+    ],
+    "files": {
+      "tree/old.txt": "a"
+    },
+    "switches": [
+      "FORFILES:/C",
+      "FORFILES:/D",
+      "FORFILES:/M",
+      "FORFILES:/P"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "forfiles.no-match",
+    "covers": [
+      "FORFILES"
+    ],
+    "direct": [
+      "forfiles",
+      "/p",
+      "tree",
+      "/m",
+      "*.not"
+    ],
+    "files": {
+      "tree/file.txt": "test"
+    },
+    "switches": [
+      "FORFILES:/M",
+      "FORFILES:/P"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "xcopy.recursive",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/e",
+      "/i",
+      "/y",
+      "/q"
+    ],
+    "directories": [
+      "source/empty"
+    ],
+    "files": {
+      "source/a.txt": "a",
+      "source/nested/b.txt": "b"
+    },
+    "watch": [
+      "dest"
+    ],
+    "switches": [
+      "XCOPY:/E",
+      "XCOPY:/I",
+      "XCOPY:/Q",
+      "XCOPY:/Y"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.date",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/d:01-03-2024"
+    ],
+    "files": {
+      "source/old.txt": "a",
+      "source/new.txt": "b"
+    },
+    "mtimes": {
+      "source/old.txt": 1704110400,
+      "source/new.txt": 1704456000
+    },
+    "watch": [
+      "dest"
+    ],
+    "switches": [
+      "XCOPY:/D",
+      "XCOPY:/I",
+      "XCOPY:/Q",
+      "XCOPY:/Y"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.dry-run",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/s",
+      "/i",
+      "/y",
+      "/l",
+      "/q"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "switches": [
+      "XCOPY:/I",
+      "XCOPY:/L",
+      "XCOPY:/Q",
+      "XCOPY:/S",
+      "XCOPY:/Y"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.update-only",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/s",
+      "/i",
+      "/y",
+      "/u",
+      "/q"
+    ],
+    "files": {
+      "source/a.txt": "updated",
+      "source/b.txt": "new",
+      "dest/a.txt": "existing"
+    },
+    "watch": [
+      "dest"
+    ],
+    "switches": [
+      "XCOPY:/I",
+      "XCOPY:/Q",
+      "XCOPY:/S",
+      "XCOPY:/U",
+      "XCOPY:/Y"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.tree-only",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/t",
+      "/e",
+      "/i",
+      "/y",
+      "/q"
+    ],
+    "files": {
+      "source/folder/a.txt": "a"
+    },
+    "directories": [
+      "source/empty"
+    ],
+    "watch": [
+      "dest"
+    ],
+    "switches": [
+      "XCOPY:/E",
+      "XCOPY:/I",
+      "XCOPY:/Q",
+      "XCOPY:/T",
+      "XCOPY:/Y"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.zero",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "source\\*.missing",
+      "dest",
+      "/i",
+      "/q"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "switches": [
+      "XCOPY:/I",
+      "XCOPY:/Q"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "dir.listing-w",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/W"
+    ],
+    "script": [
+      "dir /W /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "dir.listing-d",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/D"
+    ],
+    "script": [
+      "dir /D /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "dir.listing-n",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/N"
+    ],
+    "script": [
+      "dir /N /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "dir.listing-4",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/4"
+    ],
+    "script": [
+      "dir /4 /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "dir.listing-q",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/Q"
+    ],
+    "script": [
+      "dir /Q /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing-owner"
+  },
+  {
+    "id": "dir.listing-r",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/R"
+    ],
+    "script": [
+      "dir /R /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "host_expectations": {
+      "posix": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "DIR /R is unavailable on this host\n",
+        "artifacts": {}
+      }
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "dir.listing-c",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/C"
+    ],
+    "script": [
+      "dir /C /o:n listing"
+    ],
+    "files": {
+      "listing/b.txt": "B",
+      "listing/a.txt": "AA",
+      "listing/sub/c.txt": "CCC"
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "files.copy-verify",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/V",
+      "COPY:/Y"
+    ],
+    "script": [
+      "copy /v /y source.txt output.txt >nul"
+    ],
+    "files": {
+      "source.txt": "faithful"
+    },
+    "watch": [
+      "output.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.copy-ascii",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/A",
+      "COPY:/B"
+    ],
+    "script": [
+      "copy source.txt /a dest.txt /b >nul"
+    ],
+    "files": {
+      "source.txt": "a\u001aignored"
+    },
+    "watch": [
+      "dest.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.copy-restartable",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/Z",
+      "COPY:/Y"
+    ],
+    "script": [
+      "copy /z /y source.txt dest.txt >nul"
+    ],
+    "files": {
+      "source.txt": "regular file"
+    },
+    "watch": [
+      "dest.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "files.delete-directories",
+    "covers": [
+      "DEL"
+    ],
+    "switches": [
+      "DEL:/Q"
+    ],
+    "script": [
+      "del /q contents"
+    ],
+    "files": {
+      "contents/a.txt": "a",
+      "contents/folder/b.txt": "b"
+    },
+    "watch": [
+      "contents"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "where.metadata",
+    "covers": [
+      "WHERE"
+    ],
+    "switches": [
+      "WHERE:/T",
+      "WHERE:/F"
+    ],
+    "direct": [
+      "where",
+      "/t",
+      "/f",
+      "one.txt"
+    ],
+    "files": {
+      "one.txt": "foo"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "where.path-selector",
+    "covers": [
+      "WHERE"
+    ],
+    "switches": [
+      "WHERE:/Q"
+    ],
+    "direct": [
+      "where",
+      "/q",
+      "tree:one.txt"
+    ],
+    "files": {
+      "tree/one.txt": "foo"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "xcopy.option-v",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/V",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/V"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.option-c",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/C",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/C"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.option-h",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/H",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/H"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.option-k",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/K",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/K"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.option-r",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/R",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/R"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.option-j",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/J",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/J"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.full-names",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/F",
+      "XCOPY:/I",
+      "XCOPY:/Y"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/f"
+    ],
+    "files": {
+      "source/a.txt": "a"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.exclude",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/EXCLUDE",
+      "XCOPY:/Q",
+      "XCOPY:/Y",
+      "XCOPY:/I"
+    ],
+    "direct": [
+      "xcopy",
+      "source",
+      "dest",
+      "/i",
+      "/y",
+      "/q",
+      "/exclude:exclude.txt"
+    ],
+    "files": {
+      "source/keep.txt": "a",
+      "source/drop.tmp": "b",
+      "exclude.txt": ".tmp\r\n"
+    },
+    "watch": [
+      "dest"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "copy.overwrite-denied",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /-y original.txt target.txt"
+    ],
+    "files": {
+      "original.txt": "new",
+      "target.txt": "old"
+    },
+    "stdin": "n\r\n",
+    "watch": [
+      "target.txt"
+    ],
+    "switches": [
+      "COPY:/-Y"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "move.overwrite-denied",
+    "covers": [
+      "MOVE"
+    ],
+    "script": [
+      "move /-y original.txt target.txt"
+    ],
+    "files": {
+      "original.txt": "new",
+      "target.txt": "old"
+    },
+    "stdin": "n\r\n",
+    "watch": [
+      "original.txt",
+      "target.txt"
+    ],
+    "switches": [
+      "MOVE:/-Y"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "del.confirm-no",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del /p a.txt"
+    ],
+    "files": {
+      "a.txt": "keep"
+    },
+    "stdin": "n\r\n",
+    "watch": [
+      "a.txt"
+    ],
+    "switches": [
+      "DEL:/P"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "del.attribute-directory",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del /a:-d /q sub\\a.txt"
+    ],
+    "files": {
+      "sub/a.txt": "remove",
+      "sub/b.txt": "keep"
+    },
+    "watch": [
+      "sub"
+    ],
+    "switches": [
+      "DEL:/A"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "forfiles.recursive",
+    "covers": [
+      "FORFILES"
+    ],
+    "direct": [
+      "forfiles",
+      "/p",
+      "sub",
+      "/s",
+      "/m",
+      "*.txt",
+      "/c",
+      "cmd /c echo @relpath"
+    ],
+    "files": {
+      "sub/nested/item.txt": "nested",
+      "ignored.txt": "outside"
+    },
+    "switches": [
+      "FORFILES:/S"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "xcopy.overwrite-denied",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/-y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "stdin": "n\r\n",
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/-Y"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.wait",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/w",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "stdin": "x",
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/W"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.prompt-no",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/p"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "stdin": "n\r\n",
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/P"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.restartable",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/z",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/Z"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.short-names",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/n",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/N"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.link-mode-regular",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/b",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/B"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.compression-local",
+    "covers": [
+      "XCOPY"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/compress",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "switches": [
+      "XCOPY:/COMPRESS"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "copy.link-mode-regular",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/L"
+    ],
+    "script": [
+      "copy /l from.txt to.txt"
+    ],
+    "files": {
+      "from.txt": "hi\r\n"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "copy.short-names-regular",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/N"
+    ],
+    "script": [
+      "copy /n from.txt to.txt"
+    ],
+    "files": {
+      "from.txt": "hi\r\n"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "host_expectations": {
+      "posix": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "COPY /n is unavailable on this host\n",
+        "artifacts": {
+          "to.txt": null
+        }
+      }
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "copy.decrypt-regular",
+    "covers": [
+      "COPY"
+    ],
+    "switches": [
+      "COPY:/D"
+    ],
+    "script": [
+      "copy /d from.txt to.txt"
+    ],
+    "files": {
+      "from.txt": "hi\r\n"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "host_expectations": {
+      "posix": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "COPY /d is unavailable on this host\n",
+        "artifacts": {
+          "to.txt": null
+        }
+      }
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "del.force-regular",
+    "covers": [
+      "DEL"
+    ],
+    "switches": [
+      "DEL:/F"
+    ],
+    "script": [
+      "del /f from.txt"
+    ],
+    "files": {
+      "from.txt": "hi\r\n"
+    },
+    "watch": [
+      "from.txt"
+    ],
+    "readonly": [
+      "from.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "dir.listing-short-names",
+    "covers": [
+      "DIR"
+    ],
+    "switches": [
+      "DIR:/X"
+    ],
+    "script": [
+      "dir /x /4 /on eight.txt"
+    ],
+    "files": {
+      "eight.txt": "hi\r\n"
+    },
+    "host_expectations": {
+      "posix": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "DIR /x is unavailable on this host\n",
+        "artifacts": {}
+      }
+    },
+    "invocation": "batch",
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "xcopy.implicit-file",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/-I"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/-i",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "hi\r\n"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.decrypt-regular",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/G"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/g",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.archive",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/A"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/a",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "host_expectations": {
+      "posix": {
+        "exit": 4,
+        "stdout": "",
+        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
+        "artifacts": {
+          "to.txt": {
+            "bytes": "b2xk"
+          }
+        }
+      }
+    },
+    "archive_flags": [
+      "from.txt"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.clear-archive",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/M"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/m",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "host_expectations": {
+      "posix": {
+        "exit": 4,
+        "stdout": "",
+        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
+        "artifacts": {
+          "to.txt": {
+            "bytes": "b2xk"
+          }
+        }
+      }
+    },
+    "archive_flags": [
+      "from.txt"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.owner",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/O"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/o",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "host_expectations": {
+      "posix": {
+        "exit": 4,
+        "stdout": "",
+        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
+        "artifacts": {
+          "to.txt": {
+            "bytes": "b2xk"
+          }
+        }
+      }
+    },
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.audit",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/X"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/x",
+      "/y"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "host_expectations": {
+      "posix": {
+        "exit": 4,
+        "stdout": "",
+        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
+        "artifacts": {
+          "to.txt": {
+            "bytes": "b2xk"
+          }
+        }
+      }
+    },
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.sparse-retain",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/SPARSE"
+    ],
+    "direct": [
+      "xcopy",
+      "from.bin",
+      "to.bin",
+      "/-i",
+      "/y",
+      "/sparse"
+    ],
+    "sparse_files": {
+      "from.bin": 1048576
+    },
+    "watch_sha256": [
+      "to.bin"
+    ],
+    "watch_sparse": [
+      "from.bin",
+      "to.bin"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.sparse-disable",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/-SPARSE"
+    ],
+    "direct": [
+      "xcopy",
+      "from.bin",
+      "to.bin",
+      "/-i",
+      "/y",
+      "/-sparse",
+      "/sparse"
+    ],
+    "sparse_files": {
+      "from.bin": 1048576
+    },
+    "watch_sha256": [
+      "to.bin"
+    ],
+    "watch_sparse": [
+      "from.bin",
+      "to.bin"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "xcopy.no-clone",
+    "covers": [
+      "XCOPY"
+    ],
+    "switches": [
+      "XCOPY:/NOCLONE"
+    ],
+    "direct": [
+      "xcopy",
+      "from.txt",
+      "to.txt",
+      "/y",
+      "/noclone"
+    ],
+    "files": {
+      "from.txt": "new",
+      "to.txt": "old"
+    },
+    "watch": [
+      "to.txt"
+    ],
+    "invocation": "utility",
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "file-matrix.copy.single-ascii-binary",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt /a out\\a.txt /b",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.single-binary-ascii",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt /b out\\a.txt /a",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.target-ascii",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt out\\a.txt /a",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-ascii-dir",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.txt /a out",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-binary-fixed",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.txt /b out\\joined.txt /b",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-default-fixed",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.txt out\\joined.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-target-ascii",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.txt out\\*.new /a",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-mode-switch",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.txt /a out\\*.new /b",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-empty-extension",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.* out",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-then-binary",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt /a + src\\b.txt /b out\\joined.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-before-ascii",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /b src\\a.txt+src\\b.txt /a out\\joined.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-existing-directory",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt+src\\b.txt out",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-wildcard-target",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt+src\\b.txt out\\*.out",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-late-missing",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt+missing.txt out\\joined.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-early-missing",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy missing.txt+src\\a.txt out\\joined.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-literal-target-alias",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt + src\\b.txt src\\b.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.joined-implicit-destination",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\a.txt+src\\b.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "a.txt",
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.wildcard-no-match",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy src\\*.missing out",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL"
+    },
+    "directories": [
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.overwrite-all",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /-Y src\\*.txt out\\*.new",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL",
+      "out/a.new": "old-a",
+      "out/b.new": "old-b"
+    },
+    "watch": [
+      "out"
+    ],
+    "stdin": "a\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.overwrite-no-then-yes",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /-Y src\\*.txt out\\*.new",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL",
+      "out/a.new": "old-a",
+      "out/b.new": "old-b"
+    },
+    "watch": [
+      "out"
+    ],
+    "stdin": "n\r\ny\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.overwrite-env-overridden",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /Y src\\*.txt out\\*.new",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL",
+      "out/a.new": "old-a",
+      "out/b.new": "old-b"
+    },
+    "watch": [
+      "out"
+    ],
+    "env": {
+      "COPYCMD": "/-Y"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.copy.overwrite-command-overridden",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /-Y src\\*.txt out\\*.new",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "A\u001aTAIL",
+      "src/b.txt": "B\u001aTAIL",
+      "src/note": "N",
+      "leaf.txt": "L\u001aTAIL",
+      "out/a.new": "old-a",
+      "out/b.new": "old-b"
+    },
+    "watch": [
+      "out"
+    ],
+    "stdin": "n\r\ny\r\n",
+    "env": {
+      "COPYCMD": "/Y"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.wildcard-order-reverse",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a-d /o:-n tree\\*.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.extension-then-name",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a-d /o:en tree\\*.*",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.size-then-name",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a-d /o:sn tree\\*.*",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.short-question",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a-d /o:n tree\\a?.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.only-extensionless",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /a-d /o:n tree\\*.",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.recursive-match",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /s /a-d /o:n tree\\?.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.dir.directory-groups",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /o:gn tree\\*.*",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/a.txt": "aa",
+      "tree/b.TXT": "b",
+      "tree/noext": "z",
+      "tree/Alpha.log": "yy",
+      "tree/a.b.txt": "zz",
+      "tree/aa.txt": "a",
+      "tree/sub/c.txt": "xxx",
+      "tree/Zed/Sub.txt": "z"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.wildcard-existing-dir",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\*.txt out /s /y /q",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.wildcard-new-dir",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\*.txt outnew /s /i /y /q",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.wildcard-single-prompt",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\a*.txt outnew /y /q",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "stdin": "f\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.literal-new-dir",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\a.txt outnew\\ /y /q",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.exclude-tree",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\*.txt outnew /s /i /exclude:skip.txt /q /y",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.update-only",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src out /u /s /y /q",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.empty-dry-run",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src outnew /e /l /i /q",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.wildcard-no-match",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\*.absent outnew /i /y",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "new-a",
+      "src/b.bin": "new-bin",
+      "src/sub/c.txt": "new-c",
+      "src/sub/d.bin": "new-d",
+      "out/a.txt": "old-a",
+      "out/sub/c.txt": "old-c",
+      "skip.txt": "\\sub\\c.txt\r\n"
+    },
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "out",
+      "outnew"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file-matrix.xcopy.redirected-destination-prompt",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy src\\a*.txt out /y /q >prompt.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "data"
+    },
+    "stdin": "f\r\n",
+    "watch": [
+      "out",
+      "prompt.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "file.transitions.xcopy-continue-on-parent-error",
+    "covers": [
+      "XCOPY",
+      "ECHO"
+    ],
+    "switches": [
+      "XCOPY:/C",
+      "XCOPY:/Q",
+      "XCOPY:/S",
+      "XCOPY:/Y"
+    ],
+    "script": [
+      "xcopy source target /S /C /Y /Q",
+      "echo status=%ERRORLEVEL%"
+    ],
+    "files": {
+      "source/a/one.txt": "first",
+      "source/a/another.txt": "skipped",
+      "source/b/two.txt": "second",
+      "target/a": "keep this file"
+    },
+    "readonly": [
+      "target/a"
+    ],
+    "watch": [
+      "target"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "literal.forfiles.placeholder-prefixes",
+    "covers": [
+      "FORFILES",
+      "ECHO"
+    ],
+    "switches": [
+      "FORFILES:/M",
+      "FORFILES:/C"
+    ],
+    "files": {
+      "entry.txt": "abc"
+    },
+    "script": [
+      "forfiles /m entry.txt /c \"cmd /d /c echo @FILEname @file_ @file2 left@FiLe @file@ext @@file @unknown 0x40fname @fsize0x21\""
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.cd.missing-directory",
+    "covers": [
+      "CD"
+    ],
+    "script": [
+      "cd missing",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.cd.file-as-directory",
+    "covers": [
+      "CD"
+    ],
+    "script": [
+      "cd a.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "output.copy.missing-source",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy missing.txt out.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.copy.overwrite-decline",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy /-y a.txt b.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "watch": [
+      "a.txt",
+      "b.txt"
+    ],
+    "stdin": "N\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "output.copy.empty",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "copy",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.del.missing-path",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.del.empty",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.del.invalid-switch",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del /bogus a.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.del.confirm-decline",
+    "covers": [
+      "DEL"
+    ],
+    "script": [
+      "del /p a.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "watch": [
+      "a.txt",
+      "b.txt"
+    ],
+    "stdin": "N\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "output.dir.invalid-switch",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /bogus",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.dir.bare-order",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b /on *.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "output.dir.empty-bare",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "dir /b empty",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "directories": [
+      "empty"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.md.already-exists",
+    "covers": [
+      "MD"
+    ],
+    "script": [
+      "md empty",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "directories": [
+      "empty"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.md.empty",
+    "covers": [
+      "MD"
+    ],
+    "script": [
+      "md",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.pushd.missing-directory",
+    "covers": [
+      "PUSHD"
+    ],
+    "script": [
+      "pushd missing",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.rd.missing-directory",
+    "covers": [
+      "RD"
+    ],
+    "script": [
+      "rd missing",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.rd.empty",
+    "covers": [
+      "RD"
+    ],
+    "script": [
+      "rd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.rd.nonempty-directory",
+    "covers": [
+      "RD"
+    ],
+    "script": [
+      "rd nested",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "nested/keep.txt": ""
+    },
+    "watch": [
+      "nested"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.rd.confirm-decline",
+    "covers": [
+      "RD"
+    ],
+    "script": [
+      "rd /s nested",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "nested/keep.txt": ""
+    },
+    "watch": [
+      "nested"
+    ],
+    "stdin": "N\r\n",
+    "invocation": "batch"
+  },
+  {
+    "id": "output.ren.destination-exists",
+    "covers": [
+      "REN"
+    ],
+    "script": [
+      "ren a.txt b.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "watch": [
+      "a.txt",
+      "b.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.xcopy.invalid-switch",
+    "covers": [
+      "XCOPY"
+    ],
+    "script": [
+      "xcopy /bogus a.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "output.dir.empty-working-directory",
+    "covers": [
+      "DIR"
+    ],
+    "script": [
+      "cd empty",
+      "dir /b",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "directories": [
+      "empty"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.copy.help-preserves-errorlevel",
+    "covers": [
+      "COPY"
+    ],
+    "script": [
+      "cmd /d /c exit 7",
+      "copy /?",
+      "if not \"%ERRORLEVEL%\"==\"7\" exit /b 97",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "help_command": "COPY",
+    "help_options": [
+      "/A",
+      "/B",
+      "/Y",
+      "/-Y"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "copy.concat-wildcard-overwrite-prompt",
+    "covers": [
+      "COPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "copy src\\*.txt /B out\\fixed.dat /B",
+      "exit /b %errorlevel%"
+    ],
+    "env": {
+      "COPYCMD": "/-Y"
+    },
+    "watch": [
+      "src",
+      "out"
+    ],
+    "files_base64": {
+      "src/space name.txt": "",
+      "out/fixed.dat": ""
+    }
+  },
+  {
+    "id": "copy.concat-skipped-sources-before-missing",
+    "covers": [
+      "COPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "copy src\\*.txt /A+src\\missing.txt+src\\a.txt out\\fixed.dat /B",
+      "exit /b %errorlevel%"
+    ],
+    "env": {
+      "COPYCMD": "/-Y"
+    },
+    "directories": [
+      "src",
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "files_base64": {
+      "src/a.txt": "QQ0KGnRhaWw=",
+      "src/b.txt": "QgANCg==",
+      "out/a.txt": "b2xkIEE=",
+      "out/fixed.dat": "b2xkIGRlc3RpbmF0aW9u"
+    }
+  },
+  {
+    "id": "copy.concat-null-source-to-directory",
+    "covers": [
+      "COPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "copy /-Y NUL /A+src\\*.txt+src\\b.txt out\\ /A",
+      "exit /b %errorlevel%"
+    ],
+    "directories": [
+      "src",
+      "out"
+    ],
+    "watch": [
+      "src",
+      "out"
+    ],
+    "files_base64": {
+      "src/b.txt": "QgANCg==",
+      "src/plain": "RA0K",
+      "out/a.txt": "b2xkIEE=",
+      "out/fixed.dat": "b2xkIGRlc3RpbmF0aW9u"
+    },
+    "stdin_base64": "Tg0KQQ0K"
+  },
+  {
+    "id": "dir.dircmd-reverse-explicit-order",
+    "covers": [
+      "DIR"
+    ],
+    "invocation": "batch",
+    "script": [
+      "dir /O:SN tree\\?.*",
+      "exit /b %errorlevel%"
+    ],
+    "env": {
+      "DIRCMD": "/O:-N"
+    },
+    "comparison": "dir-listing",
+    "files": {
+      "tree/x.tar.gz": "x"
+    }
+  },
+  {
+    "id": "forfiles.leading-dot-fname",
+    "covers": [
+      "FORFILES"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "forfiles",
+      "/P",
+      "src",
+      "/C",
+      "cmd /d /v:off /c echo @fname"
+    ],
+    "files": {
+      "src/.dot": ""
+    }
+  },
+  {
+    "id": "xcopy.tree-list-skips-unmatched-files",
+    "covers": [
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "xcopy /L /T src\\*.txt dst\\",
+      "exit /b %errorlevel%"
+    ],
+    "directories": [
+      "src/empty"
+    ],
+    "watch": [
+      "dst",
+      "src"
+    ]
+  },
+  {
+    "id": "xcopy.tree-update-preserves-blocking-file",
+    "covers": [
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "xcopy /Y /I /U /F /EXCLUDE:exclude.lst /T /E /D:01-02-2024 src\\* dst\\",
+      "exit /b %errorlevel%"
+    ],
+    "mtimes": {
+      "src/a.txt": 1704153600,
+      "src/deep/a.txt": 1704067200,
+      "src/deep/b.tmp": 1704153598,
+      "src/deep/inner/c.txt": 1704067200,
+      "dst/b.txt": 1704240000,
+      "dst/deep": 1704067200
+    },
+    "directories": [
+      "src/empty",
+      "dst"
+    ],
+    "watch": [
+      "dst",
+      "src"
+    ],
+    "files": {
+      "src/a.txt": "new a.txt\r\n",
+      "src/deep/a.txt": "new deep/a.txt\r\n",
+      "src/deep/b.tmp": "new deep/b.tmp\r\n",
+      "src/deep/inner/c.txt": "new deep/inner/c.txt\r\n",
+      "dst/b.txt": "old b.txt\r\n",
+      "dst/deep": "blocking file\r\n",
+      "exclude.lst": "inner\\\r\n"
+    }
+  },
+  {
+    "id": "where.extension-multiplicity",
+    "covers": [
+      "WHERE"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "where",
+      "tool",
+      "tool",
+      "missing"
+    ],
+    "env": {
+      "PATH": "bin;.;bin",
+      "PATHEXT": ".CMD;.EXE;.EXE"
+    },
+    "files": {
+      "tool.exe": "current",
+      "bin/tool.cmd": "script",
+      "bin/tool.exe": "path"
+    }
+  },
+  {
+    "id": "move.partial",
+    "covers": [
+      "MOVE"
+    ],
+    "invocation": "batch",
+    "script": [
+      "move /Y src\\*.txt dst\\",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "first",
+      "src/b.txt": "second",
+      "dst/a.txt": "read-only"
+    },
+    "readonly": [
+      "dst/a.txt"
+    ],
+    "watch": [
+      "src",
+      "dst"
+    ]
+  },
+  {
+    "id": "move.case-only",
+    "covers": [
+      "MOVE"
+    ],
+    "invocation": "batch",
+    "script": [
+      "move /Y work\\src.txt work\\SRC.TXT",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "work/src.txt": "unchanged"
+    },
+    "watch": [
+      "work"
+    ]
+  },
+  {
+    "id": "ren.mask-collision",
+    "covers": [
+      "REN"
+    ],
+    "invocation": "batch",
+    "script": [
+      "ren src\\a*.txt pre*.bak",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "src/a.txt": "first",
+      "src/ab.txt": "second",
+      "src/a.long.txt": "third"
+    },
+    "watch": [
+      "src"
+    ]
+  },
+  {
+    "id": "del.recursive-overlap",
+    "covers": [
+      "DEL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "del /S /Q root\\?.txt root\\child\\*.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "root/a.txt": "outer",
+      "root/child/b.txt": "inner",
+      "root/child/keep.dat": "sentinel"
+    },
+    "watch": [
+      "root"
+    ]
+  },
+  {
+    "id": "del.overlap-matching-directory",
+    "covers": [
+      "DEL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "del /S /Q /F /A:-H tree\\?.txt tree\\nested\\*.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/nested/a.txt": "delete",
+      "tree/nested/child.txt/keep.dat": "keep"
+    },
+    "readonly": [
+      "tree/nested/a.txt"
+    ],
+    "watch": [
+      "tree"
+    ]
+  },
+  {
+    "id": "del.overlap-filtered-directory",
+    "covers": [
+      "DEL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "del /S /Q /F /A:R-H tree\\?.txt tree\\nested\\*.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/nested/a.txt": "delete",
+      "tree/nested/child.txt/keep.dat": "keep"
+    },
+    "readonly": [
+      "tree/nested/a.txt"
+    ],
+    "watch": [
+      "tree"
+    ]
+  },
+  {
+    "id": "del.recursive-attribute-confirm",
+    "covers": [
+      "DEL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "del /S /A:R tree\\*.*",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "tree/b/visible.txt": "keep",
+      "tree/c/readonly.txt": "delete"
+    },
+    "directories": [
+      "tree/a"
+    ],
+    "readonly": [
+      "tree/c/readonly.txt"
+    ],
+    "stdin": "Y\r\n",
+    "watch": [
+      "tree"
+    ]
+  },
+  {
+    "id": "del.invalid-parent",
+    "covers": [
+      "DEL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "del /Q root\\*.txt root\\missing\\a.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "root/a.txt": "keep"
+    },
+    "watch": [
+      "root"
+    ]
+  },
+  {
+    "id": "rd.continue",
+    "covers": [
+      "RD"
+    ],
+    "invocation": "batch",
+    "script": [
+      "rd file.txt full empty",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "file.txt": "keep",
+      "full/child.txt": "keep"
+    },
+    "directories": [
+      "empty"
+    ],
+    "watch": [
+      "file.txt",
+      "full",
+      "empty"
+    ]
+  }
+]

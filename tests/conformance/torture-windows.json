@@ -1,0 +1,1064 @@
+{
+  "cases": {
+    "torture.choice.immediate-default": {
+      "fingerprint": "03948e3e529242d9fa1288a57dd854e0486f20f669e95ca03e23edb49675688c",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Select default a\nchosen=[2]\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.copy.ascii-binary-boundary": {
+      "fingerprint": "838da7f5b6915fc8e52fd49da8223cc4a9034b73b0061648f4e0c0095c882bb9",
+      "observation": {
+        "artifacts": {
+          "merged.bin": {
+            "bytes": "aGVhZA0KdGFpbBpFTkQa"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "head.dat\ntail.bin\n        1 file(s) copied.\nComparing files merged.bin and EXPECTED.BIN\nFC: no differences encountered\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.fc.binary-header": {
+      "fingerprint": "ca37e4286155c2d030d7c372422925d08a421a68442accd91eeae08e4663e0a5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing files AUDIT WORK\\left.dat and INPUT DATA\\RIGHT.DAT\nFC: no differences encountered\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.fc.resync-2": {
+      "fingerprint": "9bc8cdfe831ab2c5947de2e2a20a25036d4fef1ea643215b081ddcc133bace59",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\nResync Failed.  Files are too different.\n***** left.txt\n    1:  anchor\n    2:  before\n***** RIGHT.TXT\n    1:  anchor\n    2:  after\n*****\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.fc.resync-3": {
+      "fingerprint": "84df9a46e1b17377fbdbd9488305ccb2fe0c6d907ab538315ec6e994b4ed4f43",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\nResync Failed.  Files are too different.\n***** left.txt\n    1:  anchor\n    2:  before\n***** RIGHT.TXT\n    1:  anchor\n    2:  after\n*****\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.find-versus-findstr": {
+      "fingerprint": "8aea1358caddd2c982b4a78d0927b213f7e14a3e4f9231403f8a52396e70b04b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2\nfind=[0]\n1:Release beta\n2:release ALPHA\n3:release Zulu\nfindstr=[0]\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.findstr.file-list": {
+      "fingerprint": "d4c96fd58cc6fec51e2f2b7fee2a356c47f143795ee4bb1f31067f5a3ab3a01f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "rows.txt:release beta\nrows.txt:release ALPHA\nother file.txt:release alpha"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.findstr.file-pattern-offset": {
+      "fingerprint": "8b48791e72f86b10b1d301a289b6a14f279d31e28f11a8e2cf9b61cef81a55a7",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "rows.txt:22:release ALPHA\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.findstr.offset": {
+      "fingerprint": "25a3bbe9faab47bf50a71cf6475efd14706f3ea0725b3769f79bb0eda01c119d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:release beta\n3:22:release ALPHA\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.findstr.pattern-list": {
+      "fingerprint": "7e95d4bd5534d5d60238c6be6f533f052e54f96a957a1f05b46a864ce8a50c70",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "release ALPHA\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.for.caret-quote-pipeline": {
+      "fingerprint": "6b975f0b281f9486c65f6c7c57f782c57840ef16330f858d5fd32acaebf7fb8f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "url=[https://fixture.invalid/Windows-x64.zip]\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.for.quote-rejected": {
+      "fingerprint": "e9dcf1bfcc3896f22931bb2085d4a4ff838015b5d4a4006cbb2da40e3d3e93e8",
+      "observation": {
+        "artifacts": {},
+        "exit": 255,
+        "stderr": "The syntax of the command is incorrect.\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.for.remainder-and-eol": {
+      "fingerprint": "42bfa1405cbead76e75e7ead0c156b6ca4f138e107316cb76dd2760c85c726b9",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "[a][c][d][e::f]\n[x][z][][]\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.for.usebackq-literal": {
+      "fingerprint": "a6a8e7ea7baa1a4641bb170b87e8b0e49ff4aabca823493d60aa3e3cad1c431a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "[left & right ^ literal]\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.for.usebackq-unescaped-operator": {
+      "fingerprint": "9187b7a29dbb2257fea28f4e6c180797d664278403c1a002d7f861bd8017af8c",
+      "observation": {
+        "artifacts": {},
+        "exit": 255,
+        "stderr": "& was unexpected at this time.\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.forfiles.date-and-substitution": {
+      "fingerprint": "282cb9b209fb4409e1260e6b219266cad1be96c3e2ba2be537f58df07c9d1e3d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n\"\"@file notes.txt\"\"\t\"txt\" \".\\@file docs\\@file notes.txt\"\n\"\"newer.txt\"\"\t\"txt\" \".\\nested\\newer.txt\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.release.clean": {
+      "fingerprint": "3738242b393f908e4e86af969ea40188ce99575f0cd5af3742441383e2d95936",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "binary-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcbWVyZ2VkLmJpbiBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5CSU4NCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "combined.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0KbmF0aXZlIHN0ZGVycg0K"
+              },
+              "dated.txt": {
+                "bytes": "DQoiIkBmaWxlIG5vdGVzLnR4dCIiCSJ0eHQiICIuXEBmaWxlIGRvY3NcQGZpbGUgbm90ZXMudHh0Ig0KIiJuZXdlci50eHQiIgkidHh0IiAiLlxuZXN0ZWRcbmV3ZXIudHh0Ig0K"
+              },
+              "dry-run.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s)\n"
+              },
+              "handle-three.txt": {
+                "bytes": "aGFuZGxlLXRocmVlIA0K"
+              },
+              "initial.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W3N0YXJ0dXBdDQphcmd2PVsic2FtZSBhcmd1bWVudCJdDQo="
+              },
+              "inventory.txt": {
+                "text": "$ROOT/payload/@file docs/@file notes.txt\n$ROOT/payload/nested/excluded.obj\n$ROOT/payload/nested/missing-in-destination.txt\n$ROOT/payload/nested/newer.txt\n$ROOT/payload/nested/older.txt\n$ROOT/payload/nested/same.txt\n"
+              },
+              "live.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsidHdvIHdvcmRzIiwgIiIsICIxMDAlIl0NCg=="
+              },
+              "merged.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "publish.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s) copied\n"
+              },
+              "rows.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "selected.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "sorted.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "stdout.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0K"
+              },
+              "stream.txt": {
+                "bytes": "Ynl0ZXM9MTE3OTY0OA0K"
+              },
+              "text-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcc29ydGVkLnR4dCBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5UWFQNCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsicHJlZmVycmVkIiwgIm9uZSB0d28iXQ0K"
+              },
+              "where.txt": {
+                "text": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "dXBkYXRlIHRoaXMNCg=="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "release.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "release.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "lookup=[$ROOT/batch tools/audit.cmd]\n\n$ROOT/tool area!>\nCHECKPOINT 10 launched\nliteral=[literal]\npiped=[A1][release-alpha]\nreparsed=[leave this] first=[kept]\nnative stderr\nCHECKPOINT 20 selection=0\nCHECKPOINT 30 transformed\nCHECKPOINT 40 staged\nCHECKPOINT 90 published\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.release.early-consumer": {
+      "fingerprint": "db6d954737fe68d595044892ad29f01314882a21b74f3eda2e60e0afb535ef03",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "binary-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcbWVyZ2VkLmJpbiBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5CSU4NCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "combined.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0KbmF0aXZlIHN0ZGVycg0K"
+              },
+              "dated.txt": {
+                "bytes": "DQoiIkBmaWxlIG5vdGVzLnR4dCIiCSJ0eHQiICIuXEBmaWxlIGRvY3NcQGZpbGUgbm90ZXMudHh0Ig0KIiJuZXdlci50eHQiIgkidHh0IiAiLlxuZXN0ZWRcbmV3ZXIudHh0Ig0K"
+              },
+              "dry-run.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s)\n"
+              },
+              "handle-three.txt": {
+                "bytes": "aGFuZGxlLXRocmVlIA0K"
+              },
+              "initial.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W3N0YXJ0dXBdDQphcmd2PVsic2FtZSBhcmd1bWVudCJdDQo="
+              },
+              "inventory.txt": {
+                "text": "$ROOT/payload/@file docs/@file notes.txt\n$ROOT/payload/nested/excluded.obj\n$ROOT/payload/nested/missing-in-destination.txt\n$ROOT/payload/nested/newer.txt\n$ROOT/payload/nested/older.txt\n$ROOT/payload/nested/same.txt\n"
+              },
+              "live.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsidHdvIHdvcmRzIiwgIiIsICIxMDAlIl0NCg=="
+              },
+              "merged.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "publish.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s) copied\n"
+              },
+              "rows.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "selected.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "sorted.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "stdout.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0K"
+              },
+              "stream.txt": {
+                "bytes": "Ynl0ZXM9MTI4DQo="
+              },
+              "text-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcc29ydGVkLnR4dCBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5UWFQNCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsicHJlZmVycmVkIiwgIm9uZSB0d28iXQ0K"
+              },
+              "where.txt": {
+                "text": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "dXBkYXRlIHRoaXMNCg=="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "release.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "release.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "lookup=[$ROOT/batch tools/audit.cmd]\n\n$ROOT/tool area!>\nCHECKPOINT 10 launched\nliteral=[literal]\npiped=[A1][release-alpha]\nreparsed=[leave this] first=[kept]\nnative stderr\nCHECKPOINT 20 selection=0\nCHECKPOINT 30 transformed\nCHECKPOINT 40 staged\nCHECKPOINT 90 published\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.release.helper-failure": {
+      "fingerprint": "747ba2674c9eb717e702a6fec769c617d113094bf2471406e6f361f1a090dd3d",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "binary-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcbWVyZ2VkLmJpbiBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5CSU4NCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "combined.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0KbmF0aXZlIHN0ZGVycg0K"
+              },
+              "dated.txt": {
+                "bytes": "DQoiIkBmaWxlIG5vdGVzLnR4dCIiCSJ0eHQiICIuXEBmaWxlIGRvY3NcQGZpbGUgbm90ZXMudHh0Ig0KIiJuZXdlci50eHQiIgkidHh0IiAiLlxuZXN0ZWRcbmV3ZXIudHh0Ig0K"
+              },
+              "dry-run.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s)\n"
+              },
+              "handle-three.txt": {
+                "bytes": "aGFuZGxlLXRocmVlIA0K"
+              },
+              "initial.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W3N0YXJ0dXBdDQphcmd2PVsic2FtZSBhcmd1bWVudCJdDQo="
+              },
+              "inventory.txt": {
+                "text": "$ROOT/payload/@file docs/@file notes.txt\n$ROOT/payload/nested/excluded.obj\n$ROOT/payload/nested/missing-in-destination.txt\n$ROOT/payload/nested/newer.txt\n$ROOT/payload/nested/older.txt\n$ROOT/payload/nested/same.txt\n"
+              },
+              "live.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsidHdvIHdvcmRzIiwgIiIsICIxMDAlIl0NCg=="
+              },
+              "merged.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "rows.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "selected.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "sorted.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "stdout.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0K"
+              },
+              "stream.txt": {
+                "bytes": "Ynl0ZXM9MTE3OTY0OA0K"
+              },
+              "text-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcc29ydGVkLnR4dCBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5UWFQNCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsicHJlZmVycmVkIiwgIm9uZSB0d28iXQ0K"
+              },
+              "where.txt": {
+                "text": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 23,
+        "stderr": "",
+        "stdout": "lookup=[$ROOT/batch tools/audit.cmd]\n\n$ROOT/tool area!>\nCHECKPOINT 10 launched\nliteral=[literal]\npiped=[A1][release-alpha]\nreparsed=[leave this] first=[kept]\nnative stderr\nCHECKPOINT 20 selection=0\nCHECKPOINT 30 transformed\nCHECKPOINT 40 staged\nCHECKPOINT 93 rolled-back\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.release.metacharacters": {
+      "fingerprint": "7f7ee12c18f9f2d24cf80de0f1a0d600df0a89f1e9b18ca06cd3388cdddd1dc3",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "binary-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcbWVyZ2VkLmJpbiBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5CSU4NCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "combined.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0KbmF0aXZlIHN0ZGVycg0K"
+              },
+              "dated.txt": {
+                "bytes": "DQoiIkBmaWxlIG5vdGVzLnR4dCIiCSJ0eHQiICIuXEBmaWxlIGRvY3NcQGZpbGUgbm90ZXMudHh0Ig0KIiJuZXdlci50eHQiIgkidHh0IiAiLlxuZXN0ZWRcbmV3ZXIudHh0Ig0K"
+              },
+              "dry-run.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s)\n"
+              },
+              "handle-three.txt": {
+                "bytes": "aGFuZGxlLXRocmVlIA0K"
+              },
+              "initial.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W3N0YXJ0dXBdDQphcmd2PVsic2FtZSBhcmd1bWVudCJdDQo="
+              },
+              "inventory.txt": {
+                "text": "$ROOT/payload/@file docs/@file notes.txt\n$ROOT/payload/nested/excluded.obj\n$ROOT/payload/nested/missing-in-destination.txt\n$ROOT/payload/nested/newer.txt\n$ROOT/payload/nested/older.txt\n$ROOT/payload/nested/same.txt\n"
+              },
+              "live.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsidHdvIHdvcmRzIiwgIiIsICIxMDAlIl0NCg=="
+              },
+              "merged.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "publish.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s) copied\n"
+              },
+              "rows.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENClg5OndvcmRzICFsaXRlcmFsISBeIDEwMCUgJiB8IDxpbj4gKGdyb3VwKQ0KWTg6ZG91YmxlXl4gcGFpcmVkISENCg=="
+              },
+              "selected.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "sorted.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "stdout.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0K"
+              },
+              "stream.txt": {
+                "bytes": "Ynl0ZXM9MTE3OTY0OA0K"
+              },
+              "text-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcc29ydGVkLnR4dCBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5UWFQNCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsicHJlZmVycmVkIiwgIm9uZSB0d28iXQ0K"
+              },
+              "where.txt": {
+                "text": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "dXBkYXRlIHRoaXMNCg=="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "release.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "release.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "lookup=[$ROOT/batch tools/audit.cmd]\n\n$ROOT/tool area!>\nCHECKPOINT 10 launched\nliteral=[literal]\npiped=[A1][release-alpha]\nreparsed=[leave this] first=[kept]\nnative stderr\nCHECKPOINT 20 selection=0\nCHECKPOINT 30 transformed\nCHECKPOINT 40 staged\nCHECKPOINT 90 published\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.release.no-match": {
+      "fingerprint": "8fa52a5334e5e63864d59ade521ea324e36f87f535362eaf720b8830da16b1ae",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "combined.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0KbmF0aXZlIHN0ZGVycg0K"
+              },
+              "handle-three.txt": {
+                "bytes": "aGFuZGxlLXRocmVlIA0K"
+              },
+              "initial.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W3N0YXJ0dXBdDQphcmd2PVsic2FtZSBhcmd1bWVudCJdDQo="
+              },
+              "live.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsidHdvIHdvcmRzIiwgIiIsICIxMDAlIl0NCg=="
+              },
+              "rows.txt": {
+                "bytes": "WDk6bm8gcmVsZWFzZSBvbiB0aGlzIGxpbmUNCg=="
+              },
+              "selected.txt": {
+                "bytes": ""
+              },
+              "stdout.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0K"
+              },
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsicHJlZmVycmVkIiwgIm9uZSB0d28iXQ0K"
+              },
+              "where.txt": {
+                "text": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 6,
+        "stderr": "",
+        "stdout": "lookup=[$ROOT/batch tools/audit.cmd]\n\n$ROOT/tool area!>\nCHECKPOINT 10 launched\nliteral=[literal]\nreparsed=[leave this] first=[kept]\nnative stderr\nCHECKPOINT 20 selection=1\nCHECKPOINT 92 empty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.sort.record-32": {
+      "fingerprint": "7ac604bb900c1ae81bc706d368c6b2f6a89586b3366df517f8f682d7fdc9c095",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.sort.record-33": {
+      "fingerprint": "6863aace067f4dbb6c58d43bb6defc33d0f7e46d18525d328e8af7ca099fda23",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.sort.record-33-terminated": {
+      "fingerprint": "3ba72e951d343ed3c437188a6817b2c3675955d3ba316f5cc0ec19c09e00f01f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.sort.tied-key": {
+      "fingerprint": "680c1c295127b7676771c5bf96bbc178e39fb72fd1d05c1d9feb46b10447583a",
+      "observation": {
+        "artifacts": {
+          "sorted.txt": {
+            "bytes": "QTM6QUxQSEENCloxOmFscGhhDQpCNDpCZXRhDQpYMjpiZXRhDQpDNTpnYW1tYQ0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.sort.tied-key-without-unique": {
+      "fingerprint": "ffd39c47b45ac2c1e74d9481dd1ad35c826244f0f05455742b356687ddc5ad78",
+      "observation": {
+        "artifacts": {
+          "sorted.txt": {
+            "bytes": "QTM6QUxQSEENCloxOmFscGhhDQpCNDpCZXRhDQpYMjpiZXRhDQpDNTpnYW1tYQ0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.stage.launch": {
+      "fingerprint": "38a67ffa3d017fe424ea7c8e6e964eab350d5badeec18f62bb136132854e2bd8",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "initial.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W3N0YXJ0dXBdDQphcmd2PVsic2FtZSBhcmd1bWVudCJdDQo="
+              },
+              "live.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsidHdvIHdvcmRzIiwgIiIsICIxMDAlIl0NCg=="
+              },
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVt0b29sIGFyZWEhXQ0Kc2NvcGU9W2xpdmVdDQphcmd2PVsicHJlZmVycmVkIiwgIm9uZSB0d28iXQ0K"
+              },
+              "where.txt": {
+                "text": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "lookup=[$ROOT/batch tools/audit.cmd]\n\n$ROOT/tool area!>\nCHECKPOINT 10 launched\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.stage.parse": {
+      "fingerprint": "bafb2668fd7887e1b70357e12e99bb48a2fc34a4d0b18d42ca60d2b4ef438c97",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "combined.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0KbmF0aXZlIHN0ZGVycg0K"
+              },
+              "handle-three.txt": {
+                "bytes": "aGFuZGxlLXRocmVlIA0K"
+              },
+              "rows.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "selected.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "stdout.txt": {
+                "bytes": "bmF0aXZlIHN0ZG91dA0K"
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "literal=[literal]\npiped=[A1][release-alpha]\nreparsed=[leave this] first=[kept]\nnative stderr\nCHECKPOINT 20 selection=0\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.stage.stage": {
+      "fingerprint": "d3c273b923ffafa533ee6c5267deb31d3582fddaa4a2bd1045b2a44e1babafd6",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "dated.txt": {
+                "bytes": "DQoiIkBmaWxlIG5vdGVzLnR4dCIiCSJ0eHQiICIuXEBmaWxlIGRvY3NcQGZpbGUgbm90ZXMudHh0Ig0KIiJuZXdlci50eHQiIgkidHh0IiAiLlxuZXN0ZWRcbmV3ZXIudHh0Ig0K"
+              },
+              "dry-run.log": {
+                "text": "$ROOT/payload/nested/newer.txt\n1 File(s)\n"
+              },
+              "inventory.txt": {
+                "text": "$ROOT/payload/@file docs/@file notes.txt\n$ROOT/payload/nested/excluded.obj\n$ROOT/payload/nested/missing-in-destination.txt\n$ROOT/payload/nested/newer.txt\n$ROOT/payload/nested/older.txt\n$ROOT/payload/nested/same.txt\n"
+              },
+              "merged.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "sorted.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": {
+            "tree": {
+              "release.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "release.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "CHECKPOINT 40 staged\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.stage.transform": {
+      "fingerprint": "53208bb5f0b8387adfe03b03ca0885c986f5a9e4bf53adc95a41733cc87c4086",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "binary-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcbWVyZ2VkLmJpbiBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5CSU4NCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              },
+              "merged.bin": {
+                "bytes": "aGVhZA0KdGFpbBpFTkQa"
+              },
+              "selected.txt": {
+                "bytes": "QzM6cmVsZWFzZS1nYW1tYQ0KQjI6cmVsZWFzZS1iZXRhDQpBMTpyZWxlYXNlLWFscGhhDQpCMjpyZWxlYXNlLWJldGENCg=="
+              },
+              "sorted.txt": {
+                "bytes": "QTE6cmVsZWFzZS1hbHBoYQ0KQjI6cmVsZWFzZS1iZXRhDQpDMzpyZWxlYXNlLWdhbW1hDQo="
+              },
+              "stream.txt": {
+                "bytes": "Ynl0ZXM9MTE3OTY0OA0K"
+              },
+              "text-compare.txt": {
+                "bytes": "Q29tcGFyaW5nIGZpbGVzIEFVRElUIFdPUktcc29ydGVkLnR4dCBhbmQgSU5QVVQgREFUQVxFWFBFQ1RFRC5UWFQNCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+              }
+            }
+          },
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          },
+          "staged": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "CHECKPOINT 30 transformed\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.start.batch-child-prompt": {
+      "fingerprint": "20703ba081cad4393ff4a8a905e8b3565cebf00055d8019e63bed316d23ec480",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {
+              "via-cmd.txt": {
+                "bytes": "Y3dkPVtdDQpzY29wZT1bc3RhcnR1cF0NCmFyZ3Y9WyJwcmVmZXJyZWQiLCAib25lIHR3byJdDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\n$ROOT>"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.start.quoted-relative-batch": {
+      "fingerprint": "b5cf8e7bcd25e78d7628733826353f32abf4f2e09f359b1dfb9126fcae04210d",
+      "observation": {
+        "artifacts": {
+          "audit work": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "'batch' is not recognized as an internal or external command,\noperable program or batch file.\n",
+        "stdout": "\n$ROOT>"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.status.call-and-if": {
+      "fingerprint": "e6e33759583d018faaef23d880f45571db1eaffac18280ce3be30ffcb5e96ffc",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "seven-failure\nthreshold-seven\ncaptured=[7]\nzero-success \n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.status.nested-cmd-pipe": {
+      "fingerprint": "f12e68b994bb05bff7615e16bc295099f4c77c6a2e0b615bb928235b98c93914",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "pipe=[1]\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.where.pathext-order": {
+      "fingerprint": "f4de8bde0bc59e36c9b4c2b7cf37f27c8a16550c6ebbfda4b2bab08a72a8903a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "\"$ROOT/batch tools/audit.bat\"\n\"$ROOT/batch tools/audit.cmd\"\n\"$ROOT/native tools/audit.exe\"\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.xcopy.date-update-exclusion": {
+      "fingerprint": "fe22860184b7d28b7bc4fe1f286d9898b8fbf70e98bd0f6d4406e18fd67058f3",
+      "observation": {
+        "artifacts": {
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "dXBkYXRlIHRoaXMNCg=="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/payload/nested/newer.txt\n1 File(s)\n$ROOT/payload/nested/newer.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "torture.xcopy.quoted-exclusion": {
+      "fingerprint": "f60712943988b515459225019e38982c5008362b559eb280b914a5098184823d",
+      "observation": {
+        "artifacts": {
+          "published": {
+            "tree": {
+              "nested": {
+                "directory": true
+              },
+              "nested/excluded.obj": {
+                "bytes": "a2VlcCBleGNsdWRlZCBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/newer.txt": {
+                "bytes": "b2xkDQo="
+              },
+              "nested/older.txt": {
+                "bytes": "a2VlcCBuZXdlciBkZXN0aW5hdGlvbg0K"
+              },
+              "nested/same.txt": {
+                "bytes": "a2VlcCBzYW1lLWRhdGUgZGVzdGluYXRpb24NCg=="
+              },
+              "previous.txt": {
+                "bytes": "cHJldmlvdXMgcmVsZWFzZQ0K"
+              },
+              "user.ini": {
+                "bytes": "a2VlcCB0aGlzIHNldHRpbmc9MQ0K"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Can't read file: \"input data\\exclude.txt\"\n\n",
+        "stdout": "0 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

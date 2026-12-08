@@ -1,0 +1,2848 @@
+{
+  "cases": {
+    "findstr-torture.anchors.begin.case-sensitive.invert": {
+      "fingerprint": "a0ecb5bd54e2013d74be4728cb81e90c1f4637783eace6d96dabbacbdc4e21b7",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n3:13:Xalpha\n5:31:xALPHAX\n6:39:\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjM6MTM6WGFscGhhDQo1OjMxOnhBTFBIQVgKNjozOToNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.begin.case-sensitive.select": {
+      "fingerprint": "6f78738faa2201a7ea7bab68deaeda77c5190c16c5b004cf543c248bf0fba9a3",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n4:21:alphaX\rx\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQo0OjIxOmFscGhhWA14DQo3OjQxOmFscGhh"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.begin.ignore-case.invert": {
+      "fingerprint": "c89d416ed51d04bb86a940a224305d23500c2fff818ea9aeef7683650a3f8681",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "3:13:Xalpha\n5:31:xALPHAX\n6:39:\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MzoxMzpYYWxwaGENCjU6MzE6eEFMUEhBWAo2OjM5Og0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.begin.ignore-case.select": {
+      "fingerprint": "0761dd653b295630be92a233cfe24737254a86f92e0931fda392c666db5f2d5c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n2:7:ALPHA\n4:21:alphaX\rx\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQoyOjc6QUxQSEEKNDoyMTphbHBoYVgNeA0KNzo0MTphbHBoYQ=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.both.case-sensitive.invert": {
+      "fingerprint": "2419602f4788d7c06ac70abaf3d4a864379ac95910f461ef81f8152edc88d967",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n3:13:Xalpha\n4:21:alphaX\rx\n5:31:xALPHAX\n6:39:\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjM6MTM6WGFscGhhDQo0OjIxOmFscGhhWA14DQo1OjMxOnhBTFBIQVgKNjozOToNCjc6NDE6YWxwaGE="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.both.case-sensitive.select": {
+      "fingerprint": "ce2eae80d0ebcd0fe3734413342cf7fd9a00e64eca4e31232c3bb4b971b1f53b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.both.ignore-case.invert": {
+      "fingerprint": "ea00081c122782bf8ce486e1de9985f70f46aa4a1d2c37131863da648d555336",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n3:13:Xalpha\n4:21:alphaX\rx\n5:31:xALPHAX\n6:39:\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjM6MTM6WGFscGhhDQo0OjIxOmFscGhhWA14DQo1OjMxOnhBTFBIQVgKNjozOToNCjc6NDE6YWxwaGE="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.both.ignore-case.select": {
+      "fingerprint": "06796b358d06b9b0cfca453954f4d1af5514be6cfc9e2bbfc237bfa2352ce580",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.contains.case-sensitive.invert": {
+      "fingerprint": "250320bcde70488943361428189fe44ff26391666db758d6d535302ad07496d0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n5:31:xALPHAX\n6:39:\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjU6MzE6eEFMUEhBWAo2OjM5Og0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.contains.case-sensitive.select": {
+      "fingerprint": "20539c621ebce3b1744489d1bbf0eb70f035c83d8c737b2d9ebb58dc230f244c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n3:13:Xalpha\n4:21:alphaX\rx\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQozOjEzOlhhbHBoYQ0KNDoyMTphbHBoYVgNeA0KNzo0MTphbHBoYQ=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.contains.ignore-case.invert": {
+      "fingerprint": "7962b4d97608b425647852c454e9d8e1c4cdd6523adf9b531dc050b7d8be7914",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "6:39:\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NjozOToNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.contains.ignore-case.select": {
+      "fingerprint": "534a53ea34e1fe856a874ae64261ad0239b03fceffaaec4c01c89e84d93327cc",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n2:7:ALPHA\n3:13:Xalpha\n4:21:alphaX\rx\n5:31:xALPHAX\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQoyOjc6QUxQSEEKMzoxMzpYYWxwaGENCjQ6MjE6YWxwaGFYDXgNCjU6MzE6eEFMUEhBWAo3OjQxOmFscGhh"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.end.case-sensitive.invert": {
+      "fingerprint": "b40ce6d2d2b212b707e2ba0f177fe436e45583712c0c7bd32924f246226e7bf9",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n4:21:alphaX\rx\n5:31:xALPHAX\n6:39:\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjQ6MjE6YWxwaGFYDXgNCjU6MzE6eEFMUEhBWAo2OjM5Og0KNzo0MTphbHBoYQ=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.end.case-sensitive.select": {
+      "fingerprint": "752bd251ce403b18c7bca00479ba6afeb3cba572849b715314a74cc38d503def",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n3:13:Xalpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQozOjEzOlhhbHBoYQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.end.ignore-case.invert": {
+      "fingerprint": "7c323b801531ad143e9f7a75169bace19f075b843bd6d7e7c90c702575833eec",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n4:21:alphaX\rx\n5:31:xALPHAX\n6:39:\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjQ6MjE6YWxwaGFYDXgNCjU6MzE6eEFMUEhBWAo2OjM5Og0KNzo0MTphbHBoYQ=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.end.ignore-case.select": {
+      "fingerprint": "f7ae76cc13148b8fa627a4fb4eb5d960a0c5f20fde8218f77f738ecad2693f50",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n3:13:Xalpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQozOjEzOlhhbHBoYQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.whole.case-sensitive.invert": {
+      "fingerprint": "c4ca735580cad3aaa1822bcc36f95d4cb0cc7428945e76cd805ced32c4bcd83d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n3:13:Xalpha\n4:21:alphaX\rx\n5:31:xALPHAX\n6:39:\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjM6MTM6WGFscGhhDQo0OjIxOmFscGhhWA14DQo1OjMxOnhBTFBIQVgKNjozOToNCjc6NDE6YWxwaGE="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.whole.case-sensitive.select": {
+      "fingerprint": "3d82b9f91904b8f8c90499072cb1b243aecf112f524aa6a35ecec124e2f468c5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.whole.ignore-case.invert": {
+      "fingerprint": "34fbd4199262205544942b58df9b6a7b7cdc672a9beff0e02eaa6128bc05e237",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:ALPHA\n3:13:Xalpha\n4:21:alphaX\rx\n5:31:xALPHAX\n6:39:\n7:41:alpha",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFMUEhBCjM6MTM6WGFscGhhDQo0OjIxOmFscGhhWA14DQo1OjMxOnhBTFBIQVgKNjozOToNCjc6NDE6YWxwaGE="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.anchors.whole.ignore-case.select": {
+      "fingerprint": "bf25ca49b0592b7f0878f7a44cc4f5ad2ab4b6c6599afc33c764385f23483062",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmFscGhhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.anchor-in-middle": {
+      "fingerprint": "925849de9f5e71721abf6588445a14fafd3717effe59447992bb1faa3137f691",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "13:54:a$b\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTM6NTQ6YSRiDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.backtrack-two-runs": {
+      "fingerprint": "af51201a7f9e22d52b3b2a1667f6d6b0804c3bb89dad68485974c5422d9680a6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:7:abc\n5:12:aabbc\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDo3OmFiYw0KNToxMjphYWJiYw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.broad-collation-range": {
+      "fingerprint": "3f1da14f5e03e585e13dcf7a210176a69ab5f3a59e4c26bff2f97a470c3276ad",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.descending-range-in-class": {
+      "fingerprint": "1846a63b62ed36eb007978c1af1ab36d8bf0d61ebbb1f9cf52cb3112faba9244",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.duplicate-star-with-valid-alternative": {
+      "fingerprint": "7a15c0371b658d1db8da50269682a4fa5a41832d39f6e7e5d65787cc87d60f82",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:7:abc\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDo3OmFiYw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.empty-class-with-valid-alternative": {
+      "fingerprint": "aee4f27b31396bc4b60b5bef5b9d6cc43eee707d223abfd6a5ad9fea1101392f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:7:abc\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDo3OmFiYw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.escaped-anchors": {
+      "fingerprint": "cb9b5ab0ba87ac95bc5083d71f2373a085d7cd54378e1ad54347546e3b4b1970",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "12:49:a^b\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTI6NDk6YV5iDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.escaped-close-bracket": {
+      "fingerprint": "07a62af52aac25c78d4f0aa89457140af5dc013ea463d68f561a7ff43fa7025a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "11:45:]x\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTE6NDU6XXgNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.folded-oem-class": {
+      "fingerprint": "3a58591be4ee86c24fa382f0f8671897c0932968379335e6ad27799942cd8d87",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "20:94:\u00e9\n21:97:\u00c9\n23:103:\u03a3\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjA6OTQ6gg0KMjE6OTc6kA0KMjM6MTAzOuQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.folded-oem-literal": {
+      "fingerprint": "f6862f5c99d2cf476dfb9661e75db102e3c8bdeb1418f3a150a84e54298cc093",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "20:94:\u00e9\n21:97:\u00c9\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjA6OTQ6gg0KMjE6OTc6kA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.leading-close-bracket": {
+      "fingerprint": "155b524d02b1aa48edd9b9a3580acb7a1da17c4d6d5f07541e5821fb0427039a",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.leading-hyphen-in-class": {
+      "fingerprint": "f680c7ebdf6afa725a5966486bc8604e0029506cd488d1be9c2c03058b8d080b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:A\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.negated-oem-range": {
+      "fingerprint": "7b8c1c5e62e845e042af3aece85e8c43779b94fe4d5b5fc566ef68abf615cb28",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:A\n22:100:\u00df\n23:103:\u03a3\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkENCjIyOjEwMDrhDQoyMzoxMDM65A0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.quoted-meta-literals": {
+      "fingerprint": "98bbd540af723af735d44d53f1cf6dcb8144a66f177c0ff09cf4fee11364d1b1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "7:25:a-c\n8:30:a+c\n9:35:a.c\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NzoyNTphLWMNCjg6MzA6YStjDQo5OjM1OmEuYw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.star-before-different-class": {
+      "fingerprint": "c75389ecff1d100174c7746f4afd3e2f968fc43a81912ad06667c87e078f7bd3",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:7:abc\n5:12:aabbc\n6:19:abcc\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDo3OmFiYw0KNToxMjphYWJiYw0KNjoxOTphYmNjDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.star-with-end-anchor": {
+      "fingerprint": "e8665498f2a4ba578e91e790c8ba4dd4c635ed3b6459510fba05412640b651a7",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:7:abc\n5:12:aabbc\n6:19:abcc\n7:25:a-c\n8:30:a+c\n9:35:a.c\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDo3OmFiYw0KNToxMjphYWJiYw0KNjoxOTphYmNjDQo3OjI1OmEtYw0KODozMDphK2MNCjk6MzU6YS5jDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.trailing-hyphen-in-class": {
+      "fingerprint": "d92bea1bfbee72c574ebfb524c17a9bb6499e0cc1de4fbc7770285cc1d89eac1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:A\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.truncated-class": {
+      "fingerprint": "08fb16d087cf75f4ff462690116f22ca5567c1cf023513dbd567d2fa56d5f34f",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: No search strings\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogTm8gc2VhcmNoIHN0cmluZ3MNCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.truncated-escape": {
+      "fingerprint": "27cc425689ab44aab554470c3e258856d3b4dfc13ca4c3a95d86d4b3b02c150e",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: No search strings\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogTm8gc2VhcmNoIHN0cmluZ3MNCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.two-adjacent-negated-classes": {
+      "fingerprint": "c52b80b212ae56136692d3d74edcc8ea4003ab5f8778d27db9c1cdf7bc53744a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10:40:[a]\n11:45:]x\n15:67:-a-\n16:72:xa\n20:94:\u00e9\n21:97:\u00c9\n22:100:\u00df\n23:103:\u03a3\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTA6NDA6W2FdDQoxMTo0NTpdeA0KMTU6Njc6LWEtDQoxNjo3Mjp4YQ0KMjA6OTQ6gg0KMjE6OTc6kA0KMjI6MTAwOuENCjIzOjEwMzrkDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.unsupported-operators-as-text": {
+      "fingerprint": "27a12b446b5eae6f6fc54cbf660e5f9ca13a5d4ef1a81ccbec0053cdbbf01446",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.word-edge-after-punctuation": {
+      "fingerprint": "284fb121cac62c0960ee4ba8c4617431522abf2b721945d2cad72ab9b3531949",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:A\n7:25:a-c\n8:30:a+c\n9:35:a.c\n10:40:[a]\n12:49:a^b\n13:54:a$b\n15:67:-a-\n19:89:a\u0000b\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkENCjc6MjU6YS1jDQo4OjMwOmErYw0KOTozNTphLmMNCjEwOjQwOlthXQ0KMTI6NDk6YV5iDQoxMzo1NDphJGINCjE1OjY3Oi1hLQ0KMTk6ODk6YQBiDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.word-edge-before-symbol": {
+      "fingerprint": "6a9f1b9b76f538e9d608324869c543b7d59db26000dd87cc01bc852f0c8afabd",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "7:25:a-c\n15:67:-a-\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NzoyNTphLWMNCjE1OjY3Oi1hLQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.word-edge-mid-pattern": {
+      "fingerprint": "937be18bfd1359ffebdd30d880a88fca5a840ae9e09401049422ff38469b4166",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.word-edges-around-digits": {
+      "fingerprint": "2245b4bd41eb4b447a7f6374976388634771a947eae63d6fbe180aaed4f68fb8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "14:59: a_B3 \n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTQ6NTk6IGFfQjMgDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.word-end-after-byte": {
+      "fingerprint": "6407ce3c930a9561594e087d2c68953f0ae69ace5e77331e90db50709a1ad373",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:5:A\n7:13:AA\n8:17:A",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDo1OkENCjc6MTM6QUENCjg6MTc6QQ=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.word-end-alone": {
+      "fingerprint": "57cb02aa2c5e9d11be3210747c1d116dd768705e6ec5eadb5697eeb5c0d42c10",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:1:\n4:5:A\n5:8:!\n6:10:!\n7:13:AA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoxOg0KNDo1OkENCjU6ODohCjY6MTA6IQ0KNzoxMzpBQQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.dialect.zero-width-matches": {
+      "fingerprint": "2976f28eafa1ab4ca67af8ddc6ae541cb4ca04e78be1ea345b7b8f74feedb866",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:\n10:40:[a]\n11:45:]x\n14:59: a_B3 \n15:67:-a-\n23:103:\u03a3\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOg0KMTA6NDA6W2FdDQoxMTo0NTpdeA0KMTQ6NTk6IGFfQjMgDQoxNTo2NzotYS0NCjIzOjEwMzrkDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-00": {
+      "fingerprint": "458289b82e838be5473c1824ade98b8c0366ad18fc12f9fa39c67ac3154bb893",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:a -.cacZ-_\n2:11:Ac-.\n3:17:\n4:19:._ _ !_-A\n5:30:a!a!b-\n6:38:!!Z_a!\n7:46:!.!.\n8:52:. AaZ \n10:62:.Z\n11:66:.b.c_Z-.\n12:76:A_ba-.a\n13:85:_ c!\n14:91:-.\n15:95:c.-Z-.-\n16:103:-!bZ bb.Z!a\n17:116:ZZac!.ZAAb\n18:128:.Z-Z\n19:134:Z. a-A\n20:142:bZccZZ!c!bA\n21:155:.b_ Z.a_c \n22:167:\n23:168:bb_cA-c-a.b\n24:181:a.Z bb!c!Zc\n25:194:b -c-b_Z\n26:204: _.--A\n27:212:!- -_!-.\n28:222:_! aAaZA! a\n29:235:  _A-Z. bbb\n30:247:. a -   \n31:257:\n32:259:\n33:261:b_Z_c\n35:271:c-a-cb.Z_\n36:282:c_A-cZc\n37:290:_Z!c. Z! c\n38:302:AZ.\n40:310:\n41:312: ! !a\n42:319:.._b bc--\n43:330: .A-\n44:335:bZbZ_\n45:342:.AA\n46:347:! .ZA..-\n47:357:_b.ZA\n48:364:.c.\n50:372:abc\n51:376:AAA\n52:381:a.a\n53:386:bbbbc\n54:393:caba\n55:399:xA\n56:403:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmEgLS5jYWNaLV8KMjoxMTpBYy0uDQozOjE3Og0KNDoxOTouXyBfICFfLUENCjU6MzA6YSFhIWItDQo2OjM4OiEhWl9hIQ0KNzo0NjohLiEuDQo4OjUyOi4gQWFaIAoxMDo2MjouWg0KMTE6NjY6LmIuY19aLS4NCjEyOjc2OkFfYmEtLmENCjEzOjg1Ol8gYyENCjE0OjkxOi0uDQoxNTo5NTpjLi1aLS4tCjE2OjEwMzotIWJaIGJiLlohYQ0KMTc6MTE2OlpaYWMhLlpBQWINCjE4OjEyODouWi1aDQoxOToxMzQ6Wi4gYS1BDQoyMDoxNDI6YlpjY1paIWMhYkENCjIxOjE1NTouYl8gWi5hX2MgDQoyMjoxNjc6CjIzOjE2ODpiYl9jQS1jLWEuYg0KMjQ6MTgxOmEuWiBiYiFjIVpjDQoyNToxOTQ6YiAtYy1iX1oNCjI2OjIwNDogXy4tLUENCjI3OjIxMjohLSAtXyEtLg0KMjg6MjIyOl8hIGFBYVpBISBhDQoyOToyMzU6ICBfQS1aLiBiYmIKMzA6MjQ3Oi4gYSAtICAgDQozMToyNTc6DQozMjoyNTk6DQozMzoyNjE6Yl9aX2MNCjM1OjI3MTpjLWEtY2IuWl8NCjM2OjI4MjpjX0EtY1pjCjM3OjI5MDpfWiFjLiBaISBjDQozODozMDI6QVouDQo0MDozMTA6DQo0MTozMTI6ICEgIWENCjQyOjMxOTouLl9iIGJjLS0NCjQzOjMzMDogLkEtCjQ0OjMzNTpiWmJaXw0KNDU6MzQyOi5BQQ0KNDY6MzQ3OiEgLlpBLi4tDQo0NzozNTc6X2IuWkENCjQ4OjM2NDouYy4NCjUwOjM3MjphYmMKNTE6Mzc2OkFBQQ0KNTI6MzgxOmEuYQ0KNTM6Mzg2OmJiYmJjDQo1NDozOTM6Y2FiYQ0KNTU6Mzk5OnhBDQo1Njo0MDM6bGFzdA=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-01": {
+      "fingerprint": "10294af49eb000c4437f59d8e280076c9d7d55eb3cd2dbcddc652d504e80b351",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:a -.cacZ-_\n4:19:._ _ !_-A\n5:30:a!a!b-\n6:38:!!Z_a!\n8:52:. AaZ \n11:66:.b.c_Z-.\n12:76:A_ba-.a\n13:85:_ c!\n16:103:-!bZ bb.Z!a\n17:116:ZZac!.ZAAb\n19:134:Z. a-A\n20:142:bZccZZ!c!bA\n21:155:.b_ Z.a_c \n23:168:bb_cA-c-a.b\n24:181:a.Z bb!c!Zc\n25:194:b -c-b_Z\n26:204: _.--A\n28:222:_! aAaZA! a\n29:235:  _A-Z. bbb\n30:247:. a -   \n33:261:b_Z_c\n35:271:c-a-cb.Z_\n36:282:c_A-cZc\n37:290:_Z!c. Z! c\n41:312: ! !a\n42:319:.._b bc--\n43:330: .A-\n45:342:.AA\n46:347:! .ZA..-\n47:357:_b.ZA\n51:376:AAA\n52:381:a.a\n54:393:caba\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmEgLS5jYWNaLV8KNDoxOTouXyBfICFfLUENCjU6MzA6YSFhIWItDQo2OjM4OiEhWl9hIQ0KODo1MjouIEFhWiAKMTE6NjY6LmIuY19aLS4NCjEyOjc2OkFfYmEtLmENCjEzOjg1Ol8gYyENCjE2OjEwMzotIWJaIGJiLlohYQ0KMTc6MTE2OlpaYWMhLlpBQWINCjE5OjEzNDpaLiBhLUENCjIwOjE0MjpiWmNjWlohYyFiQQ0KMjE6MTU1Oi5iXyBaLmFfYyANCjIzOjE2ODpiYl9jQS1jLWEuYg0KMjQ6MTgxOmEuWiBiYiFjIVpjDQoyNToxOTQ6YiAtYy1iX1oNCjI2OjIwNDogXy4tLUENCjI4OjIyMjpfISBhQWFaQSEgYQ0KMjk6MjM1OiAgX0EtWi4gYmJiCjMwOjI0NzouIGEgLSAgIA0KMzM6MjYxOmJfWl9jDQozNToyNzE6Yy1hLWNiLlpfDQozNjoyODI6Y19BLWNaYwozNzoyOTA6X1ohYy4gWiEgYw0KNDE6MzEyOiAhICFhDQo0MjozMTk6Li5fYiBiYy0tDQo0MzozMzA6IC5BLQo0NTozNDI6LkFBDQo0NjozNDc6ISAuWkEuLi0NCjQ3OjM1NzpfYi5aQQ0KNTE6Mzc2OkFBQQ0KNTI6MzgxOmEuYQ0KNTQ6MzkzOmNhYmENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-02": {
+      "fingerprint": "7f5aa9de5898f6bca1e1f5ffc310a0385ec188db22ff595316fb4777183ab8a0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "8:52:. AaZ \n17:116:ZZac!.ZAAb\n28:222:_! aAaZA! a\n51:376:AAA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "ODo1MjouIEFhWiAKMTc6MTE2OlpaYWMhLlpBQWINCjI4OjIyMjpfISBhQWFaQSEgYQ0KNTE6Mzc2OkFBQQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-03": {
+      "fingerprint": "49136a41b99ecadf47b5569b8a2fd906b6b380aeefdef6109d75a7e140ad6e6e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "23:168:bb_cA-c-a.b\n53:386:bbbbc\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjM6MTY4OmJiX2NBLWMtYS5iDQo1MzozODY6YmJiYmMNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-04": {
+      "fingerprint": "2da11acf448b825f23c96628da43d0edbc5b2bfb61050737e3615895bfe64d92",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "17:116:ZZac!.ZAAb\n45:342:.AA\n51:376:AAA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTc6MTE2OlpaYWMhLlpBQWINCjQ1OjM0MjouQUENCjUxOjM3NjpBQUENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-05": {
+      "fingerprint": "8b874d3e365efabc1d0f37ed48a02e8e61a81aad294aba700a2f78fcec0cad55",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-06": {
+      "fingerprint": "841ba97f8b4c4166615f65b59da5bcfa09c85435c496b592a26d0cad5d21455a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "45:342:.AA\n51:376:AAA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDU6MzQyOi5BQQ0KNTE6Mzc2OkFBQQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-07": {
+      "fingerprint": "ea07fc9efaf92f3d56ec319aa8f512b50e588f82641eb213427762dd4867a068",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:a -.cacZ-_\n12:76:A_ba-.a\n21:155:.b_ Z.a_c \n52:381:a.a\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmEgLS5jYWNaLV8KMTI6NzY6QV9iYS0uYQ0KMjE6MTU1Oi5iXyBaLmFfYyANCjUyOjM4MTphLmENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-08": {
+      "fingerprint": "11e0cffb355867ca91e71fe88d61529fc6b439754eb14e0d072db9a2b0aaf424",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10:62:.Z\n12:76:A_ba-.a\n23:168:bb_cA-c-a.b\n46:347:! .ZA..-\n52:381:a.a\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTA6NjI6LloNCjEyOjc2OkFfYmEtLmENCjIzOjE2ODpiYl9jQS1jLWEuYg0KNDY6MzQ3OiEgLlpBLi4tDQo1MjozODE6YS5hDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-09": {
+      "fingerprint": "8bde5d133e363ce927477c02c6994261bd2a5c3e33b8a7a358d1132fbea941f6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "54:393:caba\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NTQ6MzkzOmNhYmENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-10": {
+      "fingerprint": "2364b0ecabe9d54bca6d94636c9d4cfc5e167e3e72f476d073f0e92fc7baad06",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:a -.cacZ-_\n2:11:Ac-.\n3:17:\n4:19:._ _ !_-A\n5:30:a!a!b-\n6:38:!!Z_a!\n7:46:!.!.\n8:52:. AaZ \n9:59:A\n10:62:.Z\n11:66:.b.c_Z-.\n13:85:_ c!\n14:91:-.\n15:95:c.-Z-.-\n16:103:-!bZ bb.Z!a\n17:116:ZZac!.ZAAb\n18:128:.Z-Z\n19:134:Z. a-A\n20:142:bZccZZ!c!bA\n22:167:\n23:168:bb_cA-c-a.b\n24:181:a.Z bb!c!Zc\n25:194:b -c-b_Z\n26:204: _.--A\n27:212:!- -_!-.\n28:222:_! aAaZA! a\n29:235:  _A-Z. bbb\n30:247:. a -   \n31:257:\n32:259:\n33:261:b_Z_c\n34:268:c\n35:271:c-a-cb.Z_\n36:282:c_A-cZc\n37:290:_Z!c. Z! c\n38:302:AZ.\n39:307:-\n40:310:\n41:312: ! !a\n42:319:.._b bc--\n44:335:bZbZ_\n45:342:.AA\n46:347:! .ZA..-\n47:357:_b.ZA\n48:364:.c.\n49:369:a\n50:372:abc\n51:376:AAA\n53:386:bbbbc\n54:393:caba\n55:399:xA\n56:403:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOmEgLS5jYWNaLV8KMjoxMTpBYy0uDQozOjE3Og0KNDoxOTouXyBfICFfLUENCjU6MzA6YSFhIWItDQo2OjM4OiEhWl9hIQ0KNzo0NjohLiEuDQo4OjUyOi4gQWFaIAo5OjU5OkENCjEwOjYyOi5aDQoxMTo2NjouYi5jX1otLg0KMTM6ODU6XyBjIQ0KMTQ6OTE6LS4NCjE1Ojk1OmMuLVotLi0KMTY6MTAzOi0hYlogYmIuWiFhDQoxNzoxMTY6WlphYyEuWkFBYg0KMTg6MTI4Oi5aLVoNCjE5OjEzNDpaLiBhLUENCjIwOjE0MjpiWmNjWlohYyFiQQ0KMjI6MTY3OgoyMzoxNjg6YmJfY0EtYy1hLmINCjI0OjE4MTphLlogYmIhYyFaYw0KMjU6MTk0OmIgLWMtYl9aDQoyNjoyMDQ6IF8uLS1BDQoyNzoyMTI6IS0gLV8hLS4NCjI4OjIyMjpfISBhQWFaQSEgYQ0KMjk6MjM1OiAgX0EtWi4gYmJiCjMwOjI0NzouIGEgLSAgIA0KMzE6MjU3Og0KMzI6MjU5Og0KMzM6MjYxOmJfWl9jDQozNDoyNjg6Yw0KMzU6MjcxOmMtYS1jYi5aXw0KMzY6MjgyOmNfQS1jWmMKMzc6MjkwOl9aIWMuIFohIGMNCjM4OjMwMjpBWi4NCjM5OjMwNzotDQo0MDozMTA6DQo0MTozMTI6ICEgIWENCjQyOjMxOTouLl9iIGJjLS0NCjQ0OjMzNTpiWmJaXw0KNDU6MzQyOi5BQQ0KNDY6MzQ3OiEgLlpBLi4tDQo0NzozNTc6X2IuWkENCjQ4OjM2NDouYy4NCjQ5OjM2OTphDQo1MDozNzI6YWJjCjUxOjM3NjpBQUENCjUzOjM4NjpiYmJiYw0KNTQ6MzkzOmNhYmENCjU1OjM5OTp4QQ0KNTY6NDAzOmxhc3Q="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-1729-11": {
+      "fingerprint": "59ed72c249bb1fe431382ffddea405d3b398d74d890a219646324b8b951bfaeb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "16:103:-!bZ bb.Z!a\n17:116:ZZac!.ZAAb\n23:168:bb_cA-c-a.b\n24:181:a.Z bb!c!Zc\n29:235:  _A-Z. bbb\n35:271:c-a-cb.Z_\n50:372:abc\n53:386:bbbbc\n54:393:caba\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTY6MTAzOi0hYlogYmIuWiFhDQoxNzoxMTY6WlphYyEuWkFBYg0KMjM6MTY4OmJiX2NBLWMtYS5iDQoyNDoxODE6YS5aIGJiIWMhWmMNCjI5OjIzNTogIF9BLVouIGJiYgozNToyNzE6Yy1hLWNiLlpfDQo1MDozNzI6YWJjCjUzOjM4NjpiYmJiYw0KNTQ6MzkzOmNhYmENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-00": {
+      "fingerprint": "f3f02148d80e4f1d01dbdac5551ecb8d69723f5dec9bbcef6144cfbc182663a8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:Z.a-- c_ \n2:10:..\n3:14:aA!b_a\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n7:44:-ZbacAZ! b-\n8:57:.bb\n9:61:c.!a_Za_.a\n10:73:.aA-a!- _bZ\n11:86:bbb!-_!A!\n12:97:--Aa.!\n13:105:!Zc!Z\n14:112:-aA ..Aa_ \n15:124:bAA_Z\n16:130:Ab!b\n17:136:b_A_c-_-_Za\n18:149:Zcb-_-b\n19:158: a-A_.bb!b  \n20:172:b!\n21:176:  cZ_Z_c-!!!\n22:190:.__-AaZ\n23:198:A! \n24:203:aa  aA c-!_\n25:216:  Ab!!\n26:224:\n27:226:ca!!_-c\n28:235:_ba\n29:240:b..._a_\n30:248:b a_!!\n31:256:! c_Aa-bc\n32:267: A!-\n33:273:cAa-b.a\n34:282:. _ac\n35:289:caAaA !a..cc\n36:303:Z\n37:305:A cAA!_AZ\n38:316:b_  _Zb-ZZA.\n39:330:!\n40:333:_.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n43:362:Z-.ba _\n44:370:c.Z\n45:375:Ac.cZ\n46:382: !\n47:386:!_a c..a\n48:396:_...\n49:402:a\n50:405:abc\n52:414:a.a\n55:432:xA\n56:436:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOlouYS0tIGNfIAoyOjEwOi4uDQozOjE0OmFBIWJfYQ0KNDoyMjotLS5BDQo1OjI4OiBaWiBBXyBaDQo2OjM4OmIhX0ENCjc6NDQ6LVpiYWNBWiEgYi0NCjg6NTc6LmJiCjk6NjE6Yy4hYV9aYV8uYQ0KMTA6NzM6LmFBLWEhLSBfYloNCjExOjg2OmJiYiEtXyFBIQ0KMTI6OTc6LS1BYS4hDQoxMzoxMDU6IVpjIVoNCjE0OjExMjotYUEgLi5BYV8gDQoxNToxMjQ6YkFBX1oKMTY6MTMwOkFiIWINCjE3OjEzNjpiX0FfYy1fLV9aYQ0KMTg6MTQ5OlpjYi1fLWINCjE5OjE1ODogYS1BXy5iYiFiICANCjIwOjE3MjpiIQ0KMjE6MTc2OiAgY1pfWl9jLSEhIQ0KMjI6MTkwOi5fXy1BYVoKMjM6MTk4OkEhIA0KMjQ6MjAzOmFhICBhQSBjLSFfDQoyNToyMTY6ICBBYiEhDQoyNjoyMjQ6DQoyNzoyMjY6Y2EhIV8tYw0KMjg6MjM1Ol9iYQ0KMjk6MjQwOmIuLi5fYV8KMzA6MjQ4OmIgYV8hIQ0KMzE6MjU2OiEgY19BYS1iYw0KMzI6MjY3OiBBIS0NCjMzOjI3MzpjQWEtYi5hDQozNDoyODI6LiBfYWMNCjM1OjI4OTpjYUFhQSAhYS4uY2MNCjM2OjMwMzpaCjM3OjMwNTpBIGNBQSFfQVoNCjM4OjMxNjpiXyAgX1piLVpaQS4NCjM5OjMzMDohDQo0MDozMzM6Xy4NCjQxOjMzNzotXyBiX19iLUFaLmMNCjQyOjM1MTotQVouLlpiLUENCjQzOjM2MjpaLS5iYSBfCjQ0OjM3MDpjLloNCjQ1OjM3NTpBYy5jWg0KNDY6MzgyOiAhDQo0NzozODY6IV9hIGMuLmENCjQ4OjM5NjpfLi4uDQo0OTo0MDI6YQ0KNTA6NDA1OmFiYwo1Mjo0MTQ6YS5hDQo1NTo0MzI6eEENCjU2OjQzNjpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-01": {
+      "fingerprint": "e585f513ebddb47953de749e6e97f04a6040739ca2891e6b67c1684371701167",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:Z.a-- c_ \n2:10:..\n3:14:aA!b_a\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n7:44:-ZbacAZ! b-\n8:57:.bb\n9:61:c.!a_Za_.a\n10:73:.aA-a!- _bZ\n11:86:bbb!-_!A!\n12:97:--Aa.!\n13:105:!Zc!Z\n14:112:-aA ..Aa_ \n15:124:bAA_Z\n16:130:Ab!b\n17:136:b_A_c-_-_Za\n18:149:Zcb-_-b\n19:158: a-A_.bb!b  \n20:172:b!\n21:176:  cZ_Z_c-!!!\n22:190:.__-AaZ\n23:198:A! \n24:203:aa  aA c-!_\n25:216:  Ab!!\n26:224:\n27:226:ca!!_-c\n28:235:_ba\n29:240:b..._a_\n30:248:b a_!!\n31:256:! c_Aa-bc\n32:267: A!-\n33:273:cAa-b.a\n34:282:. _ac\n35:289:caAaA !a..cc\n36:303:Z\n37:305:A cAA!_AZ\n38:316:b_  _Zb-ZZA.\n39:330:!\n40:333:_.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n43:362:Z-.ba _\n44:370:c.Z\n45:375:Ac.cZ\n46:382: !\n47:386:!_a c..a\n48:396:_...\n49:402:a\n50:405:abc\n51:409:AAA\n52:414:a.a\n53:419:bbbbc\n54:426:caba\n55:432:xA\n56:436:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOlouYS0tIGNfIAoyOjEwOi4uDQozOjE0OmFBIWJfYQ0KNDoyMjotLS5BDQo1OjI4OiBaWiBBXyBaDQo2OjM4OmIhX0ENCjc6NDQ6LVpiYWNBWiEgYi0NCjg6NTc6LmJiCjk6NjE6Yy4hYV9aYV8uYQ0KMTA6NzM6LmFBLWEhLSBfYloNCjExOjg2OmJiYiEtXyFBIQ0KMTI6OTc6LS1BYS4hDQoxMzoxMDU6IVpjIVoNCjE0OjExMjotYUEgLi5BYV8gDQoxNToxMjQ6YkFBX1oKMTY6MTMwOkFiIWINCjE3OjEzNjpiX0FfYy1fLV9aYQ0KMTg6MTQ5OlpjYi1fLWINCjE5OjE1ODogYS1BXy5iYiFiICANCjIwOjE3MjpiIQ0KMjE6MTc2OiAgY1pfWl9jLSEhIQ0KMjI6MTkwOi5fXy1BYVoKMjM6MTk4OkEhIA0KMjQ6MjAzOmFhICBhQSBjLSFfDQoyNToyMTY6ICBBYiEhDQoyNjoyMjQ6DQoyNzoyMjY6Y2EhIV8tYw0KMjg6MjM1Ol9iYQ0KMjk6MjQwOmIuLi5fYV8KMzA6MjQ4OmIgYV8hIQ0KMzE6MjU2OiEgY19BYS1iYw0KMzI6MjY3OiBBIS0NCjMzOjI3MzpjQWEtYi5hDQozNDoyODI6LiBfYWMNCjM1OjI4OTpjYUFhQSAhYS4uY2MNCjM2OjMwMzpaCjM3OjMwNTpBIGNBQSFfQVoNCjM4OjMxNjpiXyAgX1piLVpaQS4NCjM5OjMzMDohDQo0MDozMzM6Xy4NCjQxOjMzNzotXyBiX19iLUFaLmMNCjQyOjM1MTotQVouLlpiLUENCjQzOjM2MjpaLS5iYSBfCjQ0OjM3MDpjLloNCjQ1OjM3NTpBYy5jWg0KNDY6MzgyOiAhDQo0NzozODY6IV9hIGMuLmENCjQ4OjM5NjpfLi4uDQo0OTo0MDI6YQ0KNTA6NDA1OmFiYwo1MTo0MDk6QUFBDQo1Mjo0MTQ6YS5hDQo1Mzo0MTk6YmJiYmMNCjU0OjQyNjpjYWJhDQo1NTo0MzI6eEENCjU2OjQzNjpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-02": {
+      "fingerprint": "2efc20130f2bc737eec5d1c7e8a312ac1f63383a6b904223c60b8e460703db90",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:Z.a-- c_ \n3:14:aA!b_a\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n7:44:-ZbacAZ! b-\n8:57:.bb\n9:61:c.!a_Za_.a\n10:73:.aA-a!- _bZ\n11:86:bbb!-_!A!\n12:97:--Aa.!\n13:105:!Zc!Z\n14:112:-aA ..Aa_ \n15:124:bAA_Z\n16:130:Ab!b\n17:136:b_A_c-_-_Za\n18:149:Zcb-_-b\n19:158: a-A_.bb!b  \n20:172:b!\n21:176:  cZ_Z_c-!!!\n22:190:.__-AaZ\n23:198:A! \n24:203:aa  aA c-!_\n25:216:  Ab!!\n27:226:ca!!_-c\n28:235:_ba\n29:240:b..._a_\n30:248:b a_!!\n31:256:! c_Aa-bc\n32:267: A!-\n33:273:cAa-b.a\n34:282:. _ac\n35:289:caAaA !a..cc\n36:303:Z\n37:305:A cAA!_AZ\n38:316:b_  _Zb-ZZA.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n43:362:Z-.ba _\n44:370:c.Z\n45:375:Ac.cZ\n47:386:!_a c..a\n49:402:a\n50:405:abc\n51:409:AAA\n52:414:a.a\n53:419:bbbbc\n54:426:caba\n55:432:xA\n56:436:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOlouYS0tIGNfIAozOjE0OmFBIWJfYQ0KNDoyMjotLS5BDQo1OjI4OiBaWiBBXyBaDQo2OjM4OmIhX0ENCjc6NDQ6LVpiYWNBWiEgYi0NCjg6NTc6LmJiCjk6NjE6Yy4hYV9aYV8uYQ0KMTA6NzM6LmFBLWEhLSBfYloNCjExOjg2OmJiYiEtXyFBIQ0KMTI6OTc6LS1BYS4hDQoxMzoxMDU6IVpjIVoNCjE0OjExMjotYUEgLi5BYV8gDQoxNToxMjQ6YkFBX1oKMTY6MTMwOkFiIWINCjE3OjEzNjpiX0FfYy1fLV9aYQ0KMTg6MTQ5OlpjYi1fLWINCjE5OjE1ODogYS1BXy5iYiFiICANCjIwOjE3MjpiIQ0KMjE6MTc2OiAgY1pfWl9jLSEhIQ0KMjI6MTkwOi5fXy1BYVoKMjM6MTk4OkEhIA0KMjQ6MjAzOmFhICBhQSBjLSFfDQoyNToyMTY6ICBBYiEhDQoyNzoyMjY6Y2EhIV8tYw0KMjg6MjM1Ol9iYQ0KMjk6MjQwOmIuLi5fYV8KMzA6MjQ4OmIgYV8hIQ0KMzE6MjU2OiEgY19BYS1iYw0KMzI6MjY3OiBBIS0NCjMzOjI3MzpjQWEtYi5hDQozNDoyODI6LiBfYWMNCjM1OjI4OTpjYUFhQSAhYS4uY2MNCjM2OjMwMzpaCjM3OjMwNTpBIGNBQSFfQVoNCjM4OjMxNjpiXyAgX1piLVpaQS4NCjQxOjMzNzotXyBiX19iLUFaLmMNCjQyOjM1MTotQVouLlpiLUENCjQzOjM2MjpaLS5iYSBfCjQ0OjM3MDpjLloNCjQ1OjM3NTpBYy5jWg0KNDc6Mzg2OiFfYSBjLi5hDQo0OTo0MDI6YQ0KNTA6NDA1OmFiYwo1MTo0MDk6QUFBDQo1Mjo0MTQ6YS5hDQo1Mzo0MTk6YmJiYmMNCjU0OjQyNjpjYWJhDQo1NTo0MzI6eEENCjU2OjQzNjpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-03": {
+      "fingerprint": "24eacbd74a44a1c4bb124525c592748989515a3b5fd3af012bdb6358f9c39c6f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:Z.a-- c_ \n3:14:aA!b_a\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n7:44:-ZbacAZ! b-\n8:57:.bb\n9:61:c.!a_Za_.a\n10:73:.aA-a!- _bZ\n11:86:bbb!-_!A!\n12:97:--Aa.!\n13:105:!Zc!Z\n14:112:-aA ..Aa_ \n15:124:bAA_Z\n16:130:Ab!b\n17:136:b_A_c-_-_Za\n18:149:Zcb-_-b\n19:158: a-A_.bb!b  \n20:172:b!\n21:176:  cZ_Z_c-!!!\n22:190:.__-AaZ\n23:198:A! \n24:203:aa  aA c-!_\n25:216:  Ab!!\n27:226:ca!!_-c\n28:235:_ba\n29:240:b..._a_\n30:248:b a_!!\n31:256:! c_Aa-bc\n32:267: A!-\n33:273:cAa-b.a\n34:282:. _ac\n35:289:caAaA !a..cc\n37:305:A cAA!_AZ\n38:316:b_  _Zb-ZZA.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n43:362:Z-.ba _\n44:370:c.Z\n45:375:Ac.cZ\n47:386:!_a c..a\n49:402:a\n50:405:abc\n51:409:AAA\n52:414:a.a\n53:419:bbbbc\n54:426:caba\n55:432:xA\n56:436:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOlouYS0tIGNfIAozOjE0OmFBIWJfYQ0KNDoyMjotLS5BDQo1OjI4OiBaWiBBXyBaDQo2OjM4OmIhX0ENCjc6NDQ6LVpiYWNBWiEgYi0NCjg6NTc6LmJiCjk6NjE6Yy4hYV9aYV8uYQ0KMTA6NzM6LmFBLWEhLSBfYloNCjExOjg2OmJiYiEtXyFBIQ0KMTI6OTc6LS1BYS4hDQoxMzoxMDU6IVpjIVoNCjE0OjExMjotYUEgLi5BYV8gDQoxNToxMjQ6YkFBX1oKMTY6MTMwOkFiIWINCjE3OjEzNjpiX0FfYy1fLV9aYQ0KMTg6MTQ5OlpjYi1fLWINCjE5OjE1ODogYS1BXy5iYiFiICANCjIwOjE3MjpiIQ0KMjE6MTc2OiAgY1pfWl9jLSEhIQ0KMjI6MTkwOi5fXy1BYVoKMjM6MTk4OkEhIA0KMjQ6MjAzOmFhICBhQSBjLSFfDQoyNToyMTY6ICBBYiEhDQoyNzoyMjY6Y2EhIV8tYw0KMjg6MjM1Ol9iYQ0KMjk6MjQwOmIuLi5fYV8KMzA6MjQ4OmIgYV8hIQ0KMzE6MjU2OiEgY19BYS1iYw0KMzI6MjY3OiBBIS0NCjMzOjI3MzpjQWEtYi5hDQozNDoyODI6LiBfYWMNCjM1OjI4OTpjYUFhQSAhYS4uY2MNCjM3OjMwNTpBIGNBQSFfQVoNCjM4OjMxNjpiXyAgX1piLVpaQS4NCjQxOjMzNzotXyBiX19iLUFaLmMNCjQyOjM1MTotQVouLlpiLUENCjQzOjM2MjpaLS5iYSBfCjQ0OjM3MDpjLloNCjQ1OjM3NTpBYy5jWg0KNDc6Mzg2OiFfYSBjLi5hDQo0OTo0MDI6YQ0KNTA6NDA1OmFiYwo1MTo0MDk6QUFBDQo1Mjo0MTQ6YS5hDQo1Mzo0MTk6YmJiYmMNCjU0OjQyNjpjYWJhDQo1NTo0MzI6eEENCjU2OjQzNjpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-04": {
+      "fingerprint": "502d64c15684a762ad94ee503f4d6aa0a5835a6065a219d564ae6030004b9baa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:10:..\n3:14:aA!b_a\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n7:44:-ZbacAZ! b-\n9:61:c.!a_Za_.a\n10:73:.aA-a!- _bZ\n11:86:bbb!-_!A!\n12:97:--Aa.!\n13:105:!Zc!Z\n14:112:-aA ..Aa_ \n16:130:Ab!b\n17:136:b_A_c-_-_Za\n18:149:Zcb-_-b\n19:158: a-A_.bb!b  \n20:172:b!\n21:176:  cZ_Z_c-!!!\n23:198:A! \n24:203:aa  aA c-!_\n25:216:  Ab!!\n26:224:\n27:226:ca!!_-c\n28:235:_ba\n30:248:b a_!!\n31:256:! c_Aa-bc\n32:267: A!-\n33:273:cAa-b.a\n34:282:. _ac\n35:289:caAaA !a..cc\n37:305:A cAA!_AZ\n38:316:b_  _Zb-ZZA.\n39:330:!\n40:333:_.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n44:370:c.Z\n45:375:Ac.cZ\n46:382: !\n47:386:!_a c..a\n48:396:_...\n49:402:a\n51:409:AAA\n52:414:a.a\n53:419:bbbbc\n54:426:caba\n55:432:xA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoxMDouLg0KMzoxNDphQSFiX2ENCjQ6MjI6LS0uQQ0KNToyODogWlogQV8gWg0KNjozODpiIV9BDQo3OjQ0Oi1aYmFjQVohIGItDQo5OjYxOmMuIWFfWmFfLmENCjEwOjczOi5hQS1hIS0gX2JaDQoxMTo4NjpiYmIhLV8hQSENCjEyOjk3Oi0tQWEuIQ0KMTM6MTA1OiFaYyFaDQoxNDoxMTI6LWFBIC4uQWFfIA0KMTY6MTMwOkFiIWINCjE3OjEzNjpiX0FfYy1fLV9aYQ0KMTg6MTQ5OlpjYi1fLWINCjE5OjE1ODogYS1BXy5iYiFiICANCjIwOjE3MjpiIQ0KMjE6MTc2OiAgY1pfWl9jLSEhIQ0KMjM6MTk4OkEhIA0KMjQ6MjAzOmFhICBhQSBjLSFfDQoyNToyMTY6ICBBYiEhDQoyNjoyMjQ6DQoyNzoyMjY6Y2EhIV8tYw0KMjg6MjM1Ol9iYQ0KMzA6MjQ4OmIgYV8hIQ0KMzE6MjU2OiEgY19BYS1iYw0KMzI6MjY3OiBBIS0NCjMzOjI3MzpjQWEtYi5hDQozNDoyODI6LiBfYWMNCjM1OjI4OTpjYUFhQSAhYS4uY2MNCjM3OjMwNTpBIGNBQSFfQVoNCjM4OjMxNjpiXyAgX1piLVpaQS4NCjM5OjMzMDohDQo0MDozMzM6Xy4NCjQxOjMzNzotXyBiX19iLUFaLmMNCjQyOjM1MTotQVouLlpiLUENCjQ0OjM3MDpjLloNCjQ1OjM3NTpBYy5jWg0KNDY6MzgyOiAhDQo0NzozODY6IV9hIGMuLmENCjQ4OjM5NjpfLi4uDQo0OTo0MDI6YQ0KNTE6NDA5OkFBQQ0KNTI6NDE0OmEuYQ0KNTM6NDE5OmJiYmJjDQo1NDo0MjY6Y2FiYQ0KNTU6NDMyOnhBDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-05": {
+      "fingerprint": "34989de49780ee279af2c213faea64caabd32d32c4636928944dbc0462a4c10a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:10:..\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n8:57:.bb\n11:86:bbb!-_!A!\n13:105:!Zc!Z\n15:124:bAA_Z\n16:130:Ab!b\n18:149:Zcb-_-b\n20:172:b!\n21:176:  cZ_Z_c-!!!\n23:198:A! \n25:216:  Ab!!\n26:224:\n32:267: A!-\n36:303:Z\n37:305:A cAA!_AZ\n38:316:b_  _Zb-ZZA.\n39:330:!\n40:333:_.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n44:370:c.Z\n45:375:Ac.cZ\n46:382: !\n48:396:_...\n51:409:AAA\n53:419:bbbbc\n55:432:xA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoxMDouLg0KNDoyMjotLS5BDQo1OjI4OiBaWiBBXyBaDQo2OjM4OmIhX0ENCjg6NTc6LmJiCjExOjg2OmJiYiEtXyFBIQ0KMTM6MTA1OiFaYyFaDQoxNToxMjQ6YkFBX1oKMTY6MTMwOkFiIWINCjE4OjE0OTpaY2ItXy1iDQoyMDoxNzI6YiENCjIxOjE3NjogIGNaX1pfYy0hISENCjIzOjE5ODpBISANCjI1OjIxNjogIEFiISENCjI2OjIyNDoNCjMyOjI2NzogQSEtDQozNjozMDM6WgozNzozMDU6QSBjQUEhX0FaDQozODozMTY6Yl8gIF9aYi1aWkEuDQozOTozMzA6IQ0KNDA6MzMzOl8uDQo0MTozMzc6LV8gYl9fYi1BWi5jDQo0MjozNTE6LUFaLi5aYi1BDQo0NDozNzA6Yy5aDQo0NTozNzU6QWMuY1oNCjQ2OjM4MjogIQ0KNDg6Mzk2Ol8uLi4NCjUxOjQwOTpBQUENCjUzOjQxOTpiYmJiYw0KNTU6NDMyOnhBDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-06": {
+      "fingerprint": "287b71acdc31130a5afc83c498d4d55da780e0f964d63537198f8dcd13621fba",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-07": {
+      "fingerprint": "315633efc3e14e584cd7808bff1029a272a2d3431d5167fe1a5d4da2e5742702",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "29:240:b..._a_\n33:273:cAa-b.a\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjk6MjQwOmIuLi5fYV8KMzM6MjczOmNBYS1iLmENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-08": {
+      "fingerprint": "48af8101c96b3edc1913aa5fb60cb83b4615bce9b7bac56166dfd7d5828593f3",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-09": {
+      "fingerprint": "4e31ccf884632247d0a560f6d753f6a39f7dba5166849c1c4be10e083b70daf6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "6:38:b!_A\n11:86:bbb!-_!A!\n15:124:bAA_Z\n17:136:b_A_c-_-_Za\n20:172:b!\n29:240:b..._a_\n30:248:b a_!!\n38:316:b_  _Zb-ZZA.\n53:419:bbbbc\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NjozODpiIV9BDQoxMTo4NjpiYmIhLV8hQSENCjE1OjEyNDpiQUFfWgoxNzoxMzY6Yl9BX2MtXy1fWmENCjIwOjE3MjpiIQ0KMjk6MjQwOmIuLi5fYV8KMzA6MjQ4OmIgYV8hIQ0KMzg6MzE2OmJfICBfWmItWlpBLg0KNTM6NDE5OmJiYmJjDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-10": {
+      "fingerprint": "aab02f1b7499a1feb15986f22382e87a8f980656ae6e0a8757a6b7fe71030690",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:Z.a-- c_ \n2:10:..\n3:14:aA!b_a\n4:22:--.A\n5:28: ZZ A_ Z\n6:38:b!_A\n7:44:-ZbacAZ! b-\n8:57:.bb\n10:73:.aA-a!- _bZ\n11:86:bbb!-_!A!\n13:105:!Zc!Z\n14:112:-aA ..Aa_ \n15:124:bAA_Z\n16:130:Ab!b\n17:136:b_A_c-_-_Za\n18:149:Zcb-_-b\n19:158: a-A_.bb!b  \n20:172:b!\n21:176:  cZ_Z_c-!!!\n22:190:.__-AaZ\n23:198:A! \n24:203:aa  aA c-!_\n25:216:  Ab!!\n26:224:\n27:226:ca!!_-c\n28:235:_ba\n30:248:b a_!!\n31:256:! c_Aa-bc\n32:267: A!-\n34:282:. _ac\n36:303:Z\n37:305:A cAA!_AZ\n39:330:!\n40:333:_.\n41:337:-_ b__b-AZ.c\n42:351:-AZ..Zb-A\n43:362:Z-.ba _\n46:382: !\n48:396:_...\n49:402:a\n50:405:abc\n51:409:AAA\n53:419:bbbbc\n54:426:caba\n55:432:xA\n56:436:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOlouYS0tIGNfIAoyOjEwOi4uDQozOjE0OmFBIWJfYQ0KNDoyMjotLS5BDQo1OjI4OiBaWiBBXyBaDQo2OjM4OmIhX0ENCjc6NDQ6LVpiYWNBWiEgYi0NCjg6NTc6LmJiCjEwOjczOi5hQS1hIS0gX2JaDQoxMTo4NjpiYmIhLV8hQSENCjEzOjEwNTohWmMhWg0KMTQ6MTEyOi1hQSAuLkFhXyANCjE1OjEyNDpiQUFfWgoxNjoxMzA6QWIhYg0KMTc6MTM2OmJfQV9jLV8tX1phDQoxODoxNDk6WmNiLV8tYg0KMTk6MTU4OiBhLUFfLmJiIWIgIA0KMjA6MTcyOmIhDQoyMToxNzY6ICBjWl9aX2MtISEhDQoyMjoxOTA6Ll9fLUFhWgoyMzoxOTg6QSEgDQoyNDoyMDM6YWEgIGFBIGMtIV8NCjI1OjIxNjogIEFiISENCjI2OjIyNDoNCjI3OjIyNjpjYSEhXy1jDQoyODoyMzU6X2JhDQozMDoyNDg6YiBhXyEhDQozMToyNTY6ISBjX0FhLWJjDQozMjoyNjc6IEEhLQ0KMzQ6MjgyOi4gX2FjDQozNjozMDM6WgozNzozMDU6QSBjQUEhX0FaDQozOTozMzA6IQ0KNDA6MzMzOl8uDQo0MTozMzc6LV8gYl9fYi1BWi5jDQo0MjozNTE6LUFaLi5aYi1BDQo0MzozNjI6Wi0uYmEgXwo0NjozODI6ICENCjQ4OjM5NjpfLi4uDQo0OTo0MDI6YQ0KNTA6NDA1OmFiYwo1MTo0MDk6QUFBDQo1Mzo0MTk6YmJiYmMNCjU0OjQyNjpjYWJhDQo1NTo0MzI6eEENCjU2OjQzNjpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-31415-11": {
+      "fingerprint": "f11fa952dbc2895fd37d4c6fccfc635ad08237fe07b9ca692efe571bbf081eb9",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "14:112:-aA ..Aa_ \n29:240:b..._a_\n34:282:. _ac\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTQ6MTEyOi1hQSAuLkFhXyANCjI5OjI0MDpiLi4uX2FfCjM0OjI4MjouIF9hYw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-00": {
+      "fingerprint": "10c949e8a9a41836dc98ea424ae9ff8cbf15a04f37cf2f14ff38004b6ec8f5d6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:!bZc-c\n2:7:AcaZ-\n3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n5:38:c.aAZbZaZ \n7:55:Z-\n8:59: A__--A\n9:67: bZZZa\n10:75:_.aZa!b.\n11:85:c.c Ab.AAA\n12:97:- AAa.-!\n13:107: .__bZ\n14:115:. bZ!\n15:122:! a b!!bab-A\n16:135:a_a!- _b.a\n17:147:\n18:149:b Z-c .c\n19:159:.Acc-\n20:166: c!Z_b!c\n21:176:_Z- AZ.A- .!\n22:190:!--.\n23:195:.c.cZc bc\n24:206:A!.\n25:211: Z b_aZ_-aa.\n26:225:.a! cbb_bZ\n27:237:A!AZ!\n28:244:cZ-_.-cc_ bb\n29:258:!-..b -cc\n30:268:Zc!\n31:273:.c--A-.\n32:282:a!\n33:286:bA!Abc-c!!.!\n34:300:.bAc.Z ..Z\n36:316:-A\n37:319:!_\n38:323:_-Aa_b \n39:332:!aZ Abba\n40:342:.Z !\n41:348:c!\n42:352:-.-ZaA\n43:360:\n44:361:\n45:363:-_Z_-\n46:370:.Z.-.Zcc \n47:381:Acac-_cccZc\n48:394:!\n49:397:a\n50:400:abc\n52:409:a.a\n53:414:bbbbc\n54:421:caba\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOiFiWmMtYwoyOjc6QWNhWi0NCjM6MTQ6Yy1iWi1BWiFaWg0KNDoyNjpjYiBfYWJfLi5iDQo1OjM4OmMuYUFaYlphWiANCjc6NTU6Wi0NCjg6NTk6IEFfXy0tQQo5OjY3OiBiWlpaYQ0KMTA6NzU6Xy5hWmEhYi4NCjExOjg1OmMuYyBBYi5BQUENCjEyOjk3Oi0gQUFhLi0hDQoxMzoxMDc6IC5fX2JaDQoxNDoxMTU6LiBiWiENCjE1OjEyMjohIGEgYiEhYmFiLUEKMTY6MTM1OmFfYSEtIF9iLmENCjE3OjE0NzoNCjE4OjE0OTpiIFotYyAuYw0KMTk6MTU5Oi5BY2MtDQoyMDoxNjY6IGMhWl9iIWMNCjIxOjE3NjpfWi0gQVouQS0gLiENCjIyOjE5MDohLS0uCjIzOjE5NTouYy5jWmMgYmMNCjI0OjIwNjpBIS4NCjI1OjIxMTogWiBiX2FaXy1hYS4NCjI2OjIyNTouYSEgY2JiX2JaDQoyNzoyMzc6QSFBWiENCjI4OjI0NDpjWi1fLi1jY18gYmINCjI5OjI1ODohLS4uYiAtY2MKMzA6MjY4OlpjIQ0KMzE6MjczOi5jLS1BLS4NCjMyOjI4MjphIQ0KMzM6Mjg2OmJBIUFiYy1jISEuIQ0KMzQ6MzAwOi5iQWMuWiAuLloNCjM2OjMxNjotQQozNzozMTk6IV8NCjM4OjMyMzpfLUFhX2IgDQozOTozMzI6IWFaIEFiYmENCjQwOjM0MjouWiAhDQo0MTozNDg6YyENCjQyOjM1MjotLi1aYUENCjQzOjM2MDoKNDQ6MzYxOg0KNDU6MzYzOi1fWl8tDQo0NjozNzA6LlouLS5aY2MgDQo0NzozODE6QWNhYy1fY2NjWmMNCjQ4OjM5NDohDQo0OTozOTc6YQ0KNTA6NDAwOmFiYwo1Mjo0MDk6YS5hDQo1Mzo0MTQ6YmJiYmMNCjU0OjQyMTpjYWJhDQo1Njo0MzE6bGFzdA=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-01": {
+      "fingerprint": "e9ccd5950bc84ec71c236b2c6aa366b393d3a2d114ce0d053934dc99d9f2cd40",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:!bZc-c\n2:7:AcaZ-\n3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n5:38:c.aAZbZaZ \n6:50:Abc\n9:67: bZZZa\n11:85:c.c Ab.AAA\n12:97:- AAa.-!\n13:107: .__bZ\n14:115:. bZ!\n15:122:! a b!!bab-A\n19:159:.Acc-\n21:176:_Z- AZ.A- .!\n23:195:.c.cZc bc\n26:225:.a! cbb_bZ\n27:237:A!AZ!\n28:244:cZ-_.-cc_ bb\n29:258:!-..b -cc\n30:268:Zc!\n33:286:bA!Abc-c!!.!\n34:300:.bAc.Z ..Z\n35:312:Zb\n39:332:!aZ Abba\n42:352:-.-ZaA\n46:370:.Z.-.Zcc \n47:381:Acac-_cccZc\n50:400:abc\n51:404:AAA\n53:414:bbbbc\n54:421:caba\n55:427:xA\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOiFiWmMtYwoyOjc6QWNhWi0NCjM6MTQ6Yy1iWi1BWiFaWg0KNDoyNjpjYiBfYWJfLi5iDQo1OjM4OmMuYUFaYlphWiANCjY6NTA6QWJjDQo5OjY3OiBiWlpaYQ0KMTE6ODU6Yy5jIEFiLkFBQQ0KMTI6OTc6LSBBQWEuLSENCjEzOjEwNzogLl9fYloNCjE0OjExNTouIGJaIQ0KMTU6MTIyOiEgYSBiISFiYWItQQoxOToxNTk6LkFjYy0NCjIxOjE3NjpfWi0gQVouQS0gLiENCjIzOjE5NTouYy5jWmMgYmMNCjI2OjIyNTouYSEgY2JiX2JaDQoyNzoyMzc6QSFBWiENCjI4OjI0NDpjWi1fLi1jY18gYmINCjI5OjI1ODohLS4uYiAtY2MKMzA6MjY4OlpjIQ0KMzM6Mjg2OmJBIUFiYy1jISEuIQ0KMzQ6MzAwOi5iQWMuWiAuLloNCjM1OjMxMjpaYg0KMzk6MzMyOiFhWiBBYmJhDQo0MjozNTI6LS4tWmFBDQo0NjozNzA6LlouLS5aY2MgDQo0NzozODE6QWNhYy1fY2NjWmMNCjUwOjQwMDphYmMKNTE6NDA0OkFBQQ0KNTM6NDE0OmJiYmJjDQo1NDo0MjE6Y2FiYQ0KNTU6NDI3OnhBDQo1Njo0MzE6bGFzdA=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-02": {
+      "fingerprint": "92b93aa43b1b9a26e492cff5dcebf366f2bba946019cc12cd7aee47c237bf3d2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "4:26:cb _ab_..b\n6:50:Abc\n11:85:c.c Ab.AAA\n15:122:! a b!!bab-A\n33:286:bA!Abc-c!!.!\n50:400:abc\n54:421:caba\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "NDoyNjpjYiBfYWJfLi5iDQo2OjUwOkFiYw0KMTE6ODU6Yy5jIEFiLkFBQQ0KMTU6MTIyOiEgYSBiISFiYWItQQozMzoyODY6YkEhQWJjLWMhIS4hDQo1MDo0MDA6YWJjCjU0OjQyMTpjYWJhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-03": {
+      "fingerprint": "bbe495ce6bbc7d02a4402138ad5a9bc2206ec3f19279f607e9e96134b90b6af6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:!bZc-c\n2:7:AcaZ-\n3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n5:38:c.aAZbZaZ \n6:50:Abc\n7:55:Z-\n8:59: A__--A\n9:67: bZZZa\n10:75:_.aZa!b.\n11:85:c.c Ab.AAA\n12:97:- AAa.-!\n13:107: .__bZ\n14:115:. bZ!\n15:122:! a b!!bab-A\n16:135:a_a!- _b.a\n17:147:\n18:149:b Z-c .c\n19:159:.Acc-\n20:166: c!Z_b!c\n21:176:_Z- AZ.A- .!\n22:190:!--.\n23:195:.c.cZc bc\n24:206:A!.\n25:211: Z b_aZ_-aa.\n26:225:.a! cbb_bZ\n27:237:A!AZ!\n28:244:cZ-_.-cc_ bb\n29:258:!-..b -cc\n30:268:Zc!\n31:273:.c--A-.\n32:282:a!\n33:286:bA!Abc-c!!.!\n34:300:.bAc.Z ..Z\n35:312:Zb\n36:316:-A\n37:319:!_\n38:323:_-Aa_b \n39:332:!aZ Abba\n40:342:.Z !\n41:348:c!\n42:352:-.-ZaA\n43:360:\n44:361:\n45:363:-_Z_-\n46:370:.Z.-.Zcc \n47:381:Acac-_cccZc\n48:394:!\n49:397:a\n50:400:abc\n51:404:AAA\n52:409:a.a\n53:414:bbbbc\n54:421:caba\n55:427:xA\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOiFiWmMtYwoyOjc6QWNhWi0NCjM6MTQ6Yy1iWi1BWiFaWg0KNDoyNjpjYiBfYWJfLi5iDQo1OjM4OmMuYUFaYlphWiANCjY6NTA6QWJjDQo3OjU1OlotDQo4OjU5OiBBX18tLUEKOTo2NzogYlpaWmENCjEwOjc1Ol8uYVphIWIuDQoxMTo4NTpjLmMgQWIuQUFBDQoxMjo5NzotIEFBYS4tIQ0KMTM6MTA3OiAuX19iWg0KMTQ6MTE1Oi4gYlohDQoxNToxMjI6ISBhIGIhIWJhYi1BCjE2OjEzNTphX2EhLSBfYi5hDQoxNzoxNDc6DQoxODoxNDk6YiBaLWMgLmMNCjE5OjE1OTouQWNjLQ0KMjA6MTY2OiBjIVpfYiFjDQoyMToxNzY6X1otIEFaLkEtIC4hDQoyMjoxOTA6IS0tLgoyMzoxOTU6LmMuY1pjIGJjDQoyNDoyMDY6QSEuDQoyNToyMTE6IFogYl9hWl8tYWEuDQoyNjoyMjU6LmEhIGNiYl9iWg0KMjc6MjM3OkEhQVohDQoyODoyNDQ6Y1otXy4tY2NfIGJiDQoyOToyNTg6IS0uLmIgLWNjCjMwOjI2ODpaYyENCjMxOjI3MzouYy0tQS0uDQozMjoyODI6YSENCjMzOjI4NjpiQSFBYmMtYyEhLiENCjM0OjMwMDouYkFjLlogLi5aDQozNTozMTI6WmINCjM2OjMxNjotQQozNzozMTk6IV8NCjM4OjMyMzpfLUFhX2IgDQozOTozMzI6IWFaIEFiYmENCjQwOjM0MjouWiAhDQo0MTozNDg6YyENCjQyOjM1MjotLi1aYUENCjQzOjM2MDoKNDQ6MzYxOg0KNDU6MzYzOi1fWl8tDQo0NjozNzA6LlouLS5aY2MgDQo0NzozODE6QWNhYy1fY2NjWmMNCjQ4OjM5NDohDQo0OTozOTc6YQ0KNTA6NDAwOmFiYwo1MTo0MDQ6QUFBDQo1Mjo0MDk6YS5hDQo1Mzo0MTQ6YmJiYmMNCjU0OjQyMTpjYWJhDQo1NTo0Mjc6eEENCjU2OjQzMTpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-04": {
+      "fingerprint": "328e0fc20f1ce646832b8a35dd9f199af91b10970ca271c8e7e72f842b7fb16b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "39:332:!aZ Abba\n54:421:caba\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mzk6MzMyOiFhWiBBYmJhDQo1NDo0MjE6Y2FiYQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-05": {
+      "fingerprint": "9acc1cc20389093722fc736dd76722399b34a00cb65f8a74758a1320f88eb990",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n7:55:Z-\n8:59: A__--A\n13:107: .__bZ\n14:115:. bZ!\n16:135:a_a!- _b.a\n17:147:\n18:149:b Z-c .c\n20:166: c!Z_b!c\n21:176:_Z- AZ.A- .!\n22:190:!--.\n24:206:A!.\n25:211: Z b_aZ_-aa.\n27:237:A!AZ!\n30:268:Zc!\n31:273:.c--A-.\n32:282:a!\n35:312:Zb\n36:316:-A\n37:319:!_\n40:342:.Z !\n41:348:c!\n43:360:\n44:361:\n45:363:-_Z_-\n48:394:!\n49:397:a\n52:409:a.a\n55:427:xA\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MzoxNDpjLWJaLUFaIVpaDQo0OjI2OmNiIF9hYl8uLmINCjc6NTU6Wi0NCjg6NTk6IEFfXy0tQQoxMzoxMDc6IC5fX2JaDQoxNDoxMTU6LiBiWiENCjE2OjEzNTphX2EhLSBfYi5hDQoxNzoxNDc6DQoxODoxNDk6YiBaLWMgLmMNCjIwOjE2NjogYyFaX2IhYw0KMjE6MTc2Ol9aLSBBWi5BLSAuIQ0KMjI6MTkwOiEtLS4KMjQ6MjA2OkEhLg0KMjU6MjExOiBaIGJfYVpfLWFhLg0KMjc6MjM3OkEhQVohDQozMDoyNjg6WmMhDQozMToyNzM6LmMtLUEtLg0KMzI6MjgyOmEhDQozNTozMTI6WmINCjM2OjMxNjotQQozNzozMTk6IV8NCjQwOjM0MjouWiAhDQo0MTozNDg6YyENCjQzOjM2MDoKNDQ6MzYxOg0KNDU6MzYzOi1fWl8tDQo0ODozOTQ6IQ0KNDk6Mzk3OmENCjUyOjQwOTphLmENCjU1OjQyNzp4QQ0KNTY6NDMxOmxhc3Q="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-06": {
+      "fingerprint": "f8a1b985590a11961e6522f6b61d5a531ebcaf214617829b76ac1b01a97ba9a2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:7:AcaZ-\n6:50:Abc\n16:135:a_a!- _b.a\n27:237:A!AZ!\n47:381:Acac-_cccZc\n50:400:abc\n51:404:AAA\n52:409:a.a\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo3OkFjYVotDQo2OjUwOkFiYw0KMTY6MTM1OmFfYSEtIF9iLmENCjI3OjIzNzpBIUFaIQ0KNDc6MzgxOkFjYWMtX2NjY1pjDQo1MDo0MDA6YWJjCjUxOjQwNDpBQUENCjUyOjQwOTphLmENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-07": {
+      "fingerprint": "7b3ea315c3c23a3dd2034be781b970de612806c3201ac156b0e66f893c145187",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:!bZc-c\n2:7:AcaZ-\n3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n5:38:c.aAZbZaZ \n6:50:Abc\n7:55:Z-\n8:59: A__--A\n9:67: bZZZa\n10:75:_.aZa!b.\n11:85:c.c Ab.AAA\n12:97:- AAa.-!\n13:107: .__bZ\n14:115:. bZ!\n15:122:! a b!!bab-A\n16:135:a_a!- _b.a\n18:149:b Z-c .c\n19:159:.Acc-\n20:166: c!Z_b!c\n21:176:_Z- AZ.A- .!\n23:195:.c.cZc bc\n24:206:A!.\n25:211: Z b_aZ_-aa.\n26:225:.a! cbb_bZ\n27:237:A!AZ!\n28:244:cZ-_.-cc_ bb\n29:258:!-..b -cc\n30:268:Zc!\n31:273:.c--A-.\n33:286:bA!Abc-c!!.!\n34:300:.bAc.Z ..Z\n35:312:Zb\n36:316:-A\n38:323:_-Aa_b \n39:332:!aZ Abba\n40:342:.Z !\n41:348:c!\n42:352:-.-ZaA\n45:363:-_Z_-\n46:370:.Z.-.Zcc \n47:381:Acac-_cccZc\n50:400:abc\n51:404:AAA\n53:414:bbbbc\n54:421:caba\n55:427:xA\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOiFiWmMtYwoyOjc6QWNhWi0NCjM6MTQ6Yy1iWi1BWiFaWg0KNDoyNjpjYiBfYWJfLi5iDQo1OjM4OmMuYUFaYlphWiANCjY6NTA6QWJjDQo3OjU1OlotDQo4OjU5OiBBX18tLUEKOTo2NzogYlpaWmENCjEwOjc1Ol8uYVphIWIuDQoxMTo4NTpjLmMgQWIuQUFBDQoxMjo5NzotIEFBYS4tIQ0KMTM6MTA3OiAuX19iWg0KMTQ6MTE1Oi4gYlohDQoxNToxMjI6ISBhIGIhIWJhYi1BCjE2OjEzNTphX2EhLSBfYi5hDQoxODoxNDk6YiBaLWMgLmMNCjE5OjE1OTouQWNjLQ0KMjA6MTY2OiBjIVpfYiFjDQoyMToxNzY6X1otIEFaLkEtIC4hDQoyMzoxOTU6LmMuY1pjIGJjDQoyNDoyMDY6QSEuDQoyNToyMTE6IFogYl9hWl8tYWEuDQoyNjoyMjU6LmEhIGNiYl9iWg0KMjc6MjM3OkEhQVohDQoyODoyNDQ6Y1otXy4tY2NfIGJiDQoyOToyNTg6IS0uLmIgLWNjCjMwOjI2ODpaYyENCjMxOjI3MzouYy0tQS0uDQozMzoyODY6YkEhQWJjLWMhIS4hDQozNDozMDA6LmJBYy5aIC4uWg0KMzU6MzEyOlpiDQozNjozMTY6LUEKMzg6MzIzOl8tQWFfYiANCjM5OjMzMjohYVogQWJiYQ0KNDA6MzQyOi5aICENCjQxOjM0ODpjIQ0KNDI6MzUyOi0uLVphQQ0KNDU6MzYzOi1fWl8tDQo0NjozNzA6LlouLS5aY2MgDQo0NzozODE6QWNhYy1fY2NjWmMNCjUwOjQwMDphYmMKNTE6NDA0OkFBQQ0KNTM6NDE0OmJiYmJjDQo1NDo0MjE6Y2FiYQ0KNTU6NDI3OnhBDQo1Njo0MzE6bGFzdA=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-08": {
+      "fingerprint": "c07ffaf0d0c8e5b1cc52fd808b9d63f2803ac55bb04a28a57f93c982f58af46a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "6:50:Abc\n9:67: bZZZa\n11:85:c.c Ab.AAA\n16:135:a_a!- _b.a\n39:332:!aZ Abba\n42:352:-.-ZaA\n49:397:a\n51:404:AAA\n52:409:a.a\n54:421:caba\n55:427:xA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Njo1MDpBYmMNCjk6Njc6IGJaWlphDQoxMTo4NTpjLmMgQWIuQUFBDQoxNjoxMzU6YV9hIS0gX2IuYQ0KMzk6MzMyOiFhWiBBYmJhDQo0MjozNTI6LS4tWmFBDQo0OTozOTc6YQ0KNTE6NDA0OkFBQQ0KNTI6NDA5OmEuYQ0KNTQ6NDIxOmNhYmENCjU1OjQyNzp4QQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-09": {
+      "fingerprint": "eb32bbd48fedb4fe4290e69307aa74247f96d7e2e82ed4fbac30644d54979f80",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-10": {
+      "fingerprint": "ec77c29442b5023f535c1cc20e9c0188914902ca4222b222faa6931d713f6ae0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:!bZc-c\n2:7:AcaZ-\n3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n6:50:Abc\n7:55:Z-\n8:59: A__--A\n9:67: bZZZa\n13:107: .__bZ\n14:115:. bZ!\n15:122:! a b!!bab-A\n17:147:\n18:149:b Z-c .c\n19:159:.Acc-\n20:166: c!Z_b!c\n21:176:_Z- AZ.A- .!\n22:190:!--.\n24:206:A!.\n26:225:.a! cbb_bZ\n27:237:A!AZ!\n28:244:cZ-_.-cc_ bb\n29:258:!-..b -cc\n30:268:Zc!\n31:273:.c--A-.\n32:282:a!\n33:286:bA!Abc-c!!.!\n35:312:Zb\n36:316:-A\n37:319:!_\n38:323:_-Aa_b \n39:332:!aZ Abba\n40:342:.Z !\n41:348:c!\n42:352:-.-ZaA\n43:360:\n44:361:\n45:363:-_Z_-\n46:370:.Z.-.Zcc \n47:381:Acac-_cccZc\n48:394:!\n49:397:a\n50:400:abc\n51:404:AAA\n53:414:bbbbc\n54:421:caba\n55:427:xA\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOiFiWmMtYwoyOjc6QWNhWi0NCjM6MTQ6Yy1iWi1BWiFaWg0KNDoyNjpjYiBfYWJfLi5iDQo2OjUwOkFiYw0KNzo1NTpaLQ0KODo1OTogQV9fLS1BCjk6Njc6IGJaWlphDQoxMzoxMDc6IC5fX2JaDQoxNDoxMTU6LiBiWiENCjE1OjEyMjohIGEgYiEhYmFiLUEKMTc6MTQ3Og0KMTg6MTQ5OmIgWi1jIC5jDQoxOToxNTk6LkFjYy0NCjIwOjE2NjogYyFaX2IhYw0KMjE6MTc2Ol9aLSBBWi5BLSAuIQ0KMjI6MTkwOiEtLS4KMjQ6MjA2OkEhLg0KMjY6MjI1Oi5hISBjYmJfYloNCjI3OjIzNzpBIUFaIQ0KMjg6MjQ0OmNaLV8uLWNjXyBiYg0KMjk6MjU4OiEtLi5iIC1jYwozMDoyNjg6WmMhDQozMToyNzM6LmMtLUEtLg0KMzI6MjgyOmEhDQozMzoyODY6YkEhQWJjLWMhIS4hDQozNTozMTI6WmINCjM2OjMxNjotQQozNzozMTk6IV8NCjM4OjMyMzpfLUFhX2IgDQozOTozMzI6IWFaIEFiYmENCjQwOjM0MjouWiAhDQo0MTozNDg6YyENCjQyOjM1MjotLi1aYUENCjQzOjM2MDoKNDQ6MzYxOg0KNDU6MzYzOi1fWl8tDQo0NjozNzA6LlouLS5aY2MgDQo0NzozODE6QWNhYy1fY2NjWmMNCjQ4OjM5NDohDQo0OTozOTc6YQ0KNTA6NDAwOmFiYwo1MTo0MDQ6QUFBDQo1Mzo0MTQ6YmJiYmMNCjU0OjQyMTpjYWJhDQo1NTo0Mjc6eEENCjU2OjQzMTpsYXN0"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.generated.seed-65537-11": {
+      "fingerprint": "523497862071702d31616e264fd618af00105360ac0211c9a341db4814ff865d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:!bZc-c\n2:7:AcaZ-\n3:14:c-bZ-AZ!ZZ\n4:26:cb _ab_..b\n5:38:c.aAZbZaZ \n6:50:Abc\n7:55:Z-\n8:59: A__--A\n9:67: bZZZa\n10:75:_.aZa!b.\n11:85:c.c Ab.AAA\n12:97:- AAa.-!\n13:107: .__bZ\n14:115:. bZ!\n15:122:! a b!!bab-A\n16:135:a_a!- _b.a\n18:149:b Z-c .c\n19:159:.Acc-\n20:166: c!Z_b!c\n21:176:_Z- AZ.A- .!\n22:190:!--.\n23:195:.c.cZc bc\n24:206:A!.\n25:211: Z b_aZ_-aa.\n26:225:.a! cbb_bZ\n27:237:A!AZ!\n28:244:cZ-_.-cc_ bb\n29:258:!-..b -cc\n30:268:Zc!\n31:273:.c--A-.\n32:282:a!\n33:286:bA!Abc-c!!.!\n34:300:.bAc.Z ..Z\n35:312:Zb\n36:316:-A\n37:319:!_\n38:323:_-Aa_b \n39:332:!aZ Abba\n40:342:.Z !\n41:348:c!\n42:352:-.-ZaA\n45:363:-_Z_-\n46:370:.Z.-.Zcc \n47:381:Acac-_cccZc\n48:394:!\n49:397:a\n50:400:abc\n51:404:AAA\n52:409:a.a\n53:414:bbbbc\n54:421:caba\n55:427:xA\n56:431:last",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOiFiWmMtYwoyOjc6QWNhWi0NCjM6MTQ6Yy1iWi1BWiFaWg0KNDoyNjpjYiBfYWJfLi5iDQo1OjM4OmMuYUFaYlphWiANCjY6NTA6QWJjDQo3OjU1OlotDQo4OjU5OiBBX18tLUEKOTo2NzogYlpaWmENCjEwOjc1Ol8uYVphIWIuDQoxMTo4NTpjLmMgQWIuQUFBDQoxMjo5NzotIEFBYS4tIQ0KMTM6MTA3OiAuX19iWg0KMTQ6MTE1Oi4gYlohDQoxNToxMjI6ISBhIGIhIWJhYi1BCjE2OjEzNTphX2EhLSBfYi5hDQoxODoxNDk6YiBaLWMgLmMNCjE5OjE1OTouQWNjLQ0KMjA6MTY2OiBjIVpfYiFjDQoyMToxNzY6X1otIEFaLkEtIC4hDQoyMjoxOTA6IS0tLgoyMzoxOTU6LmMuY1pjIGJjDQoyNDoyMDY6QSEuDQoyNToyMTE6IFogYl9hWl8tYWEuDQoyNjoyMjU6LmEhIGNiYl9iWg0KMjc6MjM3OkEhQVohDQoyODoyNDQ6Y1otXy4tY2NfIGJiDQoyOToyNTg6IS0uLmIgLWNjCjMwOjI2ODpaYyENCjMxOjI3MzouYy0tQS0uDQozMjoyODI6YSENCjMzOjI4NjpiQSFBYmMtYyEhLiENCjM0OjMwMDouYkFjLlogLi5aDQozNTozMTI6WmINCjM2OjMxNjotQQozNzozMTk6IV8NCjM4OjMyMzpfLUFhX2IgDQozOTozMzI6IWFaIEFiYmENCjQwOjM0MjouWiAhDQo0MTozNDg6YyENCjQyOjM1MjotLi1aYUENCjQ1OjM2MzotX1pfLQ0KNDY6MzcwOi5aLi0uWmNjIA0KNDc6MzgxOkFjYWMtX2NjY1pjDQo0ODozOTQ6IQ0KNDk6Mzk3OmENCjUwOjQwMDphYmMKNTE6NDA0OkFBQQ0KNTI6NDA5OmEuYQ0KNTM6NDE0OmJiYmJjDQo1NDo0MjE6Y2FiYQ0KNTU6NDI3OnhBDQo1Njo0MzE6bGFzdA=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.control-z.file": {
+      "fingerprint": "d9c36c96b70e203bd607486651dbc3363b46ee67ac286062cb24febcf7664c2c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\u001aAB\n2:7:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCGkFCDQoyOjc6QUINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.control-z.pipe": {
+      "fingerprint": "1f451cfee186196dea59bc81fdc1e5217c7bc19e5fa7ce0ce133b4de18ced223",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\u001aAB\n2:7:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCGkFCDQoyOjc6QUINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.embedded-nul.file": {
+      "fingerprint": "76ce8dbcb8d90574a8d2423283db9b2c3268f9a63f37fb81a3b87035cd98c8c4",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\u0000AB\n2:7:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCAEFCDQoyOjc6QUINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.embedded-nul.pipe": {
+      "fingerprint": "5426d209cbddef3e8f9fe4f85d4392ee098c424cc03c338bea3acce6785afd87",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\u0000AB\n2:7:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCAEFCDQoyOjc6QUINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.embedded-nul.redirect": {
+      "fingerprint": "48bc4eba48c7404cfd8f846486f17a32be56c280a6f4896e53489c5833e6b479",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\u0000AB\n2:7:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCAEFCDQoyOjc6QUINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.empty.file": {
+      "fingerprint": "983d752cbe6d3b17b2b24dad52a0ee0523d9668c2c5e53333fc411c593eb81be",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.empty.pipe": {
+      "fingerprint": "ffaccd644f4d625e0fdf2bbde9ad8ef8870b3ac71608dc7170d0a9ba8cdfdf57",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.mixed-endings.file": {
+      "fingerprint": "b247b378e83edac8e0d9e337159360a8b2da31b133f78dabcbdeb76055f24ef9",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:AB\n3:6:AB\rAB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkFCDQozOjY6QUINQUIK"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.mixed-endings.pipe": {
+      "fingerprint": "7ec800da11c65d482f7f95e8d4215dff2eef8fc23411dfa8488bb7f81aae84d5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:AB\n3:6:AB\rAB\n4:12:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkFCDQozOjY6QUINQUIKNDoxMjpBQg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.mixed-endings.redirect": {
+      "fingerprint": "dfa5b94a240aaf4d6f92c06456e8abc6cd8605115e9e7d73d1669d617b07c518",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:2:AB\n3:6:AB\rAB\n4:12:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoyOkFCDQozOjY6QUINQUIKNDoxMjpBQg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.single-byte.file": {
+      "fingerprint": "543cf6384891dbe936266eceadec1b5bb7a9f9df1c23b114343e20e6ba86052c",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.single-byte.pipe": {
+      "fingerprint": "1efd5918a543f6305b13aaafefbadd169124a93cc41c6e552b107851ccc483e8",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.trailing-cr.file": {
+      "fingerprint": "9922587b42d1eafeb7cc7b1f781149296bf1da35f969b4eaf1cb14c2f1920551",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\r",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCDQ=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.trailing-cr.pipe": {
+      "fingerprint": "fa4f47a90f16e9171ebe4dcd30a23e88963ad6b0f0ec00acd7dd0df9481268a6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\r\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCDQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.two-byte.file": {
+      "fingerprint": "019fcec84ee12a0dae8685d3b98d6aaf2e907f989ebd46002f9f6ecda6d6da69",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.two-byte.pipe": {
+      "fingerprint": "72e11a0403c9adbb2a054100fc88d44e62660fd753a5996b235061b5e0c1fe53",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:AB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFCDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf16be-bom.file": {
+      "fingerprint": "359eeac30e286dcc9daf453829407e17882c2b746ecdb866941160ee3ed7b1e9",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: Warning - input file input.dat is in Unicode format.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogV2FybmluZyAtIGlucHV0IGZpbGUgaW5wdXQuZGF0IGlzIGluIFVuaWNvZGUgZm9ybWF0Lg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf16be-bom.pipe": {
+      "fingerprint": "dc0f8645bb20bd5e47e9e3f5d83e8190d44bc8e70051975eefe346e1794615f6",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: Warning - input is in Unicode format.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogV2FybmluZyAtIGlucHV0IGlzIGluIFVuaWNvZGUgZm9ybWF0Lg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf16le-bom.file": {
+      "fingerprint": "63cf4a792af9604519c4c14cd613dc123b0743bee3457458486a4beef0c677f9",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: Warning - input file input.dat is in Unicode format.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogV2FybmluZyAtIGlucHV0IGZpbGUgaW5wdXQuZGF0IGlzIGluIFVuaWNvZGUgZm9ybWF0Lg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf16le-bom.pipe": {
+      "fingerprint": "a5e3f1af5cf8dfa4926cafe301c3c863919ae4190f8ee2ae1ed553989d517993",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: Warning - input is in Unicode format.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogV2FybmluZyAtIGlucHV0IGlzIGluIFVuaWNvZGUgZm9ybWF0Lg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf16le-bom.redirect": {
+      "fingerprint": "78bf46bea6def901c8a9b6fcbfe6cea0d08f821190020e28e16451f6423bd996",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: Warning - input is in Unicode format.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogV2FybmluZyAtIGlucHV0IGlzIGluIFVuaWNvZGUgZm9ybWF0Lg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf8-bom.file": {
+      "fingerprint": "dea4a9d18f9d2fd1355352c38c53349f7bc1a2b37558da12038104c3512b3541",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:\ufeffAB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOu+7v0FCDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.input.utf8-bom.pipe": {
+      "fingerprint": "c3004906ac770d6ff6ef6ca37ca3740516ff61a83a10d909a70b6cf3b654008b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:\ufeffAB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOu+7v0FCDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-14.argument": {
+      "fingerprint": "8c11944db6269dc5896e31f63bce901b4b2e46e2ccc93a2d1918d43ec8b6e1e4",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-14.list": {
+      "fingerprint": "9706ae2c70da8b64e3468b6415bee5eb34db0717685c904b5e9e41e7a7393a30",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-15.argument": {
+      "fingerprint": "aaaf934441e642785ce3aedc0f8a2d1293235b7ff39a47f18000485455cbacf0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-15.list": {
+      "fingerprint": "a1cbc8345a5c6d486d2fe3c3d486624af75445dbd0e5e141f335b7f2038db520",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-16.argument": {
+      "fingerprint": "2fb39a088647d1ef8ad659874e5f6306bb405ed7214737acb4436bd30bdc7fe9",
+      "observation": {
+        "artifacts": {},
+        "exit": 3221226505,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-16.list": {
+      "fingerprint": "34de4600e8cfef36d63b0868ab6401bb4a41ba5d0dee9b1945b24c276ece0475",
+      "observation": {
+        "artifacts": {},
+        "exit": 3221226505,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-17.argument": {
+      "fingerprint": "11c833c0e7d1a845282d9e84a0b37e65451b9e7a0b9c17d211437228626de4dc",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Search string too long.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogU2VhcmNoIHN0cmluZyB0b28gbG9uZy4NCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.classes-17.list": {
+      "fingerprint": "91166d3d189c64459820d427997690312a5506bc398cd5a83c5fc55eae8adda7",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Search string too long.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogU2VhcmNoIHN0cmluZyB0b28gbG9uZy4NCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.literal-510.argument": {
+      "fingerprint": "3f26bbb46f9d01bc24a7d60448db0aced5e74c79323834f5ca77143570d84487",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.literal-510.list": {
+      "fingerprint": "7320fb33cfd4b8561427365dd58655db374832e65de46d78a36167b2f15247aa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.literal-511.argument": {
+      "fingerprint": "a6930d5750da335f91a80e0f2bae10abced52eacb4e85682fcb9505c2d4cf785",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.literal-511.list": {
+      "fingerprint": "9e5e7ad8c33a23e361aeb90c7c5db8851adb44ae05f23cb8854e6b08595acca3",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.literal-512.argument": {
+      "fingerprint": "2744bc55a553be9ed8f733815d594cc06c864c1305b20a06df55e3802dd9d5a5",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Search string too long.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogU2VhcmNoIHN0cmluZyB0b28gbG9uZy4NCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.literal-512.list": {
+      "fingerprint": "59bb9910f7742620e74038fd5c9da32f4f764d449954e3625e9580f67bd1c874",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Search string too long.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogU2VhcmNoIHN0cmluZyB0b28gbG9uZy4NCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-253.argument": {
+      "fingerprint": "322ed701463bdfc6343a8357412d6f1f403d5d143abde785d29f38dfcfb40f92",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-253.list": {
+      "fingerprint": "9bfbc769a4d21ae447ed7758727b6bf86a061b04600982b711d8818a6025087f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-254.argument": {
+      "fingerprint": "8f24f2648180b98788f852eeb3184d391ab2025272e9e623ff0526638babbbeb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-254.list": {
+      "fingerprint": "af55732abd0ccc4ef82d191c9f4f2c873fc4296914f4a4cdc33726918fab9cf2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-255.argument": {
+      "fingerprint": "e8ab7255b87b0cd8a9dca28ac163d087aa8ea1d0003ec8c3d31f77eab04d299a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-255.list": {
+      "fingerprint": "16837193d2d21b40e557aa9b30be9f0c6ba54fed7bf0baeb1d3a75387d24b3ee",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "input.dat\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "aW5wdXQuZGF0DQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-256.argument": {
+      "fingerprint": "e2026a447bc383eba181785c6be0e144c1aff7f3214e25c3bdc8ba66aee7a92a",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Out of memory\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogT3V0IG9mIG1lbW9yeQ0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.limits.regex-256.list": {
+      "fingerprint": "0b3710aad419a3a289d7f26f9dbb4e4d0263060af043721683bf89ec7bd76d24",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Out of memory\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogT3V0IG9mIG1lbW9yeQ0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.color-invalid": {
+      "fingerprint": "3c8f3272c6bf6fc197242aa3531c8ccd6964c2a7992cc9fb9ae042fb6e4b27d7",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.color-with-redirected-output": {
+      "fingerprint": "336b024645df4bae430f572f0f01f9941ca8491d891534ed74c00bbcc27421b6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo1OkFscGhhIGJldGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.combined-switch-token": {
+      "fingerprint": "efd8698365ebd974a07f4957132bd3e901359fc4728f7c7ade822849f3fe78d0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo1OkFscGhhIGJldGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.conflicting-literal-then-regex": {
+      "fingerprint": "a8d55cfa436a476cf2b237aa27dce3413d3f3add8112ab561485f01beccc1bb4",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "Specify only /L or /R.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "U3BlY2lmeSBvbmx5IC9MIG9yIC9SLg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.conflicting-regex-then-literal": {
+      "fingerprint": "11447c77ef44f07a87bd49f64a901083a96b15a541537a54752f8c983cfd1364",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "Specify only /L or /R.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "U3BlY2lmeSBvbmx5IC9MIG9yIC9SLg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.directory-list": {
+      "fingerprint": "d84fd200e58706a118f4194433d08bfe4aebe3bdd3682b8c2ca77ffba5030472",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "  nested:\nz.txt:1:0:Alpha\n  other:\nmixed.txt:1:0:Alpha\u0000\u0001beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "ICBuZXN0ZWQ6DQp6LnR4dDoxOjA6QWxwaGENCiAgb3RoZXI6DQptaXhlZC50eHQ6MTowOkFscGhhAAFiZXRhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.directory-list-recursive": {
+      "fingerprint": "1730544608fceed2c3ef7a75f0a83c2e9e0d74eb9e9bd7c8da04d02f91c885e5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "  nested:\ndeep\\c.txt:BETA\n  other:\nmixed.txt:Alpha\u0000\u0001beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "ICBuZXN0ZWQ6DQpkZWVwXGMudHh0OkJFVEENCiAgb3RoZXI6DQptaXhlZC50eHQ6QWxwaGEAAWJldGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.missing-c-operand": {
+      "fingerprint": "5172d06de6263f618f0419fb302dd9a3c740ab6490aa4daf7d49fb9feddd0d57",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Argument missing after /C\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQXJndW1lbnQgbWlzc2luZyBhZnRlciAvQw0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.missing-f-operand": {
+      "fingerprint": "be1ddc71594d8424542a7a7e60446b2b42e5874c480410d181e4850b28367709",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: /F ignored\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogL0YgaWdub3JlZA0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.missing-g-operand": {
+      "fingerprint": "f22871b935fdfc4979e82e234fe6cd31b735db799c3f8f6b81792637ed04c479",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: /G ignored\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogL0cgaWdub3JlZA0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.offline-long": {
+      "fingerprint": "907dd4f8984302af6498b323bfc787dccda845f22ef64adab771dfe6d0c468ff",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.offline-short": {
+      "fingerprint": "cda8edee8485c9f80e2bbe172b16fe037041a3ed33da401de167fe79582b6552",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.quiet-unicode-warning": {
+      "fingerprint": "144d2acdfa3cc323a73069f651c5c18088516f0d04b4277667bb6c4552fe211f",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.skip-binary-files": {
+      "fingerprint": "861497ec1b0bbd96f6c0a19e7d3603a436e1c4fa57e8b3cff749d865e6ddad13",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "a.txt:Alpha beta\nb space.txt:Alpha\nnested\\z.txt:Alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YS50eHQ6QWxwaGEgYmV0YQ0KYiBzcGFjZS50eHQ6QWxwaGENCm5lc3RlZFx6LnR4dDpBbHBoYQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.skip-binary-permits-nul": {
+      "fingerprint": "7c83ed0b859dfab44b48a0aa7b8dc5378469d90d818cb457ae0f90b8abdd0366",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "QWxwaGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.skip-binary-rejects-late-control": {
+      "fingerprint": "7108c0fca5ea30233779bcd57acd3477a27ac2c7fec1d70ff612b2bc343ac46f",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.switch-after-pattern": {
+      "fingerprint": "e85ea3e411f44d7c7a4dd8c26fc90efd8a55f1809edd8b7699180fba2836cf87",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open /I\nFINDSTR: Cannot open /N\n",
+        "stdout": "a.txt:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gL0kNCkZJTkRTVFI6IENhbm5vdCBvcGVuIC9ODQo=",
+          "stdout": "YS50eHQ6QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.unknown-switch-after-pattern": {
+      "fingerprint": "7338c474ba11f67ab803ae073d8401d92f63d774dab3b4aec3ccac81c5810de4",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: /Z ignored\n",
+        "stdout": "Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogL1ogaWdub3JlZA0K",
+          "stdout": "QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.options.unknown-switch-before-pattern": {
+      "fingerprint": "b005d6189be0c69b6da15cfd29db0bc0207ebcc483d1dd2ba445e19d9a365a76",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: /Z ignored\n",
+        "stdout": "Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogL1ogaWdub3JlZA0K",
+          "stdout": "QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.pipeline.findstr-chain": {
+      "fingerprint": "e3ed74902f6727dee9c1ed6ac119d0e788442371920e6bb3be1b20dda12dfa1b",
+      "observation": {
+        "artifacts": {
+          "rows.bin": {
+            "bytes": "Mjo1OkFscGhhDQo="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.pipeline.for-f-output": {
+      "fingerprint": "67507d7478817e80d63bb12371f2b31b5a808e20fa6f335be4a6d87a2ce686d1",
+      "observation": {
+        "artifacts": {
+          "rows.bin": {
+            "bytes": "WzJdWzVdW0FscGhhIGJldGFdDQo="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.pipeline.type-and-findstr": {
+      "fingerprint": "f44f4e377af4ab3d9fb87cf50b0839ba31d93674c2606340f49a1c48567d8e55",
+      "observation": {
+        "artifacts": {
+          "rows.bin": {
+            "bytes": "MzoxMjpBLkINCg=="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.16384.tail-file": {
+      "fingerprint": "c33607bb6f42108d108391f60ec1c4d381db30f5d12ca0afdb50afed43bb1281",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:16384:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoxNjM4NDpUQUlMDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.16384.tail-pipe": {
+      "fingerprint": "3189d04c3454556f94d836daa168606fef746d1c09646f05c516c1bc015da168",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:16384:TAIL\n3:16390:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjoxNjM4NDpUQUlMDQozOjE2MzkwOkVORA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.32768.tail-file": {
+      "fingerprint": "d27017e764a1f5f58e93e7bcf54f22d8d1d1c902372e9dab72917989b2f6c717",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:32768:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjozMjc2ODpUQUlMDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.32768.tail-pipe": {
+      "fingerprint": "8f2e4882086035beab211460464e2b67d920a9816beffe4cd6dc4e862e8f10da",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:32768:TAIL\n3:32774:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MjozMjc2ODpUQUlMDQozOjMyNzc0OkVORA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.4095.tail-file": {
+      "fingerprint": "82b32cacd3f18790324dc35d995b7fcd2174941e5039de168154a508891d3658",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:4095:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo0MDk1OlRBSUwNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.4095.tail-pipe": {
+      "fingerprint": "da70b2ee2ee9d8242424aa7a49509bd2e3ac640eba7e2b491753660fcbab86f2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:4095:TAIL\n3:4101:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo0MDk1OlRBSUwNCjM6NDEwMTpFTkQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.4096.tail-file": {
+      "fingerprint": "6855f7936d9277c437b38b33a0dd0c0111863d3bbe048fa8d9459bd8330d4ae5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:4096:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo0MDk2OlRBSUwNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.4096.tail-pipe": {
+      "fingerprint": "85392b6f6a2a0de902d71e0763e9bc69e8bba471ad7bb5f757b31c42f8e48cc8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:4096:TAIL\n3:4102:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo0MDk2OlRBSUwNCjM6NDEwMjpFTkQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.65536.tail-file": {
+      "fingerprint": "d258006817a764ec93368ce331dd0173c55419d40096b4fd8aaa457df22b7918",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:65536:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo2NTUzNjpUQUlMDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.65536.tail-pipe": {
+      "fingerprint": "db1dbce27243e348e3ebbcffcce6d709a5383f270ba3cb90db31c817e3534472",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:65536:TAIL\n3:65542:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo2NTUzNjpUQUlMDQozOjY1NTQyOkVORA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8190.tail-file": {
+      "fingerprint": "d464f0347ea54e0f05d4c612235279cad3d690c0238e2702ddad14c0e2a4ef4f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8190:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkwOlRBSUwNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8190.tail-pipe": {
+      "fingerprint": "25e05428a17d246e0a164ee69fe00af76f7a14fbbde5c70c674b34ae8c7080fe",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8190:TAIL\n3:8196:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkwOlRBSUwNCjM6ODE5NjpFTkQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8191.long-match": {
+      "fingerprint": "a5a1894a9cea292ac364d6cb0df6d24e400359b0793cd7ec891df439dc633e5b",
+      "observation": {
+        "artifacts": {
+          "match.bin": {
+            "sha256": "7c948457aba2d1c5e67874ce97df3d522d9339174230f0837fbe55c084265b34"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8191.long-match-pipe": {
+      "fingerprint": "91ea00724c4de7707b676804b84ea1ff7fcbe1b9b776c37a68d482fa6be04aa7",
+      "observation": {
+        "artifacts": {
+          "match.bin": {
+            "sha256": "7c948457aba2d1c5e67874ce97df3d522d9339174230f0837fbe55c084265b34"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8191.tail-file": {
+      "fingerprint": "1b363f9ef01c1108fefb67beb6fe12ed76f5e25e8bf91a4d5005575bf03936aa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8191:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkxOlRBSUwNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8191.tail-pipe": {
+      "fingerprint": "f18f80f43cacf496c62a7f688a10d2790ff051dc4e052b923ec84eb7f2ef15c4",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8191:TAIL\n3:8197:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkxOlRBSUwNCjM6ODE5NzpFTkQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8192.long-match": {
+      "fingerprint": "01005cd06e312b9f2c6483e8a321c65cdd38ed8cdfb053201630348d87c11b14",
+      "observation": {
+        "artifacts": {
+          "match.bin": {
+            "sha256": "5071b4dcafc6985f87bcda7c4cf29fb4944de3a53b7b6cb95571140776107936"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8192.long-match-pipe": {
+      "fingerprint": "7b693a1d7fdc2af5e1d5410721d39ebc89cdaae5da9dfe9b569a444eea53ffb8",
+      "observation": {
+        "artifacts": {
+          "match.bin": {
+            "sha256": "5071b4dcafc6985f87bcda7c4cf29fb4944de3a53b7b6cb95571140776107936"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8192.tail-file": {
+      "fingerprint": "9858073d21093430f6f683006ffc2620892e843c062bf183d81f4652a63667ed",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8192:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkyOlRBSUwNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8192.tail-pipe": {
+      "fingerprint": "743301c36ef5d92e04ef7a0988326e909a0292337546d38f13226d63e7a5297e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8192:TAIL\n3:8198:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkyOlRBSUwNCjM6ODE5ODpFTkQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8193.long-match": {
+      "fingerprint": "f63e00a07d34441af8f0a2e9b631bded7aaab4c97303b0a9db89a64b57f45486",
+      "observation": {
+        "artifacts": {
+          "match.bin": {
+            "sha256": "ae8002eb1950f6e2cb1d9bc71fc4e9e8d0ee78072eb10cd679537e448ba3e5e0"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8193.long-match-pipe": {
+      "fingerprint": "1fe2e907612dcf6b0784f26212e8ca3d63c245e26b587ba2c9f1fdab72d4000a",
+      "observation": {
+        "artifacts": {
+          "match.bin": {
+            "sha256": "ae8002eb1950f6e2cb1d9bc71fc4e9e8d0ee78072eb10cd679537e448ba3e5e0"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8193.tail-file": {
+      "fingerprint": "aa2c4c2dab4ae8e2e12bef629564926b3d53b2b5ca36d24fe31b0c4dc869f5e6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8193:TAIL\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkzOlRBSUwNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.records.8193.tail-pipe": {
+      "fingerprint": "3591f8d99e39514d359ddadf260cb16645d2dee5956afef17c09b7688b699c98",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2:8193:TAIL\n3:8199:END\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Mjo4MTkzOlRBSUwNCjM6ODE5OTpFTkQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.bare-literal-mode": {
+      "fingerprint": "beda2067b988a791484c985263e911746f1684ad5f48a27449d55a54c83232a1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "b space.txt:3:12:A.B\ndialect.txt:1:0:A.B\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YiBzcGFjZS50eHQ6MzoxMjpBLkINCmRpYWxlY3QudHh0OjE6MDpBLkINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.bare-pattern-dialect": {
+      "fingerprint": "779871cdeb744860299dcd8bb11f11273c79b02204cfa30343c9dd865074d0c0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "b space.txt:3:12:A.B\ndialect.txt:1:0:A.B\ndialect.txt:2:5:AxB\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YiBzcGFjZS50eHQ6MzoxMjpBLkINCmRpYWxlY3QudHh0OjE6MDpBLkINCmRpYWxlY3QudHh0OjI6NTpBeEINCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.blank-pattern-list": {
+      "fingerprint": "61431f00014c3e1329740d4cf94fea71675c6c5db80afb65a31e9f00949dffaa",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: No search strings\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogTm8gc2VhcmNoIHN0cmluZ3MNCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.both-lists-from-stdin": {
+      "fingerprint": "da66c0ef5009ccc050793888fe22265aea3c776172b7b8af1ab3f7d03e29f398",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.empty-file-list": {
+      "fingerprint": "3dfb94deab6aec6ebfd5c623cc5a9a23219bb7224fcbcb113a6458eb4f6a85df",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.explicit-order-and-misses": {
+      "fingerprint": "d506493a48c449db06bd1bc8b9801764f3d130661bf5130c2db901a76d59ec93",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open missing.txt\n",
+        "stdout": "b space.txt:2:5:Alpha\na.txt:2:5:Alpha beta\na.txt:2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gbWlzc2luZy50eHQNCg==",
+          "stdout": "YiBzcGFjZS50eHQ6Mjo1OkFscGhhDQphLnR4dDoyOjU6QWxwaGEgYmV0YQ0KYS50eHQ6Mjo1OkFscGhhIGJldGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.file-list-and-literal-list": {
+      "fingerprint": "d78110a68c9067b314b420fa398e00b2ae2246ac2e2c691731f4958cbb5da765",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open \nFINDSTR: Cannot open missing.txt\nFINDSTR: Cannot open \"a.txt\"\nFINDSTR: Cannot open a*.txt\n",
+        "stdout": "b space.txt:3:12:A.B\na.txt:2:5:Alpha beta\na.txt:2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gDQpGSU5EU1RSOiBDYW5ub3Qgb3BlbiBtaXNzaW5nLnR4dA0KRklORFNUUjogQ2Fubm90IG9wZW4gImEudHh0Ig0KRklORFNUUjogQ2Fubm90IG9wZW4gYSoudHh0DQo=",
+          "stdout": "YiBzcGFjZS50eHQ6MzoxMjpBLkINCmEudHh0OjI6NTpBbHBoYSBiZXRhDQphLnR4dDoyOjU6QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.file-list-and-regex-list": {
+      "fingerprint": "0b3512af79369f6254b03dc935029c030d68edc5a26c6ca302e4bbb24371225e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open \nFINDSTR: Cannot open missing.txt\nFINDSTR: Cannot open \"a.txt\"\nFINDSTR: Cannot open a*.txt\n",
+        "stdout": "b space.txt:3:12:A.B\na.txt:2:5:Alpha beta\na.txt:2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gDQpGSU5EU1RSOiBDYW5ub3Qgb3BlbiBtaXNzaW5nLnR4dA0KRklORFNUUjogQ2Fubm90IG9wZW4gImEudHh0Ig0KRklORFNUUjogQ2Fubm90IG9wZW4gYSoudHh0DQo=",
+          "stdout": "YiBzcGFjZS50eHQ6MzoxMjpBLkINCmEudHh0OjI6NTpBbHBoYSBiZXRhDQphLnR4dDoyOjU6QWxwaGEgYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.file-list-from-stdin": {
+      "fingerprint": "66b4de466fd38b7e12fc0f9710a306a5e942cd3cdb0e54bbe7e60b25c72de13a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "b space.txt:3:12:A.B\na.txt:2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YiBzcGFjZS50eHQ6MzoxMjpBLkINCmEudHh0OjI6NTpBbHBoYSBiZXRhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.file-list-missing-entries": {
+      "fingerprint": "3ee7ba8018fd3efd39c33871ef0fbf5d2985f45f57c4f8ec1b52a3b4d4eba362",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open \nFINDSTR: Cannot open missing.txt\nFINDSTR: Cannot open \"a.txt\"\nFINDSTR: Cannot open a*.txt\n",
+        "stdout": "b space.txt:2:5:Alpha\na.txt:2:5:Alpha beta\nnested\\z.txt:1:0:Alpha\na.txt:2:5:Alpha beta\nnested\\z.txt:1:0:Alpha\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gDQpGSU5EU1RSOiBDYW5ub3Qgb3BlbiBtaXNzaW5nLnR4dA0KRklORFNUUjogQ2Fubm90IG9wZW4gImEudHh0Ig0KRklORFNUUjogQ2Fubm90IG9wZW4gYSoudHh0DQo=",
+          "stdout": "YiBzcGFjZS50eHQ6Mjo1OkFscGhhDQphLnR4dDoyOjU6QWxwaGEgYmV0YQ0KbmVzdGVkXHoudHh0OjE6MDpBbHBoYQ0KYS50eHQ6Mjo1OkFscGhhIGJldGENCm5lc3RlZFx6LnR4dDoxOjA6QWxwaGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.filename-only-stdin": {
+      "fingerprint": "e2c8715606374bd952f938291fc171159e81527e990d3abc74a0642ef1390c78",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:Alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkFscGhhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.filename-only-wins": {
+      "fingerprint": "995dbacdf9f3fd908fc94b2317612f56cc3d18b2bdd0f2fd14e2b971a83c9696",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "a.txt\nnested\\z.txt\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YS50eHQNCm5lc3RlZFx6LnR4dA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.literal-option-versus-bare": {
+      "fingerprint": "8b4f684ce4ccc0176c6a0f6397b37febb5339ef04dec2b14df51ddc89b96b484",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:A.B\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOkEuQg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.literal-plus-regex-list": {
+      "fingerprint": "61b7f6ba94b3e6a1907aa628ae51b99f5f41130da5ea4925df8645f9b47d4e9f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:old\n2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOm9sZA0KMjo1OkFscGhhIGJldGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.missing-file-list": {
+      "fingerprint": "e35d02140297924c339a27e946f971acdb05e359a09273e7158898f01a0bebbd",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Cannot read file list from missing.lst\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IHJlYWQgZmlsZSBsaXN0IGZyb20gbWlzc2luZy5sc3QNCg==",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.missing-pattern-list": {
+      "fingerprint": "aa20ca98237b87bdad383d81baf78901ea0c696100c47a73921e89c5071aade8",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FINDSTR: Cannot read strings from missing.lst\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IHJlYWQgc3RyaW5ncyBmcm9tIG1pc3NpbmcubHN0DQo=",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.nul-in-pattern-list": {
+      "fingerprint": "10b3f1bd8be5cc0bdb188e471171e7c84b73b702c8f841cf330219088f5fc45a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "a.txt:Alpha beta\nb space.txt:Alpha\nb space.txt:A.B\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YS50eHQ6QWxwaGEgYmV0YQ0KYiBzcGFjZS50eHQ6QWxwaGENCmIgc3BhY2UudHh0OkEuQg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.pattern-list-from-stdin": {
+      "fingerprint": "25dbc1b0e186f31a7801248006bb13f3389f2e88be19e5877718fdef4172e671",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open \nFINDSTR: Cannot open missing.txt\nFINDSTR: Cannot open \"a.txt\"\nFINDSTR: Cannot open a*.txt\n",
+        "stdout": "b space.txt:Alpha\na.txt:Alpha beta\na.txt:end\nnested\\z.txt:Alpha\na.txt:Alpha beta\na.txt:end\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gDQpGSU5EU1RSOiBDYW5ub3Qgb3BlbiBtaXNzaW5nLnR4dA0KRklORFNUUjogQ2Fubm90IG9wZW4gImEudHh0Ig0KRklORFNUUjogQ2Fubm90IG9wZW4gYSoudHh0DQo=",
+          "stdout": "YiBzcGFjZS50eHQ6QWxwaGENCmEudHh0OkFscGhhIGJldGENCmEudHh0OmVuZA0KbmVzdGVkXHoudHh0OkFscGhhDQphLnR4dDpBbHBoYSBiZXRhDQphLnR4dDplbmQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.recursive-exact-name": {
+      "fingerprint": "3ff62bf502f318c6e0f6d768f9da6c8f23e9c4e4f9e4ca401c191a6fbca7266a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "nested\\z.txt:Alpha\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "bmVzdGVkXHoudHh0OkFscGhhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.recursive-prefixed-wildcard": {
+      "fingerprint": "b0be3a7c80e0c9ed75f9ed78a91836d76752d65dcc958b990a3db3f7e296639f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "nested\\deep\\c.txt:1:0:BETA\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "bmVzdGVkXGRlZXBcYy50eHQ6MTowOkJFVEENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.recursive-wildcard": {
+      "fingerprint": "8dd3d6da00be2fb7594f24e7ff611056af4b9c40c7db4e643b68c23a08ba4609",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "a.txt:2:5:Alpha beta\nb space.txt:2:5:Alpha\nnested\\z.txt:1:0:Alpha\nother\\mixed.txt:1:0:Alpha\u0000\u0001beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "YS50eHQ6Mjo1OkFscGhhIGJldGENCmIgc3BhY2UudHh0OjI6NTpBbHBoYQ0KbmVzdGVkXHoudHh0OjE6MDpBbHBoYQ0Kb3RoZXJcbWl4ZWQudHh0OjE6MDpBbHBoYQABYmV0YQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.regex-list-plus-literal": {
+      "fingerprint": "67d3fa56d91d6180ca90fa1608da25f0255209cedd0712e32a8e3a025a0934d2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1:0:old\n2:5:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "MTowOm9sZA0KMjo1OkFscGhhIGJldGENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.replace-both-lists": {
+      "fingerprint": "b3174c088f7e0ec9bdfc39d4c15b270db982097fbea24d422ec700d70f8efa2c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: Cannot open \nFINDSTR: Cannot open missing.txt\nFINDSTR: Cannot open \"a.txt\"\nFINDSTR: Cannot open a*.txt\n",
+        "stdout": "b space.txt:A.B\na.txt:Alpha beta\na.txt:Alpha beta\n",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogQ2Fubm90IG9wZW4gDQpGSU5EU1RSOiBDYW5ub3Qgb3BlbiBtaXNzaW5nLnR4dA0KRklORFNUUjogQ2Fubm90IG9wZW4gImEudHh0Ig0KRklORFNUUjogQ2Fubm90IG9wZW4gYSoudHh0DQo=",
+          "stdout": "YiBzcGFjZS50eHQ6QS5CDQphLnR4dDpBbHBoYSBiZXRhDQphLnR4dDpBbHBoYSBiZXRhDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.utf16-pattern-list": {
+      "fingerprint": "fdbffe660bd0e956414984652c5f0baddba70fe118475b013dca2e308fa032af",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "FINDSTR: Warning - input file \n is in Unicode format.\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RklORFNUUjogV2FybmluZyAtIGlucHV0IGZpbGUgDQogaXMgaW4gVW5pY29kZSBmb3JtYXQuDQo=",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "findstr-torture.sources.utf8-pattern-list": {
+      "fingerprint": "d48c89f9ae8322d265ef623fc6bc85781c95f38faaf718a2a445b2da173e528f",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

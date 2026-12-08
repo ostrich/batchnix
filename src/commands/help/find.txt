@@ -1,0 +1,16 @@
+Looks for a literal text string in standard input or files.
+
+FIND [/V] [/C] [/N] [/I] [/OFF[LINE]] "string" [filename ...]
+
+  /V            Selects lines that do not contain the string.
+  /C            Prints counts instead of selected lines.
+  /N            Prefixes selected lines with line numbers.
+  /I            Ignores ASCII letter case.
+  /OFF[LINE]    Allows files with the offline attribute.
+  "string"      Text to find. FIND does not treat it as a regular expression.
+  filename      File or wildcard pattern. With no files, reads standard input.
+
+File results include a filename heading. Windows code-page behavior can
+differ for non-ASCII input.
+
+  TYPE report.txt | FIND /I "summary"

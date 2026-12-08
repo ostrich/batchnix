@@ -1,0 +1,602 @@
+{
+  "cases": {
+    "dir-torture.attributes.attribute-overrides": {
+      "fingerprint": "75ccde6a72eb550ba33bd1da9ab3cb03621b378d8e15ba5e51eb5d0f9727499d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\nread only.txt\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.default-overrides": {
+      "fingerprint": "5fdf328eac44fe55f3682890b368c34c85348d4896a8f4495d0f6076695b038b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n01/01/2024  12:00 AM                 1 Z.log\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/01/2024  12:00 AM                 8 read only.txt\n12/07/2026  08:21 PM    <DIR>          empty\n12/07/2026  08:21 PM    <DIR>          deep\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/02/2024  12:00 AM                 9 alpha.txt\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/01/2024  12:00 AM                 0 alpha\n01/02/2024  12:00 AM                 3 .dot\n12/07/2026  08:21 PM    <DIR>          ..\n12/07/2026  08:21 PM    <DIR>          .\n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.readonly": {
+      "fingerprint": "a77492af42b00a0eeda00025812e583a934d729c462a8de6080042666a326f8e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "read only.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.recursive-dirs": {
+      "fingerprint": "639037ace56472fe4794ca84f903447b6806b40dd6eb9f513e838ab734aee286",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/tree/deep\n$ROOT/tree/empty\n$ROOT/tree/deep/child\n$ROOT/tree/deep/empty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.recursive-files": {
+      "fingerprint": "bff11858d4a66927d6b4342a37044bfa5b0f734f2cc95fd7caf1b58cc884661a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/tree/.dot\n$ROOT/tree/alpha\n$ROOT/tree/ALPHA.dat\n$ROOT/tree/alpha.txt\n$ROOT/tree/archive.tar.gz\n$ROOT/tree/read only.txt\n$ROOT/tree/two spaces.txt\n$ROOT/tree/Z.log\n$ROOT/tree/deep/.secret\n$ROOT/tree/deep/a.txt\n$ROOT/tree/deep/child/test.log\n$ROOT/tree/empty/match.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.recursive-overrides": {
+      "fingerprint": "657828f1a529e716dfa8034fd169b9c394ddd1bff9426169408f200edb80a5c0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Z.log\ntwo spaces.txt\nread only.txt\nempty\ndeep\narchive.tar.gz\nalpha.txt\nALPHA.dat\nalpha\n.dot\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.with-hidden": {
+      "fingerprint": "f2b082c992ff0a72dbee2de05bfbe449557c2ec2ec819227502b660deb57469c",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.without-hidden": {
+      "fingerprint": "6e480dc69f76005727f7a71ed4f61e5d0987392e3ba16742094ab22f18671b88",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\ndeep\nempty\nread only.txt\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.without-hidden-dirs": {
+      "fingerprint": "c8acbf66535a6c23ccfecd7f51a63ddea67eafeebde5f3345c406c78921f98ad",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "deep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.attributes.without-readonly": {
+      "fingerprint": "d4fa9234c3c1feb88e6eec5ff60cbbcd03a352ec8b2fc65a1aa0ff7a19be9046",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\ndeep\nempty\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.long-lower": {
+      "fingerprint": "faf6e5d62dc6f68f70f35b56e346323fc994bbf76a2ad9880dcdfb186cf713de",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n12/07/2026  08:21 PM    <DIR>          .\n12/07/2026  08:21 PM    <DIR>          ..\n01/02/2024  12:00 AM                 3 .dot\n01/01/2024  12:00 AM                 0 alpha\n01/03/2024  12:00 AM                 3 alpha.dat\n01/02/2024  12:00 AM                 9 alpha.txt\n01/02/2024  12:00 AM                 4 archive.tar.gz\n12/07/2026  08:21 PM    <DIR>          deep\n12/07/2026  08:21 PM    <DIR>          empty\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/01/2024  12:00 AM                 1 z.log\n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.mtime": {
+      "fingerprint": "3c95183280c63c6db7556f2beba21da51652a5fea98e9fee2f9ed30ac19d29ad",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n01/01/2024  12:00 AM                 0 alpha\n01/01/2024  12:00 AM                 8 read only.txt\n01/01/2024  12:00 AM                 1 Z.log\n01/02/2024  12:00 AM                 3 .dot\n01/02/2024  12:00 AM                 9 alpha.txt\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/03/2024  12:00 AM                 8 two spaces.txt\n               8 File(s)             36 bytes\n               0 Dir(s)  147,414,282,240 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.no-thousands": {
+      "fingerprint": "3e3203456dafdc873d32cf39713dc4b3f5e951e184071c052effa50dc3ebfa71",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n12/07/2026  08:21 PM    <DIR>          .\n12/07/2026  08:21 PM    <DIR>          ..\n01/01/2024  12:00 AM                 0 alpha\n12/07/2026  08:21 PM    <DIR>          deep\n12/07/2026  08:21 PM    <DIR>          empty\n01/01/2024  12:00 AM                 1 Z.log\n01/02/2024  12:00 AM                 3 .dot\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/02/2024  12:00 AM                 9 alpha.txt\n               8 File(s)             36 bytes\n               4 Dir(s)    147413757952 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.results-empty": {
+      "fingerprint": "096b217c39132b37d4c81f5409eb748d5f7873876d585ea15c9fa4b1b1f06019",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.results-empty-recursive": {
+      "fingerprint": "1c7fdeb6311a994af916d3b2e1c7c539abfe2c49c4fe7bf249028e1444ef15ed",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.results-recursive-directories": {
+      "fingerprint": "af2d4f15a3ee5b16ee430e7c6070b5b59410e19154ac54bf74bac237eb2d2feb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n[.]     [..]    [deep]  [empty] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep\n\n[.]     [..]    [child] [empty] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep/child\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep/empty\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/empty\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n     Total Files Listed:\n               0 File(s)              0 bytes\n              14 Dir(s)    147373477888 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.results-recursive-totals": {
+      "fingerprint": "a467f2ddaea5d6bb5948a9a1a2dd2abd413c9bc8ca333ad198cad8330d402aa2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n01/02/2024  12:00 AM                 9 alpha.txt\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n               3 File(s)             25 bytes\n\n Directory of $ROOT/tree/deep\n\n01/03/2024  12:00 AM                 8 a.txt\n               1 File(s)              8 bytes\n\n Directory of $ROOT/tree/empty\n\n01/03/2024  12:00 AM                 0 match.txt\n               1 File(s)              0 bytes\n\n     Total Files Listed:\n               5 File(s)             33 bytes\n               0 Dir(s)  147,373,477,888 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide": {
+      "fingerprint": "cc3353e0aa8008572bc98bf1ee1ac35f30fabd2ce71801ef1eddf8563eea63ad",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n[.]              [..]             .dot             alpha\nALPHA.dat        alpha.txt        archive.tar.gz   [deep]\n[empty]          read only.txt    two spaces.txt   Z.log\n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-boundary-d-10": {
+      "fingerprint": "e45730549d1b99fd8750917fa87cd29c7f90d51467e8a14a0ac67e9311fb35fa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      02      04      06      08      \n01      03      05      07      xxxxx   \n              10 File(s)             10 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-boundary-d-11": {
+      "fingerprint": "f42c2a5bdd4f312a089a52d44a3885b9dc47f4abc18143e7593aeaec2e654027",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      02      04      06      08      xxxxx   \n01      03      05      07      09      \n              11 File(s)             11 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-boundary-d-9": {
+      "fingerprint": "4f61e7c4e571da22f68166849e114ac21c93ca399a8db039f975e6a4a732f7d0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      xxxxx   \n               9 File(s)              9 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-boundary-w-10": {
+      "fingerprint": "275c504132a48ec5c72eaf9d205cbab06f4545c4a73b16e861dcd968d8ed0aff",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      08      xxxxx\n              10 File(s)             10 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-boundary-w-11": {
+      "fingerprint": "2e199b542e95384c5c7eab3e39c6c24debdca5b602fcee805fb9c53a08448f40",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      08      09\nxxxxx   \n              11 File(s)             11 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-boundary-w-9": {
+      "fingerprint": "1144225df71c46c8772e12fb85127376d7f4a4ba23fd0d5548eb99232aa5abb5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      xxxxx   \n               9 File(s)              9 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.display.wide-vertical": {
+      "fingerprint": "3e32572f8baab126567a24065c6674e3690032bc5f279edf9c8e1bcc330ebaff",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n[.]              ALPHA.dat        [empty]          \n[..]             alpha.txt        read only.txt    \n.dot             archive.tar.gz   two spaces.txt   \nalpha            [deep]           Z.log            \n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.date-name": {
+      "fingerprint": "2fb33be758b3db76bdc24f252b8378b501059613b2b950423cdf5acbe0b8876f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha\nread only.txt\nZ.log\n.dot\nalpha.txt\narchive.tar.gz\nALPHA.dat\ntwo spaces.txt\ndeep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.extension-name": {
+      "fingerprint": "99ce7c7bb2d73e34203f8e324fb4736ae60f4a633a429aa8423678585035e34d",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha\ndeep\nempty\nALPHA.dat\n.dot\narchive.tar.gz\nZ.log\nalpha.txt\nread only.txt\ntwo spaces.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.group-last": {
+      "fingerprint": "dea3721a264a1b9af505ea384fc0eb801b9695a4b452ac66d68af43a1b2c956c",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\nread only.txt\ntwo spaces.txt\nZ.log\ndeep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.group-name": {
+      "fingerprint": "1cc019a9726937feb8be0ca6d3b08fa27b9f681dbf61c8d87f606568e8118138",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "deep\nempty\n.dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\nread only.txt\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.group-size": {
+      "fingerprint": "8f36d28fedc79cffe4ad725279965355a83ae066e5524275bd42366d7b432f4b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "deep\nempty\nalpha\nZ.log\n.dot\nALPHA.dat\narchive.tar.gz\nread only.txt\ntwo spaces.txt\nalpha.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.name": {
+      "fingerprint": "1fd5318e36e5012fc30966a94d77d0c215f0bf0f409c8d3aedd3147ae2beffcd",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\ndeep\nempty\nread only.txt\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.name-reversed": {
+      "fingerprint": "4004f1b657424ec69373ee025425f190ba6d431daaf15e504053f7fcfec93c4a",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Z.log\ntwo spaces.txt\nread only.txt\nempty\ndeep\narchive.tar.gz\nalpha.txt\nALPHA.dat\nalpha\n.dot\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.reverse-date": {
+      "fingerprint": "7976b053a851d988aab8d1f9c4c7d47a923770eb2511824887e432e439054831",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "empty\ndeep\nALPHA.dat\ntwo spaces.txt\n.dot\nalpha.txt\narchive.tar.gz\nalpha\nread only.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.reverse-extension": {
+      "fingerprint": "552f52d7877ef7148f4c234dadde50d38ac0b41ae993b319a9b68c600f97c853",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha.txt\nread only.txt\ntwo spaces.txt\nZ.log\narchive.tar.gz\n.dot\nALPHA.dat\nalpha\ndeep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.ordering.size-name": {
+      "fingerprint": "a699595386ddaeeb35fc58ebc93d528cee50fdc01b9144c298e8811e0001414e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha\ndeep\nempty\nZ.log\n.dot\nALPHA.dat\narchive.tar.gz\nread only.txt\ntwo spaces.txt\nalpha.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.123-all": {
+      "fingerprint": "c0e167cab31850277038797d89ce1805ff7ccdc84c9a9c4da98360b1e80a1d94",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.123-dirs": {
+      "fingerprint": "afb6c3f725ad9f93e92447e256a978152cd3f9d675748cb38011937b03d43c81",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.123-files": {
+      "fingerprint": "e39740e6e5bd748772007028590e59e871bebfc9052ad2d4557a21bd88de1300",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.dot-star-all": {
+      "fingerprint": "257c6f3dd5d83879c0c711a4f8331eb51dde498c1f0a362f848dfdbcaf9f9286",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\ndeep\nempty\nread only.txt\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.dot-star-dirs": {
+      "fingerprint": "ba829aaf8c05dd6ca9ff31c84e7efb1b49a3462c5ac073b9c35dc67a62de1f05",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "deep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.dot-star-files": {
+      "fingerprint": "a27bdd4c76144d641909c63b8a103a3da28963d69bdb38869d465f28ccab27e6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\nALPHA.dat\nalpha.txt\narchive.tar.gz\nread only.txt\ntwo spaces.txt\nZ.log\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.literal-dot-all": {
+      "fingerprint": "f805fdb142fe37e0a58acbad11f861355ac04e3e3ddc33c626d9078e2613fdc6",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.literal-dot-dirs": {
+      "fingerprint": "e4e90f4aabcbbaa59ba553658c3b65915b5b47ce413dde7d97f475dbfee61e3c",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.literal-dot-files": {
+      "fingerprint": "c1a7302ea3f1aa9af1d40fd35fb8eabf33c94d6ee6f134d4e8a4faed7b979a80",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.long-suffix-all": {
+      "fingerprint": "84a75f3802e359e8a4f50a8c9f6e3a8ace0c8288bafcc3a1e4efe338dd84ab9f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "archive.tar.gz\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.long-suffix-dirs": {
+      "fingerprint": "ca088ddfe00d7d5f8e7fa699c4309c8a80b9e69c6b8f9638f5aa6c8a238dc566",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.long-suffix-files": {
+      "fingerprint": "a00bb17af6676c1373d1035a1a36f7e006f060f9114be8a40e6d19b13dba5264",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "archive.tar.gz\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.no-match-all": {
+      "fingerprint": "4ddb451278d3e2d7e6b2551653884e4f94253172e5c441b9a8ae8283c5039371",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.no-match-dirs": {
+      "fingerprint": "22de627ecee451446e65865754ab45101ea49f057ddad83418d3bb5bec5b1426",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.no-match-files": {
+      "fingerprint": "c932fe5d21866bc81a6790d831968b1fedf3ea19b7911ef08738def18c73a850",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.prefix-all": {
+      "fingerprint": "3eabfaa0c7f2de2a40cd03ec695223ff044c3f1ce04f00081bdb27107637a034",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.prefix-dirs": {
+      "fingerprint": "e01531eb3c66409a3e815dd0dec92617b457975c591991f6ba2d5e7893b31ea7",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.prefix-files": {
+      "fingerprint": "a92eedb2b13da14117fc71c66154195598b2aae2901671c6240b3b94e4c76fd1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.star-dot-all": {
+      "fingerprint": "82cae327f930552f466e1c787a348f0af9c2d1ce665e5d4b90a5c1dc8dde9d07",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\ndeep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.star-dot-dirs": {
+      "fingerprint": "078390406494b876f810fa6cc105ee1246c608c4b6e87d1c03de89caf0ca0369",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "deep\nempty\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.star-dot-files": {
+      "fingerprint": "afcbdbfcb83d88dc181f0e1c1a3b78f1c0bffe9e37d77c778ec5daed898a4115",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": ".dot\nalpha\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.suffix-all": {
+      "fingerprint": "0f50e271994bcefe48143b584e79cd8f41ba6d12179bbba63ece904ed7a6399f",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha.txt\nread only.txt\ntwo spaces.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.suffix-dirs": {
+      "fingerprint": "04d3fbd4cf29082f3740c1707bbea31eaac8d5b6289bc118781b672bde083bb4",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "File Not Found\n",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "dir-torture.wildcard.suffix-files": {
+      "fingerprint": "cd1e766ca4c5ea73fc97b9df2e1e8c6bb4c3fc9c0a621545ae6a71036989ff21",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "alpha.txt\nread only.txt\ntwo spaces.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

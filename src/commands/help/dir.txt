@@ -1,0 +1,35 @@
+Lists files and subdirectories.
+
+DIR [drive:][path][filename] [/A[:attributes]] [/B] [/C] [/D] [/L] [/N]
+  [/O[:sortorder]] [/P] [/Q] [/R] [/S] [/T[:timefield]] [/W] [/X] [/4]
+
+  [drive:][path][filename]
+              Selects a directory, file, or wildcard pattern. You can
+              specify more than one operand.
+  /A          Includes entries according to their attributes. With no
+              letters, includes normally hidden entries. Use D directories,
+              R read-only, H hidden, A archive, S system, I not indexed,
+              L reparse points. Put - before an attribute to exclude it.
+  /B          Prints names only. With /S, prints paths to matches.
+  /C          Groups digits in sizes. Use /-C for plain numbers.
+  /D          Uses a wide layout sorted down the columns.
+  /L          Displays names in lowercase.
+  /N          Uses the layout with names at the right. /-N uses the older
+              layout.
+  /O          Sorts results. With no letters, groups directories first and
+              sorts by name. Use N name, E extension, S size, D date,
+              G directory grouping. Prefix a key with - to reverse it.
+  /P          Pauses after a screen of terminal output.
+  /Q          Displays the owner when available.
+  /R          Lists alternate data streams. Windows only.
+  /S          Includes subdirectories.
+  /T          Selects the timestamp. A is access, C creation, W write.
+  /W          Uses the wide listing layout.
+  /X          Shows short names supplied by a Windows filesystem.
+              Windows only.
+  /4          Uses four-digit years. Accepted for compatibility because
+              the current layouts already use four digits.
+
+DIRCMD supplies default switches. Specify command switches after those
+defaults to override them. Use /-B, /-D, /-L, /-O, /-P, /-Q, /-R, /-S,
+/-T, /-W, /-X, or /-A to cancel the corresponding default when applicable.

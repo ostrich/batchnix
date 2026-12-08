@@ -1,0 +1,11 @@
+//! Batchnix interpreter and command-line entry point.
+
+mod cli;
+mod commands;
+mod filesystem;
+mod io;
+mod platform;
+mod shell;
+mod syntax;
+
+pub use cli::run_cli;

@@ -1,0 +1,324 @@
+//! Batch script loading, subroutine frames, and physical-line execution.
+
+use std::{collections::BTreeMap, fs, io, ops::Range, path::Path, sync::Arc};
+
+use super::{ControlFlow, ExecutionResult, Shell, is_batch};
+#[cfg(test)]
+use crate::shell::trace::{self, Event};
+use crate::{io::Streams, syntax};
+
+impl Shell {
+    pub(crate) fn call(&mut self, argument_tail: &str, streams: &mut Streams) -> ExecutionResult {
+        #[cfg(test)]
+        trace::record(Event::CallReparse);
+        let reparsed = match self.expand_percent(argument_tail) {
+            Ok(expanded) => expanded,
+            Err(unexpected) => {
+                streams.write_stderr_line(&format!("{unexpected} was unexpected at this time."))?;
+                return self.complete_with_status(1);
+            }
+        };
+        let (head, rest) = syntax::split_batch_word(&reparsed);
+        let rest = rest.trim_start();
+        if let Some(label) = head.strip_prefix(':') {
+            if !self.extensions {
+                return self.complete_with_status(1);
+            }
+            let Some(frame) = self.frames.last() else {
+                return self.complete_with_status(1);
+            };
+            let script = Arc::clone(&frame.script);
+            let folded_label = label.to_uppercase();
+            let Some(line) = script
+                .labels
+                .get(&folded_label)
+                .and_then(|hits| hits.first())
+                .copied()
+            else {
+                return Err(std::io::Error::other(format!(
+                    "The system cannot find the batch label specified - {label}"
+                )));
+            };
+            let arg0 = frame.arguments.first().cloned().unwrap_or_default();
+            let flow = self.execute_in_batch_frame(script, &arg0, rest, line, streams)?;
+            return self.finish_call(flow);
+        }
+        let name = syntax::decode_command_name(head);
+        if let Some(path) = self.find_program(&name).filter(|p| is_batch(p)) {
+            let flow = self.execute_batch_script(&path, head, rest, streams)?;
+            return self.finish_call(flow);
+        }
+        let flow = self.execute_percent_expanded_source(&reparsed, streams)?;
+        let name = syntax::decode_command_name(syntax::split_first_raw_word(&reparsed).0);
+        if is_batch(Path::new(name.as_ref())) && self.command_status() == 9009 {
+            return self.complete_with_status(1);
+        }
+        Ok(flow)
+    }
+
+    pub(crate) fn shift(&mut self, argument_tail: &str) -> ExecutionResult {
+        let index = if argument_tail.is_empty() {
+            0
+        } else {
+            if !self.extensions {
+                return self.complete_with_status(1);
+            }
+            argument_tail
+                .trim()
+                .strip_prefix('/')
+                .and_then(|n| n.parse::<usize>().ok())
+                .filter(|n| *n <= 8)
+                .ok_or_else(|| io::Error::other("Invalid parameter to SHIFT command"))?
+        };
+        if let Some(frame) = self.frames.last_mut()
+            && index < frame.arguments.len()
+        {
+            frame.arguments.remove(index);
+        }
+        self.succeed_preserving_errorlevel()
+    }
+
+    pub(crate) fn execute_batch_script(
+        &mut self,
+        path: &Path,
+        arg0: &str,
+        argument_tail: &str,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        let bytes = fs::read(path)?;
+        let source = if let Some(encoding) = self
+            .env
+            .get("BATCHNIX_ENCODING")
+            .and_then(|label| encoding_rs::Encoding::for_label(label.as_bytes()))
+        {
+            encoding.decode(&bytes).0
+        } else {
+            String::from_utf8_lossy(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes))
+        };
+        let source = source.into_owned();
+        drop(bytes);
+        let mut lines = Vec::new();
+        let mut labels = BTreeMap::<_, Vec<_>>::new();
+        for (idx, line) in source.lines().enumerate() {
+            let start = line.as_ptr().addr() - source.as_ptr().addr();
+            lines.push(start..start + line.len());
+            if let Some(label) = line
+                .trim_start()
+                .strip_prefix(':')
+                .filter(|label| !label.starts_with(':'))
+            {
+                let (label, _) = syntax::split_first_raw_word(label);
+                labels
+                    .entry(label.to_uppercase())
+                    .or_default()
+                    .push(idx + 1);
+            }
+        }
+        let script = Arc::new(Script {
+            path: self.paths.display_path(path),
+            source,
+            lines,
+            labels,
+            cmd: path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("cmd")),
+        });
+        self.execute_in_batch_frame(script, arg0, argument_tail, 0, streams)
+    }
+
+    fn finish_call(&mut self, flow: ControlFlow) -> ExecutionResult {
+        if matches!(flow, ControlFlow::Continue) {
+            // CALL conditionals report the callee's ERRORLEVEL even when the
+            // last command in the callee succeeded.
+            self.set_command_status(self.errorlevel());
+        }
+        Ok(flow)
+    }
+
+    fn execute_in_batch_frame(
+        &mut self,
+        script: Arc<Script>,
+        arg0: &str,
+        argument_tail: &str,
+        line: usize,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        if self.frames.len() >= 64 {
+            return Err(std::io::Error::other("Too many nested batch calls"));
+        }
+        let argument_tail = syntax::unescape_carets(argument_tail);
+        let mut arguments = vec![arg0.into()];
+        arguments.extend(parse_batch_arguments(&argument_tail));
+        let scope_depth_at_entry = self.env.scope_depth();
+        self.frames.push(BatchFrame {
+            script,
+            arguments,
+            raw_argument_tail: argument_tail.trim_end_matches([' ', '\t']).into(),
+            next_line_index: line,
+            scope_depth_at_entry,
+        });
+        let result = self.execute_batch_frame(streams);
+        self.unwind_scopes(scope_depth_at_entry);
+        self.frames.pop();
+        result.map(|flow| {
+            if matches!(flow, ControlFlow::ExitShell) {
+                ControlFlow::ExitShell
+            } else {
+                ControlFlow::Continue
+            }
+        })
+    }
+
+    fn execute_batch_frame(&mut self, streams: &mut Streams) -> ExecutionResult {
+        let script = Arc::clone(&self.frames.last().unwrap().script);
+        loop {
+            let frame = self.frames.last_mut().unwrap();
+            let Some(line) = script.line(frame.next_line_index) else {
+                return Ok(ControlFlow::Continue);
+            };
+            frame.next_line_index += 1;
+            if line.trim().is_empty() || line.trim_start().starts_with(':') {
+                continue;
+            }
+            let mut source = std::borrow::Cow::Borrowed(line);
+            syntax::read_continuations(&mut source, || {
+                let line = script.line(frame.next_line_index);
+                frame.next_line_index += usize::from(line.is_some());
+                Ok(line)
+            })?;
+            match self.execute_batch_line(&source, streams)? {
+                ControlFlow::Continue => {}
+                ControlFlow::ReturnFromBatch => return Ok(ControlFlow::Continue),
+                ControlFlow::ExitShell => return Ok(ControlFlow::ExitShell),
+                ControlFlow::JumpToLabel(target) => {
+                    let frame = self.frames.last_mut().unwrap();
+                    let label = target.trim_start_matches(':').to_uppercase();
+                    if label == "EOF" && target.starts_with(':') && self.extensions {
+                        return Ok(ControlFlow::Continue);
+                    }
+                    let index = frame.script.labels.get(&label).and_then(|hits| {
+                        hits.get(hits.partition_point(|&idx| idx <= frame.next_line_index))
+                            .or_else(|| hits.first())
+                    });
+                    if let Some(&index) = index {
+                        frame.next_line_index = index;
+                    } else {
+                        streams.write_stderr_line(&format!(
+                            "The system cannot find the batch label specified - {target}"
+                        ))?;
+                        return self.complete_with_status(1);
+                    }
+                }
+            }
+        }
+    }
+
+    pub(crate) fn in_cmd_script(&self) -> bool {
+        self.frames.last().is_some_and(|frame| frame.script.cmd)
+    }
+}
+
+#[derive(Clone)]
+pub(super) struct BatchFrame {
+    pub(super) script: Arc<Script>,
+    pub(super) arguments: Vec<String>,
+    pub(super) raw_argument_tail: String,
+    next_line_index: usize,
+    pub(super) scope_depth_at_entry: usize,
+}
+
+pub(super) struct Script {
+    pub(super) path: String,
+    source: String,
+    lines: Vec<Range<usize>>,
+    labels: BTreeMap<String, Vec<usize>>,
+    cmd: bool,
+}
+
+impl Script {
+    fn line(&self, index: usize) -> Option<&str> {
+        Some(&self.source[self.lines.get(index)?.clone()])
+    }
+}
+
+fn parse_batch_arguments(mut argument_tail: &str) -> Vec<String> {
+    let mut output = Vec::new();
+    loop {
+        let (arg, rest) = syntax::split_batch_word(argument_tail);
+        if arg.is_empty() {
+            break;
+        }
+        output.push(arg.into());
+        argument_tail = rest;
+    }
+    output
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::shell::ExpansionModes;
+    use std::io::Read;
+
+    #[test]
+    fn child_contexts_share_values_and_keep_scope_journals_private() -> io::Result<()> {
+        const KEY: &str = "BATCHNIX_TEST_CHILD_CONTEXT";
+        let mut shell = Shell::new()?;
+        shell.env.insert(KEY.into(), "outer".into());
+        shell.begin_scope(ExpansionModes {
+            extensions: true,
+            delayed: true,
+        })?;
+        shell.env.insert(KEY.into(), "inner".into());
+        shell.for_variables.insert('i', "item".into());
+        shell.set_errorlevel(7);
+        shell.set_command_status(3);
+        shell.frames.push(BatchFrame {
+            script: Arc::new(Script {
+                path: "context.cmd".into(),
+                source: String::new(),
+                lines: Vec::new(),
+                labels: BTreeMap::new(),
+                cmd: true,
+            }),
+            arguments: vec!["context.cmd".into(), "argument".into()],
+            raw_argument_tail: "argument".into(),
+            next_line_index: 0,
+            scope_depth_at_entry: 0,
+        });
+
+        let mut inherited = shell.child_inheriting_batch_context();
+        assert_eq!(inherited.frames[0].arguments[1], "argument");
+        assert!(inherited.delayed);
+        assert_eq!(inherited.command_status(), 3);
+        assert_eq!(inherited.errorlevel(), 7);
+        assert_eq!(inherited.for_variables[&'i'], "item");
+        inherited.env.insert(KEY.into(), "child".into());
+        inherited.restore()?;
+        assert_eq!(inherited.env.get(KEY).map(String::as_str), Some("outer"));
+        assert_eq!(shell.env.get(KEY).map(String::as_str), Some("inner"));
+        assert_eq!(shell.env.scope_depth(), 1);
+
+        let mut detached = shell.detached_child();
+        assert!(detached.frames.is_empty());
+        assert_eq!(detached.env.scope_depth(), 0);
+        assert!(detached.delayed);
+        assert_eq!(detached.for_variables[&'i'], "item");
+        assert_eq!(detached.errorlevel(), 7);
+        assert_eq!(detached.command_status(), 3);
+        assert_eq!(detached.env.get(KEY).map(String::as_str), Some("inner"));
+        detached.restore()?;
+        assert_eq!(detached.env.get(KEY).map(String::as_str), Some("inner"));
+
+        let mut captured = String::new();
+        shell
+            .capture_command_stdout(
+                "echo [%BATCHNIX_TEST_CHILD_CONTEXT%-!BATCHNIX_TEST_CHILD_CONTEXT!]",
+                &Streams::default(),
+            )?
+            .read_to_string(&mut captured)?;
+        assert_eq!(captured, "[inner-!BATCHNIX_TEST_CHILD_CONTEXT!]\r\n");
+        assert!(shell.delayed);
+        Ok(())
+    }
+}

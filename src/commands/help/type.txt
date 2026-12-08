@@ -1,0 +1,9 @@
+Writes the contents of one or more files to standard output.
+
+TYPE [drive:][path]filename [...]
+
+  filename     File or wildcard pattern. Quote paths containing spaces.
+
+File bytes are copied to standard output. When displaying multiple files,
+TYPE writes filename headings to standard error. To page through a file,
+use TYPE filename | MORE.

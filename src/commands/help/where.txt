@@ -1,0 +1,23 @@
+
+WHERE [/R dir] [/Q] [/F] [/T] pattern ...
+
+Description:
+    Finds files matching one or more patterns.
+
+Parameter List:
+    /R dir         Searches dir and its subdirectories.
+    /Q             Suppresses output and reports success through status.
+    /F             Encloses each matching path in double quotes.
+    /T             Includes file size and modification time.
+    pattern        A name or wildcard. Default lookup uses the current
+                   directory and PATH. PATHEXT supplies extensions where
+                   applicable.
+    /?             Displays this help.
+
+    Use $ENV:pattern to search the directories named by an environment
+    variable, or path:pattern for an explicit search path. Ordering
+    and metadata presentation can differ from native WHERE.
+
+Examples:
+    WHERE /Q rustc
+    WHERE /R logs *.log

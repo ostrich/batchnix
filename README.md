@@ -1,0 +1,35 @@
+# Batchnix
+
+Batchnix runs Windows batch scripts (`.bat` and `.cmd`) on Linux, macOS, and Windows. It includes an interactive command prompt and utilities such as FINDSTR, SORT, FC, and XCOPY.
+
+## Quick start
+
+Build with Rust 1.88 or newer and a native linker.
+
+```sh
+cargo build --release --locked
+```
+
+### Linux and macOS
+
+```sh
+./target/release/batchnix
+./target/release/batchnix script.cmd "argument with spaces"
+./target/release/batchnix /C 'echo ready | findstr /L ready'
+```
+
+### Windows PowerShell
+
+```powershell
+.\target\release\batchnix.exe
+.\target\release\batchnix.exe script.cmd 'argument with spaces'
+.\target\release\batchnix.exe /C 'echo ready | findstr /L ready'
+```
+
+At the Batchnix prompt, enter `HELP` to list commands or `FINDSTR /?` for command help.
+
+- [User guide](docs/usage.md)
+- [Windows compatibility](docs/compatibility.md)
+- [Performance on stock Windows and Batchnix](docs/performance.md)
+
+Batchnix is [MIT-licensed](LICENSE).

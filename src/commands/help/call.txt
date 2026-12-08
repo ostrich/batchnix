@@ -1,0 +1,21 @@
+Runs another batch file, calls a label, or runs a command after reparsing it.
+
+CALL [drive:][path]filename [batch-parameters]
+CALL :label [arguments]
+CALL command [arguments]
+
+  filename     Runs a .bat or .cmd file and resumes the calling script.
+  :label       Starts a subroutine in the current batch file. Command
+               extensions must be enabled. Use EXIT /B or GOTO :EOF to return.
+  command      Executes the command after a second percent-expansion pass.
+               Some Windows CALL quoting and caret rules are still partial.
+
+Use %0 through %9 for positional parameters and %* for the argument tail.
+SHIFT changes the numbered arguments without changing %*. Common modifiers
+include %~1 to remove enclosing quotes, %~f1 for a full path, %~dp1 for its
+drive and directory, %~nx1 for its name and extension, and %~z1 for its size.
+Use %~$PATH:1 to look up the first argument in PATH. Windows metadata
+modifiers such as %~a1 and %~t1 are not implemented.
+
+  CALL "build tools\compile.cmd" release
+  CALL :build "input file"

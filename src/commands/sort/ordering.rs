@@ -1,0 +1,62 @@
+//! Microsoft CRT quicksort ordering for records with equal comparison keys.
+
+use std::cmp::Ordering;
+
+pub(super) fn sort<T>(records: &mut [T], compare: impl Fn(&T, &T) -> Ordering) {
+    let depth = 2 * records.len().checked_ilog2().unwrap_or(0);
+    quicksort(records, &compare, depth);
+}
+
+fn quicksort<T>(records: &mut [T], compare: &impl Fn(&T, &T) -> Ordering, depth: u32) {
+    if records.len() <= 8 {
+        for last in (1..records.len()).rev() {
+            let mut greatest = 0;
+            for index in 1..=last {
+                if compare(&records[index], &records[greatest]).is_gt() {
+                    greatest = index;
+                }
+            }
+            records.swap(greatest, last);
+        }
+        return;
+    }
+    if depth == 0 {
+        // Keep worst-case running time bounded on adversarial input.
+        records.sort_unstable_by(compare);
+        return;
+    }
+
+    let last = records.len() - 1;
+    let mut pivot = records.len() / 2;
+    for (left, right) in [(0, pivot), (0, last), (pivot, last)] {
+        if compare(&records[left], &records[right]).is_gt() {
+            records.swap(left, right);
+        }
+    }
+
+    // Scan past equals on the left, then leave the contiguous pivot ties
+    // between the resulting partitions. Track the pivot when it is swapped.
+    let (mut left, mut right) = (1, last - 1);
+    loop {
+        while left <= last && !compare(&records[left], &records[pivot]).is_gt() {
+            left += 1;
+        }
+        while right > pivot && compare(&records[right], &records[pivot]).is_gt() {
+            right -= 1;
+        }
+        if left > right {
+            break;
+        }
+        records.swap(left, right);
+        if pivot == right {
+            pivot = left;
+        }
+        left += 1;
+        right -= 1;
+    }
+    while right > 0 && compare(&records[right], &records[pivot]).is_eq() {
+        right -= 1;
+    }
+    quicksort(&mut records[..=right], compare, depth - 1);
+    quicksort(&mut records[left..], compare, depth - 1);
+}

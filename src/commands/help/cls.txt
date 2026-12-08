@@ -1,0 +1,5 @@
+Clears the current terminal screen.
+
+CLS
+
+With redirected output, CLS writes a form-feed byte to the output stream.

@@ -1,0 +1,9 @@
+Closes the current interpreter or returns from a batch file.
+
+EXIT [/B] [exitcode]
+
+  /B           Returns from the current batch context when one is active.
+  exitcode     Sets the numeric status. Within a batch context, /B makes
+               that value available to the caller in ERRORLEVEL.
+
+Without an exit code, the current error level is retained.

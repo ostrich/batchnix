@@ -1,0 +1,10 @@
+Changes the names of files or directories.
+
+RENAME [drive:][path]oldname newname
+REN [drive:][path]oldname newname
+
+  oldname      Existing name or wildcard pattern.
+  newname      New name or wildcard template in the same directory.
+               A drive or directory is only permitted on oldname.
+
+Use MOVE when the destination is in another directory.

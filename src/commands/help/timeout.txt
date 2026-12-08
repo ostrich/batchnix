@@ -1,0 +1,17 @@
+
+TIMEOUT /T seconds [/NOBREAK]
+
+Description:
+    Pauses a batch file for a specified interval.
+
+Parameter List:
+    /T seconds     Waits from 0 through 99999 seconds. Use -1 for an
+                   indefinite wait.
+    /NOBREAK       Ignores ordinary keys while waiting.
+    /?             Displays this help.
+
+    TIMEOUT requires terminal input and reports an error with redirected
+    standard input. Console interruption behavior can differ by host.
+
+Examples:
+    TIMEOUT /T 5 /NOBREAK

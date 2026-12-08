@@ -1,0 +1,5 @@
+Displays the Batchnix version and its host platform.
+
+VER
+
+Windows CMD shows the operating system version for this command.

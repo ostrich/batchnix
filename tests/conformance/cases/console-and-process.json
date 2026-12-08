@@ -1,0 +1,565 @@
+[
+  {
+    "id": "choice.default",
+    "covers": [
+      "CHOICE"
+    ],
+    "direct": [
+      "choice",
+      "/c",
+      "AB",
+      "/t",
+      "0",
+      "/d",
+      "B",
+      "/n"
+    ],
+    "switches": [
+      "CHOICE:/C",
+      "CHOICE:/D",
+      "CHOICE:/N",
+      "CHOICE:/T"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "choice.message",
+    "covers": [
+      "CHOICE"
+    ],
+    "direct": [
+      "choice",
+      "/c",
+      "AB",
+      "/t",
+      "0",
+      "/d",
+      "A",
+      "/m",
+      "Pick one"
+    ],
+    "switches": [
+      "CHOICE:/C",
+      "CHOICE:/D",
+      "CHOICE:/M",
+      "CHOICE:/T"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "choice.invalid-default",
+    "covers": [
+      "CHOICE"
+    ],
+    "direct": [
+      "choice",
+      "/c",
+      "AB",
+      "/t",
+      "0",
+      "/d",
+      "Z",
+      "/n"
+    ],
+    "switches": [
+      "CHOICE:/C",
+      "CHOICE:/D",
+      "CHOICE:/N",
+      "CHOICE:/T"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "timeout.redirected",
+    "covers": [
+      "TIMEOUT"
+    ],
+    "direct": [
+      "timeout",
+      "/t",
+      "0"
+    ],
+    "switches": [
+      "TIMEOUT:/T"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "timeout.invalid",
+    "covers": [
+      "TIMEOUT"
+    ],
+    "direct": [
+      "timeout",
+      "/t",
+      "bad"
+    ],
+    "switches": [
+      "TIMEOUT:/T"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "chcp.query",
+    "covers": [
+      "CHCP"
+    ],
+    "script": [
+      "chcp"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "chcp.roundtrip",
+    "covers": [
+      "CHCP",
+      "SET",
+      "FOR",
+      "ECHO"
+    ],
+    "script": [
+      "for /f \"tokens=2 delims=:.\" %%i in ('chcp') do set \"page=%%i\"",
+      "chcp 65001",
+      "chcp",
+      "chcp %page%",
+      "chcp"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "chcp.invalid",
+    "covers": [
+      "CHCP"
+    ],
+    "script": [
+      "chcp 99999",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "chcp.help",
+    "covers": [
+      "CHCP"
+    ],
+    "switches": [
+      "CHCP:/?"
+    ],
+    "help_command": "CHCP",
+    "script": [
+      "chcp /?"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "start.native-quoted",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "set \"START_MARKER=live\"",
+      "start \"A window title\" /b /wait /d \"working folder\" \"..\\tool files\\start probe.exe\" inspect \"two words\" \"\" abc",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/B",
+      "START:/WAIT",
+      "START:/D"
+    ],
+    "workload": "start",
+    "directories": [
+      "working folder"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.native-env",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "set \"START_MARKER=live\"",
+      "start \"\" /b /wait start-probe env",
+      "start \"\" /b /wait /i start-probe env",
+      "echo parent=%START_MARKER%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/I"
+    ],
+    "workload": "start",
+    "env": {
+      "START_MARKER": "initial"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "start.wait-status",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "cmd /d /c exit 23",
+      "start \"\" /b /wait start-probe exit 7 && echo launched",
+      "echo waited=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/WAIT"
+    ],
+    "workload": "start",
+    "invocation": "batch"
+  },
+  {
+    "id": "start.async-order",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "cmd /d /c exit 23",
+      "start /b \"\" start-probe worker && echo launched",
+      "echo launch-level=%errorlevel%",
+      "start-probe release",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/B"
+    ],
+    "workload": "start",
+    "watch": [
+      "go.txt",
+      "done.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.cmd-reparse",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait cmd /d /c \"(echo command text)\"",
+      "start \"\" /b /wait cmd /d /c exit 13 && echo launched",
+      "echo shell=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/B",
+      "START:/WAIT"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.batch-child-quote-reparse",
+    "covers": [
+      "START",
+      "SET",
+      "ECHO",
+      "EXIT"
+    ],
+    "invocation": "batch",
+    "script": [
+      "set PROMPT=child$G",
+      "start \"\" /b /wait \"space dir\\child.cmd\" one two",
+      "echo status=%ERRORLEVEL%",
+      "start \"\" /b /wait \"plain\\child.cmd\" \"one two\" tail",
+      "echo status=%ERRORLEVEL%",
+      "start \"\" /b /wait plain\\child.cmd \"one two\"",
+      "echo status=%ERRORLEVEL%"
+    ],
+    "files": {
+      "space dir/child.cmd": "@echo RUN=[%0] ARGS=[%*]\r\n@exit /b 7\r\n",
+      "plain/child.cmd": "@echo RUN=[%0] ARGS=[%*]\r\n@exit /b 7\r\n"
+    }
+  },
+  {
+    "id": "start.compact-directory",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /dsub start-probe inspect compact",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/D"
+    ],
+    "workload": "start",
+    "directories": [
+      "sub"
+    ],
+    "files": {
+      "sub/slot.txt": ""
+    },
+    "env": {
+      "PATH": "..;."
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "start.invalid-directory",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /d absent cmd /c exit 7",
+      "echo failed=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.invalid-option",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "cmd /d /c exit 23",
+      "start /b /bogus cmd /c exit 7",
+      "echo preserved=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.invalid-affinity",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "cmd /d /c exit 23",
+      "start /b /affinity nope cmd /c exit 7",
+      "echo preserved=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.min-low",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /MIN /LOW cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/MIN",
+      "START:/LOW"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.max-normal",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /MAX /NORMAL cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/MAX",
+      "START:/NORMAL"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.high",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /HIGH cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/HIGH"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.realtime",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /REALTIME cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/REALTIME"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.abovenormal",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /ABOVENORMAL cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/ABOVENORMAL"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.belownormal",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /BELOWNORMAL cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/BELOWNORMAL"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.separate",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /SEPARATE cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/SEPARATE"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.shared",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start \"\" /b /wait /SHARED cmd /d /c exit 7",
+      "echo status=%errorlevel%",
+      "exit /b %errorlevel%"
+    ],
+    "switches": [
+      "START:/SHARED"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.help",
+    "covers": [
+      "START"
+    ],
+    "script": [
+      "start /?"
+    ],
+    "switches": [
+      "START:/?"
+    ],
+    "help_command": "START",
+    "help_options": [
+      "/D",
+      "/I",
+      "/MIN",
+      "/MAX",
+      "/SEPARATE",
+      "/SHARED",
+      "/LOW",
+      "/NORMAL",
+      "/HIGH",
+      "/REALTIME",
+      "/ABOVENORMAL",
+      "/BELOWNORMAL",
+      "/WAIT",
+      "/B"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "output.choice.zero-timeout",
+    "covers": [
+      "CHOICE"
+    ],
+    "script": [
+      "choice /c YN /t 0 /d N /m Pick",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.choice.invalid-switch",
+    "covers": [
+      "CHOICE"
+    ],
+    "script": [
+      "choice /bogus",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.forfiles.invalid-switch",
+    "covers": [
+      "FORFILES"
+    ],
+    "script": [
+      "forfiles /bogus",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.timeout.redirected",
+    "covers": [
+      "TIMEOUT"
+    ],
+    "script": [
+      "timeout /t 0",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.timeout.invalid-value",
+    "covers": [
+      "TIMEOUT"
+    ],
+    "script": [
+      "timeout /t -2",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "start.initial-lookup",
+    "covers": [
+      "START"
+    ],
+    "invocation": "batch",
+    "script": [
+      "start \"\" /B /WAIT /I /D \"working folder\" \"..\\tool files\\start probe.exe\" inspect",
+      "exit /b %errorlevel%"
+    ],
+    "workload": "start",
+    "directories": [
+      "working folder"
+    ]
+  }
+]

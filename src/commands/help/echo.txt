@@ -1,0 +1,10 @@
+Displays a message or changes batch command echoing.
+
+  ECHO [ON | OFF]
+  ECHO [message]
+  ECHO(
+
+Type ECHO with no arguments to display the current echoing state. Prefix a
+batch line with @ to suppress echoing just that line. Use ECHO( to write a
+blank line, or ECHO(text to print text without interpreting ON or OFF.
+ECHO., ECHO:, and ECHO/ also accept text immediately after the punctuation.

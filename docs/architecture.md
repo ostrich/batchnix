@@ -1,0 +1,63 @@
+# Batchnix architecture
+
+Batchnix is one Rust crate. Its executable calls `run_cli()`, which builds a shell and uses the same executor for interactive input, `/C`, and batch scripts. [CLI](../src/cli/mod.rs) · [Shell](../src/shell/mod.rs)
+
+| Area | Owns |
+| --- | --- |
+| `cli/` | Startup arguments, prompts, completion, and the interactive loop. Completion can query logical paths and use the CMD word decoder. |
+| `syntax/` | Argument views, logical-statement scanning, borrowed prepared statements, IF and FOR grammar, and redirect syntax. |
+| `shell/` | Interpreter state, batch frames, scope snapshots, expansion, execution of IF and FOR, descriptor application, dispatch, program lookup, and launch policy. |
+| `commands/` | The registry and command-specific switches, operands, diagnostics, and status. Aliases share handlers where their behavior agrees. |
+| `filesystem/` | Logical drives and path resolution, DOS wildcard rules, directory enumeration, traversal, and attribute matching. |
+| `io/` | Standard streams, numbered descriptors, terminal input, and shared byte I/O. |
+| `platform/` | Native process flags and raw arguments, interrupt handling, filesystem metadata, and file transfer mechanics across hosts. |
+
+## Execution boundaries
+
+Percent expansion precedes statement preparation. The executor expands FOR variables and delayed values when it reaches an atom, then applies redirections in source order. A skipped branch skips its late expansion and redirects. Prepared loop bodies borrow the statement, while conditions and values are evaluated live. CALL reparses its tail, and grouped pipeline stages restart in an isolated child shell. [Prepared statements](../src/syntax/statement.rs) · [Executor and phase tests](../src/shell/execute.rs)
+
+Batch frames, redirected stdin, and the interactive prompt share the logical-line scanner. The caller decides how to handle incomplete input. Shell command chains track branch eligibility separately from the two status values. Each SETLOCAL record owns the saved modes and variable journal. ENDLOCAL pops one record, and frame exit unwinds to the frame's entry depth. Concurrent pipeline stages observe interrupts while the owning interpreter consumes the request after the stages finish.
+
+Ordinary dispatch, CALL, and START use common filesystem program lookup while each owns its precedence and execution rules. The launcher receives resolved programs and passes raw Windows argument text or decoded Unix arguments to the host. START parses its switches in its command handler before asking the shell to launch. [Dispatch](../src/shell/dispatch.rs) · [Lookup](../src/shell/program_lookup.rs) · [Launch](../src/shell/launch.rs)
+
+Top-level and nested CMD share startup switch parsing and the transition from running an initial command to reading input under `/K`. START uses the same command boundary when forwarding a CMD invocation to a child process. [CMD switches](../src/syntax/cmd.rs) · [Shell invocation](../src/shell/dispatch.rs)
+
+Redirection expands FOR variables and delayed values in a filename before resolving the destination, including the bare `NUL` device. Descriptor duplication takes a reference to the stream bound at that point in the sequence. Commands write through named stdout and stderr methods. The executor uses checked descriptor access for redirection. [Streams](../src/io/streams.rs) · [Redirection execution](../src/shell/execute.rs)
+
+Pipeline stages and FORFILES copy batch frames and scope journals so they can use the caller's batch context without changing it. Command capture, nested CMD, and START begin with the current environment and independent batch and scope stacks. Capture and grouped pipeline restarts disable delayed expansion in the child. START `/I` selects the startup environment for the process. [Child construction](../src/shell/mod.rs) · [START launch](../src/shell/launch.rs)
+
+## Adding a command
+
+1. Give each command its own module by default. Keep a family together in a module named after its commands when they share implementation rules, such as CD/PUSHD/POPD, SETLOCAL/ENDLOCAL, or MOVE and REN. Keep parsing, prompts, diagnostics, and status decisions with the command that owns them. Commands that share only a low-level operation have separate handlers. For example, CHOICE and TIMEOUT call the same key reader in `io::terminal`, and FIND and FINDSTR share line input in `io::records` and own their matching and reporting rules. Keep native host calls in `platform` and terminal primitives in `io::terminal`. [FIND](../src/commands/find.rs) · [FINDSTR](../src/commands/findstr.rs)
+2. Add a [registry entry](../src/commands/registry.rs) for names, aliases, command kind, and help statuses. Put the canonical help in [the help directory](../src/commands/help/) and reference it from the registry. The registry embeds the text and writes it for both `/?` and `HELP command`. Follow the stock synopsis and layout where they fit. Describe supported switches, defaults, and platform restrictions beside the affected option. Use shell status helpers to account for command results and `ERRORLEVEL` independently.
+3. Add a case in the relevant [conformance case file](../tests/conformance/cases) and update the independent [interface catalog](../tests/conformance/catalog.json). Prefer assertions that cover operand combinations, output, status, and file effects. Record the expected observation on stock Windows. [Recording instructions](../tests/README.md#add-a-windows-comparison)
+
+## Command file layout
+
+Start with the module's responsibility, child modules, and imports. Group standard library, dependency, and project imports in that order. Put the registry-facing function next, after any constants that define the command's behavior. A single-command module uses `run`. A command family groups its named entry points before shared helpers.
+
+For a substantial command, make the entry point read in the order the invocation runs. Put request types and parsing immediately after it, then the operation and its output helpers. Keep a small command in one function when its flow is already clear. Pair a private type with its implementation. Keep a substantial private engine beside the handler in a child module and put local tests last. [DIR listing stages](../src/commands/dir.rs) · [START launch request](../src/commands/start.rs) · [FINDSTR pattern engine](../src/commands/findstr/pattern.rs)
+
+Parsing may include ordered work such as reading XCOPY exclusion files. Preserve that ordering when extracting helpers. Keep the choice of which errors become command-specific statuses in the command handler. The batch module leads with CALL and SHIFT, the shell control module leads with IF and FOR evaluation, and the registry keeps HELP beside the dispatch entry points. [XCOPY](../src/commands/xcopy.rs) · [Batch](../src/shell/batch.rs) · [Control](../src/shell/control.rs) · [Registry](../src/commands/registry.rs)
+
+## Naming
+
+Name data for its representation and operations for their effects. The shell executes source text, percent-expanded source, or a prepared statement. The syntax helpers split a raw word, decode argument words, or unescape carets while retaining quotes. Use `argument_tail` for raw text after the command word, `arguments` for decoded values, `switch` for syntax such as `/S`, and `operand` for the path or pattern the command acts on.
+
+Keep the interpreter's command status and script-visible `ERRORLEVEL` distinct. Use `complete_with_status` when both should change and `succeed_preserving_errorlevel` when only command status should change. A batch frame retains both its positional arguments and the raw argument tail for `%*`. Use `host_working_dir` for filesystem operations and `display_working_dir` for text the shell shows. [Shell state](../src/shell/mod.rs) · [Batch frames](../src/shell/batch.rs) · [Path state](../src/filesystem/paths.rs)
+
+Use `source` and `destination` for transfers, `left` and `right` for comparisons, and `input` and `output` for I/O. Spell out the role of a local that crosses branches. Use `Request` for a parsed invocation containing operands, `Options` for configuration, and `Plan` for work selected for execution. Use predicate names such as `is_terminal` and action names such as `write_line`. Include units or coordinate conventions where they matter, such as `memory_limit_bytes`, `timeout_seconds`, `byte_offset`, and `line_number`.
+
+Name single-command files after the lowercase canonical name in the registry, including `md.rs` and `rd.rs` for the MKDIR and RMDIR aliases. Use `mod.rs` for top-level area directories and keep a command’s private child modules beside its handler. A Rust keyword takes the `_command` suffix, as in `type_command.rs` and `where_command.rs`. Shared modules name the responsibility they own, such as `program_lookup.rs` or `statement_scan.rs`. In the conformance tools, use `candidate` for Batchnix, `reference` for stock Windows, and `expected` and `observed` for values under comparison. [Rust API naming guidelines](https://rust-lang.github.io/api-guidelines/naming.html) · [PEP 8](https://peps.python.org/pep-0008/#naming-conventions)
+
+## Comments
+
+Write a comment when a maintainer needs information that the nearby code cannot supply. Explain a caller contract, a compatibility rule, an invariant, the reason operation order matters, or a deliberate tradeoff. Give each module a short description when its name leaves the boundary unclear. Remove comments that merely narrate the next statement.
+
+Use one to three lines for a local explanation. Give a longer explanation when an algorithm needs an example or proof of an invariant. Use a nearby `SAFETY` comment for every unsafe block and identify what makes its handles, pointers, lifetimes, or other preconditions valid at that call site.
+
+When a Windows behavior is surprising, point to the conformance case or probe that establishes it. Name the reference build if the observation is build-specific. In fixtures, explain what the setup isolates. Put commentary beside fingerprinted fixture sources or hooks, outside the hashed text.
+
+## Test layout
+
+Rust unit and integration tests exercise interpreter invariants and Batchnix-specific behavior. The Python conformance runner owns the stock Windows comparison. The terminal scenarios share a transcript reader and use separate POSIX PTY and Windows ConPTY transports. See the [test maintainer guide](../tests/README.md) for case layout, reference provenance, and CI.

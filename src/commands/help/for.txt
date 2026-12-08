@@ -1,0 +1,41 @@
+Runs a command once per value in a set.
+
+FOR %variable IN (set) DO command [command-parameters]
+
+  %variable   A case-sensitive FOR variable. In a batch file use %%variable.
+  (set)       Values, file names, or wildcard patterns.
+  command     Command to run for each value. It can be a parenthesized block.
+
+With command extensions enabled:
+
+FOR /D %variable IN (set) DO command [command-parameters]
+    Matches directories for wildcard operands.
+
+FOR /R [[drive:]path] %variable IN (set) DO command [command-parameters]
+    Walks the directory tree starting at path or the current directory.
+
+FOR /L %variable IN (start,step,end) DO command [command-parameters]
+    Counts from start toward end using a nonzero step.
+
+FOR /F ["options"] %variable IN (file-set) DO command [command-parameters]
+FOR /F ["options"] %variable IN ("string") DO command [command-parameters]
+FOR /F ["options"] %variable IN ('command') DO command [command-parameters]
+    Parses file contents, a literal string, or a command's output.
+
+    eol=c          Ignores lines that start with c. The default is a semicolon.
+    skip=n         Skips n initial lines of each input file.
+    delims=chars   Sets the delimiters. The default is space and tab.
+    tokens=list    Selects fields, such as 1,3-4 or 1,*. Later fields are
+                   assigned to following variables. * captures the remainder.
+    usebackq       Uses double quotes for file names, single quotes for a
+                   literal string, and backticks for a command.
+
+For variables such as %%I, use %%~I to remove quotes, %%~fI for a full path,
+%%~dpI for drive and directory, %%~nxI for name and extension, %%~zI for size,
+%%~aI for attributes, %%~tI for the last write time, and %%~$PATH:I to find
+the value on PATH. %%~sI uses Windows short names when the filesystem supplies
+them. Linux and macOS use the full path and report their available attributes.
+FOR /F reads UTF-8 files and falls back to OEM code page 437 for invalid UTF-8.
+
+  FOR /L %%I IN (1,1,3) DO ECHO %%I
+  FOR /F "usebackq delims=" %%L IN ("input file.txt") DO ECHO %%L

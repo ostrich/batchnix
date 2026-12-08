@@ -1,0 +1,15 @@
+Displays the current directory or changes to another directory.
+
+CHDIR [/D] [drive:][path]
+CHDIR [..]
+CD [/D] [drive:][path]
+CD [..]
+
+  drive:       Displays the working directory associated with that drive.
+  path         Selects the new directory. Use .. to select its parent.
+  /D           Changes the active drive as well as the directory.
+
+Type CD with no operands to display the current directory. A directory
+change on another drive can update that drive's saved directory without
+making it active. On Linux and macOS, configure drive roots at startup
+with --drive C=/absolute/path before using a drive letter.

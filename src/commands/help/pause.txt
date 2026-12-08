@@ -1,0 +1,6 @@
+Suspends the batch program and shows this prompt:
+    Press any key to continue . . . 
+
+PAUSE
+
+With redirected standard input, reads from that stream.

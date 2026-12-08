@@ -1,0 +1,9 @@
+Lists Batchnix commands or displays help for a command.
+
+HELP [command]
+
+    command    A built-in command, bundled companion, or its listed alias.
+
+Type HELP without an operand to list the commands. Use command /? for the
+same detailed help. Native programs provide their own help through their
+command-line options.

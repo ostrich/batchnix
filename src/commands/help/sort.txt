@@ -1,0 +1,21 @@
+SORT [/R] [/+n] [/M kilobytes] [/L locale] [/REC recordbytes]
+     [filename] [/T directory] [/O output] [/UNIQUE]
+
+  /R           Sorts in reverse order.
+  /+n          Starts comparison at column n, counting from 1.
+  /M           Sets an explicit memory limit in KiB. Batchnix models the
+               Windows x64 run limit and may report insufficient memory.
+               If omitted, it can merge additional runs using temporary
+               disk space while keeping memory use bounded.
+  /L           Selects the comparison locale. Use C for byte ordering.
+               The default follows Windows en-US ordering for OEM 437.
+  /REC         Sets the maximum record size. The default is 4096.
+  filename     Reads this file, or standard input if omitted.
+  /T           Uses this directory for temporary files.
+  /O           Writes the result to a file instead of standard output.
+  /UNIQUE      Outputs one record per distinct sort key.
+
+Long spellings /REVERSE, /MEMORY, /LOCALE, /RECORD_MAXIMUM, /TEMPORARY,
+and /OUTPUT are also accepted.
+
+  SORT /+2 input.txt

@@ -1,0 +1,31 @@
+
+FORFILES [/P pathname] [/M searchmask] [/S]
+         [/C command] [/D [+|-]{MM/dd/yyyy|days}]
+
+Description:
+    Selects files or directories and runs one command for each match.
+
+Parameter List:
+    /P pathname    Starting directory. Defaults to the current directory.
+    /M searchmask  Wildcard filter. Defaults to *.
+    /S             Includes subdirectories.
+    /C command     Runs this command for each match. Enclose a command
+                   containing spaces in double quotes. The default is
+                   cmd /c echo @file. Use 0xHH for ASCII character escapes.
+    /D +date       Selects entries modified on or after date.
+    /D -date       Selects entries modified on or before date.
+    /D +days       Selects entries modified on or after today plus days.
+    /D -days       Selects entries modified that many days ago or earlier.
+                   Day offsets range from 0 through 32768. Dates use
+                   month/day/year. Display can differ by locale.
+    /?             Displays this help.
+
+    Substitutions in the command:
+    @file      File name             @fname     Name without extension
+    @ext       Extension             @path      Full path
+    @relpath   Path from /P          @isdir     TRUE for a directory
+    @fsize     Size in bytes         @fdate     Last modification date
+    @ftime     Last modification time
+
+Examples:
+    FORFILES /M *.log /C "cmd /c echo @path"

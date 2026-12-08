@@ -1,0 +1,13 @@
+Moves files to another directory or renames a file or directory.
+
+MOVE [/Y | /-Y] source destination
+
+  source       File, directory, or wildcard pattern.
+  destination  New name or target directory. Multiple matches require a
+               destination directory.
+  /Y           Suppresses overwrite confirmation.
+  /-Y          Requests overwrite confirmation.
+
+COPYCMD can supply an overwrite default. Specify /Y or /-Y to override it.
+Use a wildcard for multiple sources. Drive and wildcard rules use the
+host filesystem.

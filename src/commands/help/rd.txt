@@ -1,0 +1,10 @@
+Removes one or more directories.
+
+RMDIR [/S] [/Q] [drive:]path
+RD [/S] [/Q] [drive:]path
+
+  path         Directory to remove. Without /S it must be empty.
+  /S           Removes the entire directory tree after confirmation.
+  /Q           Suppresses confirmation when used with /S.
+
+Quote paths containing spaces. Wildcards are invalid in directory operands.

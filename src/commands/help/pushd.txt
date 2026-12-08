@@ -1,0 +1,10 @@
+Saves the current directory for POPD and changes to another directory.
+
+PUSHD [path]
+
+  path         Directory to enter. Use .. for the parent directory.
+
+The directory stack stores both the current location and the drive state.
+With no path, Batchnix saves the current directory without changing it.
+On Linux and macOS, Windows drive letters require configured drive
+mappings. Temporary Windows drive allocation for UNC paths is unavailable.

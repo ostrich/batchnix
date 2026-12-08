@@ -1,0 +1,1468 @@
+[
+  {
+    "id": "find.literal",
+    "covers": [
+      "FIND"
+    ],
+    "direct": [
+      "find",
+      "needle"
+    ],
+    "stdin": "needle\r\nNEEDLE\r\nother\r\n",
+    "batch_quote": true,
+    "invocation": "utility"
+  },
+  {
+    "id": "find.count-inverse",
+    "covers": [
+      "FIND"
+    ],
+    "direct": [
+      "find",
+      "/i",
+      "/v",
+      "/c",
+      "needle"
+    ],
+    "stdin": "needle\r\nNEEDLE\r\nother\r\n",
+    "batch_quote": true,
+    "switches": [
+      "FIND:/C",
+      "FIND:/I",
+      "FIND:/V"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "find.numbered-file",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find /n \"needle\" input.txt"
+    ],
+    "files": {
+      "input.txt": "first\r\nneedle\r\nlast\r\n"
+    },
+    "switches": [
+      "FIND:/N"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "find.no-match",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find \"missing\" < input.txt"
+    ],
+    "files": {
+      "input.txt": "one\r\ntwo\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "sort.stdin",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort"
+    ],
+    "stdin": "beta\r\nALPHA\r\ngamma\r\n",
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.column",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/+2",
+      "/r"
+    ],
+    "stdin": "xa\r\nxb\r\nxc\r\n",
+    "switches": [
+      "SORT:/R",
+      "SORT:/+"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.output-unique",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/unique",
+      "/o",
+      "dest.txt",
+      "source.txt"
+    ],
+    "files": {
+      "source.txt": "red\r\nblue\r\nred\r\n"
+    },
+    "watch": [
+      "dest.txt"
+    ],
+    "switches": [
+      "SORT:/O",
+      "SORT:/UNIQUE"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.locale-c",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/L",
+      "C"
+    ],
+    "stdin": "c\r\na\r\nb\r\n",
+    "switches": [
+      "SORT:/L"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "more.stdin",
+    "covers": [
+      "MORE"
+    ],
+    "direct": [
+      "more"
+    ],
+    "stdin": "first\r\nlast\r\n",
+    "invocation": "utility"
+  },
+  {
+    "id": "more.skip",
+    "covers": [
+      "MORE"
+    ],
+    "direct": [
+      "more",
+      "+1",
+      "source.txt"
+    ],
+    "files": {
+      "source.txt": "first\r\nmiddle\r\nlast\r\n"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "more.squeeze",
+    "covers": [
+      "MORE"
+    ],
+    "direct": [
+      "more",
+      "/s"
+    ],
+    "stdin": "first\r\n\r\n\r\nlast\r\n",
+    "switches": [
+      "MORE:/S"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.binary-equal",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/b",
+      "a.dat",
+      "b.dat"
+    ],
+    "files": {
+      "a.dat": "text",
+      "b.dat": "text"
+    },
+    "switches": [
+      "FC:/B"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.binary-diff",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/b",
+      "a.dat",
+      "b.dat"
+    ],
+    "files": {
+      "a.dat": "text",
+      "b.dat": "tent"
+    },
+    "switches": [
+      "FC:/B"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.text-insensitive",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/l",
+      "/c",
+      "a.txt",
+      "b.txt"
+    ],
+    "files": {
+      "a.txt": "Hello\r\n",
+      "b.txt": "hello\r\n"
+    },
+    "switches": [
+      "FC:/C",
+      "FC:/L"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.missing",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/b",
+      "a.dat",
+      "b.dat"
+    ],
+    "files": {
+      "a.dat": "text"
+    },
+    "switches": [
+      "FC:/B"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "findstr.file-lists-and-offsets",
+    "covers": [
+      "FINDSTR"
+    ],
+    "switches": [
+      "FINDSTR:/F:",
+      "FINDSTR:/G:",
+      "FINDSTR:/O"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/n",
+      "/o",
+      "/g:ignored.txt",
+      "/g:patterns.txt",
+      "/f:ignored.txt",
+      "/f:files.txt",
+      "extra.txt"
+    ],
+    "files": {
+      "patterns.txt": "^alpha [0-9]$\r\n\r\n^beta$\r\n",
+      "files.txt": "other input.txt\r\nmissing.txt\r\n\"rows.txt\"\r\nrows.txt\r\nother input.txt\r\n",
+      "rows.txt": "ignored\r\nalpha 7\r\n",
+      "other input.txt": "beta\r\n",
+      "extra.txt": "alpha 9\r\n"
+    }
+  },
+  {
+    "id": "findstr.stdin-list",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/f:/",
+      "/c:alpha"
+    ],
+    "stdin": "rows.txt\r\n\u001a\r\nmissing.txt\r\n",
+    "files": {
+      "rows.txt": "alpha\r\n"
+    }
+  },
+  {
+    "id": "sort.rec-overflow",
+    "covers": [
+      "SORT"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "sort",
+      "/rec",
+      "32",
+      "rows.txt"
+    ],
+    "files": {
+      "rows.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\n"
+    }
+  },
+  {
+    "id": "findstr.legacy-suite-sentinel",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "echo token|findstr /l token"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "sort.max-record",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/REC"
+    ],
+    "direct": [
+      "sort",
+      "/REC",
+      "8"
+    ],
+    "stdin": "abc\r\nabcde\r\n",
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.memory",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/M"
+    ],
+    "direct": [
+      "sort",
+      "/M",
+      "192"
+    ],
+    "stdin": "abcde\r\nabc\r\n",
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.tempdir",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/T"
+    ],
+    "direct": [
+      "sort",
+      "/T",
+      "workspace"
+    ],
+    "directories": [
+      "workspace"
+    ],
+    "stdin": "z\r\na\r\n",
+    "watch": [
+      "workspace"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.whitespace",
+    "covers": [
+      "FC"
+    ],
+    "switches": [
+      "FC:/L",
+      "FC:/W"
+    ],
+    "direct": [
+      "fc",
+      "/l",
+      "/w",
+      "a.txt",
+      "b.txt"
+    ],
+    "files": {
+      "a.txt": "one   two\r\n",
+      "b.txt": "one two\r\n"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.tabs",
+    "covers": [
+      "FC"
+    ],
+    "switches": [
+      "FC:/L",
+      "FC:/T"
+    ],
+    "direct": [
+      "fc",
+      "/l",
+      "/t",
+      "a.txt",
+      "b.txt"
+    ],
+    "files": {
+      "a.txt": "one\ttwo\r\n",
+      "b.txt": "one\ttwo\r\n"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.unicode",
+    "covers": [
+      "FC"
+    ],
+    "switches": [
+      "FC:/U"
+    ],
+    "direct": [
+      "fc",
+      "/u",
+      "a.txt",
+      "b.txt"
+    ],
+    "files": {
+      "a.txt": "equal\r\n",
+      "b.txt": "equal\r\n"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "more.expand-tabs",
+    "covers": [
+      "MORE"
+    ],
+    "switches": [
+      "MORE:/T"
+    ],
+    "direct": [
+      "more",
+      "/t4"
+    ],
+    "stdin": "a\tb\r\n",
+    "invocation": "utility"
+  },
+  {
+    "id": "more.clear",
+    "covers": [
+      "MORE"
+    ],
+    "switches": [
+      "MORE:/C"
+    ],
+    "direct": [
+      "more",
+      "/c"
+    ],
+    "stdin": "a\r\nb\r\n",
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.numbered",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/n",
+      "left.txt",
+      "right.txt"
+    ],
+    "files": {
+      "left.txt": "same\r\nred\r\nend\r\n",
+      "right.txt": "same\r\nblue\r\nend\r\n"
+    },
+    "switches": [
+      "FC:/N"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.abbreviated",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/a",
+      "left.txt",
+      "right.txt"
+    ],
+    "files": {
+      "left.txt": "start\r\nred\r\nred\r\nred\r\nend\r\n",
+      "right.txt": "start\r\nblue\r\nblue\r\nblue\r\nend\r\n"
+    },
+    "switches": [
+      "FC:/A"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.resync-limited",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/lb2",
+      "/2",
+      "left.txt",
+      "right.txt"
+    ],
+    "files": {
+      "left.txt": "start\r\nred\r\nred\r\nred\r\nend\r\n",
+      "right.txt": "start\r\nblue\r\nblue\r\nblue\r\nend\r\n"
+    },
+    "switches": [
+      "FC:/LB",
+      "FC:/<n>"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.offline",
+    "covers": [
+      "FC"
+    ],
+    "direct": [
+      "fc",
+      "/offline",
+      "left.txt",
+      "right.txt"
+    ],
+    "files": {
+      "left.txt": "same\r\n",
+      "right.txt": "same\r\n"
+    },
+    "switches": [
+      "FC:/OFF"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "find.offline",
+    "covers": [
+      "FIND"
+    ],
+    "direct": [
+      "find",
+      "/offline",
+      "red"
+    ],
+    "batch_quote": true,
+    "stdin": "red\r\nblue\r\n",
+    "switches": [
+      "FIND:/OFF"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "fc.resync-inserted-line",
+    "covers": [
+      "FC"
+    ],
+    "switches": [
+      "FC:/<n>"
+    ],
+    "direct": [
+      "fc",
+      "/2",
+      "a.txt",
+      "b.txt"
+    ],
+    "files": {
+      "a.txt": "start\r\ncommon1\r\ncommon2\r\nfinish\r\n",
+      "b.txt": "start\r\ninserted\r\ncommon1\r\ncommon2\r\nfinish\r\n"
+    },
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.external-merge",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/M",
+      "SORT:/T",
+      "SORT:/O"
+    ],
+    "direct": [
+      "sort",
+      "/m",
+      "256",
+      "/t",
+      "scratch",
+      "/o",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "sort_records": {
+      "input.txt": 8000
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.memory-exhausted",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/M",
+      "SORT:/T",
+      "SORT:/O"
+    ],
+    "direct": [
+      "sort",
+      "/m",
+      "160",
+      "/t",
+      "scratch",
+      "/o",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "sort_records": {
+      "input.txt": 8000
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.smaller-record-buffer",
+    "covers": [
+      "SORT"
+    ],
+    "switches": [
+      "SORT:/M",
+      "SORT:/REC",
+      "SORT:/T",
+      "SORT:/O"
+    ],
+    "direct": [
+      "sort",
+      "/m",
+      "160",
+      "/rec",
+      "100",
+      "/t",
+      "scratch",
+      "/o",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "sort_records": {
+      "input.txt": 8000
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.mixed-width-fits",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/M",
+      "160",
+      "/T",
+      "scratch",
+      "/O",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "sort_records": {
+      "input.txt": {
+        "count": 1936,
+        "widths": [
+          16,
+          512
+        ]
+      }
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.mixed-width-exhausted",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/M",
+      "160",
+      "/T",
+      "scratch",
+      "/O",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "files": {
+      "result.txt": "existing output\r\n"
+    },
+    "sort_records": {
+      "input.txt": {
+        "count": 1937,
+        "widths": [
+          16,
+          512
+        ]
+      }
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.mixed-width-smaller-record-buffer",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/M",
+      "160",
+      "/REC",
+      "700",
+      "/T",
+      "scratch",
+      "/O",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "sort_records": {
+      "input.txt": {
+        "count": 1937,
+        "widths": [
+          16,
+          512
+        ]
+      }
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "sort.mixed-width-without-limit",
+    "covers": [
+      "SORT"
+    ],
+    "direct": [
+      "sort",
+      "/T",
+      "scratch",
+      "/O",
+      "result.txt",
+      "input.txt"
+    ],
+    "directories": [
+      "scratch"
+    ],
+    "sort_records": {
+      "input.txt": {
+        "count": 1937,
+        "widths": [
+          16,
+          512
+        ]
+      }
+    },
+    "watch": [
+      "scratch"
+    ],
+    "watch_sha256": [
+      "result.txt"
+    ],
+    "invocation": "utility"
+  },
+  {
+    "id": "output.fc.missing-path",
+    "covers": [
+      "FC"
+    ],
+    "script": [
+      "fc a.txt missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.fc.empty",
+    "covers": [
+      "FC"
+    ],
+    "script": [
+      "fc",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.fc.text-report",
+    "covers": [
+      "FC"
+    ],
+    "script": [
+      "fc /n a.txt b.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.find.missing-path",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find \"x\" missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.find.empty",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.find.files-with-count",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find /c \"alpha\" a.txt b.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.findstr.missing-path",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "findstr x missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.findstr.empty",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "findstr",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.findstr.file-matches",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "findstr /n alpha a.txt b.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.more.missing-path",
+    "covers": [
+      "MORE"
+    ],
+    "script": [
+      "more missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.sort.missing-path",
+    "covers": [
+      "SORT"
+    ],
+    "script": [
+      "sort missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.sort.invalid-switch",
+    "covers": [
+      "SORT"
+    ],
+    "script": [
+      "sort /bogus",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.type.missing-path",
+    "covers": [
+      "TYPE"
+    ],
+    "script": [
+      "type missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.type.empty",
+    "covers": [
+      "TYPE"
+    ],
+    "script": [
+      "type",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.type.multiple-files",
+    "covers": [
+      "TYPE"
+    ],
+    "script": [
+      "type a.txt b.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\nlast\r\n",
+      "b.txt": "ALPHA\r\nnext\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.where.invalid-switch",
+    "covers": [
+      "WHERE"
+    ],
+    "script": [
+      "where /bogus",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.where.no-match-quiet",
+    "covers": [
+      "WHERE"
+    ],
+    "script": [
+      "where /q batchnix_missing",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.find.wildcard-no-match",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find \"alpha\" *.zzz",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "output.find.mixed-file-results",
+    "covers": [
+      "FIND"
+    ],
+    "script": [
+      "find \"alpha\" missing.txt a.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.findstr.wildcard-no-match",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "findstr alpha *.zzz",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.findstr.single-wildcard-result",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "findstr alpha a*.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.findstr.recursive-labels",
+    "covers": [
+      "FINDSTR"
+    ],
+    "script": [
+      "findstr /s alpha a*.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\n",
+      "nested/a.txt": "alpha\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.type.wildcard-headers",
+    "covers": [
+      "TYPE"
+    ],
+    "script": [
+      "type *.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\n",
+      "b.txt": "beta\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "output.type.partial-input",
+    "covers": [
+      "TYPE"
+    ],
+    "script": [
+      "type a.txt missing.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files": {
+      "a.txt": "alpha\r\n"
+    },
+    "windows_bytes": true,
+    "invocation": "batch"
+  },
+  {
+    "id": "findstr.dialect-letter-range",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:[A-Z]",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"[A-Z]\" input.dat",
+    "files_base64": {
+      "input.dat": "YQ0KQQ0KYg0KWg0KWw0Kgg0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-digit-range",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:[0-9]",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"[0-9]\" input.dat",
+    "files_base64": {
+      "input.dat": "MA0Kqw0KrA0K/Q0KOQ0KeA0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-ampersands",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/X",
+      "/C:[a&&b]",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /X /C:\"[a&&b]\" input.dat",
+    "files_base64": {
+      "input.dat": "YQ0KYg0KJg0KYw0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-literal-bracket",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:[[]",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"[[]\" input.dat",
+    "files_base64": {
+      "input.dat": "YQpbCg=="
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-inner-anchor",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:^a^b$",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"^a^b$\" input.dat",
+    "files_base64": {
+      "input.dat": "YWINCmFeYg0KYV5iCg=="
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-word-anchors",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:\\<!\\>",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"\\<!\\>\" input.dat",
+    "files_base64": {
+      "input.dat": "eCEKIXgKICEgCiENCg=="
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-escaped-letter",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:\\d",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"\\d\" input.dat",
+    "files_base64": {
+      "input.dat": "MA0KZA0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-line-endings",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:a$",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"a$\" input.dat",
+    "files_base64": {
+      "input.dat": "YQphDQph"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-unterminated-record",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:a..",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"a..\" input.dat",
+    "files_base64": {
+      "input.dat": "YQphDQph"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-duplicate-star",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:a**",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"a**\" input.dat",
+    "files_base64": {
+      "input.dat": "YQ0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-malformed-inverted",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/V",
+      "/C:[",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /V /C:\"[\" input.dat",
+    "files_base64": {
+      "input.dat": "YQ0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-conflicting-modes",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/L",
+      "/C:a",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /L /C:\"a\" input.dat",
+    "files_base64": {
+      "input.dat": "YQ0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-empty-pattern",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/R",
+      "/C:",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /R /C:\"\" input.dat",
+    "files_base64": {
+      "input.dat": "YQ0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "findstr.dialect-oem-case",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/I",
+      "/C:É",
+      "input.dat"
+    ],
+    "candidate_line": "findstr /I /C:\"É\" input.dat",
+    "files_base64": {
+      "input.dat": "kA0Kgg0KRQ0K"
+    },
+    "raw_bytes": true
+  },
+  {
+    "id": "fc.wildcard-resync-short-suffix",
+    "covers": [
+      "FC"
+    ],
+    "windows_bytes": true,
+    "invocation": "utility",
+    "direct": [
+      "fc",
+      "left\\?.txt",
+      "right\\?.txt"
+    ],
+    "files": {
+      "left/c.txt": "SAME",
+      "right/c.txt": "same\r\nSAME\r\nsame\r\n"
+    }
+  },
+  {
+    "id": "fc.resync-repeated-matches",
+    "covers": [
+      "FC"
+    ],
+    "windows_bytes": true,
+    "invocation": "utility",
+    "direct": [
+      "fc",
+      "/C",
+      "/T",
+      "/LB6",
+      "/2",
+      "/L",
+      "left\\?.txt",
+      "right\\*.txt"
+    ],
+    "directories": [
+      "left",
+      "right"
+    ],
+    "files": {
+      "right/a.txt": "SAME\r\nSpace  here\r\nSAME\r\nSpace  here\r\n",
+      "left/b.txt": "SAME\r\nSpace  here\r\nSAME\r\nSpace  here\r\n",
+      "right/b.txt": "SAME\r\nSAME\r\nSpace  here\r\n",
+      "left/c.txt": "SAME\r\nSpace  here\r\nSAME\r\nSpace  here\r\n"
+    }
+  },
+  {
+    "id": "more.redirected-tabs",
+    "covers": [
+      "MORE"
+    ],
+    "invocation": "batch",
+    "script": [
+      "more /S < \"source.txt\"",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "source.txt": "one\ttwo\r\n\r\n\r\nlast\tend"
+    }
+  }
+]

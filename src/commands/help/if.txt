@@ -1,0 +1,28 @@
+Runs a command when a condition is true.
+
+IF [NOT] ERRORLEVEL number command [ELSE command]
+IF [NOT] string1==string2 command [ELSE command]
+IF [NOT] EXIST filename command [ELSE command]
+
+  NOT           Reverses the condition.
+  ERRORLEVEL    Is true when the current error level is at least number.
+  string1==string2
+                Tests string equality. Use quotes around values with spaces.
+  EXIST         Tests for a matching file or directory.
+  ELSE          Runs its command when the test is false. Put ELSE on the
+                same logical line as the first command or closing parenthesis.
+
+With command extensions enabled:
+
+IF [/I] [NOT] string1 compare-op string2 command [ELSE command]
+IF [NOT] CMDEXTVERSION number command [ELSE command]
+IF [NOT] DEFINED variable command [ELSE command]
+
+  /I            Ignores letter case in string comparisons.
+  compare-op    EQU equal, NEQ unequal, LSS less, LEQ less or equal,
+                GTR greater, GEQ greater or equal. Decimal operands can
+                be compared numerically.
+  CMDEXTVERSION Is true when the extension version is at least number.
+  DEFINED       Tests whether the variable exists.
+
+  IF EXIST "report.txt" (ECHO Found) ELSE (ECHO Missing)

@@ -1,0 +1,39 @@
+Selects lines matching a literal string or a FINDSTR regular expression.
+
+FINDSTR [/B] [/E] [/L] [/R] [/S] [/I] [/X] [/V] [/N] [/M] [/O] [/P]
+        [/F:file] [/C:string] [/G:file] [/D:directories] [/A:color]
+        [/OFF[LINE]] [/Q:u] [strings] [filename ...]
+
+  /B           Matches at the beginning of a line.
+  /E           Matches at the end of a line.
+  /L           Uses literal matching.
+  /R           Uses the FINDSTR regular-expression dialect.
+  /S           Searches the current directory and subdirectories.
+  /I           Ignores case using OEM code page 437 byte folding.
+  /X           Requires a whole-line match.
+  /V           Selects lines that do not match.
+  /N           Prefixes matching lines with their line number.
+  /M           Displays only the names of files with a match.
+  /O           Prints the byte offset of each matching line.
+  /P           Skips inputs containing nonprintable control bytes.
+  /F:file      Reads names of files to search, one per line.
+  /C:string    Supplies one pattern, including spaces. It is literal unless
+               /R is specified. You can repeat /C.
+  /G:file      Reads search patterns, one per line. Use /L for literals.
+  /D:directories
+               Searches directories separated by semicolons.
+  /A:color     Sets DOS hexadecimal colors for match prefixes on a terminal.
+  /OFF[LINE]   Includes files with the Windows offline attribute.
+  /Q:u         Suppresses warnings about UTF-16 input.
+  strings      Space-separated patterns. Regular expressions are the default.
+  filename     File or wildcard pattern. With no files, reads standard input.
+
+Regular-expression operators include . for one character, * for repetition,
+^ and $ for line boundaries, [set] and [^set] for character sets, and
+\< and \> for word boundaries. A backslash escapes a metacharacter.
+
+/F:/ and /G:/ read the list from standard input.
+Windows code-page behavior is partial for non-ASCII patterns and input.
+
+  FINDSTR /N /C:"build failed" *.log
+  FINDSTR /R /X /C:"[0-9][0-9]*" numbers.txt

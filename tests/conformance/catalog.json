@@ -1,0 +1,572 @@
+[
+  {
+    "names": [
+      "CALL"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call",
+    "interface": "batch file, label, parameters and modifiers, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "CD",
+      "CHDIR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cd",
+    "interface": "current directory, path, drive:, /D, .., /?",
+    "switches": [
+      "/D",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "CLS"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cls",
+    "interface": "console clear, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "COPY"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/copy",
+    "interface": "source and destination, + concatenation, /A /B /D /V /N /Y /-Y /Z /L /?",
+    "switches": [
+      "/A",
+      "/B",
+      "/D",
+      "/V",
+      "/N",
+      "/Y",
+      "/-Y",
+      "/Z",
+      "/L",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "DEL",
+      "ERASE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del",
+    "interface": "wildcards, /P /F /S /Q /A[:attributes] /?",
+    "switches": [
+      "/P",
+      "/F",
+      "/S",
+      "/Q",
+      "/A",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "DIR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir",
+    "interface": "multiple operands, DIRCMD, /P /Q /W /D /A[:attributes] /O[:order] /T[:field] /S /B /L /N /X /C /4 /R /?",
+    "switches": [
+      "/P",
+      "/Q",
+      "/W",
+      "/D",
+      "/A",
+      "/O",
+      "/T",
+      "/S",
+      "/B",
+      "/L",
+      "/N",
+      "/X",
+      "/C",
+      "/4",
+      "/R",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "ECHO"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/echo",
+    "interface": "message, on, off, blank, command echo suppression, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "ENDLOCAL"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/endlocal",
+    "interface": "scope restoration, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "EXIT"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/exit",
+    "interface": "[/B] [exitcode], /?",
+    "switches": [
+      "/B",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "FOR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for",
+    "interface": "base, /D /R /L /F, variables, modifiers, /?",
+    "switches": [
+      "/D",
+      "/R",
+      "/L",
+      "/F",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "GOTO"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto",
+    "interface": "labels, :EOF, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "HELP"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help",
+    "interface": "inventory and per-command help",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "IF"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if",
+    "interface": "NOT, ERRORLEVEL, EXIST, string equality, /I, EQU NEQ LSS LEQ GTR GEQ, DEFINED, CMDEXTVERSION, ELSE, /?",
+    "switches": [
+      "/I",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "MD",
+      "MKDIR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mkdir",
+    "interface": "directory, parents, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "MOVE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/move",
+    "interface": "source and destination, /Y /-Y /?",
+    "switches": [
+      "/Y",
+      "/-Y",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "PAUSE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pause",
+    "interface": "terminal key, redirected input, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "POPD"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/popd",
+    "interface": "directory stack, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "PROMPT"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/prompt",
+    "interface": "prompt strings and documented dollar codes, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "PUSHD"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pushd",
+    "interface": "directory stack, UNC when supported, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "RD",
+      "RMDIR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rmdir",
+    "interface": "directory, /S /Q /?",
+    "switches": [
+      "/S",
+      "/Q",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "REM"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rem",
+    "interface": "comments, quoting and redirection, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "REN",
+      "RENAME"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ren",
+    "interface": "source and destination, wildcards, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "SET"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1",
+    "interface": "list, prefix, assignment and deletion, /A /P /?",
+    "switches": [
+      "/A",
+      "/P",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "SETLOCAL"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal",
+    "interface": "extensions and delayed expansion enable/disable, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "SHIFT"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shift",
+    "interface": "default and /0 through /8, /?",
+    "switches": [
+      "/0",
+      "/1",
+      "/2",
+      "/3",
+      "/4",
+      "/5",
+      "/6",
+      "/7",
+      "/8",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "TYPE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/type",
+    "interface": "files and stdin/output interaction, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "VER"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ver",
+    "interface": "version text, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "CHCP"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chcp",
+    "interface": "query, numeric code page, /?",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "CHOICE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/choice",
+    "interface": "defaults, /C /N /CS /T /D /M /?",
+    "switches": [
+      "/C",
+      "/N",
+      "/CS",
+      "/T",
+      "/D",
+      "/M",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "FC"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fc",
+    "interface": "/A /B /C /L /LB<n> /N /OFF[LINE] /T /U /W /<nnnn> /?",
+    "switches": [
+      "/A",
+      "/B",
+      "/C",
+      "/L",
+      "/LB",
+      "/N",
+      "/OFF",
+      "/T",
+      "/U",
+      "/W",
+      "/<n>",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "FIND"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/find",
+    "interface": "stdin and files, /V /C /N /I /OFF[LINE] /?",
+    "switches": [
+      "/V",
+      "/C",
+      "/N",
+      "/I",
+      "/OFF",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "FINDSTR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/findstr",
+    "interface": "stdin and files, literal and regex modes, /B /E /L /R /S /I /X /V /N /M /O /P /F: /C: /G: /D: /A: /OFF /Q: /?",
+    "switches": [
+      "/B",
+      "/E",
+      "/L",
+      "/R",
+      "/S",
+      "/I",
+      "/X",
+      "/V",
+      "/N",
+      "/M",
+      "/O",
+      "/P",
+      "/F:",
+      "/C:",
+      "/G:",
+      "/D:",
+      "/A:",
+      "/OFF",
+      "/Q:",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "FORFILES"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/forfiles",
+    "interface": "/P /M /S /C /D +/-days and +/-date, substitutions, 0xHH, /?",
+    "switches": [
+      "/P",
+      "/M",
+      "/S",
+      "/C",
+      "/D",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "MORE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/more",
+    "interface": "files/stdin, /E /C /P /S /T<n> +<n>, pager keys, /?",
+    "switches": [
+      "/E",
+      "/C",
+      "/P",
+      "/S",
+      "/T",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "SORT"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sort",
+    "interface": "stdin and files, /R /+n /M /L /REC /T /O /UNIQUE /?",
+    "switches": [
+      "/R",
+      "/+",
+      "/M",
+      "/L",
+      "/REC",
+      "/T",
+      "/O",
+      "/UNIQUE",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "TIMEOUT"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/timeout",
+    "interface": "/T -1..99999, /NOBREAK, console and redirected input, /?",
+    "switches": [
+      "/T",
+      "/NOBREAK",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "TREE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tree",
+    "interface": "path, /F /A /?",
+    "switches": [
+      "/F",
+      "/A",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "WHERE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where",
+    "interface": "patterns, PATH/PATHEXT, /R /Q /F /T, path and environment selectors, /?",
+    "switches": [
+      "/R",
+      "/Q",
+      "/F",
+      "/T",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "XCOPY"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/xcopy",
+    "interface": "/W /P /C /V /Q /F /L /G /D[:date] /U /I /S /E /T /K /R /H /A /M /N /O /X /EXCLUDE /Y /-Y /Z /B /J /COMPRESS /?. Windows 11 25H2 help adds /-I /SPARSE /-SPARSE /NOCLONE",
+    "switches": [
+      "/W",
+      "/P",
+      "/C",
+      "/V",
+      "/Q",
+      "/F",
+      "/L",
+      "/G",
+      "/D",
+      "/U",
+      "/I",
+      "/S",
+      "/E",
+      "/T",
+      "/K",
+      "/R",
+      "/H",
+      "/A",
+      "/M",
+      "/N",
+      "/O",
+      "/X",
+      "/EXCLUDE",
+      "/Y",
+      "/-Y",
+      "/Z",
+      "/B",
+      "/J",
+      "/COMPRESS",
+      "/-I",
+      "/SPARSE",
+      "/-SPARSE",
+      "/NOCLONE",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "START"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/start",
+    "interface": "quoted title, command and arguments, /B /WAIT /D /I /MIN /MAX, priority classes, /SEPARATE /SHARED, /?",
+    "switches": [
+      "/B",
+      "/WAIT",
+      "/D",
+      "/I",
+      "/MIN",
+      "/MAX",
+      "/LOW",
+      "/NORMAL",
+      "/HIGH",
+      "/REALTIME",
+      "/ABOVENORMAL",
+      "/BELOWNORMAL",
+      "/SEPARATE",
+      "/SHARED",
+      "/?"
+    ]
+  }
+]

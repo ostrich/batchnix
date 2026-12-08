@@ -1,0 +1,933 @@
+[
+  {
+    "id": "torture.release.clean",
+    "suite": "torture",
+    "covers": [
+      "CALL",
+      "COPY",
+      "DIR",
+      "ECHO",
+      "ENDLOCAL",
+      "EXIT",
+      "FC",
+      "FIND",
+      "FINDSTR",
+      "FOR",
+      "FORFILES",
+      "GOTO",
+      "IF",
+      "MD",
+      "POPD",
+      "PUSHD",
+      "RD",
+      "SET",
+      "SETLOCAL",
+      "SHIFT",
+      "SORT",
+      "START",
+      "TYPE",
+      "WHERE",
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "contract": "release",
+    "timeout": 30,
+    "env": {
+      "TORTURE_MODE": "clean"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.release.metacharacters",
+    "suite": "torture",
+    "covers": [
+      "CALL",
+      "COPY",
+      "DIR",
+      "ECHO",
+      "ENDLOCAL",
+      "EXIT",
+      "FC",
+      "FIND",
+      "FINDSTR",
+      "FOR",
+      "FORFILES",
+      "GOTO",
+      "IF",
+      "MD",
+      "POPD",
+      "PUSHD",
+      "RD",
+      "SET",
+      "SETLOCAL",
+      "SHIFT",
+      "SORT",
+      "START",
+      "TYPE",
+      "WHERE",
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "contract": "release",
+    "timeout": 30,
+    "env": {
+      "TORTURE_MODE": "metacharacters"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.release.no-match",
+    "suite": "torture",
+    "covers": [
+      "CALL",
+      "COPY",
+      "DIR",
+      "ECHO",
+      "ENDLOCAL",
+      "EXIT",
+      "FC",
+      "FIND",
+      "FINDSTR",
+      "FOR",
+      "FORFILES",
+      "GOTO",
+      "IF",
+      "MD",
+      "POPD",
+      "PUSHD",
+      "RD",
+      "SET",
+      "SETLOCAL",
+      "SHIFT",
+      "SORT",
+      "START",
+      "TYPE",
+      "WHERE",
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "contract": "release",
+    "timeout": 30,
+    "env": {
+      "TORTURE_MODE": "no-match"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.release.early-consumer",
+    "suite": "torture",
+    "covers": [
+      "CALL",
+      "COPY",
+      "DIR",
+      "ECHO",
+      "ENDLOCAL",
+      "EXIT",
+      "FC",
+      "FIND",
+      "FINDSTR",
+      "FOR",
+      "FORFILES",
+      "GOTO",
+      "IF",
+      "MD",
+      "POPD",
+      "PUSHD",
+      "RD",
+      "SET",
+      "SETLOCAL",
+      "SHIFT",
+      "SORT",
+      "START",
+      "TYPE",
+      "WHERE",
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "contract": "release",
+    "timeout": 30,
+    "env": {
+      "TORTURE_MODE": "early-consumer"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.release.helper-failure",
+    "suite": "torture",
+    "covers": [
+      "CALL",
+      "COPY",
+      "DIR",
+      "ECHO",
+      "ENDLOCAL",
+      "EXIT",
+      "FC",
+      "FIND",
+      "FINDSTR",
+      "FOR",
+      "FORFILES",
+      "GOTO",
+      "IF",
+      "MD",
+      "POPD",
+      "PUSHD",
+      "RD",
+      "SET",
+      "SETLOCAL",
+      "SHIFT",
+      "SORT",
+      "START",
+      "TYPE",
+      "WHERE",
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "contract": "release",
+    "timeout": 30,
+    "env": {
+      "TORTURE_MODE": "helper-failure"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.stage.launch",
+    "suite": "torture",
+    "covers": [
+      "PUSHD",
+      "POPD",
+      "WHERE",
+      "START",
+      "SET",
+      "CALL",
+      "SETLOCAL",
+      "ENDLOCAL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd launch",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "timeout": 20,
+    "env": {
+      "TORTURE_MODE": "clean",
+      "TORTURE_PHASE": "launch"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.stage.parse",
+    "suite": "torture",
+    "covers": [
+      "FOR",
+      "FINDSTR",
+      "TYPE",
+      "CALL",
+      "SHIFT",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd parse",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "timeout": 20,
+    "env": {
+      "TORTURE_MODE": "clean",
+      "TORTURE_PHASE": "parse"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.stage.transform",
+    "suite": "torture",
+    "covers": [
+      "COPY",
+      "FC",
+      "FIND",
+      "SORT",
+      "TYPE"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd transform",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "timeout": 20,
+    "env": {
+      "TORTURE_MODE": "clean",
+      "TORTURE_PHASE": "transform"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.stage.stage",
+    "suite": "torture",
+    "covers": [
+      "MD",
+      "COPY",
+      "DIR",
+      "FORFILES",
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call release.cmd stage",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "timeout": 20,
+    "env": {
+      "TORTURE_MODE": "clean",
+      "TORTURE_PHASE": "stage"
+    },
+    "watch": [
+      "audit work",
+      "staged",
+      "published"
+    ],
+    "watch_text": [
+      "audit work/where.txt",
+      "audit work/inventory.txt",
+      "audit work/dry-run.log",
+      "audit work/publish.log"
+    ]
+  },
+  {
+    "id": "torture.for.caret-quote-pipeline",
+    "suite": "torture",
+    "covers": [
+      "FOR",
+      "FINDSTR",
+      "IF",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "if 1==1 (",
+      "  for /f tokens^=4^ delims^=^\" %%A in ('findstr /i /c:\"browser_download_url\" \"metadata file.txt\" ^| findstr /i /c:\"Windows-\"') do echo url=[%%A]",
+      ")"
+    ],
+    "files": {
+      "metadata file.txt": "  \"browser_download_url\": \"https://fixture.invalid/Linux.zip\",\r\n  \"browser_download_url\": \"https://fixture.invalid/Windows-x64.zip\",\r\n"
+    }
+  },
+  {
+    "id": "torture.for.quote-rejected",
+    "suite": "torture",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "if 1==1 (",
+      "  for /f \"tokens=4 delims=^\"\" %%A in (sample.txt) do echo unexpected=%%A",
+      ")",
+      "echo reached"
+    ],
+    "files": {
+      "sample.txt": "sample\r\n"
+    }
+  },
+  {
+    "id": "torture.for.remainder-and-eol",
+    "suite": "torture",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "for /f \"usebackq skip=1 eol=# tokens=1,3-4,* delims=:\" %%A in (\"table file.txt\") do echo [%%A][%%B][%%C][%%D]"
+    ],
+    "files": {
+      "table file.txt": "skip\r\n# comment\r\n\r\na:b:c:d:e::f\r\nx:y:z\r\n"
+    }
+  },
+  {
+    "id": "torture.for.usebackq-literal",
+    "suite": "torture",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "for /f \"usebackq tokens=2 delims=:\" %%A in ('key:left ^& right ^^ literal') do echo([%%A]"
+    ]
+  },
+  {
+    "id": "torture.status.call-and-if",
+    "suite": "torture",
+    "covers": [
+      "CALL",
+      "EXIT",
+      "IF",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "call :return 7 && echo seven-success || echo seven-failure",
+      "if errorlevel 8 echo threshold-eight",
+      "if errorlevel 7 echo threshold-seven",
+      "echo captured=[%ERRORLEVEL%]",
+      "call :return 0 && echo zero-success || echo zero-failure",
+      "exit /b 0",
+      ":return",
+      "exit /b %~1"
+    ]
+  },
+  {
+    "id": "torture.status.nested-cmd-pipe",
+    "suite": "torture",
+    "covers": [
+      "ECHO",
+      "FIND",
+      "IF"
+    ],
+    "invocation": "batch",
+    "script": [
+      "cmd /d /v:on /c \"exit /b 7\" | find \"never\" >nul",
+      "echo pipe=[%ERRORLEVEL%]",
+      "exit /b %ERRORLEVEL%"
+    ]
+  },
+  {
+    "id": "torture.findstr.file-list",
+    "suite": "torture",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/i",
+      "/b",
+      "/c:release",
+      "/f:files.txt"
+    ],
+    "files": {
+      "rows.txt": "release beta\r\nignore\r\nrelease ALPHA\r\n",
+      "other file.txt": "ignore\r\nrelease alpha",
+      "files.txt": "rows.txt\r\nother file.txt\r\n",
+      "patterns.txt": "^release.*alpha$\r\n"
+    }
+  },
+  {
+    "id": "torture.findstr.pattern-list",
+    "suite": "torture",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/i",
+      "/r",
+      "/g:patterns.txt",
+      "rows.txt"
+    ],
+    "files": {
+      "rows.txt": "release beta\r\nignore\r\nrelease ALPHA\r\n",
+      "other file.txt": "ignore\r\nrelease alpha",
+      "files.txt": "rows.txt\r\nother file.txt\r\n",
+      "patterns.txt": "^release.*alpha$\r\n"
+    }
+  },
+  {
+    "id": "torture.findstr.offset",
+    "suite": "torture",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/i",
+      "/n",
+      "/o",
+      "/b",
+      "/c:release",
+      "rows.txt"
+    ],
+    "files": {
+      "rows.txt": "release beta\r\nignore\r\nrelease ALPHA\r\n",
+      "other file.txt": "ignore\r\nrelease alpha",
+      "files.txt": "rows.txt\r\nother file.txt\r\n",
+      "patterns.txt": "^release.*alpha$\r\n"
+    }
+  },
+  {
+    "id": "torture.findstr.file-pattern-offset",
+    "suite": "torture",
+    "covers": [
+      "FINDSTR"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "findstr",
+      "/i",
+      "/r",
+      "/o",
+      "/f:files.txt",
+      "/g:patterns.txt"
+    ],
+    "files": {
+      "rows.txt": "release beta\r\nignore\r\nrelease ALPHA\r\n",
+      "other file.txt": "ignore\r\nrelease alpha",
+      "files.txt": "rows.txt\r\nother file.txt\r\n",
+      "patterns.txt": "^release.*alpha$\r\n"
+    }
+  },
+  {
+    "id": "torture.find-versus-findstr",
+    "suite": "torture",
+    "covers": [
+      "TYPE",
+      "FIND",
+      "FINDSTR",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "type records.txt | find /c \"release\"",
+      "echo find=[%ERRORLEVEL%]",
+      "type records.txt | findstr /i /n /x /r /c:\"release [A-Z].*\"",
+      "echo findstr=[%ERRORLEVEL%]"
+    ],
+    "files": {
+      "records.txt": "Release beta\r\nrelease ALPHA\r\nrelease Zulu"
+    }
+  },
+  {
+    "id": "torture.sort.record-32",
+    "suite": "torture",
+    "covers": [
+      "SORT"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "sort",
+      "/l",
+      "C",
+      "/rec",
+      "32",
+      "records.txt"
+    ],
+    "files": {
+      "records.txt": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "id": "torture.sort.record-33",
+    "suite": "torture",
+    "covers": [
+      "SORT"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "sort",
+      "/l",
+      "C",
+      "/rec",
+      "32",
+      "records.txt"
+    ],
+    "files": {
+      "records.txt": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "id": "torture.sort.tied-key",
+    "suite": "torture",
+    "covers": [
+      "SORT"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "sort",
+      "/l",
+      "C",
+      "/+4",
+      "/unique",
+      "records.txt",
+      "/o",
+      "sorted.txt"
+    ],
+    "files": {
+      "records.txt": "Z1:alpha\r\nX2:beta\r\nA3:ALPHA\r\nB4:Beta\r\nC5:gamma"
+    },
+    "watch": [
+      "sorted.txt"
+    ]
+  },
+  {
+    "id": "torture.fc.resync-2",
+    "suite": "torture",
+    "covers": [
+      "FC"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "fc",
+      "/l",
+      "/lb2",
+      "/n",
+      "/2",
+      "left.txt",
+      "right.txt"
+    ],
+    "files": {
+      "left.txt": "anchor\r\nbefore\r\nbefore\r\nsame1\r\nsame2\r\nsame3\r\n",
+      "right.txt": "anchor\r\nafter\r\nafter\r\nsame1\r\nsame2\r\nsame3\r\n"
+    }
+  },
+  {
+    "id": "torture.fc.resync-3",
+    "suite": "torture",
+    "covers": [
+      "FC"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "fc",
+      "/l",
+      "/lb2",
+      "/n",
+      "/2",
+      "left.txt",
+      "right.txt"
+    ],
+    "files": {
+      "left.txt": "anchor\r\nbefore\r\nbefore\r\nbefore\r\nsame1\r\nsame2\r\nsame3\r\n",
+      "right.txt": "anchor\r\nafter\r\nafter\r\nafter\r\nsame1\r\nsame2\r\nsame3\r\n"
+    }
+  },
+  {
+    "id": "torture.copy.ascii-binary-boundary",
+    "suite": "torture",
+    "covers": [
+      "COPY",
+      "FC"
+    ],
+    "invocation": "batch",
+    "script": [
+      "copy /y head.dat /a + tail.bin /b merged.bin /a",
+      "fc /b merged.bin expected.bin",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "files_base64": {
+      "head.dat": "aGVhZA0KGkRJU0NBUkQ=",
+      "tail.bin": "dGFpbBpFTkQ=",
+      "expected.bin": "aGVhZA0KdGFpbBpFTkQa"
+    },
+    "watch": [
+      "merged.bin"
+    ]
+  },
+  {
+    "id": "torture.xcopy.date-update-exclusion",
+    "suite": "torture",
+    "covers": [
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "xcopy \"payload\\\" \"published\\\" /S /D /U /Y /L /EXCLUDE:exclude.txt",
+      "if errorlevel 1 exit /b %ERRORLEVEL%",
+      "xcopy \"payload\\\" \"published\\\" /S /D /U /Y /EXCLUDE:exclude.txt",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "watch": [
+      "published"
+    ],
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "torture.forfiles.date-and-substitution",
+    "suite": "torture",
+    "covers": [
+      "FORFILES"
+    ],
+    "invocation": "batch",
+    "script": [
+      "forfiles /p payload /s /m *.txt /d +01/03/2024 /c \"cmd /d /c echo 0x22@file0x220x09@ext @relpath\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture"
+  },
+  {
+    "id": "torture.choice.immediate-default",
+    "suite": "torture",
+    "covers": [
+      "CHOICE",
+      "IF",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "choice /c Aa /cs /n /t 0 /d a /m \"Select default\"",
+      "set \"picked=%ERRORLEVEL%\"",
+      "if errorlevel 2 echo branch=lowercase",
+      "echo chosen=[%picked%]",
+      "exit /b %picked%"
+    ],
+    "stdin": "A\r\n"
+  },
+  {
+    "id": "torture.xcopy.quoted-exclusion",
+    "suite": "torture",
+    "covers": [
+      "XCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "xcopy \"payload\\\" \"published\\\" /S /D /U /Y /L /EXCLUDE:\"input data\\exclude.txt\"",
+      "if errorlevel 1 exit /b %ERRORLEVEL%",
+      "xcopy \"payload\\\" \"published\\\" /S /D /U /Y /EXCLUDE:\"input data\\exclude.txt\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "workload": "torture",
+    "watch": [
+      "published"
+    ],
+    "comparison": "xcopy-source-drive"
+  },
+  {
+    "id": "torture.for.usebackq-unescaped-operator",
+    "suite": "torture",
+    "covers": [
+      "FOR",
+      "ECHO"
+    ],
+    "invocation": "batch",
+    "script": [
+      "for /f \"usebackq tokens=2 delims=:\" %%A in ('key:left & right ^ literal') do echo([%%A]"
+    ]
+  },
+  {
+    "id": "torture.where.pathext-order",
+    "suite": "torture",
+    "covers": [
+      "WHERE",
+      "SET"
+    ],
+    "invocation": "batch",
+    "workload": "torture",
+    "script": [
+      "set \"PATH=%TORTURE_ROOT%\\batch tools;%TORTURE_ROOT%\\native tools;%PATH%\"",
+      "set \"PATHEXT=.CMD;.BAT;.EXE\"",
+      "where /f audit",
+      "exit /b %ERRORLEVEL%"
+    ]
+  },
+  {
+    "id": "torture.start.batch-child-prompt",
+    "suite": "torture",
+    "covers": [
+      "START",
+      "SET"
+    ],
+    "invocation": "batch",
+    "workload": "torture",
+    "script": [
+      "set \"PATH=%TORTURE_ROOT%\\batch tools;%PATH%\"",
+      "set \"PATHEXT=.CMD;.BAT;.EXE\"",
+      "start \"\" /b /wait audit preferred \"one two\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "watch": [
+      "audit work"
+    ]
+  },
+  {
+    "id": "torture.fc.binary-header",
+    "suite": "torture",
+    "covers": [
+      "FC"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "fc",
+      "/b",
+      "audit work\\left.dat",
+      "input data\\right.dat"
+    ],
+    "files": {
+      "audit work/left.dat": "a",
+      "input data/right.dat": "a"
+    }
+  },
+  {
+    "id": "torture.sort.record-33-terminated",
+    "suite": "torture",
+    "covers": [
+      "SORT"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "sort",
+      "/l",
+      "C",
+      "/rec",
+      "32",
+      "records.txt"
+    ],
+    "files": {
+      "records.txt": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\r\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\n"
+    }
+  },
+  {
+    "id": "torture.sort.tied-key-without-unique",
+    "suite": "torture",
+    "covers": [
+      "SORT"
+    ],
+    "invocation": "utility",
+    "direct": [
+      "sort",
+      "/l",
+      "C",
+      "/+4",
+      "records.txt",
+      "/o",
+      "sorted.txt"
+    ],
+    "files": {
+      "records.txt": "Z1:alpha\r\nX2:beta\r\nA3:ALPHA\r\nB4:Beta\r\nC5:gamma"
+    },
+    "watch": [
+      "sorted.txt"
+    ]
+  },
+  {
+    "id": "torture.start.quoted-relative-batch",
+    "suite": "torture",
+    "covers": [
+      "START",
+      "SET"
+    ],
+    "invocation": "batch",
+    "workload": "torture",
+    "script": [
+      "set \"PATHEXT=.CMD;.BAT;.EXE\"",
+      "set \"PATH=%TORTURE_ROOT%\\batch tools\"",
+      "start \"\" /b /wait \"batch tools\\audit.cmd\" preferred \"one two\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "watch": [
+      "audit work"
+    ]
+  }
+]

@@ -1,0 +1,515 @@
+[
+  {
+    "id": "stress.clean",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "quick",
+      "mode": "clean",
+      "seed": 11,
+      "records": 16,
+      "depth": 2,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 30,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.metacharacters",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "quick",
+      "mode": "meta",
+      "seed": 22,
+      "records": 16,
+      "depth": 2,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 30,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.malformed",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "quick",
+      "mode": "malformed",
+      "seed": 33,
+      "records": 16,
+      "depth": 2,
+      "checkpoint": 91,
+      "status": 5
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 30,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.empty",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "quick",
+      "mode": "empty",
+      "seed": 44,
+      "records": 0,
+      "depth": 2,
+      "checkpoint": 92,
+      "status": 6
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 30,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.helper-fails",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "quick",
+      "mode": "fail",
+      "seed": 55,
+      "records": 16,
+      "depth": 2,
+      "checkpoint": 93,
+      "status": 23
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 30,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.early-consumer",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "quick",
+      "mode": "early",
+      "seed": 66,
+      "records": 400,
+      "depth": 2,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 30,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.seed-1729",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "full",
+      "mode": "meta",
+      "seed": 1729,
+      "records": 4096,
+      "depth": 4,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 120,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.seed-31415",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "full",
+      "mode": "meta",
+      "seed": 31415,
+      "records": 4096,
+      "depth": 4,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 120,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.seed-65537",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "full",
+      "mode": "meta",
+      "seed": 65537,
+      "records": 4096,
+      "depth": 4,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 120,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress.depth-24",
+    "workload": "stress",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "FOR",
+      "IF",
+      "FIND",
+      "ECHO",
+      "SHIFT",
+      "GOTO",
+      "EXIT",
+      "MOVE",
+      "RD",
+      "TYPE"
+    ],
+    "script": [
+      "call \"script files\\stage.cmd\"",
+      "exit /b %ERRORLEVEL%"
+    ],
+    "stress": {
+      "profile": "full",
+      "mode": "clean",
+      "seed": 77,
+      "records": 32,
+      "depth": 24,
+      "checkpoint": 90,
+      "status": 0
+    },
+    "watch": [
+      "work",
+      "published"
+    ],
+    "timeout": 120,
+    "invocation": "batch"
+  },
+  {
+    "id": "stress-min.handle-three",
+    "covers": [
+      "ECHO"
+    ],
+    "script": [
+      "(echo aux 1>&3&echo stdout) 3> shared.txt",
+      "(echo other 1>&3) 3>> shared.txt"
+    ],
+    "watch": [
+      "shared.txt"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "stress-min.path-modifier",
+    "covers": [
+      "CALL",
+      "SET",
+      "FOR",
+      "ECHO",
+      "GOTO"
+    ],
+    "script": [
+      "set \"LOOKUP=second;first\"",
+      "call :show \"probe tool.txt\"",
+      "for %%G in (\"probe tool.txt\" missing.txt) do echo for=[%%~$LOOKUP:G][%%~nx$LOOKUP:G]",
+      "goto :eof",
+      ":show",
+      "echo call=[%~$LOOKUP:1][%~nx$LOOKUP:1]",
+      "goto :eof"
+    ],
+    "files": {
+      "first/probe tool.txt": "first",
+      "second/probe tool.txt": "second"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "stress-min.delayed-caret",
+    "covers": [
+      "FOR",
+      "SET",
+      "SETLOCAL",
+      "ECHO"
+    ],
+    "script": [
+      "setlocal DisableDelayedExpansion",
+      "for /f \"delims=\" %%I in (data.txt) do set \"value=%%I\"",
+      "setlocal EnableDelayedExpansion",
+      "echo(!value!",
+      "echo delimited=[\"!value!\"]"
+    ],
+    "files": {
+      "data.txt": "a^ b! & d|e\r\n"
+    },
+    "invocation": "batch"
+  },
+  {
+    "id": "stress-min.call-star-trailing",
+    "covers": [
+      "CALL",
+      "ECHO",
+      "GOTO"
+    ],
+    "script": [
+      "call :show \"two words\" end && echo success",
+      "goto :eof",
+      ":show",
+      "echo args=[%*]",
+      "goto :eof"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "stress-min.recursive-status",
+    "covers": [
+      "CALL",
+      "SET",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "IF",
+      "ECHO",
+      "GOTO"
+    ],
+    "script": [
+      "call :drill 2",
+      "echo returned=[%errorlevel%]",
+      "goto :eof",
+      ":drill",
+      "setlocal",
+      "echo setlocal=[%errorlevel%]",
+      "if \"%~1\"==\"1\" goto :eof",
+      "set /a next=%~1-1 >nul",
+      "echo arithmetic=[%errorlevel%]",
+      "call :drill %next%",
+      "echo callee=[%errorlevel%]",
+      "endlocal",
+      "echo endlocal=[%errorlevel%]",
+      "goto :eof"
+    ],
+    "invocation": "batch"
+  },
+  {
+    "id": "stress-min.setlocal-suffix",
+    "covers": [
+      "CALL",
+      "SETLOCAL",
+      "ENDLOCAL",
+      "ECHO",
+      "EXIT"
+    ],
+    "script": [
+      "call \"legacy.bat\"",
+      "call \"modern.cmd\"",
+      "exit /b 0"
+    ],
+    "files": {
+      "legacy.bat": "@echo off\r\nsetlocal\r\necho bat=[%ERRORLEVEL%]\r\nendlocal\r\nexit /b 0\r\n",
+      "modern.cmd": "@echo off\r\nsetlocal\r\necho cmd=[%ERRORLEVEL%]\r\nendlocal\r\nexit /b 0\r\n"
+    },
+    "invocation": "batch"
+  }
+]

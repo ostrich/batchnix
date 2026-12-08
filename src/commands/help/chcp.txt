@@ -1,0 +1,10 @@
+Displays or changes the active console code page.
+
+CHCP [nnn]
+
+  nnn          Code page number. With no number, displays the current page.
+
+On Windows, CHCP uses the native console utility. On Linux and macOS the
+selected value is tracked for batch scripts, while terminal and file I/O
+keep their host encoding. Portable values include 437, 850, 852, 855, 857,
+860, 861, 863, 865, 866, 869, 936, and 65001.

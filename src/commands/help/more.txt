@@ -1,0 +1,26 @@
+Displays or filters text one screen at a time.
+
+MORE [/E [/C] [/P] [/S] [/Tn]] [+n] < filename
+command | MORE [/E [/C] [/P] [/S] [/Tn]] [+n]
+MORE [/E [/C] [/P] [/S] [/Tn]] [+n] [filename ...]
+
+  filename     Files to display. With no files, reads standard input.
+  /E           Accepts the Windows extension switch. Batchnix always
+               offers its extended pager keys when paging is active.
+  /C           Clears the terminal before a new screen of text.
+  /P           Expands form feeds into page breaks.
+  /S           Collapses consecutive blank lines.
+  /Tn          Expands tabs with n columns per tab stop, from 1 to 32.
+  +n           Skips n initial lines of the first input.
+
+  Space        Displays the next screen.
+  Enter        Displays one more line.
+  F            Advances to the next file.
+  Q            Quits.
+  =            Shows the line number.
+  ?            Shows the pager keys.
+  P n          Displays n lines.
+  S n          Skips n lines.
+
+The MORE environment variable supplies default switches. With redirected
+output the command streams the result without stopping for pager keys.

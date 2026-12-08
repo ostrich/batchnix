@@ -1,0 +1,317 @@
+//! Logical drives and host path resolution.
+
+use std::collections::BTreeMap;
+use std::io;
+use std::path::{Component, Path, PathBuf};
+
+#[derive(Clone)]
+struct Drive {
+    root: PathBuf,
+    relative_working_dir: PathBuf,
+}
+
+#[derive(Clone)]
+pub struct ShellPaths {
+    drives: BTreeMap<char, Drive>,
+    active_mapped_drive: Option<char>,
+    native_working_dir: PathBuf,
+    #[cfg(windows)]
+    native_drives: BTreeMap<char, PathBuf>,
+}
+
+impl ShellPaths {
+    pub fn new() -> io::Result<Self> {
+        Ok(Self {
+            drives: BTreeMap::new(),
+            active_mapped_drive: None,
+            native_working_dir: std::env::current_dir()?,
+            #[cfg(windows)]
+            native_drives: BTreeMap::new(),
+        })
+    }
+
+    pub fn map_drive(&mut self, mapping: &str) -> io::Result<()> {
+        let (letter, path) = mapping
+            .split_once('=')
+            .ok_or_else(|| io::Error::other("Expected --drive C=/absolute/path"))?;
+        let letter = letter.to_ascii_uppercase();
+        let Some(drive) = letter
+            .chars()
+            .next()
+            .filter(|c| c.is_ascii_alphabetic() && letter.len() == 1)
+        else {
+            return Err(io::Error::other("Invalid drive letter"));
+        };
+        let path = Path::new(path);
+        if cfg!(windows) || !path.is_absolute() {
+            return Err(io::Error::other(
+                "Drive mappings require an absolute Unix directory",
+            ));
+        }
+        let root = path.canonicalize()?;
+        if !root.is_dir() || self.drives.contains_key(&drive) {
+            return Err(io::Error::other("Invalid or duplicate drive mapping"));
+        }
+        let base = self.native_working_dir.canonicalize()?;
+        let relative_working_dir = base.strip_prefix(&root).unwrap_or(Path::new("")).to_owned();
+        let active_depth = self
+            .active_mapped_drive
+            .map(|id| self.drives[&id].root.components().count())
+            .unwrap_or(0);
+        if base.starts_with(&root) && root.components().count() > active_depth {
+            self.active_mapped_drive = Some(drive);
+        }
+        self.drives.insert(
+            drive,
+            Drive {
+                root,
+                relative_working_dir,
+            },
+        );
+        Ok(())
+    }
+
+    pub(crate) fn drive_mappings(&self) -> impl Iterator<Item = (char, &Path)> {
+        self.drives
+            .iter()
+            .map(|(&id, drive)| (id, drive.root.as_path()))
+    }
+
+    pub fn host_working_dir(&self) -> PathBuf {
+        self.active_mapped_drive
+            .map(|id| {
+                self.drives[&id]
+                    .root
+                    .join(&self.drives[&id].relative_working_dir)
+            })
+            .unwrap_or_else(|| self.native_working_dir.clone())
+    }
+
+    pub fn display_working_dir(&self) -> String {
+        self.active_mapped_drive
+            .map(|id| self.display_drive_working_dir(id))
+            .unwrap_or_else(|| self.native_working_dir.display().to_string())
+    }
+
+    pub fn display_path(&self, path: &Path) -> String {
+        if let Some((id, drive)) = self
+            .drives
+            .iter()
+            .filter(|(_, drive)| path.starts_with(&drive.root))
+            .max_by_key(|(_, drive)| drive.root.components().count())
+        {
+            let tail = path
+                .strip_prefix(&drive.root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('/', "\\");
+            return format!("{id}:\\{tail}");
+        }
+        path.display().to_string()
+    }
+
+    pub fn display_drive_working_dir(&self, id: char) -> String {
+        let tail = self
+            .drives
+            .get(&id)
+            .map(|drive| {
+                drive
+                    .relative_working_dir
+                    .to_string_lossy()
+                    .replace('/', "\\")
+            })
+            .unwrap_or_default();
+        format!("{id}:\\{tail}")
+    }
+
+    pub fn drive_prefix(text: &str) -> Option<(char, &str)> {
+        let bytes = text.as_bytes();
+        (bytes.first().is_some_and(u8::is_ascii_alphabetic) && bytes.get(1) == Some(&b':'))
+            .then(|| (char::from(bytes[0]).to_ascii_uppercase(), &text[2..]))
+    }
+
+    pub fn switch_drive(&mut self, drive: char) -> io::Result<()> {
+        if self.drives.contains_key(&drive) {
+            self.active_mapped_drive = Some(drive);
+            return Ok(());
+        }
+        if cfg!(windows) {
+            return self.change_working_dir(&format!("{drive}:"), true);
+        }
+        Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            "Drive is not mapped",
+        ))
+    }
+
+    pub fn resolve_path(&self, text: &str) -> io::Result<PathBuf> {
+        if let Some((id, relative)) = self.mapped_path(text)? {
+            return Ok(self.drives[&id].root.join(relative));
+        }
+        #[cfg(windows)]
+        {
+            if let Some((drive, rest)) = Self::drive_prefix(text) {
+                let root = PathBuf::from(format!("{drive}:\\"));
+                let base = if rest.starts_with(['\\', '/']) {
+                    root
+                } else if self.current_native_drive() == Some(drive) {
+                    self.native_working_dir.clone()
+                } else {
+                    self.native_drives.get(&drive).cloned().unwrap_or(root)
+                };
+                return Ok(base.join(rest.trim_start_matches(['\\', '/'])));
+            }
+            Ok(self.native_working_dir.join(text))
+        }
+        #[cfg(not(windows))]
+        Ok(self.host_working_dir().join(text.replace('\\', "/")))
+    }
+
+    fn mapped_path(&self, text: &str) -> io::Result<Option<(char, PathBuf)>> {
+        if cfg!(windows) || text.starts_with('/') {
+            return Ok(None);
+        }
+        if text.starts_with("\\\\") {
+            return Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "UNC paths require Windows",
+            ));
+        }
+        let (id, text) = match Self::drive_prefix(text) {
+            Some(pair) => pair,
+            None => match self.active_mapped_drive {
+                Some(id) => (id, text),
+                None => return Ok(None),
+            },
+        };
+        let drive = self
+            .drives
+            .get(&id)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Drive is not mapped"))?;
+        let mut relative = if text.starts_with(['\\', '/']) {
+            PathBuf::new()
+        } else {
+            drive.relative_working_dir.clone()
+        };
+        let translated = text.replace('\\', "/");
+        for part in Path::new(&translated).components() {
+            match part {
+                Component::ParentDir => {
+                    relative.pop();
+                }
+                Component::Normal(name) => {
+                    relative.push(match_entry_case(&drive.root.join(&relative), name)?)
+                }
+                _ => {}
+            }
+        }
+        Ok(Some((id, relative)))
+    }
+
+    #[cfg(windows)]
+    fn current_native_drive(&self) -> Option<char> {
+        Self::drive_prefix(&self.native_working_dir.to_string_lossy()).map(|(id, _)| id)
+    }
+
+    pub fn change_working_dir(&mut self, text: &str, switch_active_drive: bool) -> io::Result<()> {
+        if let Some((id, relative)) = self.mapped_path(text)? {
+            let drive = self.drives.get_mut(&id).unwrap();
+            ensure_directory(&drive.root.join(&relative))?;
+            drive.relative_working_dir = relative;
+            if switch_active_drive {
+                self.active_mapped_drive = Some(id);
+            }
+            return Ok(());
+        }
+        let path = self.resolve_path(text)?;
+        ensure_directory(&path)?;
+        #[cfg(windows)]
+        {
+            let destination = std::path::absolute(&path)?;
+            if let Some((id, _)) = Self::drive_prefix(&destination.to_string_lossy()) {
+                self.native_drives.insert(id, destination.clone());
+                if !switch_active_drive && self.current_native_drive() != Some(id) {
+                    return Ok(());
+                }
+            }
+            self.native_working_dir = destination;
+        }
+        #[cfg(not(windows))]
+        {
+            self.native_working_dir = path.canonicalize()?;
+        }
+        self.active_mapped_drive = None;
+        Ok(())
+    }
+}
+
+fn ensure_directory(path: &Path) -> io::Result<()> {
+    match path.metadata() {
+        Ok(metadata) if metadata.is_dir() => Ok(()),
+        Ok(_) => Err(io::Error::new(
+            io::ErrorKind::NotADirectory,
+            "The directory name is invalid.",
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            "The system cannot find the path specified.",
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotADirectory => Err(io::Error::new(
+            io::ErrorKind::NotADirectory,
+            "The directory name is invalid.",
+        )),
+        Err(error) => Err(error),
+    }
+}
+
+fn match_entry_case(directory: &Path, name: &std::ffi::OsStr) -> io::Result<std::ffi::OsString> {
+    // Opening a mismatched spelling can succeed on case-insensitive volumes.
+    // Read the directory entry to preserve the spelling reported by CD.
+    let entries = match directory.read_dir() {
+        Ok(entries) => entries,
+        Err(error)
+            if matches!(
+                error.kind(),
+                io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+            ) =>
+        {
+            return Ok(name.to_owned());
+        }
+        Err(error)
+            if error.kind() == io::ErrorKind::PermissionDenied
+                && directory.join(name).symlink_metadata().is_ok() =>
+        {
+            return Ok(name.to_owned());
+        }
+        Err(error) => return Err(error),
+    };
+    let folded = name.to_str().map(str::to_lowercase);
+    let mut found = None;
+    let mut ambiguous = false;
+    for entry in entries {
+        let entry = entry?.file_name();
+        if entry == name {
+            return Ok(entry);
+        }
+        if folded
+            .as_ref()
+            .zip(entry.to_str())
+            .is_some_and(|(folded, candidate)| {
+                if candidate.is_ascii() {
+                    candidate.eq_ignore_ascii_case(folded)
+                } else {
+                    candidate.to_lowercase() == *folded
+                }
+            })
+        {
+            ambiguous |= found.replace(entry).is_some();
+        }
+    }
+    if ambiguous {
+        return Err(io::Error::other(format!(
+            "Ambiguous mapped path component: {}",
+            name.to_string_lossy()
+        )));
+    }
+    Ok(found.unwrap_or_else(|| name.to_owned()))
+}

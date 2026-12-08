@@ -1,0 +1,28 @@
+Changes the prompt shown by the interactive command interpreter.
+
+PROMPT [text]
+
+  text         Literal text and the following prompt codes.
+
+    $A     & (ampersand)
+    $B     | (pipe)
+    $C     ( (opening parenthesis)
+    $D     Current date
+    $E     Escape character
+    $F     ) (closing parenthesis)
+    $G     > (greater-than sign)
+    $H     Backspace
+    $L     < (less-than sign)
+    $N     Current drive, if applicable
+    $P     Current drive and path, or the host working path
+    $Q     = (equals sign)
+    $S     Space
+    $T     Current time
+    $V     Batchnix version
+    $+     One plus sign per PUSHD level with extensions enabled
+    $_     New line
+    $$     Dollar sign
+
+Use PROMPT without text to restore the default $P$G. The $M remote-drive name code is unavailable.
+
+  PROMPT [$P]$G$S

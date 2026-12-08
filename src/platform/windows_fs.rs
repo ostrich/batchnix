@@ -1,0 +1,400 @@
+//! Windows filesystem calls used by the platform layer.
+
+use std::io;
+use std::os::windows::ffi::OsStrExt;
+use std::os::windows::fs::OpenOptionsExt;
+use std::os::windows::io::AsRawHandle;
+use std::path::{Component, Path, PathBuf, Prefix};
+use std::ptr::{null, null_mut};
+
+use windows_sys::Win32::Foundation::{
+    ERROR_HANDLE_EOF, ERROR_INVALID_PARAMETER, ERROR_NO_MORE_FILES, HANDLE, INVALID_HANDLE_VALUE,
+    LocalFree,
+};
+use windows_sys::Win32::Security::Authorization::{
+    GetNamedSecurityInfoW, SE_FILE_OBJECT, SetNamedSecurityInfoW,
+};
+use windows_sys::Win32::Security::{
+    DACL_SECURITY_INFORMATION, LookupAccountSidW, OWNER_SECURITY_INFORMATION,
+    SACL_SECURITY_INFORMATION,
+};
+use windows_sys::Win32::Storage::FileSystem::{
+    BY_HANDLE_FILE_INFORMATION, COPYFILE_FLAGS, COPYFILE2_EXTENDED_PARAMETERS, CopyFile2,
+    FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_NORMAL, FILE_FLAG_BACKUP_SEMANTICS, FindClose,
+    FindFirstFileW, FindFirstStreamW, FindNextFileW, FindNextStreamW, FindStreamInfoStandard,
+    GetDiskFreeSpaceExW, GetFileInformationByHandle, GetShortPathNameW, GetVolumeInformationW,
+    GetVolumePathNameW, SetFileAttributesW, WIN32_FIND_DATAW, WIN32_FIND_STREAM_DATA,
+};
+
+pub(super) fn same_file(left: &Path, right: &Path) -> io::Result<bool> {
+    let left_id = file_identity(left)?;
+    let right_id = file_identity(right)?;
+    if left_id.1 == 0 || right_id.1 == 0 {
+        return Ok(left.canonicalize()? == right.canonicalize()?);
+    }
+    Ok(left_id == right_id)
+}
+
+fn file_identity(path: &Path) -> io::Result<(u32, u64)> {
+    let file = std::fs::File::options()
+        .access_mode(0)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(path)?;
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: file owns the live handle and info is a writable output structure.
+    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    let index = (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow);
+    Ok((info.dwVolumeSerialNumber, index))
+}
+
+fn wide_path(path: &Path) -> Vec<u16> {
+    path.as_os_str().encode_wide().chain(Some(0)).collect()
+}
+
+struct FileSearch(HANDLE);
+
+impl Drop for FileSearch {
+    fn drop(&mut self) {
+        // SAFETY: The guard owns a successful search handle and closes it once.
+        unsafe { FindClose(self.0) };
+    }
+}
+
+/// Enumerate long names in native search order, including matches found via
+/// short aliases. Callers that list dot entries supply them separately.
+pub(crate) fn matching_files(directory: &Path, pattern: &str) -> io::Result<Vec<PathBuf>> {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+
+    let query = wide_path(&directory.join(pattern));
+    let mut entry = WIN32_FIND_DATAW::default();
+    // SAFETY: query is NUL-terminated and entry has the required type and size.
+    let handle = unsafe { FindFirstFileW(query.as_ptr(), &mut entry) };
+    if handle == INVALID_HANDLE_VALUE {
+        let error = io::Error::last_os_error();
+        return if error.kind() == io::ErrorKind::NotFound {
+            Ok(Vec::new())
+        } else {
+            Err(error)
+        };
+    }
+    let search = FileSearch(handle);
+    let mut paths = Vec::new();
+    loop {
+        let name = entry
+            .cFileName
+            .split(|&ch| ch == 0)
+            .next()
+            .unwrap_or_default();
+        if !matches!(name, [46] | [46, 46]) {
+            paths.push(directory.join(OsString::from_wide(name)));
+        }
+        // SAFETY: search owns the live handle and entry is still writable.
+        if unsafe { FindNextFileW(search.0, &mut entry) } == 0 {
+            let error = io::Error::last_os_error();
+            return if error.raw_os_error() == Some(ERROR_NO_MORE_FILES as i32) {
+                Ok(paths)
+            } else {
+                Err(error)
+            };
+        }
+    }
+}
+
+pub(crate) struct Volume {
+    pub drive: char,
+    pub label: String,
+    pub serial: u32,
+    pub free_bytes: Option<u64>,
+}
+
+pub(crate) fn volume(path: &Path) -> Option<Volume> {
+    let drive = match path.components().next()? {
+        Component::Prefix(prefix) => match prefix.kind() {
+            Prefix::Disk(drive) | Prefix::VerbatimDisk(drive) => char::from(drive),
+            _ => return None,
+        },
+        _ => return None,
+    };
+    let path = wide_path(path);
+    let mut root = vec![0; 32_768];
+    // SAFETY: path is NUL-terminated and root is writable for root.len() units.
+    if unsafe { GetVolumePathNameW(path.as_ptr(), root.as_mut_ptr(), root.len() as u32) } == 0 {
+        return None;
+    }
+    let mut label = [0; 261];
+    let mut serial = 0;
+    // SAFETY: The successful lookup NUL-terminated root. label and serial are
+    // writable for their declared sizes, and the unused outputs accept null.
+    if unsafe {
+        GetVolumeInformationW(
+            root.as_ptr(),
+            label.as_mut_ptr(),
+            label.len() as u32,
+            &mut serial,
+            null_mut(),
+            null_mut(),
+            null_mut(),
+            0,
+        )
+    } == 0
+    {
+        return None;
+    }
+    let mut free_bytes = 0;
+    // SAFETY: root is NUL-terminated, free_bytes is writable, and the other
+    // two outputs are optional.
+    let available =
+        unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut free_bytes, null_mut(), null_mut()) } != 0;
+    let label_len = label.iter().position(|&ch| ch == 0).unwrap_or(label.len());
+    Some(Volume {
+        drive,
+        label: String::from_utf16_lossy(&label[..label_len]),
+        serial,
+        free_bytes: available.then_some(free_bytes),
+    })
+}
+
+pub fn streams(path: &Path) -> io::Result<Vec<(String, u64)>> {
+    let path = wide_path(path);
+    let mut data = WIN32_FIND_STREAM_DATA::default();
+    let data_ptr = (&mut data as *mut WIN32_FIND_STREAM_DATA).cast();
+    // SAFETY: path is NUL-terminated. The Standard info level writes one
+    // WIN32_FIND_STREAM_DATA to data_ptr.
+    let handle = unsafe { FindFirstStreamW(path.as_ptr(), FindStreamInfoStandard, data_ptr, 0) };
+    if handle == INVALID_HANDLE_VALUE {
+        let error = io::Error::last_os_error();
+        return if matches!(error.raw_os_error(), Some(code) if code == ERROR_HANDLE_EOF as i32 || code == ERROR_INVALID_PARAMETER as i32)
+        {
+            Ok(Vec::new())
+        } else {
+            Err(error)
+        };
+    }
+    let mut result = Vec::new();
+    loop {
+        let length = data
+            .cStreamName
+            .iter()
+            .position(|&ch| ch == 0)
+            .unwrap_or(data.cStreamName.len());
+        let name = String::from_utf16_lossy(&data.cStreamName[..length]);
+        if name != "::$DATA" {
+            result.push((name, data.StreamSize as u64));
+        }
+        // SAFETY: handle came from a successful search, and data_ptr still
+        // points to the writable stream data.
+        if unsafe { FindNextStreamW(handle, data_ptr) } == 0 {
+            let error = io::Error::last_os_error();
+            // SAFETY: This is the only close of the successful stream search.
+            unsafe { FindClose(handle) };
+            return if error.raw_os_error() == Some(ERROR_HANDLE_EOF as i32) {
+                Ok(result)
+            } else {
+                Err(error)
+            };
+        }
+    }
+}
+
+pub(crate) fn short_path(path: &Path) -> Option<PathBuf> {
+    // A missing final component still inherits the short names of its existing parents.
+    let mut prefix = path;
+    let mut suffix = Vec::new();
+    loop {
+        if let Some(mut short) = get_short_path(prefix) {
+            short.extend(suffix.into_iter().rev());
+            return Some(short);
+        }
+        suffix.push(prefix.file_name()?);
+        prefix = prefix.parent()?;
+    }
+}
+
+fn get_short_path(path: &Path) -> Option<PathBuf> {
+    use std::{ffi::OsString, os::windows::ffi::OsStringExt};
+
+    let path = wide_path(path);
+    // SAFETY: path is NUL-terminated. A null buffer and zero capacity query the size.
+    let length = unsafe { GetShortPathNameW(path.as_ptr(), null_mut(), 0) };
+    if length == 0 {
+        return None;
+    }
+    let mut result = vec![0u16; length as usize];
+    // SAFETY: path is still live and result has length writable UTF-16 units.
+    let used = unsafe { GetShortPathNameW(path.as_ptr(), result.as_mut_ptr(), length) };
+    if used == 0 || used >= length {
+        return None;
+    }
+    Some(PathBuf::from(OsString::from_wide(&result[..used as usize])))
+}
+
+pub fn short_name(path: &Path) -> Option<String> {
+    get_short_path(path)?
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+}
+
+pub fn owner(path: &Path) -> Option<String> {
+    let path = wide_path(path);
+    let mut sid = null_mut();
+    let mut descriptor = null_mut();
+    // SAFETY: path is NUL-terminated, and sid and descriptor are writable
+    // outputs. The unused security outputs accept null.
+    let result = unsafe {
+        GetNamedSecurityInfoW(
+            path.as_ptr(),
+            SE_FILE_OBJECT,
+            OWNER_SECURITY_INFORMATION,
+            &mut sid,
+            null_mut(),
+            null_mut(),
+            null_mut(),
+            &mut descriptor,
+        )
+    };
+    if result != 0 {
+        return None;
+    }
+    let mut name = [0u16; 256];
+    let mut domain = [0u16; 256];
+    let mut name_len = name.len() as u32;
+    let mut domain_len = domain.len() as u32;
+    let mut kind = 0;
+    // SAFETY: sid borrows the live descriptor from the successful query.
+    // The name buffers match their lengths, and kind is writable.
+    let success = unsafe {
+        LookupAccountSidW(
+            null(),
+            sid,
+            name.as_mut_ptr(),
+            &mut name_len,
+            domain.as_mut_ptr(),
+            &mut domain_len,
+            &mut kind,
+        )
+    };
+    // SAFETY: The SID lookup has finished borrowing this API-allocated descriptor.
+    unsafe { LocalFree(descriptor) };
+    if success == 0 {
+        return None;
+    }
+    let name = String::from_utf16_lossy(&name[..name_len as usize]);
+    let domain = String::from_utf16_lossy(&domain[..domain_len as usize]);
+    Some(if domain.is_empty() {
+        name
+    } else {
+        format!("{domain}\\{name}")
+    })
+}
+
+pub fn decrypt(path: &Path) -> io::Result<()> {
+    use std::os::windows::fs::MetadataExt;
+    use windows_sys::Win32::Storage::FileSystem::{DecryptFileW, FILE_ATTRIBUTE_ENCRYPTED};
+
+    if path.metadata()?.file_attributes() & FILE_ATTRIBUTE_ENCRYPTED != 0 {
+        let path = wide_path(path);
+        // SAFETY: path is NUL-terminated and the reserved argument is zero.
+        if unsafe { DecryptFileW(path.as_ptr(), 0) } == 0 {
+            return Err(io::Error::last_os_error());
+        }
+    }
+    Ok(())
+}
+
+pub fn copy(source: &Path, destination: &Path, flags: COPYFILE_FLAGS) -> io::Result<()> {
+    let source = wide_path(source);
+    let destination = wide_path(destination);
+    let options = COPYFILE2_EXTENDED_PARAMETERS {
+        dwSize: std::mem::size_of::<COPYFILE2_EXTENDED_PARAMETERS>() as u32,
+        dwCopyFlags: flags,
+        ..Default::default()
+    };
+    // SAFETY: Both paths are NUL-terminated. options has the required size
+    // and leaves the optional progress and cancellation pointers null.
+    let status = unsafe { CopyFile2(source.as_ptr(), destination.as_ptr(), &options) };
+    if status < 0 {
+        let code = status as u32;
+        return Err(if code & 0xffff_0000 == 0x8007_0000 {
+            io::Error::from_raw_os_error((code & 0xffff) as i32)
+        } else {
+            io::Error::other(format!("CopyFile2 failed ({code:#010x})"))
+        });
+    }
+    Ok(())
+}
+
+pub fn archived(path: &Path) -> io::Result<bool> {
+    use std::os::windows::fs::MetadataExt;
+    Ok(path.metadata()?.file_attributes() & FILE_ATTRIBUTE_ARCHIVE != 0)
+}
+
+pub fn clear_archive(path: &Path) -> io::Result<()> {
+    use std::os::windows::fs::MetadataExt;
+    let attributes = path.metadata()?.file_attributes() & !FILE_ATTRIBUTE_ARCHIVE;
+    let path = wide_path(path);
+    let attributes = if attributes == 0 {
+        FILE_ATTRIBUTE_NORMAL
+    } else {
+        attributes
+    };
+    // SAFETY: path is NUL-terminated and the attributes are passed by value.
+    if unsafe { SetFileAttributesW(path.as_ptr(), attributes) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+pub fn copy_security(source: &Path, destination: &Path, audit: bool) -> io::Result<()> {
+    let source = wide_path(source);
+    let destination = wide_path(destination);
+    let mut parts = OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
+    let mut owner = null_mut();
+    let mut access = null_mut();
+    let mut auditing = null_mut();
+    let mut descriptor = null_mut();
+    let auditing_ptr = if audit {
+        parts |= SACL_SECURITY_INFORMATION;
+        &mut auditing
+    } else {
+        null_mut()
+    };
+    // SAFETY: source is NUL-terminated and the requested outputs are writable.
+    // auditing_ptr is null when no SACL is requested.
+    let status = unsafe {
+        GetNamedSecurityInfoW(
+            source.as_ptr(),
+            SE_FILE_OBJECT,
+            parts,
+            &mut owner,
+            null_mut(),
+            &mut access,
+            auditing_ptr,
+            &mut descriptor,
+        )
+    };
+    if status != 0 {
+        return Err(io::Error::from_raw_os_error(status as i32));
+    }
+    // SAFETY: destination is NUL-terminated. The owner and requested ACLs
+    // borrow the live descriptor returned by the successful query.
+    let status = unsafe {
+        SetNamedSecurityInfoW(
+            destination.as_ptr(),
+            SE_FILE_OBJECT,
+            parts,
+            owner,
+            null_mut(),
+            access,
+            auditing,
+        )
+    };
+    // SAFETY: The security update has finished borrowing this descriptor.
+    unsafe { LocalFree(descriptor) };
+    if status != 0 {
+        return Err(io::Error::from_raw_os_error(status as i32));
+    }
+    Ok(())
+}

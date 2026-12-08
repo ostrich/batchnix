@@ -1,0 +1,281 @@
+use super::support::*;
+use std::fs;
+
+#[test]
+fn streamed_for_inputs_keep_file_boundaries_and_capture_redirection() {
+    let root = Fixture::new();
+    root.write("one.txt", "heading one\r\na\r\n");
+    root.write("two.txt", "heading two\r\nb\r\n");
+    root.write(
+        "probe.cmd",
+        concat!(
+            "@echo off\r\n",
+            "for /f \"skip=1\" %%i in (one.txt two.txt) do echo [%%i]\r\n",
+            "(for /f %%i in ('echo diagnostic 1^>^&2 ^& echo result') do echo [%%i]) 2>err.txt\r\n",
+            "for /f %%i in (one.txt missing.txt) do goto done\r\n",
+            ":done\r\n",
+            "echo finished\r\n",
+        ),
+    );
+    expect(
+        &root.run(&["probe.cmd"]),
+        0,
+        "[a]\n[b]\n[result]\nfinished\n",
+    );
+    assert_eq!(
+        fs::read(root.0.join("err.txt")).unwrap(),
+        b"diagnostic  \r\n"
+    );
+}
+
+#[test]
+fn scope_changes_restore_removals_and_isolate_child_writes() {
+    let root = Fixture::new();
+    root.write(
+        "probe.cmd",
+        concat!(
+            "@echo off\r\n",
+            "set BATCHNIX_SCOPE=outer\r\n",
+            "set BATCHNIX_REMOVED=present\r\n",
+            "setlocal\r\n",
+            "set BATCHNIX_SCOPE=inner\r\n",
+            "set BATCHNIX_REMOVED=\r\n",
+            "setlocal\r\n",
+            "set BATCHNIX_SCOPE=nested\r\n",
+            "endlocal\r\n",
+            "cmd /c set BATCHNIX_SCOPE=child\r\n",
+            "echo [%BATCHNIX_SCOPE%][%BATCHNIX_REMOVED%]\r\n",
+            "endlocal\r\n",
+            "echo [%BATCHNIX_SCOPE%][%BATCHNIX_REMOVED%]\r\n",
+        ),
+    );
+    expect(
+        &root.run(&["probe.cmd"]),
+        0,
+        "[inner][]\n[outer][present]\n",
+    );
+}
+
+#[test]
+fn rem_ends_at_the_physical_line_in_batch_statements() {
+    let root = Fixture::new();
+    root.write(
+        "comments.cmd",
+        concat!(
+            "@echo off\r\n",
+            "rem ( & echo hidden\r\n",
+            "@REM ) | echo hidden\r\n",
+            "rem unclosed \" ^\r\n",
+            "echo top-level\r\n",
+            "echo chain& rem ^\r\n",
+            "(\r\n",
+            "  rem closing ) & echo hidden\r\n",
+            "  rem opening ( ^\r\n",
+            "  echo group\r\n",
+            ")\r\n",
+            "if 1==1 rem (\r\n",
+            "for %%i in (rem value) do echo %%i\r\n",
+            "if 1==1 for %%i in (rem nested) do echo %%i\r\n",
+            "for %%i in (one) do rem (\r\n",
+            "echo done\r\n",
+        ),
+    );
+    expect(
+        &root.run(&["comments.cmd"]),
+        0,
+        "top-level\nchain\ngroup\nrem\nvalue\nrem\nnested\ndone\n",
+    );
+}
+
+#[test]
+fn call_reparse_and_multiline_prompt_input() {
+    let root = Fixture::new();
+    root.write(
+        "call.cmd",
+        "@echo off\nset value=nested\ncall echo %%value%%\nexit /b 0\n",
+    );
+    expect(&root.run(&["call.cmd"]), 0, "nested\n");
+    let input = b"(\necho(hello\necho world\n)\nexit /b 6\n";
+    expect(&root.run_with_input(&[], input), 6, "hello\nworld\n");
+}
+
+#[test]
+fn pipeline_exceeds_pipe_buffer_and_stops_on_closed_reader() {
+    let root = Fixture::new();
+    let input = "hello world\n".repeat(40_000);
+    root.write("large.txt", &input);
+    expect(
+        &root.run(&["/C", "type large.txt|find /c hello"]),
+        0,
+        "40000\n",
+    );
+    expect(
+        &root.run(&["/C", "type large.txt|echo finished"]),
+        0,
+        "finished\n",
+    );
+}
+
+#[test]
+fn dynamic_time_can_be_shadowed_and_tracks_command_extensions() {
+    let root = Fixture::new();
+    root.write(
+        "clock.cmd",
+        "@echo off\nset \"TIME=\"\necho live=[%TIME%]\nset \"TiMe=pinned\"\necho override=[%TIME%] delayed=[!TIME!]\nset \"TIME=\"\nsetlocal disableextensions\necho disabled=[%TIME%]\nendlocal\nexit /b 0\n",
+    );
+    let output = root.run(&["/V:ON", "clock.cmd"]);
+    assert!(output.status.success(), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    let stdout = text(&output.stdout);
+    let mut lines = stdout.lines();
+    let stamp = lines
+        .next()
+        .and_then(|line| line.strip_prefix("live=["))
+        .and_then(|line| line.strip_suffix(']'))
+        .expect("TIME should be printed");
+    assert!(
+        matches!(
+            stamp.as_bytes(),
+            [
+                b' ' | b'1' | b'2',
+                b'0'..=b'9',
+                b':',
+                b'0'..=b'5',
+                b'0'..=b'9',
+                b':',
+                b'0'..=b'5',
+                b'0'..=b'9',
+                b'.',
+                b'0'..=b'9',
+                b'0'..=b'9',
+            ]
+        ) && &stamp[..2] <= "23",
+        "{stamp:?}"
+    );
+    assert_eq!(lines.next(), Some("override=[pinned] delayed=[pinned]"));
+    assert_eq!(lines.next(), Some("disabled=[]"));
+    assert_eq!(lines.next(), None);
+}
+
+#[test]
+fn batch_status_and_call_condition_keep_errorlevel_separate() {
+    let root = Fixture::new();
+    root.write(
+        "child.bat",
+        include_str!("../conformance/scripts/status.bat"),
+    );
+    expect(&root.run(&["child.bat"]), 0, "quit=[7]\n");
+    expect(
+        &root.run(&[
+            "/V:ON",
+            "/C",
+            "call child.bat && echo unexpected||echo expected&echo level=[!ERRORLEVEL!]",
+        ]),
+        0,
+        "quit=[7]\nexpected\nlevel=[7]\n",
+    );
+    expect(
+        &root.run(&["/C", "choice /c ABC /t 0 /d C >nul&exit /b"]),
+        3,
+        "",
+    );
+}
+
+#[test]
+fn dynamic_date_and_command_line_follow_extension_and_environment_rules() {
+    let root = Fixture::new();
+    root.write("child.cmd", "@echo [%CMDCMDLINE%]\n");
+    root.write(
+        "dynamic.cmd",
+        concat!(
+            "@echo off\n",
+            "set \"DATE=\"\n",
+            "set \"CMDCMDLINE=\"\n",
+            "echo %DATE%\n",
+            "echo [%CMDCMDLINE%]\n",
+            "cmd /q /c child.cmd\n",
+            "set \"DATE=override\"\n",
+            "setlocal disableextensions\n",
+            "echo [%DATE%][%CMDCMDLINE%]\n",
+            "exit /b 0\n",
+        ),
+    );
+    let output = root.run(&["/V:ON", "dynamic.cmd"]);
+    assert!(
+        output.status.success() && output.stderr.is_empty(),
+        "{output:?}"
+    );
+    let stdout = text(&output.stdout);
+    let mut lines = stdout.lines();
+    let date = lines.next().unwrap();
+    assert!(
+        chrono::NaiveDate::parse_from_str(date, "%a %m/%d/%Y").is_ok(),
+        "{date:?}"
+    );
+    let invocation = lines.next().unwrap();
+    assert!(
+        invocation.contains("batchnix") && invocation.ends_with("dynamic.cmd]"),
+        "{invocation:?}"
+    );
+    assert_eq!(lines.next(), Some("[cmd /q /c child.cmd]"));
+    assert_eq!(lines.next(), Some("[override][]"));
+    assert_eq!(lines.next(), None);
+}
+
+#[test]
+fn file_modifiers_combine_metadata_in_stock_order() {
+    let root = Fixture::new();
+    root.write("Long File Name.txt", "test");
+    root.write(
+        "metadata.cmd",
+        concat!(
+            "@echo off\n",
+            "for %%I in (\"Long File Name.txt\" missing) do (\n",
+            "  echo [%%~aI][%%~tI][%%~zI][%%~sI]\n",
+            "  echo [%%~nxztaI]\n",
+            ")\n",
+        ),
+    );
+    let output = root.run(&["metadata.cmd"]);
+    assert!(
+        output.status.success() && output.stderr.is_empty(),
+        "{output:?}"
+    );
+    let stdout = text(&output.stdout);
+    let mut lines = stdout.lines();
+    let line = lines.next().unwrap();
+    let fields: Vec<_> = line
+        .strip_prefix('[')
+        .unwrap()
+        .strip_suffix(']')
+        .unwrap()
+        .split("][")
+        .collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0].len(), 11);
+    assert!(
+        chrono::NaiveDateTime::parse_from_str(fields[1], "%m/%d/%Y %I:%M %p").is_ok(),
+        "{fields:?}"
+    );
+    assert_eq!(fields[2], "4");
+    assert!(std::path::Path::new(fields[3]).is_file(), "{fields:?}");
+    assert_eq!(
+        lines.next(),
+        Some(format!("[{} {} 4 Long File Name.txt]", fields[0], fields[1]).as_str())
+    );
+    assert!(lines.next().unwrap().starts_with("[][][]["));
+    assert_eq!(lines.next(), Some("[missing]"));
+    assert_eq!(lines.next(), None);
+}
+
+#[test]
+fn for_f_decodes_utf8_and_legacy_oem_files() {
+    let root = Fixture::new();
+    fs::write(root.0.join("oem.txt"), b"caf\x82\r\n").unwrap();
+    root.write("utf8.txt", "café\n");
+    root.write(
+        "read.cmd",
+        "@echo off\nfor /f \"delims=\" %%I in (oem.txt utf8.txt) do echo %%I\n",
+    );
+    expect(&root.run(&["read.cmd"]), 0, "café\ncafé\n");
+}

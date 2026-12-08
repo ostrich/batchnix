@@ -1,0 +1,9 @@
+Restores the environment saved by the most recent SETLOCAL.
+
+ENDLOCAL
+
+Restores environment variables, command extensions, and delayed expansion
+for the enclosing batch scope. The batch context also closes outstanding
+local scopes when it exits.
+
+See SETLOCAL for an example.

@@ -1,0 +1,62 @@
+Copies files and directory trees.
+
+XCOPY source [destination] [/A | /M] [/D[:date]] [/P] [/S [/E]] [/V] [/W]
+                           [/C] [/I | /-I] [/Q] [/F] [/L] [/G] [/H] [/R]
+                           [/T] [/U] [/K] [/N] [/O] [/X] [/EXCLUDE:file[+file]]
+                           [/Y | /-Y] [/Z] [/B] [/J] [/COMPRESS]
+                           [/SPARSE | /-SPARSE] [/NOCLONE]
+
+  source          File, directory, or wildcard pattern to copy.
+  destination     Output file or directory. Defaults to the current
+                  directory. An ambiguous new destination may prompt.
+  /A              Copies only files with the archive attribute.
+  /M              Like /A, and clears the source's archive attribute.
+                  Archive filtering and updates require Windows.
+  /D:date         Copies files modified on or after date (month-day-year).
+  /D              Copies when the source is newer or the target is absent.
+  /P              Confirms each file before creating it.
+  /S              Includes subdirectories except empty ones.
+  /E              Includes empty subdirectories and implies recursion.
+  /V              Verifies the bytes written.
+  /W              Waits for a key before copying.
+  /C              Continues after copy errors.
+  /I              Assumes an ambiguous destination is a directory when
+                  copying a directory or multiple sources.
+  /-I             Assumes an ambiguous destination is a file.
+  /Q              Suppresses per-file names.
+  /F              Displays full source and destination paths.
+  /L              Lists the items that would be copied.
+  /G              Allows a decrypted copy on Windows.
+  /H              Includes hidden and system files.
+  /R              Allows overwriting read-only destination files.
+  /T              Creates the directory structure without copying files.
+                  Combine with /E to include empty directories.
+  /U              Updates only files that already exist in the destination.
+                  With /D:date, checks the destination's modification date.
+  /K              Preserves the read-only attribute.
+  /N              Uses short names supplied by Windows. Unix uses the
+                  regular filename.
+  /O              Copies owner and access-control information on Windows.
+  /X              Includes Windows auditing information and implies /O.
+                  These operations can require privileges.
+  /EXCLUDE:file[+file]
+                  Reads exclusion strings from one or more files. A path
+                  containing one of the strings is skipped.
+  /Y              Suppresses overwrite confirmation.
+  /-Y             Requires overwrite confirmation, overriding COPYCMD.
+  /Z              Requests restartable Windows copy. Unix network restart
+                  is unavailable.
+  /B              Copies symbolic links themselves where supported.
+  /J              Requests unbuffered I/O on Windows.
+  /COMPRESS       Requests compressed Windows network transfer.
+  /SPARSE         Preserves sparse regions where supported.
+  /-SPARSE        Requests a fully allocated copy.
+  /NOCLONE        Avoids offloaded or cloned file transfer.
+
+Some transfer and metadata options depend on the filesystem. Encryption,
+unbuffered I/O, and network compression flags require Windows support.
+A writable file inside the destination tree can be replaced by a directory
+when the corresponding source entry is a directory.
+
+  XCOPY "source tree" "backup tree" /S /E /I /Y
+  XCOPY "source tree" "backup tree" /S /L /EXCLUDE:skip.txt

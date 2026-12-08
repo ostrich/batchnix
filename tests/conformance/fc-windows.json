@@ -1,0 +1,824 @@
+{
+  "cases": {
+    "fc-torture.binary.difference-0": {
+      "fingerprint": "a41303b14ef68519ee42c41672e9adde62fccd6b194e85a25b57ac9da86df33d",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.dat and RIGHT.DAT\n00000000: 00 1A\nFC: left.dat longer than RIGHT.DAT\n\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQuZGF0IGFuZCBSSUdIVC5EQVQNCjAwMDAwMDAwOiAwMCAxQQ0KRkM6IGxlZnQuZGF0IGxvbmdlciB0aGFuIFJJR0hULkRBVA0KDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.binary.difference-65535": {
+      "fingerprint": "25ab0c1b832901ffa47e4fdebc85d026426e9093d9b05c9ed56e81d938cc4a84",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.dat and RIGHT.DAT\n0000FFFF: 00 1A\nFC: left.dat longer than RIGHT.DAT\n\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQuZGF0IGFuZCBSSUdIVC5EQVQNCjAwMDBGRkZGOiAwMCAxQQ0KRkM6IGxlZnQuZGF0IGxvbmdlciB0aGFuIFJJR0hULkRBVA0KDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.binary.difference-65536": {
+      "fingerprint": "2dfd375713f63651ba36d64c9c13c805062849df5bef71c14ae937114c203d8c",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.dat and RIGHT.DAT\n00010000: 00 1A\nFC: left.dat longer than RIGHT.DAT\n\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQuZGF0IGFuZCBSSUdIVC5EQVQNCjAwMDEwMDAwOiAwMCAxQQ0KRkM6IGxlZnQuZGF0IGxvbmdlciB0aGFuIFJJR0hULkRBVA0KDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.binary.difference-65537": {
+      "fingerprint": "9dcaa4c6af348788acd3e2b9ee769cbbf385a9431f12042414f8735fdc0c61a6",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.dat and RIGHT.DAT\n00010001: 00 1A\nFC: left.dat longer than RIGHT.DAT\n\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQuZGF0IGFuZCBSSUdIVC5EQVQNCjAwMDEwMDAxOiAwMCAxQQ0KRkM6IGxlZnQuZGF0IGxvbmdlciB0aGFuIFJJR0hULkRBVA0KDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.pairing.both-wildcards": {
+      "fingerprint": "bd1966247b8d299ed5f2a71a8531a419165b1538de482a9043d3c75b003011c7",
+      "observation": {
+        "artifacts": {},
+        "exit": 3,
+        "stderr": "FC: cannot open RIGHT\\x.TXT - No such file or folder\n\n",
+        "stdout": "Comparing files LEFT\\a.txt and RIGHT\\a.TXT\nFC: no differences encountered\n\nComparing files LEFT\\b.txt and RIGHT\\b.TXT\n***** LEFT\\b.txt\n    1:  B\n***** RIGHT\\b.TXT\n    1:  different\n*****\n\nComparing files LEFT\\x.txt and RIGHT\\x.TXT\n",
+        "windows_bytes": {
+          "stderr": "RkM6IGNhbm5vdCBvcGVuIFJJR0hUXHguVFhUIC0gTm8gc3VjaCBmaWxlIG9yIGZvbGRlcg0KDQo=",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIExFRlRcYS50eHQgYW5kIFJJR0hUXGEuVFhUDQpGQzogbm8gZGlmZmVyZW5jZXMgZW5jb3VudGVyZWQNCg0KQ29tcGFyaW5nIGZpbGVzIExFRlRcYi50eHQgYW5kIFJJR0hUXGIuVFhUDQoqKioqKiBMRUZUXGIudHh0DQogICAgMTogIEINCioqKioqIFJJR0hUXGIuVFhUDQogICAgMTogIGRpZmZlcmVudA0KKioqKioNCg0KQ29tcGFyaW5nIGZpbGVzIExFRlRceC50eHQgYW5kIFJJR0hUXHguVFhUDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.pairing.extension-pairing": {
+      "fingerprint": "feb821bd584585b0d729381be75314d4a7f12bcd2f0b048128ea48d8771b01b7",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FC: cannot open RIGHT\\b.DAT - No such file or folder\n\nFC: cannot open RIGHT\\x.DAT - No such file or folder\n\n",
+        "stdout": "Comparing files LEFT\\a.txt and RIGHT\\a.DAT\nFC: no differences encountered\n\nComparing files LEFT\\b.txt and RIGHT\\b.DAT\nComparing files LEFT\\x.txt and RIGHT\\x.DAT\n",
+        "windows_bytes": {
+          "stderr": "RkM6IGNhbm5vdCBvcGVuIFJJR0hUXGIuREFUIC0gTm8gc3VjaCBmaWxlIG9yIGZvbGRlcg0KDQpGQzogY2Fubm90IG9wZW4gUklHSFRceC5EQVQgLSBObyBzdWNoIGZpbGUgb3IgZm9sZGVyDQoNCg==",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIExFRlRcYS50eHQgYW5kIFJJR0hUXGEuREFUDQpGQzogbm8gZGlmZmVyZW5jZXMgZW5jb3VudGVyZWQNCg0KQ29tcGFyaW5nIGZpbGVzIExFRlRcYi50eHQgYW5kIFJJR0hUXGIuREFUDQpDb21wYXJpbmcgZmlsZXMgTEVGVFx4LnR4dCBhbmQgUklHSFRceC5EQVQNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.pairing.left-only-wildcard": {
+      "fingerprint": "d5d0bbeeeeb3b8a320b06b43af2b6aa016c58d3cad5268c6916d5e51ac401846",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files LEFT\\a.txt and RIGHT\\A.TXT\nFC: no differences encountered\n\nComparing files LEFT\\b.txt and RIGHT\\A.TXT\n***** LEFT\\b.txt\n    1:  B\n***** RIGHT\\A.TXT\n    1:  A\n*****\n\nComparing files LEFT\\x.txt and RIGHT\\A.TXT\n***** LEFT\\x.txt\n    1:  X\n***** RIGHT\\A.TXT\n    1:  A\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIExFRlRcYS50eHQgYW5kIFJJR0hUXEEuVFhUDQpGQzogbm8gZGlmZmVyZW5jZXMgZW5jb3VudGVyZWQNCg0KQ29tcGFyaW5nIGZpbGVzIExFRlRcYi50eHQgYW5kIFJJR0hUXEEuVFhUDQoqKioqKiBMRUZUXGIudHh0DQogICAgMTogIEINCioqKioqIFJJR0hUXEEuVFhUDQogICAgMTogIEENCioqKioqDQoNCkNvbXBhcmluZyBmaWxlcyBMRUZUXHgudHh0IGFuZCBSSUdIVFxBLlRYVA0KKioqKiogTEVGVFx4LnR4dA0KICAgIDE6ICBYDQoqKioqKiBSSUdIVFxBLlRYVA0KICAgIDE6ICBBDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.pairing.missing-first": {
+      "fingerprint": "a81d50ce222a5c57afb907793003ca8c109b1d55134fb82729afa064db048c0f",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "FC: cannot open LEFT\\ABSENT.TXT - No such file or folder\n\n",
+        "stdout": "",
+        "windows_bytes": {
+          "stderr": "RkM6IGNhbm5vdCBvcGVuIExFRlRcQUJTRU5ULlRYVCAtIE5vIHN1Y2ggZmlsZSBvciBmb2xkZXINCg0K",
+          "stdout": ""
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.pairing.partial-mask": {
+      "fingerprint": "ca2646d8a7b5ec2a66971d688f60676614138353284a680ce6b4f0509557db66",
+      "observation": {
+        "artifacts": {},
+        "exit": 3,
+        "stderr": "FC: cannot open RIGHT\\x.TXT - No such file or folder\n\n",
+        "stdout": "Comparing files LEFT\\a.txt and RIGHT\\a.TXT\nFC: no differences encountered\n\nComparing files LEFT\\b.txt and RIGHT\\b.TXT\n***** LEFT\\b.txt\n    1:  B\n***** RIGHT\\b.TXT\n    1:  different\n*****\n\nComparing files LEFT\\x.txt and RIGHT\\x.TXT\n",
+        "windows_bytes": {
+          "stderr": "RkM6IGNhbm5vdCBvcGVuIFJJR0hUXHguVFhUIC0gTm8gc3VjaCBmaWxlIG9yIGZvbGRlcg0KDQo=",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIExFRlRcYS50eHQgYW5kIFJJR0hUXGEuVFhUDQpGQzogbm8gZGlmZmVyZW5jZXMgZW5jb3VudGVyZWQNCg0KQ29tcGFyaW5nIGZpbGVzIExFRlRcYi50eHQgYW5kIFJJR0hUXGIuVFhUDQoqKioqKiBMRUZUXGIudHh0DQogICAgMTogIEINCioqKioqIFJJR0hUXGIuVFhUDQogICAgMTogIGRpZmZlcmVudA0KKioqKioNCg0KQ29tcGFyaW5nIGZpbGVzIExFRlRceC50eHQgYW5kIFJJR0hUXHguVFhUDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.pairing.right-only-wildcard": {
+      "fingerprint": "7ce8f5a4aaf09d91d7a690db383c4a58cb5c8a8ea0b97b0dab16f1f00736a5e0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing files LEFT\\a.txt and RIGHT\\a.TXT\nFC: no differences encountered\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIExFRlRcYS50eHQgYW5kIFJJR0hUXGEuVFhUDQpGQzogbm8gZGlmZmVyZW5jZXMgZW5jb3VudGVyZWQNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb3-run1": {
+      "fingerprint": "d556dcbcf4fb3d1b63dcada6966bb91cf82400c1401fa5750e0cdc145b5d063b",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n***** B.TXT\n    2:  header\n    3:  SAME\n    4:  bad\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIFNBTUUNCiAgICA0OiAgYmFkDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb3-run2": {
+      "fingerprint": "409841759773884f71ef56a18d95a57aa2e05489991ddbdddbd60d5e95332cba",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n***** B.TXT\n    2:  header\n    3:  SAME\n    4:  bad\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIFNBTUUNCiAgICA0OiAgYmFkDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb3-run3": {
+      "fingerprint": "85c23212cc01106800bb2226c5639eba4b7b9bacee739cc725c2f7027d9ebfe6",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n***** B.TXT\n    2:  header\n    3:  SAME\n    4:  bad\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIFNBTUUNCiAgICA0OiAgYmFkDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb5-run1": {
+      "fingerprint": "2bb6772b622389a7ca1b1a0562ec1b1113809c43d17e43c35d55a52a3b69bfb5",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    2:  header\n    3:  same\n***** B.TXT\n    2:  header\n...\n    5:  same\n*****\n\n***** a.txt\n    4:  same\n    5:  anchor\n    6:  same\n***** B.TXT\n    6:  same\n    7:  off by one\n    8:  same\n*****\n\n***** a.txt\n    6:  same\n    7:  tail\n***** B.TXT\n    8:  same\n...\n   12:  tail\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMjogIGhlYWRlcg0KLi4uDQogICAgNTogIHNhbWUNCioqKioqDQoNCioqKioqIGEudHh0DQogICAgNDogIHNhbWUNCiAgICA1OiAgYW5jaG9yDQogICAgNjogIHNhbWUNCioqKioqIEIuVFhUDQogICAgNjogIHNhbWUNCiAgICA3OiAgb2ZmIGJ5IG9uZQ0KICAgIDg6ICBzYW1lDQoqKioqKg0KDQoqKioqKiBhLnR4dA0KICAgIDY6ICBzYW1lDQogICAgNzogIHRhaWwNCioqKioqIEIuVFhUDQogICAgODogIHNhbWUNCi4uLg0KICAgMTI6ICB0YWlsDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb5-run2": {
+      "fingerprint": "2ee4f1b9e32eb4084cbf4404480174bb8da4f94ecd1a0f417ab077a83dde33f6",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    2:  header\n    3:  same\n***** B.TXT\n    2:  header\n...\n    5:  same\n*****\n\n***** a.txt\n    4:  same\n    5:  anchor\n***** B.TXT\n    6:  same\n...\n   10:  anchor\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMjogIGhlYWRlcg0KLi4uDQogICAgNTogIHNhbWUNCioqKioqDQoNCioqKioqIGEudHh0DQogICAgNDogIHNhbWUNCiAgICA1OiAgYW5jaG9yDQoqKioqKiBCLlRYVA0KICAgIDY6ICBzYW1lDQouLi4NCiAgIDEwOiAgYW5jaG9yDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb5-run3": {
+      "fingerprint": "c4f8acf6b2912ee0aaa976dcb5cf6b3c47d98186fe74f3fbaf10aef5beb871a5",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    2:  header\n    3:  same\n***** B.TXT\n    2:  header\n...\n    5:  same\n*****\n\n***** a.txt\n    4:  same\n    5:  anchor\n***** B.TXT\n    6:  same\n...\n   10:  anchor\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMjogIGhlYWRlcg0KLi4uDQogICAgNTogIHNhbWUNCioqKioqDQoNCioqKioqIGEudHh0DQogICAgNDogIHNhbWUNCiAgICA1OiAgYW5jaG9yDQoqKioqKiBCLlRYVA0KICAgIDY6ICBzYW1lDQouLi4NCiAgIDEwOiAgYW5jaG9yDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb9-run1": {
+      "fingerprint": "897eb21cce3899d42527af8689999ac34d6d027d7ce207d27630937d1a8d61de",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    2:  header\n    3:  same\n***** B.TXT\n    2:  header\n...\n    5:  same\n*****\n\n***** a.txt\n    4:  same\n    5:  anchor\n    6:  same\n***** B.TXT\n    6:  same\n    7:  off by one\n    8:  same\n*****\n\n***** a.txt\n    6:  same\n    7:  tail\n***** B.TXT\n    8:  same\n...\n   12:  tail\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMjogIGhlYWRlcg0KLi4uDQogICAgNTogIHNhbWUNCioqKioqDQoNCioqKioqIGEudHh0DQogICAgNDogIHNhbWUNCiAgICA1OiAgYW5jaG9yDQogICAgNjogIHNhbWUNCioqKioqIEIuVFhUDQogICAgNjogIHNhbWUNCiAgICA3OiAgb2ZmIGJ5IG9uZQ0KICAgIDg6ICBzYW1lDQoqKioqKg0KDQoqKioqKiBhLnR4dA0KICAgIDY6ICBzYW1lDQogICAgNzogIHRhaWwNCioqKioqIEIuVFhUDQogICAgODogIHNhbWUNCi4uLg0KICAgMTI6ICB0YWlsDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb9-run2": {
+      "fingerprint": "8f0e6347f42d6ddb095c900bff08559e54f76c2b65024422a696991611c717f0",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    2:  header\n    3:  same\n***** B.TXT\n    2:  header\n...\n    5:  same\n*****\n\n***** a.txt\n    4:  same\n    5:  anchor\n***** B.TXT\n    6:  same\n...\n   10:  anchor\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMjogIGhlYWRlcg0KLi4uDQogICAgNTogIHNhbWUNCioqKioqDQoNCioqKioqIGEudHh0DQogICAgNDogIHNhbWUNCiAgICA1OiAgYW5jaG9yDQoqKioqKiBCLlRYVA0KICAgIDY6ICBzYW1lDQouLi4NCiAgIDEwOiAgYW5jaG9yDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.ambiguous-lb9-run3": {
+      "fingerprint": "7d6f4462608d3a43dcd3bb1e98c1a860bc6409e34099c78d781d8ce0a77bd7f1",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    2:  header\n    3:  same\n***** B.TXT\n    2:  header\n...\n    8:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMjogIGhlYWRlcg0KLi4uDQogICAgODogIHNhbWUNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb3-run1": {
+      "fingerprint": "db4111bc70efcc2ea951fe4b11152f63fdd93c0566d797559eed35a324fa3ddc",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb3-run2": {
+      "fingerprint": "b3f49ec1486d5488bdeee6dac55f4c60b93614633f9fb530d6ac8338a863ab51",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb3-run3": {
+      "fingerprint": "d5739ada02affcdc302cdddbe3918488f23e699deff650821fe1718112e87a7b",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb5-run1": {
+      "fingerprint": "19c05b886d94560f2888cbb4de47d3512cc2d0990ed0689cc6f5e97edc026b19",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQogICAgNTogIGFuY2hvcg0KICAgIDY6ICBzYW1lDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb5-run2": {
+      "fingerprint": "f6879a74cd34fbc566722cae08312c184000ff53d82032a43b8805e83c6f4d98",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQogICAgNTogIGFuY2hvcg0KICAgIDY6ICBzYW1lDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb5-run3": {
+      "fingerprint": "0579bcd406cb1d7090ff5e5adb46f4e5995ae22f047a78628db420751a6d9970",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQogICAgNTogIGFuY2hvcg0KICAgIDY6ICBzYW1lDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb9-run1": {
+      "fingerprint": "4bd653d755f3c0324cd64030370a05f886de8c69ae4d29343797e6956bb76ce6",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n    7:  extra 04\n    8:  extra 05\n    9:  extra 06\n   10:  extra 07\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n    7:  tail\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQogICAgNzogIGV4dHJhIDA0DQogICAgODogIGV4dHJhIDA1DQogICAgOTogIGV4dHJhIDA2DQogICAxMDogIGV4dHJhIDA3DQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQogICAgNTogIGFuY2hvcg0KICAgIDY6ICBzYW1lDQogICAgNzogIHRhaWwNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb9-run2": {
+      "fingerprint": "e2f51572ca2c0de9030864d649b95e67deb4182053b909e3ef37e990ab02dbea",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n    7:  extra 04\n    8:  extra 05\n    9:  extra 06\n   10:  extra 07\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n    7:  tail\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQogICAgNzogIGV4dHJhIDA0DQogICAgODogIGV4dHJhIDA1DQogICAgOTogIGV4dHJhIDA2DQogICAxMDogIGV4dHJhIDA3DQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQogICAgNTogIGFuY2hvcg0KICAgIDY6ICBzYW1lDQogICAgNzogIHRhaWwNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.delete-lb9-run3": {
+      "fingerprint": "839663a7ca1b3dddf254aff50ec675a0f333b3c48d695765603ff79e7f1108f3",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n    7:  extra 04\n    8:  extra 05\n    9:  extra 06\n   10:  extra 07\n***** B.TXT\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n    7:  tail\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQogICAgNzogIGV4dHJhIDA0DQogICAgODogIGV4dHJhIDA1DQogICAgOTogIGV4dHJhIDA2DQogICAxMDogIGV4dHJhIDA3DQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgc2FtZQ0KICAgIDQ6ICBzYW1lDQogICAgNTogIGFuY2hvcg0KICAgIDY6ICBzYW1lDQogICAgNzogIHRhaWwNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb3-run1": {
+      "fingerprint": "6f0b4fd285223d5729e78ef353e15e1240f483b6fa08a6168a09a66c1ac667cd",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb3-run2": {
+      "fingerprint": "2f400661e9a0c639c1a5033b297d5443fc4f6bbd0c9a496b1690520fbd6b6ed6",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb3-run3": {
+      "fingerprint": "0b81df6f6c0c6a5562fd408d7e221f4e628d5e815891f3e04e1eb9a649871f0e",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb5-run1": {
+      "fingerprint": "74f50f326b74d8964a451162e62772a9e82d3a2dbbffbdf656e4a4a0f53afcea",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KICAgIDU6ICBhbmNob3INCiAgICA2OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb5-run2": {
+      "fingerprint": "6f9887c7fb58f799f7733a0af2d61e8da7b685b541ba68d398024b3422656ee8",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KICAgIDU6ICBhbmNob3INCiAgICA2OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb5-run3": {
+      "fingerprint": "c04ade420acf8bba62f4cf3b56e86df976d2f1c0d37409f293a9bf0a37ce3d3a",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KICAgIDU6ICBhbmNob3INCiAgICA2OiAgc2FtZQ0KKioqKiogQi5UWFQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIGV4dHJhIDAwDQogICAgNDogIGV4dHJhIDAxDQogICAgNTogIGV4dHJhIDAyDQogICAgNjogIGV4dHJhIDAzDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb9-run1": {
+      "fingerprint": "42a169c2463d555e3d1b5bdcae4f52f41efe7fc67418b91c7fa77209c0baf88e",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n    7:  tail\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n    7:  extra 04\n    8:  extra 05\n    9:  extra 06\n   10:  extra 07\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KICAgIDU6ICBhbmNob3INCiAgICA2OiAgc2FtZQ0KICAgIDc6ICB0YWlsDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgZXh0cmEgMDANCiAgICA0OiAgZXh0cmEgMDENCiAgICA1OiAgZXh0cmEgMDINCiAgICA2OiAgZXh0cmEgMDMNCiAgICA3OiAgZXh0cmEgMDQNCiAgICA4OiAgZXh0cmEgMDUNCiAgICA5OiAgZXh0cmEgMDYNCiAgIDEwOiAgZXh0cmEgMDcNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb9-run2": {
+      "fingerprint": "3998255f08e5f77516dc16c9732d6df3e7282381251b92ab305c1b8eb55e00f0",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n    7:  tail\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n    7:  extra 04\n    8:  extra 05\n    9:  extra 06\n   10:  extra 07\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KICAgIDU6ICBhbmNob3INCiAgICA2OiAgc2FtZQ0KICAgIDc6ICB0YWlsDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgZXh0cmEgMDANCiAgICA0OiAgZXh0cmEgMDENCiAgICA1OiAgZXh0cmEgMDINCiAgICA2OiAgZXh0cmEgMDMNCiAgICA3OiAgZXh0cmEgMDQNCiAgICA4OiAgZXh0cmEgMDUNCiAgICA5OiAgZXh0cmEgMDYNCiAgIDEwOiAgZXh0cmEgMDcNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.insert-lb9-run3": {
+      "fingerprint": "7279167b47cb593f4ffe3a8e05ae77f434d0588a18d8e0ab5affda4a6a3a94b2",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nResync Failed.  Files are too different.\n***** a.txt\n    2:  header\n    3:  same\n    4:  same\n    5:  anchor\n    6:  same\n    7:  tail\n***** B.TXT\n    2:  header\n    3:  extra 00\n    4:  extra 01\n    5:  extra 02\n    6:  extra 03\n    7:  extra 04\n    8:  extra 05\n    9:  extra 06\n   10:  extra 07\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICAyOiAgaGVhZGVyDQogICAgMzogIHNhbWUNCiAgICA0OiAgc2FtZQ0KICAgIDU6ICBhbmNob3INCiAgICA2OiAgc2FtZQ0KICAgIDc6ICB0YWlsDQoqKioqKiBCLlRYVA0KICAgIDI6ICBoZWFkZXINCiAgICAzOiAgZXh0cmEgMDANCiAgICA0OiAgZXh0cmEgMDENCiAgICA1OiAgZXh0cmEgMDINCiAgICA2OiAgZXh0cmEgMDMNCiAgICA3OiAgZXh0cmEgMDQNCiAgICA4OiAgZXh0cmEgMDUNCiAgICA5OiAgZXh0cmEgMDYNCiAgIDEwOiAgZXh0cmEgMDcNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.repeated-line-short-left": {
+      "fingerprint": "e5670ea871df7fbcae88c59f5575b68abf2afc0ec9c4dd098697da104c7862e3",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    1:  head\n    2:  same\n    3:  SAME\n***** B.TXT\n    1:  head\n    2:  extra\n    3:  extra\n    4:  extra\n    5:  extra\n    6:  same\n*****\n\nResync Failed.  Files are too different.\n***** a.txt\n***** B.TXT\n    7:  changed\n    8:  changed\n    9:  changed\n   10:  changed\n   11:  changed\n   12:  changed\n   13:  changed\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAxOiAgaGVhZA0KICAgIDI6ICBzYW1lDQogICAgMzogIFNBTUUNCioqKioqIEIuVFhUDQogICAgMTogIGhlYWQNCiAgICAyOiAgZXh0cmENCiAgICAzOiAgZXh0cmENCiAgICA0OiAgZXh0cmENCiAgICA1OiAgZXh0cmENCiAgICA2OiAgc2FtZQ0KKioqKioNCg0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCioqKioqIEIuVFhUDQogICAgNzogIGNoYW5nZWQNCiAgICA4OiAgY2hhbmdlZA0KICAgIDk6ICBjaGFuZ2VkDQogICAxMDogIGNoYW5nZWQNCiAgIDExOiAgY2hhbmdlZA0KICAgMTI6ICBjaGFuZ2VkDQogICAxMzogIGNoYW5nZWQNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.repeated-line-short-right": {
+      "fingerprint": "20761336e3e6286e5305af2b16fc40ff62335925c689baf541c609f4f5cec5c4",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    1:  head\n    2:  extra\n    3:  extra\n    4:  extra\n    5:  extra\n    6:  same\n***** B.TXT\n    1:  head\n    2:  same\n    3:  SAME\n*****\n\nResync Failed.  Files are too different.\n***** a.txt\n    7:  changed\n    8:  changed\n    9:  changed\n   10:  changed\n   11:  changed\n   12:  changed\n   13:  changed\n***** B.TXT\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAxOiAgaGVhZA0KICAgIDI6ICBleHRyYQ0KICAgIDM6ICBleHRyYQ0KICAgIDQ6ICBleHRyYQ0KICAgIDU6ICBleHRyYQ0KICAgIDY6ICBzYW1lDQoqKioqKiBCLlRYVA0KICAgIDE6ICBoZWFkDQogICAgMjogIHNhbWUNCiAgICAzOiAgU0FNRQ0KKioqKioNCg0KUmVzeW5jIEZhaWxlZC4gIEZpbGVzIGFyZSB0b28gZGlmZmVyZW50Lg0KKioqKiogYS50eHQNCiAgICA3OiAgY2hhbmdlZA0KICAgIDg6ICBjaGFuZ2VkDQogICAgOTogIGNoYW5nZWQNCiAgIDEwOiAgY2hhbmdlZA0KICAgMTE6ICBjaGFuZ2VkDQogICAxMjogIGNoYW5nZWQNCiAgIDEzOiAgY2hhbmdlZA0KKioqKiogQi5UWFQNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.resync.whitespace-read-budget": {
+      "fingerprint": "5cd80da710da0fec6cdd10d92a27ec872e823f4c89ed2b16e26349228830fbaa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nFC: no differences encountered\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KRkM6IG5vIGRpZmZlcmVuY2VzIGVuY291bnRlcmVkDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.a-n-t": {
+      "fingerprint": "d7c7dba0ce04fa4e60ffd5ee9d5d12806c3342935ce16edd97032f2efcf3d67b",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n    1:  lead\t\n    2:  Mixed Case\n    3:  end\n***** RIGHT.TXT\n    1:  lead    \n    2:  MIXED  CASE\n    3:  end\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQogICAgMTogIGxlYWQJDQogICAgMjogIE1peGVkIENhc2UNCiAgICAzOiAgZW5kDQoqKioqKiBSSUdIVC5UWFQNCiAgICAxOiAgbGVhZCAgICANCiAgICAyOiAgTUlYRUQgIENBU0UNCiAgICAzOiAgZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.blank-file-ignore-whitespace": {
+      "fingerprint": "ab9fe2a6d1c2f1bdb4d50be0462a39e05b6ee7a59d1faeeef7f00cca9af03e86",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\nFC: no differences encountered\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KRkM6IG5vIGRpZmZlcmVuY2VzIGVuY291bnRlcmVkDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.blank-file-plain": {
+      "fingerprint": "d0d7498873b9aa112b83e4cc8fff985849530caef314cf92dc48cfb18ec7c1df",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n***** B.TXT\n\n        \n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCioqKioqIEIuVFhUDQoNCiAgICAgICAgDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.c": {
+      "fingerprint": "edc51b52b6db56c6ff000817a8d06b4f6472d8b695ef2edc7288fcdcd6583813",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\nlead    \nMixed Case\nend\n***** RIGHT.TXT\nlead    \nMIXED  CASE\nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQpsZWFkICAgIA0KTWl4ZWQgQ2FzZQ0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCmxlYWQgICAgDQpNSVhFRCAgQ0FTRQ0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.c-w": {
+      "fingerprint": "09e6d1f6d52e24a8ec3a040a686eea2af8199ef6a3e4396009cfdf9393a61bef",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\nFC: no differences encountered\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCkZDOiBubyBkaWZmZXJlbmNlcyBlbmNvdW50ZXJlZA0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.n-w-t": {
+      "fingerprint": "862e42b7cb93c3309f65a00446bc734dec1d67055e025c4607e0788a4dc6ccc7",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n    1:  lead\t\n    2:  Mixed Case\n    3:  end\n***** RIGHT.TXT\n    1:  lead    \n    2:  MIXED  CASE\n    3:  end\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQogICAgMTogIGxlYWQJDQogICAgMjogIE1peGVkIENhc2UNCiAgICAzOiAgZW5kDQoqKioqKiBSSUdIVC5UWFQNCiAgICAxOiAgbGVhZCAgICANCiAgICAyOiAgTUlYRUQgIENBU0UNCiAgICAzOiAgZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.numbered-whitespace-resync": {
+      "fingerprint": "8e080dd73cf91f82fe4349e7ac16b8be086d863417936656db3090e06561c91b",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    1:  head\n    3:  left\n    5:  same\n***** B.TXT\n    1:  head\n    2:  right\n    3:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAxOiAgaGVhZA0KICAgIDM6ICBsZWZ0DQogICAgNTogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMTogIGhlYWQNCiAgICAyOiAgcmlnaHQNCiAgICAzOiAgc2FtZQ0KKioqKioNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.plain": {
+      "fingerprint": "499f413fc8a3800c485a7399a42698619398402fb7eaa4e779487d33951508af",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\nlead    \nMixed Case\nend\n***** RIGHT.TXT\nlead    \nMIXED  CASE\nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQpsZWFkICAgIA0KTWl4ZWQgQ2FzZQ0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCmxlYWQgICAgDQpNSVhFRCAgQ0FTRQ0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.t": {
+      "fingerprint": "cdac372893d32ceb773dcb9d0eb2340e877ce50c2cb2337df356fd195e8a0f9a",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\nlead\t\nMixed Case\nend\n***** RIGHT.TXT\nlead    \nMIXED  CASE\nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQpsZWFkCQ0KTWl4ZWQgQ2FzZQ0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCmxlYWQgICAgDQpNSVhFRCAgQ0FTRQ0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.text.w": {
+      "fingerprint": "1696332a4505193cbf1006ae57e572d8d9b607107b79eb2c7464232d7704f01d",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\nlead    \nMixed Case\nend\n***** RIGHT.TXT\nlead    \nMIXED  CASE\nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQpsZWFkICAgIA0KTWl4ZWQgQ2FzZQ0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCmxlYWQgICAgDQpNSVhFRCAgQ0FTRQ0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.a-n-t": {
+      "fingerprint": "51b8df086f98e9be74e222bf74c97282c1a8c258d873273da5f7c7a57d7b357e",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n    1:  \u2554cho\t\n    2:  end\n***** RIGHT.TXT\n    1:  \u0398cho  \n    2:  end\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQogICAgMTogIMljaG8JDQogICAgMjogIGVuZA0KKioqKiogUklHSFQuVFhUDQogICAgMTogIOljaG8gIA0KICAgIDI6ICBlbmQNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.c": {
+      "fingerprint": "8f66c74a8be785e92475c9895304fd02a653497c3f7f8281b200d021bbe3f8b1",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n\u2554cho    \nend\n***** RIGHT.TXT\n\u0398cho  \nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQrJY2hvICAgIA0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCuljaG8gIA0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.c-w": {
+      "fingerprint": "7b01d358c0fcb7d55b41bd5a01defb0a3b465cea8db3df03acdb578af7b09d20",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n\u2554cho    \nend\n***** RIGHT.TXT\n\u0398cho  \nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQrJY2hvICAgIA0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCuljaG8gIA0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.n-w-t": {
+      "fingerprint": "87aa80cb41ae08c505161630e1cbabaf0e881a851787d8fe0a71e08236f375fa",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n    1:  \u2554cho\t\n    2:  end\n***** RIGHT.TXT\n    1:  \u0398cho  \n    2:  end\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQogICAgMTogIMljaG8JDQogICAgMjogIGVuZA0KKioqKiogUklHSFQuVFhUDQogICAgMTogIOljaG8gIA0KICAgIDI6ICBlbmQNCioqKioqDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.numbered-whitespace-resync": {
+      "fingerprint": "3d66890e585b78e1c8c646127b189a651886a769436d87331dc746eead6e34f7",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files a.txt and B.TXT\n***** a.txt\n    1:  head\n    3:  left\n    5:  same\n***** B.TXT\n    1:  head\n    2:  right\n    3:  same\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGEudHh0IGFuZCBCLlRYVA0KKioqKiogYS50eHQNCiAgICAxOiAgaGVhZA0KICAgIDM6ICBsZWZ0DQogICAgNTogIHNhbWUNCioqKioqIEIuVFhUDQogICAgMTogIGhlYWQNCiAgICAyOiAgcmlnaHQNCiAgICAzOiAgc2FtZQ0KKioqKioNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.plain": {
+      "fingerprint": "caa31be250d4c19a94c898a9178c03ba398986081bccaf08cc732af6108f25b5",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n\u2554cho    \nend\n***** RIGHT.TXT\n\u0398cho  \nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQrJY2hvICAgIA0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCuljaG8gIA0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.t": {
+      "fingerprint": "19a15125dd8f8d9d61fea4f8ce31aa33cacb47d300c80f065214115c525a8487",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n\u2554cho\t\nend\n***** RIGHT.TXT\n\u0398cho  \nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQrJY2hvCQ0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCuljaG8gIA0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "fc-torture.utf16.w": {
+      "fingerprint": "deb8b83aea60410e85c70bbd11b081bff9fe58d8079434f81cf6eb4158166f88",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing files left.txt and RIGHT.TXT\n***** left.txt\n\u2554cho    \nend\n***** RIGHT.TXT\n\u0398cho  \nend\n*****\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpbGVzIGxlZnQudHh0IGFuZCBSSUdIVC5UWFQNCioqKioqIGxlZnQudHh0DQrJY2hvICAgIA0KZW5kDQoqKioqKiBSSUdIVC5UWFQNCuljaG8gIA0KZW5kDQoqKioqKg0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,25 @@
+Compares two files and displays their differences.
+
+FC [/A] [/C] [/L] [/LBn] [/N] [/OFF[LINE]] [/T] [/U] [/W] [/nnnn]
+   [drive:][path]file1 [drive:][path]file2
+FC /B [drive:][path]file1 [drive:][path]file2
+
+  /A            Abbreviates each group of differing lines.
+  /B            Shows binary differences and their byte offsets.
+  /C            Ignores case during text comparison.
+  /L            Forces a line-by-line text comparison.
+  /LBn          Sets the line buffer used for text resynchronization.
+  /N            Includes line numbers in text reports.
+  /OFF[LINE]    Allows files with the offline attribute.
+  /T            Compares tabs without expanding them to spaces.
+  /U            Compares UTF-16LE text.
+  /W            Compacts whitespace for text comparison.
+  /nnnn         Requires this many consecutive matching lines to
+                resynchronize after a difference.
+
+Wildcards in the first operand select files to compare. Wildcards in the
+second operand take their names from the first operand's matches.
+
+Returns 0 for equal files, 1 for differences, 2 for file errors, or 3
+when a wildcard comparison encounters both differences and file errors.
+Returns -1 if a second filename cannot be derived from its wildcard mask.

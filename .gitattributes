@@ -1,0 +1,10 @@
+tests/conformance/workloads/stress/*.cmd text eol=lf
+tests/conformance/workloads/stress/*.rs text eol=lf
+tests/conformance/workloads/stress/*.py text eol=lf
+tests/conformance/workloads/start/start_probe.rs text eol=lf
+
+src/commands/help/*.txt text eol=lf
+tests/conformance/workloads/torture/*.cmd -text
+tests/conformance/workloads/torture/*.bat -text
+tests/conformance/workloads/torture/*.rs text eol=lf
+tests/conformance/workloads/torture/*.py text eol=lf

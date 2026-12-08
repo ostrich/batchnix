@@ -1,0 +1,1990 @@
+{
+  "cases": {
+    "xcopy-torture.allocation.dry-run": {
+      "fingerprint": "d95d48c40b52384987bf26f9e98c8591bf193096943c6167b525a1d675b79dd2",
+      "observation": {
+        "artifacts": {
+          "dst/large.dat": null,
+          "sparse_flags": {
+            "dst/large.dat": null
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\large.dat\n1 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.allocation.no-clone": {
+      "fingerprint": "7e99d0389e0ccbafff31539e85eca406fd872fe42e7e79365605fbcae680116e",
+      "observation": {
+        "artifacts": {
+          "dst/large.dat": {
+            "sha256": "d404f79d2d958e21653438c1ca531e584b149e54f1a6bd86921d54ddefd03629"
+          },
+          "sparse_flags": {
+            "dst/large.dat": false
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\large.dat\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.allocation.no-sparse": {
+      "fingerprint": "9c47ff9e03af089a392748b3b9758278bed6279f457c075b5dd68790b175a7ce",
+      "observation": {
+        "artifacts": {
+          "dst/large.dat": {
+            "sha256": "d404f79d2d958e21653438c1ca531e584b149e54f1a6bd86921d54ddefd03629"
+          },
+          "sparse_flags": {
+            "dst/large.dat": false
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\large.dat\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.allocation.preserve": {
+      "fingerprint": "421728e2c83950a2a6d140131f14d34994c28bf70f84fd7ecdc23980e182e41f",
+      "observation": {
+        "artifacts": {
+          "dst/large.dat": {
+            "sha256": "d404f79d2d958e21653438c1ca531e584b149e54f1a6bd86921d54ddefd03629"
+          },
+          "sparse_flags": {
+            "dst/large.dat": false
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\large.dat\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.continue": {
+      "fingerprint": "af6f4dfd2f667c927db51d3f147ff149eda343091d3f17a272ae948649211d98",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n6 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-blocked-only-continue": {
+      "fingerprint": "c398e83b6d16b8540a5a466e0a39f7d2d79fd834424845ae51b057b017ee2122",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/mid\nFile not found - *.txt\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-create-empty-directory": {
+      "fingerprint": "a284bc079bb7dee8da08db0e53b59b2390e3577f9405acc5e9c82dac186eacbb",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Zmlyc3Q="
+              },
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/mid\n",
+        "stdout": "src\\a.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-date-filtered-continue": {
+      "fingerprint": "242ae61d4f0e9c15cd113736ddc2c044b43d0820dca68ecdf87695900ebdbc25",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Zmlyc3Q="
+              },
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              },
+              "z": {
+                "directory": true
+              },
+              "z/a.txt": {
+                "bytes": "bGFzdA=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/mid\n",
+        "stdout": "src\\a.txt\nsrc\\z\\a.txt\n2 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-date-filtered-list": {
+      "fingerprint": "10253fb1e5808b586d6d45797eb514770adda9b660b4a72a0a9a92f5753c553e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-date-filtered-only": {
+      "fingerprint": "4319ab395ceec3852944c6d2bf0353b444bed148c1afb9511aa2bb17d0446f13",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/mid\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-date-filtered-stop": {
+      "fingerprint": "c27467a6f96e0a69f126c8d64805ad9049aa23ce78ca7918b145b9b05cd293a2",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Zmlyc3Q="
+              },
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/mid\n",
+        "stdout": "src\\a.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.directory-visit-empty-source": {
+      "fingerprint": "34ee5893939ba3bb194aa7ba26bda16faf31c0443550b4bcfa4bab11cbc9f494",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "mid": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "File not found - *.txt\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.readonly-continue": {
+      "fingerprint": "5eda39023b383b62426336c5cda6fad9b97e14a64efaf1e8fd9010c8b3c9494c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "Access denied\n",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n5 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.readonly-directory-blocker-continue": {
+      "fingerprint": "aacaae9ad958c223a0dffc455aadc171f93215009f925e413c886add79c1e4e1",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Zmlyc3Q="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/inner": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              },
+              "later": {
+                "directory": true
+              },
+              "later/c.txt": {
+                "bytes": "YWZ0ZXIgYmxvY2tlcg=="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/deep/inner\n",
+        "stdout": "src\\a.txt\nsrc\\later\\c.txt\n2 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.readonly-directory-blocker-stop": {
+      "fingerprint": "ba44df1e7ae6dcb252c064864402889224337bb9098bd461e1f9e7f229d01478",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Zmlyc3Q="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/inner": {
+                "bytes": "cmVhZC1vbmx5IGRpcmVjdG9yeSBibG9ja2Vy"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Access denied\nUnable to create directory - $ROOT/dst/deep/inner\n",
+        "stdout": "src\\a.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.readonly-overwrite": {
+      "fingerprint": "e634dc873ca382d62db55689342766b7ddc5b9ac3d7da6f21b3a8d752fe6a8b8",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n6 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.readonly-stop": {
+      "fingerprint": "a435cfe626883557ac3782f62ac0f369e0c7ef6430f66b08efa10dcf72704129",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Access denied\n",
+        "stdout": "src\\a.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.stop": {
+      "fingerprint": "3f244fed7a6161eaa1224695cc092269231322b268194256f1087b8d0b4fb209",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n6 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.unused-blocker-empty": {
+      "fingerprint": "a48406a62d7b2f1afb829056fa710ce10647058b9f010f48d5baa23b50432699",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Y29waWVk"
+              },
+              "deep": {
+                "bytes": "YmxvY2tlcg=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Y29waWVk"
+              },
+              "deep": {
+                "directory": true
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.unused-blocker-filtered": {
+      "fingerprint": "2c161963725af9ed455ed5d4d3febe42c0a2dfdf5f52e912f7328ffc5960e410",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Y29waWVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "Y29waWVk"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/inner": {
+                "directory": true
+              },
+              "deep/inner/c.txt": {
+                "bytes": "ZXhjbHVkZWQ="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.failures.would-copy": {
+      "fingerprint": "824589b7e085de483ec93367e8b31141dc2588125d40de22a574eac2b59a3184",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "bytes": "ZGlyZWN0b3J5IGJsb2NrZXINCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n6 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.dot-directory-match": {
+      "fingerprint": "e18924173ed4c32851e3fa39a72a4b28302ce13b0000975b7898dd874601e60e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.excluded-literal-dry-run": {
+      "fingerprint": "5309651d5c1e631f241f81d9cd65d413831722f01ed854f4e78f95b5e70d916b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.excluded-mask-dry-run": {
+      "fingerprint": "80e24cfb4b727db97bc89eb4a813298a0623f423aed4e8b3dd1373cbd264517f",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.excluded-subtree": {
+      "fingerprint": "34b2bd6eebaa0d8e77861a1b9064d7367d08d8cd744ba75bbca84fe1a06f372a",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/innerly": {
+                "directory": true
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.filtered-nested-match": {
+      "fingerprint": "0df2dc5329500f40791066e4abebb4ae4b986a60398d54db18edaaa28a5d94f3",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "dW5jaGFuZ2VkDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "File not found - *.txt\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.filtered-root-match": {
+      "fingerprint": "f9c32bc48389c01393f3576dea068902715446cc77f94d8d19ed25a12aa4595d",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "dW5jaGFuZ2VkDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.later-list-missing": {
+      "fingerprint": "bccbd42a677aaadb34ad720a3652edf8b7b3256d792af4ab2f65844b39cb5c0b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Can't read file: missing.lst\n\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.missing-list": {
+      "fingerprint": "659754fa700d3bc8c89359d1e10b7575fc5a0681cb3a4fc7429271a9444c8e86",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Can't read file: missing.lst\n\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.missing-mask-dry-run": {
+      "fingerprint": "ecd33f5a9e6f0bc86d60ad8a6f2520b99c4b8a6b75ee6f3d427aba88aeb2df88",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "dW5jaGFuZ2VkDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.named-directory-match": {
+      "fingerprint": "76f8916a09e450dbeb4b203a233af5edcc3eaa48a49792c3654a83eb9f003526",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.no-exclusion": {
+      "fingerprint": "915af3a30324a9f5ffc6cf36269e663fc1fb9946b9b2d62c48a103d9a72ec1c5",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n6 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.only-existing-list": {
+      "fingerprint": "ab91486b56b3827bad1a8ce4a60af82f24067554c85000c48d53f4798e58bad1",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "2 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.quoted-list": {
+      "fingerprint": "237778174584f94c00bf4291a1f6b0a89ee166c7d2026f1b2727e9334f5d0530",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Can't read file: \"space list.lst\"\n\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.same-date": {
+      "fingerprint": "60e2ac161b12623c86a2fc5b14689c77302b7211f9dc35208e2a153b513ca7a3",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\nsrc\\deep\\skip.tmp\nsrc\\deep\\toomit.txt\n5 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.tree-update-existing-directory": {
+      "fingerprint": "3d8a7ee562b5099e913ce75721aaaaccd8c1378be75a723b571d097eacf5ea63",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "deep": {
+                "directory": true
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.tree-update-missing-directory": {
+      "fingerprint": "f6ed7135161786eeae97c9beb8ccf3eb928475a03e41c9777f1df15da90beafa",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "File not found - *.txt\n",
+        "stdout": "0 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.trees-with-files": {
+      "fingerprint": "e9cdbd7ce506ec8cb91d71ee66a2e0808b6f453b6699ce7aa2f960ebd0991095",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.trees-without-files": {
+      "fingerprint": "c150fa7d3eafe7574e7171450f5a1342f92f9feb24bb2576a6afedc4fb9ba43b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "empty": {
+                "directory": true
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.filters.two-files": {
+      "fingerprint": "afff65e7d520476c13554bfe95d2231dafdccf263975bb104d15a692c60c741e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\b.txt\nsrc\\new.txt\nsrc\\deep\\a.txt\n4 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-both-copy": {
+      "fingerprint": "0a1c0c771092cec1abee5c661fd1b27d5ba0ba1c62e224b1a60e9fd085c44b37",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n2 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-both-list": {
+      "fingerprint": "36efe0361544c85909a97c91ca915c933ba6e4ee9fb22000919ad87f9db422fd",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n2 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-date-copy": {
+      "fingerprint": "f22d686f64f48aba65fca97a3d544aa4e808f398f07fd334a4a145bcdd73c2f5",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "empty": {
+                "directory": true
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/new.txt -> $ROOT/dst/new.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-date-list": {
+      "fingerprint": "f3348195245a1fbb94d0a8345344d3e7a9ac88bce15781371c7d6134cf840d38",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/new.txt -> $ROOT/dst/new.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-explicit-date-copy": {
+      "fingerprint": "64efee0d06cd437e0c6ffc8cfb1b66f08c1418c6cd631c2775f9cc76339931ef",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/b.txt -> $ROOT/dst/b.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-explicit-date-list": {
+      "fingerprint": "5bb289aa294ae4e75219307122350f46c51fc35f589dcb7287222ba7a4abb6a2",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/b.txt -> $ROOT/dst/b.txt\n1 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-update-copy": {
+      "fingerprint": "ac290a8b8794335fe51a4f5124ac15131afd7877d7d3cf223b101117df0b1005",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/b.txt -> $ROOT/dst/b.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.e-update-list": {
+      "fingerprint": "2ae98a7d9e0fe1a641c3fa1611ffe40137e4e02c227607d68c1b27c98452b07c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/b.txt -> $ROOT/dst/b.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-both-copy": {
+      "fingerprint": "0d4bd6c39252e175d0f2beefe287cab57e7064f121f527d8b82a235d5058fb31",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n2 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-both-list": {
+      "fingerprint": "0207ecbd3b5877f34b8f3718896be053ab38360650a9769b8c638ba24d71224e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n2 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-date-copy": {
+      "fingerprint": "56d24d5c4a61f5ddb8a1332cb4c55686b78c1d8ca8785788947ee6b22d6485b5",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/new.txt -> $ROOT/dst/new.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-date-list": {
+      "fingerprint": "58cbb1435c4855b44f197f6065bb9dbbfbbffa1bc804a4f7576ca03945c26405",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/new.txt -> $ROOT/dst/new.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-explicit-date-copy": {
+      "fingerprint": "e219aeb1ce600b425ad43f1cee6d3db0133dd4d30f8e4ea1d9b22e8235ba7fde",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/b.txt -> $ROOT/dst/b.txt\n1 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-explicit-date-list": {
+      "fingerprint": "a19e9f2ab2ed511f3a639b431d318648e39546f55596e5c1ca03cfaa99e6c5c4",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/b.txt -> $ROOT/dst/b.txt\n1 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-update-copy": {
+      "fingerprint": "2576335092a8c07c1d311304729b5eeb222ee50018ff293056cfbad9b09286a8",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/b.txt -> $ROOT/dst/b.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s) copied\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.selection.s-update-list": {
+      "fingerprint": "fef2c925f685ad04186e49a9059d2fb89c83173fdef1c3e9b27bee1503a9c3df",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "b2xkIEENCg=="
+              },
+              "b.txt": {
+                "bytes": "bmV3ZXIgQg0K"
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "b2xkIG5lc3RlZCBBDQo="
+              },
+              "keep.dat": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "bmV3IEENCg=="
+              },
+              "b.txt": {
+                "bytes": "b2xkIEINCg=="
+              },
+              "deep": {
+                "directory": true
+              },
+              "deep/a.txt": {
+                "bytes": "bmV3IG5lc3RlZCBBDQo="
+              },
+              "deep/empty": {
+                "directory": true
+              },
+              "deep/skip.tmp": {
+                "bytes": "ZXhjbHVkZWQNCg=="
+              },
+              "deep/toomit.txt": {
+                "bytes": "ZXhjbHVkZWQgYnkgcmVsYXRpdmUgZnJhZ21lbnQNCg=="
+              },
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3IGFkZGl0aW9uDQo="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/b.txt -> $ROOT/dst/b.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s)\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}
