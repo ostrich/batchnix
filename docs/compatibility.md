@@ -61,4 +61,26 @@ On Windows, START can open a new console and set the child’s process priority 
 
 ## ROBOCOPY
 
-Bare `ROBOCOPY` and `ROBOCOPY.EXE` use the bundled command under the normal companion lookup rules. On Windows, use an explicit path such as `"%SystemRoot%\System32\robocopy.exe"` to select the stock utility. [ROBOCOPY compatibility details](robocopy.md)
+Bare `ROBOCOPY` and `ROBOCOPY.EXE` use the bundled command under the normal companion lookup rules. On Windows, use an explicit path such as `"%SystemRoot%\System32\robocopy.exe"` to select the stock utility.
+
+The primary reference is Windows 11 build 26300.9974, en-US, with code page 437 and System32 ROBOCOPY file version 10.0.26100.1.
+
+| Area | Supported behavior and limits |
+| --- | --- |
+| Directory copying | Top-level, recursive, empty-directory, depth-limited, incremental, create-only, and list-only transfers. Selection includes file masks, exclusions, size and date filters, and selected source/destination classes. |
+| Mirror and move | `/MIR`, `/PURGE`, `/MOV`, and `/MOVE` use file identity and path checks. Overlapping roots are rejected. Purge can remove destination-only links without following them. Type conflicts normally leave the blocker in place. With `/MIR` or `/PURGE`, a selected blocker is reported and removed before a replacement is copied. `/L` skips replication, metadata updates, source removal, and purge. Explicit log and job outputs can still write inside either tree. `/SL` copies symbolic links as links. `/XJ`, `/XJD`, and `/XJF` filter source links. Following links and replicating junctions are limited. |
+| Metadata | Data, modification and access times, and host attributes. Windows additionally copies creation time and file alternate data streams, accepts `/COPY:DATX` to omit those streams, and implements archive and attribute filters and updates. `/SEC` and `/COPY:S` request discretionary ACLs. Unix permissions stand in for basic attributes. Directory extended attributes, NTFS owner and audit data, and Windows change-time classification are unavailable. |
+| Reporting | Header, file classes, totals and exit bits, plain and Unicode logs, append and tee. Sizes already appear in bytes by default, and `/BYTES` keeps that format. Redirected console text uses code page 437. `/UNICODE` adds an `FF FE` marker and uses LF line endings while leaving the text in code page 437, matching the reference build. Use `/UNILOG` for UTF-16LE logs. Detailed progress and ETA, localized formatting, and some diagnostic and size formatting differ from stock. |
+| Retry and parallel copy | `/R` and `/W` govern retries for transient failures. `/MT` bounds concurrent transfers within a directory. Each worker retries its own file. Errors and cancellation preserve the source of an incomplete move. |
+| Jobs | `/JOB` and `/SAVE` read and write `.RCJ` files for supported options, and `/QUIT` processes arguments without running the copy. Command-line operands override job defaults. Legacy job text uses the native console code page on Windows and code page 437 on Unix. |
+| Advanced modes | Backup mode, restartable copies, EFS raw mode, explicit sparse or block-cloning controls, SMB offload and compression, monitoring, run hours, registry defaults, free-space mode, and throttling are unavailable. An unsupported switch fails before file replication begins. |
+
+When ROBOCOPY scans a directory present in both trees, a destination-only subdirectory excluded by `/XD` can still count as an extra. It is preserved during purge, and verbose output labels it `*named dir`.
+
+**Purge compatibility gap.** With `/X`, Batchnix includes destination-only files excluded by `/XF` when identifying extras. `/MIR` or `/PURGE` can delete those files. Stock ROBOCOPY preserved them in the tested `/MIR /X /XF` case. Omit `/X` when relying on `/XF` to protect destination extras from purge.
+
+`/MOV` and `/MOVE` remove selected source files after the requested operation succeeds, including metadata-only updates and `/CREATE`, as on stock Windows. Windows removes the verified source by handle. Unix checks the identity immediately before unlinking the pathname, so concurrent pathname changes can still race that check.
+
+The unsupported stock option families include `/Z`, `/B`, `/ZB`, `/J`, `/EFSRAW`, `/COPYALL`, `/COPY:O`, `/COPY:U`, `/DCOPY:E`, `/IM`, `/FAT`, `/256`, `/SJ`, `/NOOFFLOAD`, `/COMPRESS`, `/SPARSE`, `/NOCLONE`, `/IO*:`, `/THRESHOLD:`, `/MON:`, `/MOT:`, `/RH:`, `/PF`, `/IPG:`, `/REG`, `/TBD`, `/LFSM`, and `/ETA`.
+
+See the [ROBOCOPY test instructions](../tests/README.md#robocopy) for candidate and reference runs.

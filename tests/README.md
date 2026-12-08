@@ -55,4 +55,39 @@ Observations contain exit status, stdout, stderr, and declared filesystem effect
 
 When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure.
 
-Use `--suite robocopy` for ROBOCOPY snapshots and native metadata cases. The [ROBOCOPY compatibility notes](../docs/robocopy.md) describe the tested feature sets and reference host.
+## ROBOCOPY
+
+The [compatibility guide](../docs/compatibility.md#robocopy) describes the supported feature sets and reference host. Replay the suite against a local Batchnix build.
+
+```sh
+python3 tools/test_runner.py candidate --suite robocopy --output target/test-results/robocopy
+```
+
+Verify the saved observations against stock ROBOCOPY on Windows.
+
+```powershell
+py -3 tools/test_runner.py reference --suite robocopy --output target/test-results/robocopy-reference
+```
+
+The alternate-stream and archive cases run on NTFS. Portable replay checks directory effects, exact log bytes, and batch exit codes. The suite compares filesystem effects separately from report text.
+
+The `robocopy-torture.batch.stress` case runs [robostress.cmd](conformance/scripts/robostress.cmd)
+under both Batchnix and stock CMD. It checks parallel copying, an unchanged rerun,
+log append, dry-run and real mirrors with exclusions, and a filtered move. You can
+also run the script directly from an empty directory. It leaves its files in `robo-work`.
+
+On the Windows NTFS reference host, run the separate ROBOCOPY failure and scale
+checks from the repository root with a target-native candidate binary.
+
+```powershell
+py -3 tests/conformance/robocopy_stress.py --binary target/debug/batchnix.exe --output target/robocopy-stress.json
+```
+
+The checks use disposable trees. They block source enumeration during a mirror,
+hold a destination file open during a move, and terminate an in-flight overwrite.
+The retry checks lock a source file, verify retry exhaustion, and release the
+lock during a retry to verify recovery and the copied bytes. The report runs
+the same probes against stock ROBOCOPY. The scale check compares hashes and modification times
+for 10,003 files, then repeats the operation with unchanged input under
+`/MT:1`, `/MT:8`, and `/MT:32`. Use `--only failures`, `--only retry`,
+or `--only scale` to select a workload. The failures workload also runs the retry checks.
