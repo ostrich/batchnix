@@ -28,6 +28,17 @@ cargo build --release --locked
 
 At the Batchnix prompt, enter `HELP` to list commands or `FINDSTR /?` for command help.
 
+## Install on Arch Linux
+
+From the repository root, build and install `batchnix-git`.
+
+```sh
+cd packaging/arch
+makepkg -si
+```
+
+## Documentation
+
 - [User guide](docs/usage.md)
 - [Windows compatibility](docs/compatibility.md)
 - [Performance on stock Windows and Batchnix](docs/performance.md)

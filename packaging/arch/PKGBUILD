@@ -1,0 +1,54 @@
+# Maintainer: ostrich <570911+ostrich@users.noreply.github.com>
+pkgname=batchnix-git
+_pkgname=batchnix
+pkgver=0.1.0.r8.g6a1a79e
+pkgrel=1
+pkgdesc='Cross-platform cmd.exe interpreter and companion utilities'
+arch=('x86_64')
+url='https://github.com/ostrich/batchnix'
+license=('MIT')
+depends=('libgcc')
+makedepends=('cargo' 'git')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/$_pkgname"
+    local version
+    version=$(awk -F '"' '/^version = "/ {print $2; exit}' Cargo.toml)
+    printf '%s.r%s.g%s' "${version//-/.}" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+    cd "$srcdir/$_pkgname"
+    CARGO_HOME="$srcdir/cargo-home" cargo fetch --locked --target host-tuple
+}
+
+_cargo() {
+    cd "$srcdir/$_pkgname"
+    local -a flags
+    local IFS=$'\x1f'
+    if [[ -v CARGO_ENCODED_RUSTFLAGS ]]; then
+        IFS=$'\x1f' read -r -a flags <<< "$CARGO_ENCODED_RUSTFLAGS"
+    else
+        IFS=$' \t\n' read -r -a flags <<< "${RUSTFLAGS:-}"
+    fi
+    flags+=("--remap-path-prefix=$srcdir=/usr/src/debug/$pkgname")
+    CARGO_HOME="$srcdir/cargo-home" CARGO_TARGET_DIR="$srcdir/target" \
+        CARGO_ENCODED_RUSTFLAGS="${flags[*]}" cargo "$@"
+}
+
+build() {
+    _cargo build --frozen --release
+}
+
+check() {
+    _cargo test --frozen --release
+}
+
+package() {
+    install -Dm755 "$srcdir/target/release/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+    install -Dm644 "$srcdir/$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
