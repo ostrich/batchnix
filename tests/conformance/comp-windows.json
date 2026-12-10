@@ -1,0 +1,810 @@
+{
+  "cases": {
+    "comp-torture.buffer.d-0": {
+      "fingerprint": "d2e433a5eddf641b4233986094f0dd6d33dcce4afabb924b254176c715e9e0dd",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 0\nfile1 = 0\nfile2 = 3\nCompare error at OFFSET 1\nfile1 = 255\nfile2 = 133\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDANCmZpbGUxID0gMA0KZmlsZTIgPSAzDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAxDQpmaWxlMSA9IDI1NQ0KZmlsZTIgPSAxMzMNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.d-65536": {
+      "fingerprint": "cf0b65f628bf55a6d397eb3b683d37c0d0dc47f4ebeed5eb913831446ea6e8f0",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 10000\nfile1 = 0\nfile2 = 3\nCompare error at OFFSET 10001\nfile1 = 255\nfile2 = 133\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDEwMDAwDQpmaWxlMSA9IDANCmZpbGUyID0gMw0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMTAwMDENCmZpbGUxID0gMjU1DQpmaWxlMiA9IDEzMw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.d-8191": {
+      "fingerprint": "4c6fe45fc92fcebc69c96a4df3c289496ddcbaef5101ad7348734396bc98bd79",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 1FFF\nfile1 = 0\nfile2 = 3\nCompare error at OFFSET 2000\nfile1 = 255\nfile2 = 133\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDFGRkYNCmZpbGUxID0gMA0KZmlsZTIgPSAzDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAyMDAwDQpmaWxlMSA9IDI1NQ0KZmlsZTIgPSAxMzMNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.d-8192": {
+      "fingerprint": "3397e54f812bcc3316eace6320677d7b0afba06055b36b53df5a9acf68b11c05",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 2000\nfile1 = 0\nfile2 = 3\nCompare error at OFFSET 2001\nfile1 = 255\nfile2 = 133\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDIwMDANCmZpbGUxID0gMA0KZmlsZTIgPSAzDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAyMDAxDQpmaWxlMSA9IDI1NQ0KZmlsZTIgPSAxMzMNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.d-8193": {
+      "fingerprint": "083dcc05f245abe1b2c9c018c5c6481aeb3fffad718f02f01f7bf5bb3f19ccb5",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 2001\nfile1 = 0\nfile2 = 3\nCompare error at OFFSET 2002\nfile1 = 255\nfile2 = 133\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDIwMDENCmZpbGUxID0gMA0KZmlsZTIgPSAzDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAyMDAyDQpmaWxlMSA9IDI1NQ0KZmlsZTIgPSAxMzMNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.l-0": {
+      "fingerprint": "2f31b582f7ade14e441633f9fa54019695b24b7db3d6528564381fe1ce1459f5",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at LINE 1\nfile1 = 0\nfile2 = 3\nCompare error at LINE 1\nfile1 = FF\nfile2 = 85\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxDQpmaWxlMSA9IDANCmZpbGUyID0gMw0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDENCmZpbGUxID0gRkYNCmZpbGUyID0gODUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.l-65536": {
+      "fingerprint": "39e3c527334d0c76a3f869761dc9b9f19a97a13a6a0bd175999de84ec6afb679",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at LINE 13108\nfile1 = 0\nfile2 = 3\nCompare error at LINE 13108\nfile1 = FF\nfile2 = 85\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxMzEwOA0KZmlsZTEgPSAwDQpmaWxlMiA9IDMNCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxMzEwOA0KZmlsZTEgPSBGRg0KZmlsZTIgPSA4NQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.l-8191": {
+      "fingerprint": "8c00cf875f07ec6ac112db222eeda6f55ad19aa25952f694c4afd9206d25d34f",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at LINE 1639\nfile1 = 0\nfile2 = 3\nCompare error at LINE 1639\nfile1 = FF\nfile2 = 85\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxNjM5DQpmaWxlMSA9IDANCmZpbGUyID0gMw0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDE2MzkNCmZpbGUxID0gRkYNCmZpbGUyID0gODUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.l-8192": {
+      "fingerprint": "1009912df85f820c2ba52b42923236b7e5d4e186d5d7efa44326dd6fdebab17e",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at LINE 1640\nfile1 = 0\nfile2 = 3\nCompare error at LINE 1640\nfile1 = FF\nfile2 = 85\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxNjQwDQpmaWxlMSA9IDANCmZpbGUyID0gMw0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDE2NDANCmZpbGUxID0gRkYNCmZpbGUyID0gODUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.buffer.l-8193": {
+      "fingerprint": "e54a477cf5ff4afa89a570058e94b6f948eb862f1f893350fa42119fa64256cf",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at LINE 1640\nfile1 = 0\nfile2 = 3\nCompare error at LINE 1640\nfile1 = FF\nfile2 = 85\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxNjQwDQpmaWxlMSA9IDANCmZpbGUyID0gMw0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDE2NDANCmZpbGUxID0gRkYNCmZpbGUyID0gODUNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.case-path.directory": {
+      "fingerprint": "1be975e4b523ff886ba784f07d61c3a7c822bdc23f884cbf372d57b5123028a2",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing group\\Data.txt and Group\\Data.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGdyb3VwXERhdGEudHh0IGFuZCBHcm91cFxEYXRhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.case-path.left-literal": {
+      "fingerprint": "2048dfbc3b38780556824fdf217d3c6d7471f338865daa8ed1ca69f9eb282d80",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing data.txt and Data.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGRhdGEudHh0IGFuZCBEYXRhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.case-path.parent": {
+      "fingerprint": "e94ab1af60eadab41a8e4f8b9dc01955acedbb9e8687416d758856d42c0358b1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing group\\Data.txt and Group\\data.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGdyb3VwXERhdGEudHh0IGFuZCBHcm91cFxkYXRhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.case-path.right-literal": {
+      "fingerprint": "1e9c80858d6a2f27f3d989b97473a5ba1f2b37eed3e6a9065f8d15fd8b48c479",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing Data.txt and data.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIERhdGEudHh0IGFuZCBkYXRhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.case-path.wildcard-parent": {
+      "fingerprint": "4dbb94d9e111a3fab29b849faf1dd4e65d80892cf8b7a24367cdddb77bef61e0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing group\\Data.txt and Group\\Data.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGdyb3VwXERhdGEudHh0IGFuZCBHcm91cFxEYXRhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.ascii": {
+      "fingerprint": "d7cfaeaddc2c3c0e709e1f3fa75daea9c29af0d4715e219f7550c249df5633b3",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and b.txt...\nCompare error at OFFSET 0\nfile1 = A\nfile2 = a\nCompare error at OFFSET 3\nfile1 = b\nfile2 = B\nCompare error at OFFSET 6\nfile1 = c\nfile2 = D\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBiLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMA0KZmlsZTEgPSBBDQpmaWxlMiA9IGENCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDMNCmZpbGUxID0gYg0KZmlsZTIgPSBCDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCA2DQpmaWxlMSA9IGMNCmZpbGUyID0gRA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.case": {
+      "fingerprint": "b99fad578e0619bb2a43d02dcab6bf932a2d8f35e63971ff84b413c1b0b57311",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and b.txt...\nCompare error at OFFSET 6\nfile1 = 63\nfile2 = 44\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBiLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgNg0KZmlsZTEgPSA2Mw0KZmlsZTIgPSA0NA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.empty": {
+      "fingerprint": "00bed5c25d756d1c1a0a19c1859a108f4d19f6d21d2c4c235080967f8401f2f7",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and empty.txt...\nFiles are different sizes.\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBlbXB0eS50eHQuLi4NCkZpbGVzIGFyZSBkaWZmZXJlbnQgc2l6ZXMuDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.empty-pair": {
+      "fingerprint": "35e0aa51592cbd8c87a5d7729d12c64e35a5a5fb9ed96f3bab0bb59e24a02641",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkZpbGVzIGNvbXBhcmUgT0sNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.extra-operand": {
+      "fingerprint": "ccb9fa4c13908591d973a4ac9f1bc5e7cc3da845a576ea3a2c0bd5a3641e7032",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Bad command line syntax\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "QmFkIGNvbW1hbmQgbGluZSBzeW50YXgNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.hex": {
+      "fingerprint": "c9eeafee567af4ba7a6017a9545dd0785a140aa87acf699fe0514966b59f8155",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and b.txt...\nCompare error at OFFSET 0\nfile1 = 41\nfile2 = 61\nCompare error at OFFSET 3\nfile1 = 62\nfile2 = 42\nCompare error at OFFSET 6\nfile1 = 63\nfile2 = 44\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBiLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMA0KZmlsZTEgPSA0MQ0KZmlsZTIgPSA2MQ0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSA2Mg0KZmlsZTIgPSA0Mg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgNg0KZmlsZTEgPSA2Mw0KZmlsZTIgPSA0NA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.invalid": {
+      "fingerprint": "e614adf23b37ea32e4fc8983f1775e16efee7c1f1e6611c5f09ee7f5c1fcf44d",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Invalid switch - /N:1\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "SW52YWxpZCBzd2l0Y2ggLSAvTjoxDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.invalid-option": {
+      "fingerprint": "d884ae6f894b39c3615ab26bc53e1307b0b15be0abd0ac4aaafe888fa8aa51be",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Invalid switch - /WAT\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "SW52YWxpZCBzd2l0Y2ggLSAvV0FUDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.lf": {
+      "fingerprint": "61067ee794565451aa8ae9e04899146aab84ca2de4a9450453b225130e15a25f",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and lf.txt...\nCompare error at LINE 1\nfile1 = D\nfile2 = A\nCompare error at LINE 2\nfile1 = A\nfile2 = 62\nCompare error at LINE 2\nfile1 = 62\nfile2 = A\nCompare error at LINE 2\nfile1 = D\nfile2 = 63\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBsZi50eHQuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxDQpmaWxlMSA9IEQNCmZpbGUyID0gQQ0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDINCmZpbGUxID0gQQ0KZmlsZTIgPSA2Mg0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDINCmZpbGUxID0gNjINCmZpbGUyID0gQQ0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDINCmZpbGUxID0gRA0KZmlsZTIgPSA2Mw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.missing": {
+      "fingerprint": "f9a6bf4a918163911bfa03c36e5cf1e4320d77efd8e81641cbe4a1420cc506ce",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Comparing a.txt and missing.txt...\nCan't find/open file: missing.txt\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBtaXNzaW5nLnR4dC4uLg0KQ2FuJ3QgZmluZC9vcGVuIGZpbGU6IG1pc3NpbmcudHh0DQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.negative": {
+      "fingerprint": "411afcd27924c7148f392e48c43b4d865d39336351e97ce48cd67666420f8bb5",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Bad numeric argument:\n/N=-1\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "QmFkIG51bWVyaWMgYXJndW1lbnQ6DQovTj0tMQ0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.oem-character": {
+      "fingerprint": "0bbd54edbccd080b683a348db8e5c8a75cc0841cac576c4bfde22ce54b256183",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 0\nfile1 = \nfile2 = \u0003\nCompare error at OFFSET 1\nfile1 = \u00e1\nfile2 = \u03b1\nCompare error at OFFSET 2\nfile1 = \u255f\nfile2 = \u00df\nCompare error at OFFSET 3\nfile1 = \u207f\nfile2 = \u03c6\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDANCmZpbGUxID0gDQpmaWxlMiA9IAMNCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDENCmZpbGUxID0goA0KZmlsZTIgPSDgDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAyDQpmaWxlMSA9IMcNCmZpbGUyID0g4Q0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSD8DQpmaWxlMiA9IO0NCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.offline": {
+      "fingerprint": "f2ec76913c010d2c5a81cfdd4dd37895a883fa30f7f39d4e9010e3929738fa80",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing a.txt and a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.offline-attributes": {
+      "fingerprint": "3e2789412c4cfa000e0d108a38b68f7e25be25ba55743eb20b07dbf99064f1e3",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nFiles with offline attribute were skipped.\nUse /OFFLINE for not skipping such files.\nright=2\nFiles with offline attribute were skipped.\nUse /OFFLINE for not skipping such files.\nleft=2\nComparing a and b...\nFiles compare OK\n\nincluded-right=0\nComparing b and a...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkZpbGVzIHdpdGggb2ZmbGluZSBhdHRyaWJ1dGUgd2VyZSBza2lwcGVkLg0KVXNlIC9PRkZMSU5FIGZvciBub3Qgc2tpcHBpbmcgc3VjaCBmaWxlcy4NCnJpZ2h0PTINCkZpbGVzIHdpdGggb2ZmbGluZSBhdHRyaWJ1dGUgd2VyZSBza2lwcGVkLg0KVXNlIC9PRkZMSU5FIGZvciBub3Qgc2tpcHBpbmcgc3VjaCBmaWxlcy4NCmxlZnQ9Mg0KQ29tcGFyaW5nIGEgYW5kIGIuLi4NCkZpbGVzIGNvbXBhcmUgT0sNCg0KaW5jbHVkZWQtcmlnaHQ9MA0KQ29tcGFyaW5nIGIgYW5kIGEuLi4NCkZpbGVzIGNvbXBhcmUgT0sNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.offline-long": {
+      "fingerprint": "36bece6464f126b7c12b49908953a778e79ce21ff085a230f6fdab3793a502ea",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing a.txt and a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.prefix": {
+      "fingerprint": "ffcf4034c00537cb17eab4b65adb94f45ed15d1ee9f8e9c1d7fad0c34e75547b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing a.txt and short.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBzaG9ydC50eHQuLi4NCkZpbGVzIGNvbXBhcmUgT0sNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.same": {
+      "fingerprint": "3ad4b04912fef479e4f9c9c339c990e5489fd6b0e0bef35e272bef9904753edf",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing a.txt and a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.short-lf": {
+      "fingerprint": "9e12edaeb2b55d8aeefd0dee0582fbdd54cf0d3d12e85d672fa38e4ce1caffb3",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Comparing a.txt and lf.txt...\nCompare error at LINE 1\nfile1 = D\nfile2 = A\nCompare error at LINE 2\nfile1 = A\nfile2 = 62\nCompare error at LINE 2\nfile1 = 62\nfile2 = A\nCompare error at LINE 2\nfile1 = D\nfile2 = 63\n\nFile2 only has 2 lines\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBsZi50eHQuLi4NCkNvbXBhcmUgZXJyb3IgYXQgTElORSAxDQpmaWxlMSA9IEQNCmZpbGUyID0gQQ0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDINCmZpbGUxID0gQQ0KZmlsZTIgPSA2Mg0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDINCmZpbGUxID0gNjINCmZpbGUyID0gQQ0KQ29tcGFyZSBlcnJvciBhdCBMSU5FIDINCmZpbGUxID0gRA0KZmlsZTIgPSA2Mw0KDQpGaWxlMiBvbmx5IGhhcyAyIGxpbmVzDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.short-prefix": {
+      "fingerprint": "60dc44fc2fa38204c93ccf0e14d811ae7227b4ca660a8850931af4cec5fd8222",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Comparing a.txt and short.txt...\n\nFile2 only has 1 lines\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBzaG9ydC50eHQuLi4NCg0KRmlsZTIgb25seSBoYXMgMSBsaW5lcw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.size": {
+      "fingerprint": "e6a565b26b310f819e8bc6fc672da58c269528b7c6c694ad51768065d2025dba",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and short.txt...\nFiles are different sizes.\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBzaG9ydC50eHQuLi4NCkZpbGVzIGFyZSBkaWZmZXJlbnQgc2l6ZXMuDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.ten-differences": {
+      "fingerprint": "95812861559e1437177e4510b86c9bc66e714e5cd96d41eb03356d8d54eef8fc",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 0\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 1\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 2\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 3\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 4\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 5\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 6\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 7\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 8\nfile1 = 41\nfile2 = 42\nCompare error at OFFSET 9\nfile1 = 41\nfile2 = 42\n10 mismatches - ending compare\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDANCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDENCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDINCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDMNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDQNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDUNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDYNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDcNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDgNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDkNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCjEwIG1pc21hdGNoZXMgLSBlbmRpbmcgY29tcGFyZQ0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.zero": {
+      "fingerprint": "0174a80bc4738e9a0d056c43eb1ce12148d6c9a9e09243e9c200527183a55910",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a.txt and short.txt...\nFiles are different sizes.\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBzaG9ydC50eHQuLi4NCkZpbGVzIGFyZSBkaWZmZXJlbnQgc2l6ZXMuDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.help": {
+      "fingerprint": "501957d16e8198566803b77e0495cf2e58cd5d39b4f8932a715afa029c21e7a9",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Compares the contents of two files or sets of files.\n\nCOMP [data1] [data2] [/D] [/A] [/L] [/N=number] [/C] [/OFF[LINE]] [/M]\n\n  data1      Specifies location and name(s) of first file(s) to compare.\n  data2      Specifies location and name(s) of second files to compare.\n  /D         Displays differences in decimal format.\n  /A         Displays differences in ASCII characters.\n  /L         Displays line numbers for differences.\n  /N=number  Compares only the first specified number of lines in each file.\n  /C         Disregards case of ASCII letters when comparing files.\n  /OFF[LINE] Do not skip files with offline attribute set.\n  /M         Do not prompt for compare more files.\n\nTo compare sets of files, use wildcards in data1 and data2 parameters.\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyZXMgdGhlIGNvbnRlbnRzIG9mIHR3byBmaWxlcyBvciBzZXRzIG9mIGZpbGVzLg0KDQpDT01QIFtkYXRhMV0gW2RhdGEyXSBbL0RdIFsvQV0gWy9MXSBbL049bnVtYmVyXSBbL0NdIFsvT0ZGW0xJTkVdXSBbL01dDQoNCiAgZGF0YTEgICAgICBTcGVjaWZpZXMgbG9jYXRpb24gYW5kIG5hbWUocykgb2YgZmlyc3QgZmlsZShzKSB0byBjb21wYXJlLg0KICBkYXRhMiAgICAgIFNwZWNpZmllcyBsb2NhdGlvbiBhbmQgbmFtZShzKSBvZiBzZWNvbmQgZmlsZXMgdG8gY29tcGFyZS4NCiAgL0QgICAgICAgICBEaXNwbGF5cyBkaWZmZXJlbmNlcyBpbiBkZWNpbWFsIGZvcm1hdC4NCiAgL0EgICAgICAgICBEaXNwbGF5cyBkaWZmZXJlbmNlcyBpbiBBU0NJSSBjaGFyYWN0ZXJzLg0KICAvTCAgICAgICAgIERpc3BsYXlzIGxpbmUgbnVtYmVycyBmb3IgZGlmZmVyZW5jZXMuDQogIC9OPW51bWJlciAgQ29tcGFyZXMgb25seSB0aGUgZmlyc3Qgc3BlY2lmaWVkIG51bWJlciBvZiBsaW5lcyBpbiBlYWNoIGZpbGUuDQogIC9DICAgICAgICAgRGlzcmVnYXJkcyBjYXNlIG9mIEFTQ0lJIGxldHRlcnMgd2hlbiBjb21wYXJpbmcgZmlsZXMuDQogIC9PRkZbTElORV0gRG8gbm90IHNraXAgZmlsZXMgd2l0aCBvZmZsaW5lIGF0dHJpYnV0ZSBzZXQuDQogIC9NICAgICAgICAgRG8gbm90IHByb21wdCBmb3IgY29tcGFyZSBtb3JlIGZpbGVzLg0KDQpUbyBjb21wYXJlIHNldHMgb2YgZmlsZXMsIHVzZSB3aWxkY2FyZHMgaW4gZGF0YTEgYW5kIGRhdGEyIHBhcmFtZXRlcnMuDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.help-with-operands": {
+      "fingerprint": "9216ab351b38c9a46b07dc4a8c6067290ee15cf2e837118cc5a838617ab86138",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Compares the contents of two files or sets of files.\n\nCOMP [data1] [data2] [/D] [/A] [/L] [/N=number] [/C] [/OFF[LINE]] [/M]\n\n  data1      Specifies location and name(s) of first file(s) to compare.\n  data2      Specifies location and name(s) of second files to compare.\n  /D         Displays differences in decimal format.\n  /A         Displays differences in ASCII characters.\n  /L         Displays line numbers for differences.\n  /N=number  Compares only the first specified number of lines in each file.\n  /C         Disregards case of ASCII letters when comparing files.\n  /OFF[LINE] Do not skip files with offline attribute set.\n  /M         Do not prompt for compare more files.\n\nTo compare sets of files, use wildcards in data1 and data2 parameters.\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyZXMgdGhlIGNvbnRlbnRzIG9mIHR3byBmaWxlcyBvciBzZXRzIG9mIGZpbGVzLg0KDQpDT01QIFtkYXRhMV0gW2RhdGEyXSBbL0RdIFsvQV0gWy9MXSBbL049bnVtYmVyXSBbL0NdIFsvT0ZGW0xJTkVdXSBbL01dDQoNCiAgZGF0YTEgICAgICBTcGVjaWZpZXMgbG9jYXRpb24gYW5kIG5hbWUocykgb2YgZmlyc3QgZmlsZShzKSB0byBjb21wYXJlLg0KICBkYXRhMiAgICAgIFNwZWNpZmllcyBsb2NhdGlvbiBhbmQgbmFtZShzKSBvZiBzZWNvbmQgZmlsZXMgdG8gY29tcGFyZS4NCiAgL0QgICAgICAgICBEaXNwbGF5cyBkaWZmZXJlbmNlcyBpbiBkZWNpbWFsIGZvcm1hdC4NCiAgL0EgICAgICAgICBEaXNwbGF5cyBkaWZmZXJlbmNlcyBpbiBBU0NJSSBjaGFyYWN0ZXJzLg0KICAvTCAgICAgICAgIERpc3BsYXlzIGxpbmUgbnVtYmVycyBmb3IgZGlmZmVyZW5jZXMuDQogIC9OPW51bWJlciAgQ29tcGFyZXMgb25seSB0aGUgZmlyc3Qgc3BlY2lmaWVkIG51bWJlciBvZiBsaW5lcyBpbiBlYWNoIGZpbGUuDQogIC9DICAgICAgICAgRGlzcmVnYXJkcyBjYXNlIG9mIEFTQ0lJIGxldHRlcnMgd2hlbiBjb21wYXJpbmcgZmlsZXMuDQogIC9PRkZbTElORV0gRG8gbm90IHNraXAgZmlsZXMgd2l0aCBvZmZsaW5lIGF0dHJpYnV0ZSBzZXQuDQogIC9NICAgICAgICAgRG8gbm90IHByb21wdCBmb3IgY29tcGFyZSBtb3JlIGZpbGVzLg0KDQpUbyBjb21wYXJlIHNldHMgb2YgZmlsZXMsIHVzZSB3aWxkY2FyZHMgaW4gZGF0YTEgYW5kIGRhdGEyIHBhcmFtZXRlcnMuDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.directories": {
+      "fingerprint": "ab3995b6f855d633a631be634f2edcbecaf0dc58a1b98441db6abce26fbcc750",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Comparing left\\a.txt and right\\a.txt...\nFiles compare OK\n\nComparing left\\b.txt and right\\b.txt...\nCan't find/open file: right\\b.txt\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGxlZnRcYS50eHQgYW5kIHJpZ2h0XGEudHh0Li4uDQpGaWxlcyBjb21wYXJlIE9LDQoNCkNvbXBhcmluZyBsZWZ0XGIudHh0IGFuZCByaWdodFxiLnR4dC4uLg0KQ2FuJ3QgZmluZC9vcGVuIGZpbGU6IHJpZ2h0XGIudHh0DQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.expansion-error": {
+      "fingerprint": "a44bfa94d72d03e5420342e8259c431c3c6bd9ea10f6d98a0b7af9b04891ff6f",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "first\\x1.dat      second\\mask?.dat\nCould not expand second file name so as to match first\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Zmlyc3RceDEuZGF0ICAgICAgc2Vjb25kXG1hc2s/LmRhdA0KQ291bGQgbm90IGV4cGFuZCBzZWNvbmQgZmlsZSBuYW1lIHNvIGFzIHRvIG1hdGNoIGZpcnN0DQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.missing-left": {
+      "fingerprint": "1bb4495f1a78ebbc99b191a4373685ce9243248afe20c2c5f673544a28e1be0c",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Can't find/open file: left\\*.bin\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q2FuJ3QgZmluZC9vcGVuIGZpbGU6IGxlZnRcKi5iaW4NCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.second-directory": {
+      "fingerprint": "637080d330e4500a78df2a31637a718309b08feb0dcffb1bf57f70242f7976fb",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing left\\a.txt and right\\a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGxlZnRcYS50eHQgYW5kIHJpZ2h0XGEudHh0Li4uDQpGaWxlcyBjb21wYXJlIE9LDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.single": {
+      "fingerprint": "81e2cf8aa91176dba5aab23a2c9bc610f506dd92e47580256be2b7373bb9ef7b",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing left\\a.txt and right\\a.txt...\nFiles compare OK\n\nComparing left\\b.txt and right\\a.txt...\nCompare error at OFFSET 0\nfile1 = 74\nfile2 = 6F\nCompare error at OFFSET 1\nfile1 = 77\nfile2 = 6E\nCompare error at OFFSET 2\nfile1 = 6F\nfile2 = 65\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGxlZnRcYS50eHQgYW5kIHJpZ2h0XGEudHh0Li4uDQpGaWxlcyBjb21wYXJlIE9LDQoNCkNvbXBhcmluZyBsZWZ0XGIudHh0IGFuZCByaWdodFxhLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMA0KZmlsZTEgPSA3NA0KZmlsZTIgPSA2Rg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMQ0KZmlsZTEgPSA3Nw0KZmlsZTIgPSA2RQ0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMg0KZmlsZTEgPSA2Rg0KZmlsZTIgPSA2NQ0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.stem": {
+      "fingerprint": "17d073eacddcfb4833e3e75ae58429fedf6602147d0a197d855abd3287a87122",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Comparing first\\x1.dat and second\\y1.dat...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGZpcnN0XHgxLmRhdCBhbmQgc2Vjb25kXHkxLmRhdC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.pairing.wild": {
+      "fingerprint": "27b080cdd682d47a9e0e73a3f236a8e9eb468ac5e9e31df75e102c8762dcade7",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": "Comparing left\\a.txt and right\\a.txt...\nFiles compare OK\n\nComparing left\\b.txt and right\\b.txt...\nCan't find/open file: right\\b.txt\n\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGxlZnRcYS50eHQgYW5kIHJpZ2h0XGEudHh0Li4uDQpGaWxlcyBjb21wYXJlIE9LDQoNCkNvbXBhcmluZyBsZWZ0XGIudHh0IGFuZCByaWdodFxiLnR4dC4uLg0KQ2FuJ3QgZmluZC9vcGVuIGZpbGU6IHJpZ2h0XGIudHh0DQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.blank-filename": {
+      "fingerprint": "3f47d1b1057be572d6baa896119ed97f63741baa6efefc6af4124462808b5e01",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "Name of first file to compare: Name of second file to compare: Option: Option: ",
+        "stdout": "a.txt\n\n/M\nCan't find/open file: \n\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTogT3B0aW9uOiBPcHRpb246IA==",
+          "stdout": "YS50eHQNCg0KL00NCkNhbid0IGZpbmQvb3BlbiBmaWxlOiANCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.eof": {
+      "fingerprint": "94273b07dcbf65eed35ac15b21b084c3607e19e6436216d4761bbade5f7c32f1",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "Compare more files (Y/N) ? Compare more files (Y/N) ? Name of first file to compare: ",
+        "stdout": "Comparing a.txt and a.txt...\nFiles compare OK\n\nUnexpected end of file\n\n",
+        "windows_bytes": {
+          "stderr": "Q29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8gQ29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8gTmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IA==",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQpVbmV4cGVjdGVkIGVuZCBvZiBmaWxlDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.eof-no-operands": {
+      "fingerprint": "e16b0e8963dc7f1bec69ecb6e247ba179f9478288dedd016b7e44a3156383551",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "Name of first file to compare: Name of second file to compare: ",
+        "stdout": "Unexpected end of file\n\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTog",
+          "stdout": "VW5leHBlY3RlZCBlbmQgb2YgZmlsZQ0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.invalid-switch": {
+      "fingerprint": "a0ee41e1b321e0e8376226c7248efada6a323cb48d0f0a19f1919c3e1ecb6013",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "Name of first file to compare: Name of second file to compare: Option: ",
+        "stdout": "a.txt\na.txt\n/WAT\nInvalid switch - /WAT\n\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTogT3B0aW9uOiA=",
+          "stdout": "YS50eHQNCmEudHh0DQovV0FUDQpJbnZhbGlkIHN3aXRjaCAtIC9XQVQNCg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.missing-operands": {
+      "fingerprint": "966fe430e417545f437079b3ad513287560027ffc546a0691338e1e197eb459b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "Name of first file to compare: Name of second file to compare: Option: Option: ",
+        "stdout": "a.txt\na.txt\n/M\nComparing a.txt and a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTogT3B0aW9uOiBPcHRpb246IA==",
+          "stdout": "YS50eHQNCmEudHh0DQovTQ0KQ29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.only-operands": {
+      "fingerprint": "64dc6927d47621e1182055c2e32e133178b9d040f87095071ebd4cdfa0d942ef",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "Name of first file to compare: Name of second file to compare: ",
+        "stdout": "a.txt\na.txt\nComparing a.txt and a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTog",
+          "stdout": "YS50eHQNCmEudHh0DQpDb21wYXJpbmcgYS50eHQgYW5kIGEudHh0Li4uDQpGaWxlcyBjb21wYXJlIE9LDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.retain-difference": {
+      "fingerprint": "3103237122b4eb77063ea7f72302f2035cc0c9e04327f19d3f076ec373e46fca",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Compare more files (Y/N) ? ",
+        "stdout": "Comparing a.txt and b.txt...\nCompare error at OFFSET 0\nfile1 = 41\nfile2 = 61\nCompare error at OFFSET 3\nfile1 = 62\nfile2 = 42\nCompare error at OFFSET 6\nfile1 = 63\nfile2 = 44\nn\n",
+        "windows_bytes": {
+          "stderr": "Q29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8g",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBiLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMA0KZmlsZTEgPSA0MQ0KZmlsZTIgPSA2MQ0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSA2Mg0KZmlsZTIgPSA0Mg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgNg0KZmlsZTEgPSA2Mw0KZmlsZTIgPSA0NA0Kbg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.retry": {
+      "fingerprint": "eec81d9b96d3684ec04ea590cae727ad117ec454305759c97adf4be324ad60e1",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Compare more files (Y/N) ? Name of first file to compare: Name of second file to compare: Option: Compare more files (Y/N) ? ",
+        "stdout": "Comparing a.txt and a.txt...\nFiles compare OK\n\ny\na.txt\nb.txt\n\nComparing a.txt and b.txt...\nCompare error at OFFSET 0\nfile1 = 41\nfile2 = 61\nCompare error at OFFSET 3\nfile1 = 62\nfile2 = 42\nCompare error at OFFSET 6\nfile1 = 63\nfile2 = 44\nn\n",
+        "windows_bytes": {
+          "stderr": "Q29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8gTmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTogT3B0aW9uOiBDb21wYXJlIG1vcmUgZmlsZXMgKFkvTikgPyA=",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQp5DQphLnR4dA0KYi50eHQNCg0KQ29tcGFyaW5nIGEudHh0IGFuZCBiLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMA0KZmlsZTEgPSA0MQ0KZmlsZTIgPSA2MQ0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSA2Mg0KZmlsZTIgPSA0Mg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgNg0KZmlsZTEgPSA2Mw0KZmlsZTIgPSA0NA0Kbg0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.retry-answer": {
+      "fingerprint": "338ea8e7b851d865d4f0c33292bda7636f4ef4e9d9fcfe6c067544f3719788ea",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "Compare more files (Y/N) ? Compare more files (Y/N) ? Compare more files (Y/N) ? ",
+        "stdout": "Comparing a.txt and a.txt...\nFiles compare OK\n\n\nmaybe\nno\n",
+        "windows_bytes": {
+          "stderr": "Q29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8gQ29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8gQ29tcGFyZSBtb3JlIGZpbGVzIChZL04pID8g",
+          "stdout": "Q29tcGFyaW5nIGEudHh0IGFuZCBhLnR4dC4uLg0KRmlsZXMgY29tcGFyZSBPSw0KDQoNCm1heWJlDQpubw0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.retry-invalid-length": {
+      "fingerprint": "b52429598670c556a7a7d2cd4321a62fb243187af752460479aed4cceb6eb690",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Name of first file to compare: Name of second file to compare: Option: Option: Option: ",
+        "stdout": "a.txt\nb.txt\n/NOT\nFormat for /n switch is /n=XXXX\n/M\nComparing a.txt and b.txt...\nCompare error at OFFSET 0\nfile1 = 41\nfile2 = 61\nCompare error at OFFSET 3\nfile1 = 62\nfile2 = 42\nCompare error at OFFSET 6\nfile1 = 63\nfile2 = 44\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBmaXJzdCBmaWxlIHRvIGNvbXBhcmU6IE5hbWUgb2Ygc2Vjb25kIGZpbGUgdG8gY29tcGFyZTogT3B0aW9uOiBPcHRpb246IE9wdGlvbjog",
+          "stdout": "YS50eHQNCmIudHh0DQovTk9UDQpGb3JtYXQgZm9yIC9uIHN3aXRjaCBpcyAvbj1YWFhYDQovTQ0KQ29tcGFyaW5nIGEudHh0IGFuZCBiLnR4dC4uLg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMA0KZmlsZTEgPSA0MQ0KZmlsZTIgPSA2MQ0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSA2Mg0KZmlsZTIgPSA0Mg0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgNg0KZmlsZTEgPSA2Mw0KZmlsZTIgPSA0NA0K"
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.prompt.single-operand": {
+      "fingerprint": "ff1b943d73b055190ff1920489d0f53090f42a798bc248931f12d04dc0069784",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "Name of second file to compare: Option: Option: ",
+        "stdout": "a.txt\n/M\nComparing a.txt and a.txt...\nFiles compare OK\n\n",
+        "windows_bytes": {
+          "stderr": "TmFtZSBvZiBzZWNvbmQgZmlsZSB0byBjb21wYXJlOiBPcHRpb246IE9wdGlvbjog",
+          "stdout": "YS50eHQNCi9NDQpDb21wYXJpbmcgYS50eHQgYW5kIGEudHh0Li4uDQpGaWxlcyBjb21wYXJlIE9LDQoNCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

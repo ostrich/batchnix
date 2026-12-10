@@ -9,7 +9,7 @@ Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The stock refere
 | `CALL`, `EXIT`, `FOR`, `GOTO`, `IF`, `REM`, `SHIFT` | Control execution and process batch arguments. |
 | `SET`, `SETLOCAL`, `ENDLOCAL` | Read, change, and scope environment variables and interpreter modes. |
 | `CD` (`CHDIR`), `PUSHD`, `POPD` | Change directories and manage the directory stack. |
-| `COPY`, `DEL` (`ERASE`), `DIR`, `MD` (`MKDIR`), `MOVE`, `RD` (`RMDIR`), `REN` (`RENAME`), `TYPE` | List, display, and manage files and directories. |
+| `COPY`, `DEL` (`ERASE`), `DIR`, `MD` (`MKDIR`), `MKLINK`, `MOVE`, `RD` (`RMDIR`), `REN` (`RENAME`), `TYPE` | List, display, and manage files and directories. |
 | `CLS`, `ECHO`, `HELP`, `PAUSE`, `PROMPT`, `VER` | Display output, configure the prompt, and interact with the console. |
 | `START` | Launch a program, command, or batch file. |
 
@@ -18,7 +18,8 @@ Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The stock refere
 | Commands | Purpose |
 | --- | --- |
 | `CHCP`, `CHOICE`, `TIMEOUT` | Manage console code-page state, select an option, or wait. |
-| `FC`, `FIND`, `FINDSTR`, `MORE`, `SORT` | Compare, search, page, and sort text or files. |
+| `COMP`, `FC`, `FIND`, `FINDSTR`, `MORE`, `SORT` | Compare, search, page, and sort text or files. |
+| `ATTRIB` | Display and change DOS file attributes. |
 | `FORFILES`, `ROBOCOPY`, `TREE`, `WHERE`, `XCOPY` | Select files, replicate trees, display directories, locate commands, and copy files or trees. |
 
 Other programs, such as `REG`, must be installed on the host and available through native program lookup.
@@ -33,7 +34,7 @@ Batchnix implements parenthesized blocks, caret continuations, command chains, p
 | Redirection | Native child processes receive descriptors 0–2. Extra descriptors such as `3>log.txt` work for shell redirections and descriptor duplication such as `2>&3`. |
 | Startup | `/D` has no effect because Batchnix skips registry defaults and AutoRun on every invocation. Pass a single command argument to `/C` or `/K`. `/S` strips outer quotes from that command. Batchnix does not apply CMD’s default executable-name quote exception. The `/T` and `/F` startup switches are unavailable. |
 | Dynamic variables | With command extensions enabled, Batchnix provides `CD`, `CMDCMDLINE`, `CMDEXTVERSION`, `DATE`, `ERRORLEVEL`, `RANDOM`, and `TIME`. An environment variable of the same name takes precedence. `DATE` uses English weekday names and month/day/year order. `CMDCMDLINE` reconstructs the invocation from arguments on Linux and macOS. |
-| File modifiers | `%~a` uses Windows attributes on Windows and directory, read-only, dotfile, and symlink attributes on Linux and macOS. `%~t` reports local last-write time in month/day/year and 12-hour format. `%~s` uses filesystem-provided Windows short names, falling back to long names. Linux and macOS use long names. |
+| File modifiers | `%~a` uses Windows attributes on Windows and Unix file metadata and stored DOS flags on Linux and macOS. `%~t` reports local last-write time in month/day/year and 12-hour format. `%~s` uses filesystem-provided Windows short names, falling back to long names. Linux and macOS use long names. |
 
 Environment variable names are case-insensitive. SET preserves an existing spelling until the variable is deleted. If the host supplies multiple spellings, Batchnix prefers uppercase and otherwise uses the first spelling in lexical order.
 
@@ -43,6 +44,27 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 - `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names when the filesystem provides them. XCOPY archive selection (`/A`, `/M`) and security copying (`/O`, `/X`) require Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
 - FINDSTR uses the Windows byte-pattern dialect. Case folding with `/I` and character-class ranges use OEM code page 437, even after a script changes its active console code page.
 - SORT defaults to Windows en-US ordering for OEM code page 437. Use `/L C` for byte ordering. An explicit `/M` can return insufficient memory before writing output. With `/M` omitted, SORT can merge sorted runs using temporary disk space.
+
+### COMP
+
+COMP compares bytes and reports up to ten differences per pair. With `/M`, it finishes without prompting for another comparison. It returns 0 for equal files, 1 for differences, and 2 for invalid arguments or an incomplete comparison. It supports DOS wildcard pairing and directory operands. `/N=number` compares a prefix measured in carriage returns, like stock COMP. `/A` interprets bytes as OEM 437 and uses Windows-1252 for redirected character diagnostics. [Microsoft COMP reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/comp)
+
+### ATTRIB
+
+On Windows, ATTRIB reads and writes native attributes. On Linux and macOS, it uses the following mappings.
+
+| Attribute | Unix mapping |
+| --- | --- |
+| File `R` | `+R` removes owner write permission and `-R` restores it. Group and other permissions are preserved. |
+| Directory `R` | Stored as metadata, so setting it leaves directory permissions and child access unchanged. |
+| `H` | A leading dot supplies the default. `+H` and `-H` can override it without renaming the file. DIR applies explicitly stored hidden flags and treats other dot-prefixed names as ordinary names. |
+| `A`, `S`, `O`, `I`, `X`, `P`, `U` | Stored in the private `user.batchnix.dosattr` extended attribute. Unix file writes do not set the archive bit automatically. Offline and pinning flags carry metadata without moving file data. |
+
+The private attribute follows Samba’s practice of storing DOS metadata in extended attributes. Batchnix uses its own format. NTFS copies, Samba, and filesystems without writable extended attributes may drop or reject these flags. `/L` selects the link itself. Linux generally rejects user extended attributes on symbolic links, and Unix cannot change symlink permissions. Integrity (`V`) and SMR blob (`B`) changes are unavailable on the stock reference used for testing. [Microsoft ATTRIB reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib) · [Samba DOS attribute storage](https://devel.samba.org/samba/docs/current/man-html/smb.conf.5.html#STOREDOSATTRIBUTES) · [WSL file permissions](https://learn.microsoft.com/en-us/windows/wsl/file-permissions)
+
+### MKLINK
+
+MKLINK creates file and directory symbolic links and hard links. Relative symbolic targets are resolved from the link's containing directory. `/J` resolves the target from CMD's current directory and creates a native directory junction on Windows. On Linux and macOS it creates an absolute symbolic link. Unix uses the same symlink type for files and directories. A hard link requires an existing file on the same filesystem. Windows can require Developer Mode or the symbolic-link privilege for ordinary symbolic links. [Microsoft MKLINK reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mklink) · [Microsoft mount-point data format](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/ca069dad-ed16-42aa-b057-b6b207f447cc)
 
 ## Encoding and console
 

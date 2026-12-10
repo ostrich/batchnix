@@ -15,3 +15,6 @@ mod text;
 
 #[path = "integration/robocopy.rs"]
 mod robocopy;
+
+#[path = "integration/links_and_attributes.rs"]
+mod links_and_attributes;

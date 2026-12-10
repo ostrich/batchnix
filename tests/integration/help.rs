@@ -21,6 +21,7 @@ fn command_help_uses_one_body_for_both_routes_and_all_aliases() {
     for (names, builtin) in [(builtins, true), (companions, false)] {
         for name in names.split_whitespace() {
             let usage_status = match name {
+                "COMP" => 2,
                 "FC" => -1,
                 "ROBOCOPY" => 16,
                 "FOR" | "IF" | "REM" => 0,

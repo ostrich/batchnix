@@ -1,8 +1,10 @@
 """Standalone Windows comparisons for commands with interacting options."""
 
-from . import copy, dir, fc, forfiles, robocopy, sort, xcopy
+from . import attrib, comp, copy, dir, fc, forfiles, robocopy, sort, xcopy
 
 SUITES = {
+    "attrib": attrib.cases,
+    "comp": comp.cases,
     "copy": copy.cases,
     "xcopy": xcopy.cases,
     "fc": fc.cases,

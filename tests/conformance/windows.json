@@ -3287,6 +3287,142 @@
       },
       "reference": "b4e3a39221bf61bb"
     },
+    "new-commands.attrib-archive": {
+      "fingerprint": "5f455b438442636155cd21c941d271c0a8e326d31e1cebcb9a6519838e8f4847",
+      "observation": {
+        "artifacts": {
+          "example file.txt": {
+            "bytes": "c291cmNl"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "A  SHR OI  X P       $ROOT/example file.txt\nA  SHR OI  X  U      $ROOT/example file.txt\n                     $ROOT/example file.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.attrib-help": {
+      "fingerprint": "cb024bbe1b218fc5c56cddac5f12ca6629ca1a83afc3b4c694de991e513c19a1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": {
+          "command": "ATTRIB",
+          "options": [
+            "/D",
+            "/L",
+            "/S"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.comp-batch": {
+      "fingerprint": "ed1e8d6b47c440eeb1e23004e3a2f776d0fa55b0d1bdb1a9b6372554961c67de",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing left.txt and right.txt...\nFiles compare OK\n\nComparing left.txt and right.txt...\nCompare error at LINE 1\nfile1 = B\nfile2 = b\nCompare error at LINE 1\nfile1 = N\nfile2 = n\nComparing left.txt and right.txt...\nCompare error at LINE 1\nfile1 = 66\nfile2 = 98\nCompare error at LINE 1\nfile1 = 78\nfile2 = 110\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.comp-help": {
+      "fingerprint": "11ae3a8306285f5cc33d799bc980c4fa54af07bc7547e0fd28522c568404f1f0",
+      "observation": {
+        "artifacts": {},
+        "exit": 2,
+        "stderr": "",
+        "stdout": {
+          "command": "COMP",
+          "options": [
+            "/A",
+            "/C",
+            "/D",
+            "/L",
+            "/M"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.mklink-errors": {
+      "fingerprint": "4f9821f39b500301760f80d00c603d8e094ce16547f9707e10d216b80b629061",
+      "observation": {
+        "artifacts": {
+          "existing": {
+            "bytes": "YmVmb3Jl"
+          },
+          "missing": null,
+          "target": {
+            "bytes": "b3JpZ2luYWw="
+          }
+        },
+        "exit": 1,
+        "stderr": "Cannot create a file when that file already exists.\nThe system cannot find the file specified.\nThe system cannot find the path specified.\nInvalid switch - \"q\".\n",
+        "stdout": "duplicate=1\nmissing=1\nparent=1\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.mklink-hardlink": {
+      "fingerprint": "b95a858e78e3c9fc6a80cff7db8680b8a166ca01e5c5b174b738d427b90c000a",
+      "observation": {
+        "artifacts": {
+          "second file.txt": {
+            "bytes": "Y2hhbmdlZA0K"
+          },
+          "source.txt": {
+            "bytes": "Y2hhbmdlZA0K"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Hardlink created for second file.txt <<===>> source.txt\nchanged\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.mklink-help": {
+      "fingerprint": "7b0ba92dd13c7e635429ed6073cb602c48291d12aa7724f7b4dbf0789789d8d8",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": {
+          "command": "MKLINK",
+          "options": [
+            "/D",
+            "/H",
+            "/J"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "new-commands.mklink-junction": {
+      "fingerprint": "b347ceab3ec6061bfe52ab5e6eccf09234c948e7c87dc1402de9280dc93cba7d",
+      "observation": {
+        "artifacts": {
+          "folder": {
+            "tree": {
+              "file.txt": {
+                "bytes": "aGVsbG8NCg=="
+              },
+              "new.txt": {
+                "bytes": "cmVhY2hlZA0K"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Junction created for junction <<===>> folder\nhello\nhello\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
     "output.call.missing-label": {
       "fingerprint": "8d213d5d48fa6a242e319510d088cd71a9698a7646f1c57107632299f2de7997",
       "observation": {

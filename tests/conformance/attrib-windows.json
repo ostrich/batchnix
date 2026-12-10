@@ -1,0 +1,291 @@
+{
+  "cases": {
+    "attrib-torture.combined-flags": {
+      "fingerprint": "eb4df2e2040e7794c6146979b6c09c081139c6a23a1e06bb6168138a5b533047",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Invalid switch - +HA\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.directory": {
+      "fingerprint": "ecbcb6360eab60d86cc5874548c8a5f8fe7a089347e302c6fa52a1f54e85c880",
+      "observation": {
+        "artifacts": {
+          "example.txt": {
+            "bytes": "dG9w"
+          },
+          "sub": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/example.txt": {
+                "bytes": "ZGVlcA=="
+              },
+              "example.txt": {
+                "bytes": "aW5uZXI="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "     R               $ROOT/sub\nFile not found - sub\n                     $ROOT/sub\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.duplicate-flag": {
+      "fingerprint": "a3c0e5889e0d5f28531ba01617c5ff34adbbbfa60fb87c6f585e67aaa3d5a32e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Parameter format not correct -\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.duplicate-switch": {
+      "fingerprint": "d316f097370f124272ef73ae390189ce6dd1e0c0f4205ce2234cc6af2798e9fa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Invalid switch - /S\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.flags": {
+      "fingerprint": "21e5bb17742394fab2e279a07b98effbae528eab488f0b86b006880e0887475a",
+      "observation": {
+        "artifacts": {
+          "example.txt": {
+            "bytes": "dG9w"
+          },
+          "sub": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/example.txt": {
+                "bytes": "ZGVlcA=="
+              },
+              "example.txt": {
+                "bytes": "aW5uZXI="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "A    R OI  X         $ROOT/example.txt\nA    R OI  X P       $ROOT/example.txt\nA    R OI  X  U      $ROOT/example.txt\n                     $ROOT/example.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.help": {
+      "fingerprint": "632b90a7574abe88fdb80aa6c2e6c63043dd37e92434aeb24afcd0312cf5c0df",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": {
+          "command": "ATTRIB",
+          "options": [
+            "/D",
+            "/L",
+            "/S"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.hidden-system": {
+      "fingerprint": "7a36576c865ecfc548901fb74d9fc9f75c61a85a7bba02b0aac2fbfe4e0bc9e5",
+      "observation": {
+        "artifacts": {
+          "example.txt": {
+            "bytes": "dG9w"
+          },
+          "sub": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/example.txt": {
+                "bytes": "ZGVlcA=="
+              },
+              "example.txt": {
+                "bytes": "aW5uZXI="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Not resetting hidden file - $ROOT/example.txt\nNot resetting system file - $ROOT/example.txt\nA  SHR               $ROOT/example.txt\n                     $ROOT/example.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.integrity-option": {
+      "fingerprint": "ce9bc7f9565423594f5fd4395b9dcf0225b9f42766077d7857a49d0c2ff8c8e1",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Invalid switch - +V\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.interoperation": {
+      "fingerprint": "cb09d912d7d08b091443e0284f85a2f626a8d15478669d405deae46681125d41",
+      "observation": {
+        "artifacts": {
+          "example.txt": {
+            "bytes": "dG9w"
+          },
+          "sub": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/example.txt": {
+                "bytes": "ZGVlcA=="
+              },
+              "example.txt": {
+                "bytes": "aW5uZXI="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "--ah-------\nexample.txt\nexample.txt\nprobe.cmd\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.invalid-switch": {
+      "fingerprint": "958c2241106c4441219227524f9c85bc4b22b8107d44233fab43a29f78722d5b",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Invalid switch - /WAT\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.junction-link-attributes": {
+      "fingerprint": "343d2dca13b98ddf5751041d1a96fe1b54dfb6c34f9ba558ddaed72cc3235e92",
+      "observation": {
+        "artifacts": {
+          "sub": {
+            "tree": {
+              "file.txt": {
+                "bytes": "Y29udGVudHM="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Junction created for alias <<===>> sub\n    H                $ROOT/alias\n                     $ROOT/alias\n                     $ROOT/alias\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.junction-recursion-link-mode": {
+      "fingerprint": "faeba865497b2d87ec309af7a43b98948a14fbf1a077866f42a11b60411da041",
+      "observation": {
+        "artifacts": {
+          "sub": {
+            "tree": {
+              "file.txt": {
+                "bytes": "Y29udGVudHM="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Junction created for alias <<===>> sub\n                     $ROOT/alias/file.txt\n                     $ROOT/sub/file.txt\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.missing": {
+      "fingerprint": "745ef675bf7afe23cb430c52c853a73cd3b4d048a6b9f7122acdbfaf87ce9d84",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "File not found - missing\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.missing-parent": {
+      "fingerprint": "6f15b6951376e1fd2d839f6d151c612f95c1a6f568235b01818895ac1b3ff725",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Path not found - $ROOT/missing\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.recursive": {
+      "fingerprint": "4e95a7ad849c05c547f4540f3f364e5296887d369b04873cd4ebafdd580f2140",
+      "observation": {
+        "artifacts": {
+          "example.txt": {
+            "bytes": "dG9w"
+          },
+          "sub": {
+            "tree": {
+              "deep": {
+                "directory": true
+              },
+              "deep/example.txt": {
+                "bytes": "ZGVlcA=="
+              },
+              "example.txt": {
+                "bytes": "aW5uZXI="
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "     R               $ROOT/sub/deep/example.txt\n     R               $ROOT/sub/example.txt\n     R               $ROOT/example.txt\n    H                $ROOT/sub\n                     $ROOT/example.txt\n                     $ROOT/probe.cmd\n                     $ROOT/sub\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.smr-option": {
+      "fingerprint": "4531a84d8feee15865f0734c486d3cd8f027f859eb260ef9c55b9bda86dd0663",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Invalid switch - +B\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "attrib-torture.two-operands": {
+      "fingerprint": "fd94075307928591d2b820855f111931aba5d6bca1b1022b5354397a335d2353",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Parameter format not correct -\n"
+      },
+      "reference": "b4e3a39221bf61bb"
+    }
+  },
+  "references": {
+    "b4e3a39221bf61bb": {
+      "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    }
+  },
+  "version": 2
+}

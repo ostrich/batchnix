@@ -10,6 +10,7 @@ use crate::filesystem::{
 };
 use crate::io::Streams;
 use crate::io::terminal::confirm;
+use crate::platform::metadata::{READONLY, dos_attributes};
 use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
@@ -173,7 +174,8 @@ fn remove(shell: &Shell, streams: &mut Streams, request: &Request) -> io::Result
                         Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
                         Err(error) => return Err(error),
                     };
-                    if !attribute_match(Some(&path), &metadata, attributes) {
+                    let flags = dos_attributes(&path, &metadata);
+                    if !attribute_match(flags, &metadata, attributes) {
                         continue;
                     }
                     // A matching directory suppresses the missing-pattern diagnostic.
@@ -185,7 +187,7 @@ fn remove(shell: &Shell, streams: &mut Streams, request: &Request) -> io::Result
                     if request.prompt && !confirm(streams, &format!("{shown}, Delete (Y/N)? "))? {
                         continue;
                     }
-                    if metadata.permissions().readonly() {
+                    if flags & READONLY != 0 {
                         if !allow_readonly {
                             streams.write_stdout_line(&shown)?;
                             streams.write_stderr_line("Access is denied.")?;
@@ -233,7 +235,8 @@ fn confirmation_required(
     attributes: Option<&str>,
 ) -> io::Result<bool> {
     // CMD considers the directory's dot entry as well as the selected files.
-    if attribute_match(Some(directory), &directory.metadata()?, attributes) {
+    let metadata = directory.metadata()?;
+    if attribute_match(dos_attributes(directory, &metadata), &metadata, attributes) {
         return Ok(true);
     }
     let owned;
@@ -245,7 +248,9 @@ fn confirmation_required(
     };
     for path in listing.matches(mask)? {
         let metadata = path.symlink_metadata()?;
-        if !metadata.is_dir() && attribute_match(Some(&path), &metadata, attributes) {
+        if !metadata.is_dir()
+            && attribute_match(dos_attributes(&path, &metadata), &metadata, attributes)
+        {
             return Ok(true);
         }
     }

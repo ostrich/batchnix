@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::options::is_switch;
 use crate::filesystem::{
-    Directory, Wildcard, WildcardMode, attribute_match, parent_pattern, short_name, walk,
+    Directory, Wildcard, WildcardMode, listing_attribute_match, parent_pattern, short_name, walk,
 };
 use crate::io::Streams;
 use crate::io::terminal::{key, page_height};
@@ -297,7 +297,7 @@ fn sorted_entries(
         for (name, path) in [(".", directory), ("..", parent)] {
             if mask.matches(name) {
                 let metadata = path.metadata()?;
-                if attribute_match(None, &metadata, options.attributes.as_deref()) {
+                if listing_attribute_match(path, &metadata, options.attributes.as_deref()) {
                     entries.push(Entry::new(path.to_owned(), metadata, name.to_owned(), true));
                 }
             }
@@ -305,7 +305,7 @@ fn sorted_entries(
     }
     for path in listing.matches(mask)? {
         let metadata = path.symlink_metadata()?;
-        if attribute_match(None, &metadata, options.attributes.as_deref()) {
+        if listing_attribute_match(&path, &metadata, options.attributes.as_deref()) {
             let name = path
                 .file_name()
                 .unwrap_or_default()

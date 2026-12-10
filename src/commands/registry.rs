@@ -3,9 +3,9 @@
 use std::io;
 
 use super::{
-    cd_pushd_popd, chcp, choice, cls, copy, del, dir, echo, exit, fc, find, findstr, forfiles,
-    goto, md, more, move_and_rename, pause, prompt, rd, rem, robocopy, set, setlocal_endlocal,
-    sort, start, timeout, tree, type_command, ver, where_command, xcopy,
+    attrib, cd_pushd_popd, chcp, choice, cls, comp, copy, del, dir, echo, exit, fc, find, findstr,
+    forfiles, goto, md, mklink, more, move_and_rename, pause, prompt, rd, rem, robocopy, set,
+    setlocal_endlocal, sort, start, timeout, tree, type_command, ver, where_command, xcopy,
 };
 use crate::io::{OutputEncoding, Streams};
 use crate::shell::{ExecutionResult, Shell};
@@ -114,6 +114,7 @@ struct Command {
     run: Handler,
     usage_status: i32,
     help_status: i32,
+    help_anywhere: bool,
     help: &'static str,
 }
 
@@ -129,15 +130,25 @@ macro_rules! handler {
     };
 }
 
+macro_rules! help_anywhere {
+    () => {
+        false
+    };
+    (anywhere) => {
+        true
+    };
+}
+
 macro_rules! commands {
     ($($id:ident: $kind:ident $first:literal $(| $alias:literal)* =>
-       $handler:path $(=> $named:ident)?, $usage_status:expr, $help_status:expr, $help:literal;)*) => {
+       $handler:path $(=> $named:ident)?, $usage_status:expr, $help_status:expr, $help:literal $(, $help_position:ident)?;)*) => {
         $(static $id: Command = Command {
             kind: Kind::$kind,
             names: &[$first, $($alias),*],
             run: handler!($handler $(, $named)?),
             usage_status: $usage_status,
             help_status: $help_status,
+            help_anywhere: help_anywhere!($($help_position)?),
             help: include_str!($help),
         };)*
         const ALL: &[&Command] = &[$(&$id),*];
@@ -159,11 +170,13 @@ macro_rules! commands {
 }
 
 commands! {
+    ATTRIB: Companion "ATTRIB" => attrib::run, 0, 1, "help/attrib.txt", anywhere;
     CALL: Builtin "CALL" => Shell::call, 1, 1, "help/call.txt";
     CD: Builtin "CD" | "CHDIR" => cd_pushd_popd::cd, 1, 1, "help/cd.txt";
     CHCP: Companion "CHCP" => chcp::run, 0, 1, "help/chcp.txt";
     CHOICE: Companion "CHOICE" => choice::run, 0, 0, "help/choice.txt";
     CLS: Builtin "CLS" => cls::run, 1, 1, "help/cls.txt";
+    COMP: Companion "COMP" => comp::run, 2, 1, "help/comp.txt", anywhere;
     COPY: Builtin "COPY" => copy::run, 1, 1, "help/copy.txt";
     DEL: Builtin "DEL" | "ERASE" => del::run, 1, 1, "help/del.txt";
     DIR: Builtin "DIR" => dir::run, 1, 1, "help/dir.txt";
@@ -179,6 +192,7 @@ commands! {
     HELP: Builtin "HELP" => show_help, 1, 1, "help/help.txt";
     IF: Builtin "IF" => unprepared_if, 0, 1, "help/if.txt";
     MD: Builtin "MD" | "MKDIR" => md::run, 1, 1, "help/md.txt";
+    MKLINK: Builtin "MKLINK" => mklink::run, 1, 1, "help/mklink.txt", anywhere;
     MORE: Companion "MORE" => more::run, 0, 1, "help/more.txt";
     MOVE: Builtin "MOVE" => move_and_rename::move_files => named, 1, 1, "help/move.txt";
     PAUSE: Builtin "PAUSE" => pause::run, 1, 1, "help/pause.txt";
@@ -220,7 +234,11 @@ fn invoke(
     streams: &mut Streams,
 ) -> ExecutionResult {
     let help = argument_tail.trim() == "/?"
-        || entry.kind == Kind::Companion && argument_tail.trim() == "\"/?\"";
+        || entry.kind == Kind::Companion && argument_tail.trim() == "\"/?\""
+        || entry.help_anywhere
+            && syntax::decode_argument_words(argument_tail)
+                .into_iter()
+                .any(|arg| arg == "/?");
     if help {
         write_help(entry, streams)?;
         // Builtin /? preserves batch ERRORLEVEL except for HELP itself.

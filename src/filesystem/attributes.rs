@@ -2,30 +2,23 @@
 
 use std::{fs, path::Path};
 
-pub(crate) fn attribute_match(
-    unix_hidden_name: Option<&Path>,
+use crate::platform::metadata::{
+    ARCHIVE, COMPRESSED, DIRECTORY, HIDDEN, NOT_INDEXED, OFFLINE, READONLY, REPARSE, SYSTEM,
+    TEMPORARY, dos_attributes, file_attributes,
+};
+
+/// DIR treats leading dots as ordinary names until ATTRIB marks them hidden.
+pub(crate) fn listing_attribute_match(
+    path: &Path,
     metadata: &fs::Metadata,
     criteria: Option<&str>,
 ) -> bool {
-    #[cfg(windows)]
-    let attr = {
-        use std::os::windows::fs::MetadataExt;
-        metadata.file_attributes()
-    };
-    #[cfg(not(windows))]
-    let attr = u32::from(metadata.permissions().readonly())
-        | if unix_hidden_name
-            .and_then(Path::file_name)
-            .is_some_and(|name| name.to_string_lossy().starts_with('.'))
-        {
-            2
-        } else {
-            0
-        };
-    #[cfg(windows)]
-    let _ = unix_hidden_name;
+    attribute_match(file_attributes(path, metadata, false), metadata, criteria)
+}
+
+pub(crate) fn attribute_match(flags: u32, metadata: &fs::Metadata, criteria: Option<&str>) -> bool {
     let Some(criteria) = criteria else {
-        return attr & 6 == 0;
+        return flags & (HIDDEN | SYSTEM) == 0;
     };
     let mut negative = false;
     for ch in criteria.chars() {
@@ -35,12 +28,12 @@ pub(crate) fn attribute_match(
                 continue;
             }
             'D' => metadata.is_dir(),
-            'R' => attr & 1 != 0,
-            'H' => attr & 2 != 0,
-            'S' => attr & 4 != 0,
-            'A' => attr & 32 != 0,
+            'R' => flags & READONLY != 0,
+            'H' => flags & HIDDEN != 0,
+            'S' => flags & SYSTEM != 0,
+            'A' => flags & ARCHIVE != 0,
             'L' => metadata.is_symlink(),
-            'I' => attr & 8192 != 0,
+            'I' => flags & NOT_INDEXED != 0,
             _ => false,
         };
         if matches == negative {
@@ -51,79 +44,36 @@ pub(crate) fn attribute_match(
     true
 }
 pub(crate) fn is_offline(path: &Path) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_OFFLINE;
-        path.metadata()
-            .is_ok_and(|metadata| metadata.file_attributes() & FILE_ATTRIBUTE_OFFLINE != 0)
+    #[cfg(unix)]
+    if path.is_symlink() {
+        return path.canonicalize().is_ok_and(|target| is_offline(&target));
     }
-    #[cfg(not(windows))]
-    {
-        let _ = path;
-        false
-    }
+    path.metadata()
+        .is_ok_and(|metadata| dos_attributes(path, &metadata) & OFFLINE != 0)
 }
+
 pub(crate) fn is_hidden(path: &Path, metadata: &fs::Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        let _ = path;
-        metadata.file_attributes() & 6 != 0
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = metadata;
-        path.file_name()
-            .is_some_and(|name| name.to_string_lossy().starts_with('.'))
-    }
+    dos_attributes(path, metadata) & (HIDDEN | SYSTEM) != 0
 }
+
 /// Format the fixed-width attribute field used by the percent-tilde-a modifier.
 pub(crate) fn modifier_attributes(path: &Path, metadata: &fs::Metadata) -> String {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        use windows_sys::Win32::Storage::FileSystem::{
-            FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_COMPRESSED, FILE_ATTRIBUTE_DIRECTORY,
-            FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_OFFLINE, FILE_ATTRIBUTE_READONLY,
-            FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_SYSTEM, FILE_ATTRIBUTE_TEMPORARY,
-        };
-
-        let _ = path;
-        let attrs = metadata.file_attributes();
-        [
-            (FILE_ATTRIBUTE_DIRECTORY, 'd'),
-            (FILE_ATTRIBUTE_READONLY, 'r'),
-            (FILE_ATTRIBUTE_ARCHIVE, 'a'),
-            (FILE_ATTRIBUTE_HIDDEN, 'h'),
-            (FILE_ATTRIBUTE_SYSTEM, 's'),
-            (FILE_ATTRIBUTE_COMPRESSED, 'c'),
-            (FILE_ATTRIBUTE_OFFLINE, 'o'),
-            (FILE_ATTRIBUTE_TEMPORARY, 't'),
-            (FILE_ATTRIBUTE_REPARSE_POINT, 'l'),
-        ]
-        .into_iter()
-        .map(|(flag, letter)| if attrs & flag != 0 { letter } else { '-' })
-        .chain(['-', '-'])
-        .collect()
-    }
-    #[cfg(not(windows))]
-    {
-        let mut attrs = ['-'; 11];
-        if metadata.is_dir() {
-            attrs[0] = 'd';
-        }
-        if metadata.permissions().readonly() {
-            attrs[1] = 'r';
-        }
-        if is_hidden(path, metadata) {
-            attrs[3] = 'h';
-        }
-        if metadata.is_symlink() {
-            attrs[8] = 'l';
-        }
-        attrs.into_iter().collect()
-    }
+    let attrs = dos_attributes(path, metadata);
+    [
+        (DIRECTORY, 'd'),
+        (READONLY, 'r'),
+        (ARCHIVE, 'a'),
+        (HIDDEN, 'h'),
+        (SYSTEM, 's'),
+        (COMPRESSED, 'c'),
+        (OFFLINE, 'o'),
+        (TEMPORARY, 't'),
+        (REPARSE, 'l'),
+    ]
+    .into_iter()
+    .map(|(flag, letter)| if attrs & flag != 0 { letter } else { '-' })
+    .chain(['-', '-'])
+    .collect()
 }
 
 pub(crate) fn short_name(path: &Path, name: &str) -> String {

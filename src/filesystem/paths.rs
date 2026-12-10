@@ -167,6 +167,28 @@ impl ShellPaths {
         Ok(self.host_working_dir().join(text.replace('\\', "/")))
     }
 
+    /// Resolve a DOS operand for a command that matches literal path components
+    /// case-insensitively. Prefer an exact native spelling when it exists.
+    pub(crate) fn resolve_case_insensitive(&self, text: &str) -> io::Result<PathBuf> {
+        let path = self.resolve_path(text)?;
+        #[cfg(unix)]
+        if let Err(error) = path.symlink_metadata()
+            && error.kind() == io::ErrorKind::NotFound
+        {
+            let mut resolved = PathBuf::new();
+            for component in path.components() {
+                match component {
+                    Component::Normal(name) => {
+                        resolved.push(match_entry_case(&resolved, name)?);
+                    }
+                    _ => resolved.push(component.as_os_str()),
+                }
+            }
+            return Ok(resolved);
+        }
+        Ok(path)
+    }
+
     fn mapped_path(&self, text: &str) -> io::Result<Option<(char, PathBuf)>> {
         if cfg!(windows) || text.starts_with('/') {
             return Ok(None);

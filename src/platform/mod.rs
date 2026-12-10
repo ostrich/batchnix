@@ -4,7 +4,10 @@
 pub(crate) mod code_page;
 #[cfg(windows)]
 pub(crate) mod console;
+#[cfg(unix)]
+mod dos_attributes;
 pub(crate) mod interrupt;
+pub(crate) mod links;
 pub(crate) mod metadata;
 pub(crate) mod process;
 pub(crate) mod transfer;

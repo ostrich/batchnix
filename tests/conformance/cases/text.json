@@ -1464,5 +1464,57 @@
     "files": {
       "source.txt": "one\ttwo\r\n\r\n\r\nlast\tend"
     }
+  },
+  {
+    "id": "new-commands.comp-batch",
+    "covers": [
+      "COMP"
+    ],
+    "switches": [
+      "COMP:/M",
+      "COMP:/C",
+      "COMP:/A",
+      "COMP:/D",
+      "COMP:/L",
+      "COMP:/N=",
+      "COMP:/OFF",
+      "COMP:/OFFLINE"
+    ],
+    "invocation": "batch",
+    "script": [
+      "comp /c left.txt right.txt /m",
+      "if errorlevel 1 exit /b %errorlevel%",
+      "comp /a /l /offline left.txt right.txt /m",
+      "comp /d /n=1 /off left.txt right.txt /m",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "left.txt": "BatchNix\r\n",
+      "right.txt": "batchnix\r\n"
+    }
+  },
+  {
+    "id": "new-commands.comp-help",
+    "covers": [
+      "COMP"
+    ],
+    "switches": [
+      "COMP:/?"
+    ],
+    "invocation": "batch",
+    "script": [
+      "cmd /d /c exit 0",
+      "COMP /?",
+      "exit /b %errorlevel%"
+    ],
+    "comparison": "help-options",
+    "help_command": "COMP",
+    "help_options": [
+      "/A",
+      "/D",
+      "/L",
+      "/C",
+      "/M"
+    ]
   }
 ]

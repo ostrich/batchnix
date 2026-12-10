@@ -3600,5 +3600,174 @@
       "full",
       "empty"
     ]
+  },
+  {
+    "id": "new-commands.attrib-archive",
+    "covers": [
+      "ATTRIB"
+    ],
+    "switches": [
+      "ATTRIB:+A",
+      "ATTRIB:-A",
+      "ATTRIB:+R",
+      "ATTRIB:-R",
+      "ATTRIB:+H",
+      "ATTRIB:-H",
+      "ATTRIB:+S",
+      "ATTRIB:-S",
+      "ATTRIB:+O",
+      "ATTRIB:-O",
+      "ATTRIB:+I",
+      "ATTRIB:-I",
+      "ATTRIB:+X",
+      "ATTRIB:-X",
+      "ATTRIB:+P",
+      "ATTRIB:-P",
+      "ATTRIB:+U",
+      "ATTRIB:-U",
+      "ATTRIB:/S",
+      "ATTRIB:/D",
+      "ATTRIB:/L"
+    ],
+    "invocation": "batch",
+    "script": [
+      "attrib +A +R +H +S +O +I +X +P \"example file.txt\"",
+      "attrib \"example file.txt\" /L",
+      "attrib +H +S +U \"example file.txt\"",
+      "attrib \"example file.txt\" /S /D",
+      "attrib -A -R -H -S -O -I -X -P -U \"example file.txt\"",
+      "attrib \"example file.txt\"",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "example file.txt": "source"
+    },
+    "watch": [
+      "example file.txt"
+    ]
+  },
+  {
+    "id": "new-commands.mklink-hardlink",
+    "covers": [
+      "MKLINK"
+    ],
+    "switches": [
+      "MKLINK:/H",
+      "MKLINK:/D"
+    ],
+    "invocation": "batch",
+    "script": [
+      "mklink /d /h \"second file.txt\" source.txt",
+      "if errorlevel 1 exit /b %errorlevel%",
+      "> \"second file.txt\" echo changed",
+      "type source.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "source.txt": "original"
+    },
+    "watch": [
+      "source.txt",
+      "second file.txt"
+    ]
+  },
+  {
+    "id": "new-commands.mklink-junction",
+    "covers": [
+      "MKLINK"
+    ],
+    "switches": [
+      "MKLINK:/J"
+    ],
+    "invocation": "batch",
+    "script": [
+      "mklink /j junction folder",
+      "if errorlevel 1 exit /b %errorlevel%",
+      "type junction\\file.txt",
+      ">junction\\new.txt echo reached",
+      "rd /Q /S junction",
+      "if exist junction\\file.txt exit /b 9",
+      "type folder\\file.txt",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "folder/file.txt": "hello\r\n"
+    },
+    "watch": [
+      "folder"
+    ]
+  },
+  {
+    "id": "new-commands.mklink-errors",
+    "covers": [
+      "MKLINK"
+    ],
+    "switches": [
+      "MKLINK:/H"
+    ],
+    "invocation": "batch",
+    "script": [
+      "mklink existing target",
+      "echo duplicate=%errorlevel%",
+      "mklink /h missing absent",
+      "echo missing=%errorlevel%",
+      "mklink no\\parent target",
+      "echo parent=%errorlevel%",
+      "mklink /q link target",
+      "exit /b %errorlevel%"
+    ],
+    "files": {
+      "existing": "before",
+      "target": "original"
+    },
+    "watch": [
+      "existing",
+      "target",
+      "missing"
+    ]
+  },
+  {
+    "id": "new-commands.attrib-help",
+    "covers": [
+      "ATTRIB"
+    ],
+    "switches": [
+      "ATTRIB:/?"
+    ],
+    "invocation": "batch",
+    "script": [
+      "cmd /d /c exit 0",
+      "ATTRIB /?",
+      "exit /b %errorlevel%"
+    ],
+    "comparison": "help-options",
+    "help_command": "ATTRIB",
+    "help_options": [
+      "/S",
+      "/D",
+      "/L"
+    ]
+  },
+  {
+    "id": "new-commands.mklink-help",
+    "covers": [
+      "MKLINK"
+    ],
+    "switches": [
+      "MKLINK:/?"
+    ],
+    "invocation": "batch",
+    "script": [
+      "cmd /d /c exit 0",
+      "MKLINK /?",
+      "exit /b %errorlevel%"
+    ],
+    "comparison": "help-options",
+    "help_command": "MKLINK",
+    "help_options": [
+      "/D",
+      "/H",
+      "/J"
+    ]
   }
 ]

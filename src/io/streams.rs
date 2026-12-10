@@ -182,6 +182,10 @@ impl Streams {
         &self.standard[2]
     }
 
+    pub(crate) fn stderr_mut(&mut self) -> &mut Stream {
+        &mut self.standard[2]
+    }
+
     pub fn redirect(&mut self, fd: usize, stream: Stream) -> io::Result<()> {
         if let Some(target) = self.standard.get_mut(fd) {
             *target = stream;

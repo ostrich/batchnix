@@ -142,3 +142,152 @@ pub(crate) fn set_copy_attributes(
         ((metadata.file_attributes() | add) & !remove) & SETTABLE,
     )
 }
+
+pub(crate) const READONLY: u32 = 0x0001;
+pub(crate) const HIDDEN: u32 = 0x0002;
+pub(crate) const SYSTEM: u32 = 0x0004;
+pub(crate) const DIRECTORY: u32 = 0x0010;
+pub(crate) const ARCHIVE: u32 = 0x0020;
+pub(crate) const TEMPORARY: u32 = 0x0100;
+pub(crate) const REPARSE: u32 = 0x0400;
+pub(crate) const COMPRESSED: u32 = 0x0800;
+pub(crate) const OFFLINE: u32 = 0x1000;
+pub(crate) const NOT_INDEXED: u32 = 0x2000;
+pub(crate) const ENCRYPTED: u32 = 0x4000;
+pub(crate) const INTEGRITY: u32 = 0x8000;
+pub(crate) const NO_SCRUB: u32 = 0x0002_0000;
+pub(crate) const PINNED: u32 = 0x0008_0000;
+pub(crate) const UNPINNED: u32 = 0x0010_0000;
+
+#[cfg(unix)]
+const HIDDEN_OVERRIDE: u32 = 1 << 31;
+
+pub(crate) fn dos_attributes(path: &Path, metadata: &fs::Metadata) -> u32 {
+    file_attributes(path, metadata, true)
+}
+
+pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfiles: bool) -> u32 {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        let _ = (path, hide_dotfiles);
+        metadata.file_attributes()
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+
+        let stored = super::dos_attributes::read(path)
+            .ok()
+            .flatten()
+            .unwrap_or(0);
+        let mut flags = stored & !HIDDEN_OVERRIDE;
+        if hide_dotfiles
+            && stored & HIDDEN_OVERRIDE == 0
+            && path
+                .file_name()
+                .is_some_and(|name| name.as_encoded_bytes().starts_with(b"."))
+        {
+            flags |= HIDDEN;
+        }
+        if metadata.is_dir() {
+            flags |= DIRECTORY;
+        } else if metadata.is_symlink() {
+            flags |= REPARSE;
+        } else if metadata.permissions().mode() & 0o200 == 0 {
+            flags |= READONLY;
+        }
+        flags
+    }
+}
+
+/// Apply only the requested flags. Like the native API, this operates on the
+/// link entry if the caller passes one. Follow links before calling as needed.
+pub(crate) fn update_dos_attributes(
+    path: &Path,
+    metadata: &fs::Metadata,
+    old: u32,
+    new: u32,
+    explicit_hidden: bool,
+) -> io::Result<()> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_NORMAL;
+        let _ = (metadata, explicit_hidden);
+        if old == new {
+            return Ok(());
+        }
+        super::windows_fs::set_attributes(path, new & !FILE_ATTRIBUTE_NORMAL)
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+
+        if old == new && !explicit_hidden {
+            return Ok(());
+        }
+        let chmod = !metadata.is_dir() && (old ^ new) & READONLY != 0;
+        if chmod && metadata.is_symlink() {
+            return Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "Symbolic link permissions",
+            ));
+        }
+        let original_mode = metadata.permissions().mode();
+        let desired_mode = if !chmod {
+            original_mode
+        } else if new & READONLY == 0 {
+            original_mode | 0o200
+        } else {
+            original_mode & !0o200
+        };
+        let mutable_flags = !(DIRECTORY | REPARSE | if metadata.is_dir() { 0 } else { READONLY });
+        let changed = ((old ^ new) & mutable_flags) | if explicit_hidden { HIDDEN } else { 0 };
+        let set_mode = |mode| fs::set_permissions(path, fs::Permissions::from_mode(mode));
+        if changed == 0 {
+            return set_mode(desired_mode);
+        }
+
+        let stored = super::dos_attributes::read(path)?.unwrap_or(0);
+        // Keep an explicit -H on dotfiles without changing the pathname.
+        let hidden_override = if explicit_hidden {
+            HIDDEN_OVERRIDE
+        } else {
+            stored & HIDDEN_OVERRIDE
+        };
+        let flags = (stored & !(changed | HIDDEN_OVERRIDE)) | (new & changed) | hidden_override;
+        if flags == stored && !chmod {
+            return Ok(());
+        }
+        let mut current_mode = original_mode;
+        let mut write = super::dos_attributes::write(path, flags);
+        if write
+            .as_ref()
+            .is_err_and(|error| error.kind() == io::ErrorKind::PermissionDenied)
+            && original_mode & 0o200 == 0
+            && !metadata.is_symlink()
+        {
+            // Linux requires write access for user xattrs. Preserve the original
+            // mode if the update fails and when +R is meant to stay in effect.
+            current_mode = original_mode | 0o200;
+            set_mode(current_mode)?;
+            write = super::dos_attributes::write(path, flags);
+        }
+        if let Err(error) = write {
+            if current_mode != original_mode {
+                set_mode(original_mode)?;
+            }
+            return Err(error);
+        }
+        if current_mode != desired_mode
+            && let Err(error) = set_mode(desired_mode)
+        {
+            let _ = super::dos_attributes::write(path, stored);
+            if current_mode != original_mode {
+                set_mode(original_mode)?;
+            }
+            return Err(error);
+        }
+        Ok(())
+    }
+}

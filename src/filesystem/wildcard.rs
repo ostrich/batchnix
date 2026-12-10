@@ -159,6 +159,45 @@ pub(crate) fn rename_wildcard(original: &str, pattern: &str) -> String {
     name
 }
 
+// File comparison treats the last source dot as the extension boundary. In each mask
+// component, a star copies the remainder and ignores any following literals.
+pub(crate) fn counterpart_name(filename: &str, mask: &str) -> Option<String> {
+    fn substitute(source: &str, mask: &str) -> Option<String> {
+        let mut source = source.chars();
+        let mut result = String::new();
+        for ch in mask.chars() {
+            match ch {
+                '*' => {
+                    result.extend(source);
+                    break;
+                }
+                '?' => result.push(source.next()?),
+                _ => {
+                    source.next()?;
+                    result.push(ch);
+                }
+            }
+        }
+        Some(result)
+    }
+
+    if !has_wildcards(mask) {
+        return Some(mask.to_owned());
+    }
+    let (stem, extension) = filename.rsplit_once('.').unwrap_or((filename, ""));
+    if stem.is_empty() {
+        return None;
+    }
+    let (stem_mask, extension_mask) = mask.rsplit_once('.').unwrap_or((mask, "*"));
+    let stem = substitute(stem, stem_mask)?;
+    let extension = if has_wildcards(extension_mask) {
+        substitute(extension, extension_mask)?
+    } else {
+        extension_mask.to_owned()
+    };
+    Some(format!("{stem}.{extension}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

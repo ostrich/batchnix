@@ -8,7 +8,7 @@ def _case(command, name, *, files=None, binary=None, stdin=None, **fields):
         "id": f"{command}-torture.{name}",
         "suite": command,
         "covers": [command.upper()],
-        **({"windows_bytes": True} if command in ("fc", "sort") else {}),
+        **({"windows_bytes": True} if command in ("comp", "fc", "sort") else {}),
         **fields,
     }
     if files:

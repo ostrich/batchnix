@@ -604,3 +604,89 @@ impl Drop for AuditAccess {
         }
     }
 }
+
+/// Construct the mount-point buffer defined by MS-FSCC 2.1.2.5 and set it on
+/// a newly created directory opened as a reparse point.
+pub(super) fn create_junction(link: &Path, target: &Path) -> io::Result<()> {
+    use std::ffi::OsString;
+    use windows_sys::Win32::Storage::FileSystem::MAXIMUM_REPARSE_DATA_BUFFER_SIZE;
+    use windows_sys::Win32::System::{
+        IO::DeviceIoControl, Ioctl::FSCTL_SET_REPARSE_POINT,
+        SystemServices::IO_REPARSE_TAG_MOUNT_POINT,
+    };
+
+    let mut parts = target.components();
+    let Some(Component::Prefix(prefix)) = parts.next() else {
+        return Err(io::Error::from(io::ErrorKind::InvalidInput));
+    };
+    let drive = match prefix.kind() {
+        Prefix::Disk(drive) | Prefix::VerbatimDisk(drive) => drive,
+        _ => return Err(io::Error::from(io::ErrorKind::InvalidInput)),
+    };
+    let mut print_name = OsString::from(format!("{}:", char::from(drive)));
+    print_name.push(parts.as_path());
+    let mut substitute_name = OsString::from(r"\??\");
+    substitute_name.push(&print_name);
+    let substitute = substitute_name.encode_wide().collect::<Vec<_>>();
+    let print = print_name.encode_wide().collect::<Vec<_>>();
+    let substitute_bytes = substitute.len() * 2;
+    let print_bytes = print.len() * 2;
+    let print_offset = substitute_bytes + 2;
+    let data_bytes = 8 + print_offset + print_bytes + 2;
+    let buffer_bytes = 8 + data_bytes;
+    if buffer_bytes > MAXIMUM_REPARSE_DATA_BUFFER_SIZE as usize {
+        return Err(io::Error::from(io::ErrorKind::InvalidInput));
+    }
+    let mut buffer = Vec::with_capacity(buffer_bytes);
+    buffer.extend(IO_REPARSE_TAG_MOUNT_POINT.to_le_bytes());
+    for value in [
+        data_bytes,
+        0,
+        0,
+        substitute_bytes,
+        print_offset,
+        print_bytes,
+    ] {
+        buffer.extend((value as u16).to_le_bytes());
+    }
+    buffer.extend(
+        substitute
+            .into_iter()
+            .chain([0])
+            .chain(print)
+            .chain([0])
+            .flat_map(u16::to_le_bytes),
+    );
+
+    std::fs::create_dir(link)?;
+    let result = std::fs::File::options()
+        .write(true)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(link)
+        .and_then(|file| {
+            let mut returned = 0;
+            // SAFETY: file owns the live handle, buffer holds the checked
+            // mount-point structure, and returned is a writable output.
+            if unsafe {
+                DeviceIoControl(
+                    file.as_raw_handle(),
+                    FSCTL_SET_REPARSE_POINT,
+                    buffer.as_ptr().cast(),
+                    buffer.len() as u32,
+                    null_mut(),
+                    0,
+                    &mut returned,
+                    null_mut(),
+                )
+            } == 0
+            {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    if result.is_err() {
+        // Only remove the empty directory created above. Never recurse.
+        let _ = std::fs::remove_dir(link);
+    }
+    result
+}

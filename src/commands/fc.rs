@@ -8,7 +8,7 @@ use std::{
 };
 
 use super::options::{ParseError, is_switch_unless_existing_path};
-use crate::filesystem::{self, WildcardMode, is_offline};
+use crate::filesystem::{self, WildcardMode, counterpart_name, is_offline};
 use crate::io::Streams;
 use crate::io::file::{ByteComparison, CompareError, CompareFlow, compare_bytes};
 use crate::shell::{ExecutionResult, Shell};
@@ -180,45 +180,6 @@ fn compare_pairs(shell: &Shell, streams: &mut Streams, request: &Request) -> io:
         status |= 2;
     }
     Ok(status)
-}
-
-// FC treats the last source dot as the extension boundary. In each mask
-// component, a star copies the remainder and ignores any following literals.
-fn counterpart_name(filename: &str, mask: &str) -> Option<String> {
-    fn substitute(source: &str, mask: &str) -> Option<String> {
-        let mut source = source.chars();
-        let mut result = String::new();
-        for ch in mask.chars() {
-            match ch {
-                '*' => {
-                    result.extend(source);
-                    break;
-                }
-                '?' => result.push(source.next()?),
-                _ => {
-                    source.next()?;
-                    result.push(ch);
-                }
-            }
-        }
-        Some(result)
-    }
-
-    if !filesystem::has_wildcards(mask) {
-        return Some(mask.to_owned());
-    }
-    let (stem, extension) = filename.rsplit_once('.').unwrap_or((filename, ""));
-    if stem.is_empty() {
-        return None;
-    }
-    let (stem_mask, extension_mask) = mask.rsplit_once('.').unwrap_or((mask, "*"));
-    let stem = substitute(stem, stem_mask)?;
-    let extension = if filesystem::has_wildcards(extension_mask) {
-        substitute(extension, extension_mask)?
-    } else {
-        extension_mask.to_owned()
-    };
-    Some(format!("{stem}.{extension}"))
 }
 
 fn open_right(path: &std::path::Path, include_offline: bool) -> io::Result<File> {

@@ -6,6 +6,7 @@ use std::{fs, io};
 use super::options::{is_switch, operands};
 use crate::filesystem::{self, WildcardMode};
 use crate::io::{Streams, terminal::confirm};
+use crate::platform::{links, metadata};
 use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
@@ -79,14 +80,28 @@ fn remove(shell: &Shell, streams: &mut Streams, request: &Request) -> io::Result
         {
             continue;
         }
-        let candidates = filesystem::expand_operand(&shell.paths, arg, WildcardMode::Dos)?;
+        let mut candidates = filesystem::expand_operand(&shell.paths, arg, WildcardMode::Dos)?;
+        if candidates.is_empty()
+            && let Ok(path) = shell.paths.resolve_path(arg)
+            && path
+                .symlink_metadata()
+                .is_ok_and(|entry| metadata::is_directory_entry(&entry))
+        {
+            candidates.push(path);
+        }
         if candidates.is_empty() {
             streams.write_stderr_line("The system cannot find the file specified.")?;
             failed = true;
         }
         for path in candidates {
             let path = path.components().collect::<std::path::PathBuf>();
-            let result = if !path.is_dir() {
+            let dir_link = path.symlink_metadata().is_ok_and(|entry| {
+                metadata::is_link(&entry)
+                    && (metadata::is_directory_entry(&entry) || (cfg!(unix) && path.is_dir()))
+            });
+            let result = if dir_link {
+                links::remove_directory_link(&path)
+            } else if !path.is_dir() {
                 Err(io::Error::from(io::ErrorKind::NotADirectory))
             } else if request.tree && current.starts_with(path.canonicalize()?) {
                 let locked = clear_current_branch(&path, &current)?;

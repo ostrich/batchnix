@@ -1,6 +1,55 @@
 [
   {
     "names": [
+      "ATTRIB"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib",
+    "interface": "DOS attributes, files and directories, recursion, symbolic links",
+    "switches": [
+      "+R",
+      "-R",
+      "+A",
+      "-A",
+      "+S",
+      "-S",
+      "+H",
+      "-H",
+      "+O",
+      "-O",
+      "+I",
+      "-I",
+      "+X",
+      "-X",
+      "+P",
+      "-P",
+      "+U",
+      "-U",
+      "/S",
+      "/D",
+      "/L",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "COMP"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/comp",
+    "interface": "file sets, byte diagnostics, line limits, interactive retries, /?",
+    "switches": [
+      "/D",
+      "/A",
+      "/L",
+      "/N=",
+      "/C",
+      "/OFF",
+      "/OFFLINE",
+      "/M",
+      "/?"
+    ]
+  },
+  {
+    "names": [
       "CALL"
     ],
     "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call",
@@ -187,6 +236,19 @@
     "switches": [
       "/Y",
       "/-Y",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "MKLINK"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mklink",
+    "interface": "file and directory symbolic links, hard links, directory junctions, /?",
+    "switches": [
+      "/D",
+      "/H",
+      "/J",
       "/?"
     ]
   },

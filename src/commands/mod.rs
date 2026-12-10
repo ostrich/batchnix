@@ -1,9 +1,11 @@
 //! Command handlers and registry.
 
+mod attrib;
 mod cd_pushd_popd;
 mod chcp;
 mod choice;
 mod cls;
+mod comp;
 mod copy;
 mod del;
 mod dir;
@@ -15,6 +17,7 @@ mod findstr;
 mod forfiles;
 mod goto;
 mod md;
+mod mklink;
 mod more;
 mod move_and_rename;
 mod options;

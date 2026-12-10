@@ -31,6 +31,16 @@ jobs:
       - name: Validate ROBOCOPY observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: python tools/test_runner.py reference --suite robocopy --output target/test-results/robocopy-reference
+      - name: Replay the COMP corpus
+        run: python tools/test_runner.py candidate --suite comp --output target/test-results/comp
+      - name: Validate COMP observations against stock Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: python tools/test_runner.py reference --suite comp --output target/test-results/comp-reference
+      - name: Replay the ATTRIB corpus
+        run: python tools/test_runner.py candidate --suite attrib --output target/test-results/attrib
+      - name: Validate ATTRIB observations against stock Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: python tools/test_runner.py reference --suite attrib --output target/test-results/attrib-reference
       - name: Run the full Batchnix stress profile
         if: github.event_name == 'workflow_dispatch'
         run: python tools/test_runner.py candidate --only stress --stress-profile full --output target/test-results/stress

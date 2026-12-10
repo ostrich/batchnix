@@ -6,11 +6,14 @@ mod paths;
 mod wildcard;
 
 pub(crate) use attributes::{
-    attribute_match, is_hidden, is_offline, modifier_attributes, short_name,
+    attribute_match, is_hidden, is_offline, listing_attribute_match, modifier_attributes,
+    short_name,
 };
 pub(crate) use directory::{
     Directory, directory_matches, expand_operand, long_filename, matched_operand_name,
     parent_pattern, walk, walk_filtered,
 };
 pub(crate) use paths::ShellPaths;
-pub(crate) use wildcard::{Wildcard, WildcardMode, has_wildcards, rename_wildcard};
+pub(crate) use wildcard::{
+    Wildcard, WildcardMode, counterpart_name, has_wildcards, rename_wildcard,
+};

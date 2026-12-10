@@ -50,9 +50,19 @@ pub(crate) enum CompareError {
 /// Visit unequal pairs of chunks at their common byte offset. The readers
 /// may refill at different boundaries, so advance each by the same count.
 pub(crate) fn compare_bytes(
+    left: impl BufRead,
+    right: impl BufRead,
+    unequal: impl FnMut(u64, &[u8], &[u8]) -> io::Result<CompareFlow>,
+) -> Result<ByteComparison, CompareError> {
+    compare_chunks(left, right, false, unequal)
+}
+
+/// Optionally include equal chunks, for consumers that track line boundaries.
+pub(crate) fn compare_chunks(
     mut left: impl BufRead,
     mut right: impl BufRead,
-    mut unequal: impl FnMut(u64, &[u8], &[u8]) -> io::Result<CompareFlow>,
+    visit_equal: bool,
+    mut visit: impl FnMut(u64, &[u8], &[u8]) -> io::Result<CompareFlow>,
 ) -> Result<ByteComparison, CompareError> {
     let mut byte_offset = 0;
     let mut different = false;
@@ -68,14 +78,15 @@ pub(crate) fn compare_bytes(
                 _ => ByteComparison::Equal,
             });
         }
-        if left_chunk[..count] != right_chunk[..count] {
-            different = true;
-            if let CompareFlow::Stop =
-                unequal(byte_offset, &left_chunk[..count], &right_chunk[..count])
-                    .map_err(CompareError::Report)?
-            {
-                return Ok(ByteComparison::Stopped);
-            }
+        let left_chunk = &left_chunk[..count];
+        let right_chunk = &right_chunk[..count];
+        let equal = left_chunk == right_chunk;
+        different |= !equal;
+        if (visit_equal || !equal)
+            && let CompareFlow::Stop =
+                visit(byte_offset, left_chunk, right_chunk).map_err(CompareError::Report)?
+        {
+            return Ok(ByteComparison::Stopped);
         }
         byte_offset += count as u64;
         left.consume(count);
