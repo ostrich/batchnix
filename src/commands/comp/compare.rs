@@ -122,6 +122,8 @@ fn compare(
     streams: &mut Streams,
 ) -> io::Result<i32> {
     let sizes = [left.metadata()?.len(), right.metadata()?.len()];
+    // Stock COMP rejects unequal sizes before examining bytes unless a line
+    // limit is active. See comp-torture.compare.size and comp-torture.compare.prefix.
     if options.limit == 0 && sizes[0] != sizes[1] {
         streams.write_stdout_line("Files are different sizes.")?;
         streams.write_stdout_line("")?;
@@ -152,6 +154,8 @@ fn compare(
                         return Ok(CompareFlow::Stop);
                     }
                 }
+                // COMP advances the line number on a CR from the left input. A lone LF
+                // leaves the count unchanged, as in comp-torture.compare.lf.
                 lines += u64::from(a == b'\r');
                 if lines == options.limit && options.limit != 0 {
                     return Ok(CompareFlow::Stop);

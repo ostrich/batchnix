@@ -142,6 +142,8 @@ impl<'a> Search<'a> {
                 .unwrap_or_default()
                 .to_string_lossy()
                 .to_lowercase();
+            // A single scan serves all masks, but each matching mask contributes an
+            // output row. Counting here preserves duplicates from overlapping masks.
             let count = self.masks.iter().filter(|mask| mask.matches(&name)).count();
             self.matched = true;
             found.extend(std::iter::repeat_n(&path, count).cloned());

@@ -118,6 +118,8 @@ impl Shell {
                     Self::modifier(rest, |ch| ch.is_ascii_digit())
                 {
                     if let Some(arg) = frame.arguments.get(key.to_digit(10).unwrap() as usize) {
+                        // File modifiers on %0 use the loaded path. Plain %0 retains the
+                        // invocation spelling, which may omit the directory or extension.
                         out.push_str(&self.modified(
                             if modifiers.is_empty() {
                                 arg
@@ -162,6 +164,8 @@ impl Shell {
 
     fn modifier(rest: &str, accepts: impl Fn(char) -> bool) -> Option<(usize, &str, char)> {
         let tail = rest.strip_prefix('~')?;
+        // A FOR variable can have the same letter as a modifier. Keep the last
+        // valid variable position while the modifier prefix remains valid.
         let mut candidate = None;
         for (index, ch) in tail.char_indices() {
             if ch == '$' {

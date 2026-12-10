@@ -75,6 +75,8 @@ impl<'a> Report<'a> {
                     .truncate(!log.append)
                     .append(log.append)
                     .open(&path)?;
+                // A log inside the destination can appear in the copy plan as an extra.
+                // Retain its opening size for reporting as the log grows.
                 let initial_len = file.metadata()?.len();
                 if log.unicode && initial_len == 0 {
                     file.write_all(&[0xff, 0xfe])?;
@@ -102,6 +104,8 @@ impl<'a> Report<'a> {
             files: Counts::default(),
             bytes: Counts::default(),
         };
+        // Redirected /UNICODE console output adds a BOM but keeps code-page text.
+        // /UNILOG selects UTF-16LE independently.
         if report.unicode && report.console && !report.streams.stdout().is_terminal() {
             report.streams.stdout_mut().write_all(&[0xff, 0xfe])?;
         }

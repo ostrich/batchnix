@@ -194,6 +194,8 @@ impl<const WORDS: usize> ByteProgram<WORDS> {
             skips.push(Skip { mask, distance });
             distance *= 2;
         }
+        // A set bit means the matcher can be at that position in the pattern.
+        // Position terms.len() is past the last term and represents acceptance.
         let accept_word = terms.len() / 64;
         let accept_bit = 1 << (terms.len() % 64);
         let mut eof = [0; WORDS];
@@ -260,6 +262,8 @@ impl<const WORDS: usize> ByteProgram<WORDS> {
             let matches = &self.byte_masks[usize::from(byte)];
             for index in 0..WORDS {
                 let taken = states[index] & matches[index];
+                // A starred match can consume another byte at the same position.
+                // Ordinary matches advance one position, carrying across bitset words.
                 let advanced = taken & !self.repeated[index];
                 states[index] = (taken & self.repeated[index]) | (advanced << 1) | carry;
                 carry = advanced >> 63;

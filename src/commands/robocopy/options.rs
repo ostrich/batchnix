@@ -178,6 +178,8 @@ impl Request {
     fn parse_layer(&mut self, arguments: Vec<String>) -> Result<(), String> {
         let request = self;
         let mut args = arguments.into_iter().peekable();
+        // Each job or command-line layer can supply its own source and destination.
+        // Operands that follow those roots accumulate as file masks.
         let mut source_set = false;
         let mut destination_set = false;
         while let Some(arg) = args.next() {

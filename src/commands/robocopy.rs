@@ -57,6 +57,8 @@ pub(super) fn run(
         };
         let source = resolve(&request.source)?;
         let destination = resolve(&request.destination)?;
+        // Save the resolved request before discovery so /SAVE with /QUIT can write
+        // a job without running directory discovery.
         if let Some(name) = &request.save {
             job::save(
                 shell,

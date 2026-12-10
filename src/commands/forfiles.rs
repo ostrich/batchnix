@@ -207,6 +207,8 @@ type Selected = (PathBuf, fs::Metadata, Option<chrono::DateTime<Local>>);
 
 fn candidates(request: &Request) -> io::Result<Vec<PathBuf>> {
     let mut entries = Vec::new();
+    // FORFILES keeps the dot in *.*. Use its mask dialect instead of the
+    // DOS mode used by DIR, which also matches extensionless names.
     let mask = filesystem::Wildcard::new(&request.mask, WildcardMode::RequiredDot);
     if request.recursive {
         filesystem::walk(&request.root, &mut |_, listing| {
@@ -274,6 +276,8 @@ fn execute(
         let quote = |text: &str| format!("\"{text}\"");
         let mut offset = 0;
         output.clear();
+        // Substitute only placeholders from the original template. A filename
+        // containing text such as @PATH must remain literal replacement data.
         for (range, placeholder) in placeholders {
             output.push_str(&command[offset..range.start]);
             let replacement = match placeholder {

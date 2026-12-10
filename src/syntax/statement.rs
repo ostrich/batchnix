@@ -77,6 +77,8 @@ impl<'a> PreparedStatement<'a> {
                 } else {
                     Operation::Atom(Atom::new(part))
                 };
+            // A pipe chain is one operation for && and ||. The gate attached to its
+            // first stage controls whether any of the stages run.
             chain.push((gate, operation));
             current = parts.next();
         }

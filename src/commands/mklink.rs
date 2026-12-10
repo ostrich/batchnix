@@ -137,6 +137,8 @@ fn symbolic_target(paths: &ShellPaths, target: &str) -> io::Result<PathBuf> {
     if target.starts_with(['/', '\\']) || ShellPaths::drive_prefix(target).is_some() {
         return paths.resolve_path(target);
     }
+    // Keep relative symlink targets relative to the link's parent. Unix needs
+    // only separator translation here, even when the target does not yet exist.
     Ok(if cfg!(unix) {
         PathBuf::from(target.replace('\\', "/"))
     } else {

@@ -52,7 +52,7 @@ Name single-command files after the lowercase canonical name in the registry, in
 
 ## Comments
 
-Write a comment when a maintainer needs information that the nearby code cannot supply. Explain a caller contract, a compatibility rule, an invariant, the reason operation order matters, or a deliberate tradeoff. Give each module a short description when its name leaves the boundary unclear. Remove comments that merely narrate the next statement.
+Add comments wherever a maintainer would otherwise need to reconstruct a decision from another module, a test, or stock Windows behavior. In longer routines, mark the boundaries between phases when their order or shared state matters. Explain caller contracts, compatibility rules, invariants, and deliberate tradeoffs. Give each module a short description when its name leaves the boundary unclear. Leave straightforward code to speak for itself.
 
 Use one to three lines for a local explanation. Give a longer explanation when an algorithm needs an example or proof of an invariant. Use a nearby `SAFETY` comment for every unsafe block and identify what makes its handles, pointers, lifetimes, or other preconditions valid at that call site.
 

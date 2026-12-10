@@ -50,6 +50,8 @@ fn parse(mut argument_tail: &str) -> Result<StartRequest<'_>, ParseError<'_>> {
     let mut seen_title = false;
     loop {
         let (word, rest) = split_first_raw_word(argument_tail);
+        // A quoted program name looks like a window title here. An empty title
+        // lets START accept the following quoted word as the executable path.
         if !seen_title && word.starts_with('"') {
             seen_title = true;
         } else if let Some(option) = word.strip_prefix('/')

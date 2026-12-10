@@ -7,6 +7,8 @@ def cases():
     def comp(name, *arguments, **fields):
         return utility("comp", name, *arguments, **fields)
 
+    # Place mismatches on both sides of the standard read-buffer boundary.
+    # The mixed line endings also check the line counter across refills.
     for offset in (0, 8191, 8192, 8193, 65536):
         prefix = (b"a\r\nb\n" * (offset // 5 + 1))[:offset]
         for mode in ("/D", "/L"):

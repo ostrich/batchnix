@@ -65,6 +65,8 @@ impl Shell {
     fn program_search_spec(&self) -> std::cell::Ref<'_, ProgramSearchSpec> {
         let path = self.env.get("PATH").map(String::as_str);
         let pathext = self.env.get("PATHEXT").map(String::as_str);
+        // Cache the parsed PATH and PATHEXT, leaving filesystem lookups live.
+        // Compare the inputs on each use so ENDLOCAL restores search rules too.
         let known = self.program_lookup_cache.0.borrow();
         if known
             .as_ref()

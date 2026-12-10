@@ -69,6 +69,8 @@ def cases():
     ):
         yield utility("attrib", name, *args)
 
+    # Exercise native link metadata separately from traversal. On Unix /J is
+    # a symlink approximation and writable link attributes are host-dependent.
     case = batch("attrib", "junction-link-attributes", "mklink /J alias sub",
                  requires_windows=True, files={"sub/file.txt": "contents"}, watch=["sub"])
     case["script"][1:] = [
@@ -78,6 +80,8 @@ def cases():
     yield case
 
 
+    # Clear the host's initial archive flag before comparing both paths to the
+    # same descendant through the junction and its target.
     case = batch("attrib", "junction-recursion-link-mode", "attrib -A sub\\file.txt",
                  files={"sub/file.txt": "contents"}, watch=["sub"], covers=["ATTRIB", "MKLINK"])
     case["script"][1:] = [

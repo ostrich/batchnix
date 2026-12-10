@@ -84,6 +84,8 @@ fn attempt(
     } else {
         None
     };
+    // A copy can finish after its source pathname has been replaced. Capture
+    // identity before transfer so source cleanup can verify the same entry.
     let source_identity = if moving || reset_archive {
         Some(match input.as_ref() {
             Some(file) => FileIdentity::from_file(file)?,
@@ -170,6 +172,8 @@ fn stage_data(
         }
     }
 
+    // Staging creates a new inode. If attributes are excluded by /COPY, keep
+    // the prior destination's attributes on the replacement when one exists.
     let attributes = if request.file_metadata.attributes {
         current
     } else {

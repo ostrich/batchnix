@@ -241,6 +241,8 @@ pub(crate) fn update_dos_attributes(
         } else {
             original_mode & !0o200
         };
+        // Directory read-only is a stored DOS flag. Applying it to Unix mode bits
+        // would change access to children instead of just recording the attribute.
         let mutable_flags = !(DIRECTORY | REPARSE | if metadata.is_dir() { 0 } else { READONLY });
         let changed = ((old ^ new) & mutable_flags) | if explicit_hidden { HIDDEN } else { 0 };
         let set_mode = |mode| fs::set_permissions(path, fs::Permissions::from_mode(mode));

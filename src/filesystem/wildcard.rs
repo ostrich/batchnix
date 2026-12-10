@@ -78,6 +78,8 @@ fn wildcard(pattern: &str, text: &str, optional_question: bool) -> bool {
         match (pattern.peek().copied(), input.peek().copied()) {
             (Some('*'), _) => {
                 pattern.next();
+                // Save the position after the most recent star. On mismatch, retry the
+                // suffix with that star consuming one more character.
                 retry = Some((pattern.clone(), input.clone()));
             }
             (Some('?'), Some(ch)) if ch != '.' || !optional_question => {

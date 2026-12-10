@@ -47,6 +47,8 @@ pub(crate) struct Shell {
     program_lookup_cache: program_lookup::ProgramLookupCache,
 }
 
+// Conditional chains use command status. Percent expansion exposes ERRORLEVEL,
+// which some successful builtins preserve when they update command status.
 #[derive(Clone, Copy, Default)]
 struct Status {
     command: i32,

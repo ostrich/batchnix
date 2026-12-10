@@ -47,6 +47,8 @@ def add_reference(snapshot, metadata):
 
 def write_snapshot(path, snapshot, cases):
     verify_snapshot(snapshot, cases, allow_stale=True)
+    # A partial recording may mix Windows builds. Keep provenance for all
+    # unchanged cases and drop only references no case uses.
     used = {entry["reference"] for entry in snapshot["cases"].values()}
     snapshot["references"] = {key: value for key, value in snapshot["references"].items() if key in used}
     temporary = None
@@ -56,6 +58,8 @@ def write_snapshot(path, snapshot, cases):
             temporary = Path(stream.name)
             json.dump(snapshot, stream, indent=2, sort_keys=True)
             stream.write("\n")
+        # Write the full snapshot beside its destination so an interrupted write
+        # cannot truncate the previous reference in place.
         os.replace(temporary, path)
     finally:
         if temporary is not None:

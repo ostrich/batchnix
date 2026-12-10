@@ -41,6 +41,8 @@ pub fn parse_redirections(input: &str) -> Result<(Cow<'_, str>, Vec<Redirect<'_>
                 digit = None;
             }
             '<' | '>' if quotes.is_unquoted() => {
+                // Only the digit adjacent to the operator belongs to the descriptor.
+                // Keep any preceding digits in the command text.
                 let previous = digit.take();
                 let fd = previous.unwrap_or(usize::from(ch == '>'));
                 if previous.is_some() {

@@ -85,6 +85,8 @@ def planned_steps(args, binary, output, snapshot):
         full_standard = args.suite == "standard" and not args.only
         filters += ["--stress-profile", args.stress_profile]
     if job == "candidate":
+        # An unfiltered candidate run validates the checkout as well as the binary.
+        # A supplied binary can be replayed on a host without a Rust toolchain.
         if full_standard and not supplied_binary:
             yield "format", ["cargo", "fmt", "--check"]
             yield "clippy", ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]

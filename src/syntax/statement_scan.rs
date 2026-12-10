@@ -153,6 +153,8 @@ impl Iterator for Structure<'_> {
                 && matches!(ch, '&' | '|' | '<' | '>')
                 && self.for_set_operator.is_none()
             {
+                // Keep the offending operator spelling for the FOR /F diagnostic.
+                // Quoted or escaped operators belong to the input set.
                 let tail = &self.input[index + 1..];
                 let pair =
                     tail.starts_with(ch) || (matches!(ch, '<' | '>') && tail.starts_with('&'));

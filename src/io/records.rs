@@ -42,6 +42,8 @@ pub(crate) fn scan_records(
         let mut start = 0;
         for end in memchr::memchr_iter(b'\n', chunk) {
             let bytes = &chunk[start..=end];
+            // Most lines fit inside the read buffer and can be passed through directly.
+            // Only a line split across buffers needs to be assembled in scratch storage.
             let line = if partial.is_empty() {
                 bytes
             } else {

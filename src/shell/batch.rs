@@ -11,6 +11,8 @@ impl Shell {
     pub(crate) fn call(&mut self, argument_tail: &str, streams: &mut Streams) -> ExecutionResult {
         #[cfg(test)]
         trace::record(Event::CallReparse);
+        // CALL supplies a second percent-expansion pass. Dispatch the result as already
+        // expanded text so ordinary commands do not receive a third pass.
         let reparsed = match self.expand_percent(argument_tail) {
             Ok(expanded) => expanded,
             Err(unexpected) => {
@@ -99,6 +101,8 @@ impl Shell {
         drop(bytes);
         let mut lines = Vec::new();
         let mut labels = BTreeMap::<_, Vec<_>>::new();
+        // Frames share the decoded script. Byte ranges let execution borrow physical
+        // lines, and each label points to the line immediately after it.
         for (idx, line) in source.lines().enumerate() {
             let start = line.as_ptr().addr() - source.as_ptr().addr();
             lines.push(start..start + line.len());
@@ -158,6 +162,8 @@ impl Shell {
             scope_depth_at_entry,
         });
         let result = self.execute_batch_frame(streams);
+        // A callee can leave SETLOCAL scopes open, even on error. Restore the caller's
+        // environment before discarding the callee's frame.
         self.unwind_scopes(scope_depth_at_entry);
         self.frames.pop();
         result.map(|flow| {
@@ -196,6 +202,8 @@ impl Shell {
                     if label == "EOF" && target.starts_with(':') && self.extensions {
                         return Ok(ControlFlow::Continue);
                     }
+                    // GOTO searches forward from the current frame position and wraps around.
+                    // CALL :label starts at the first copy of the label instead.
                     let index = frame.script.labels.get(&label).and_then(|hits| {
                         hits.get(hits.partition_point(|&idx| idx <= frame.next_line_index))
                             .or_else(|| hits.first())

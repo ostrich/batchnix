@@ -143,6 +143,8 @@ impl Shell {
                     if self.interrupt_access.requested() {
                         return self.interrupt_execution();
                     }
+                    // Test the previous command's status before any late expansion or file
+                    // redirection belonging to this operation.
                     let allowed = chain_gate.allows(*gate, self.command_status());
                     #[cfg(test)]
                     trace::record(Event::Branch(allowed));
@@ -188,6 +190,8 @@ impl Shell {
                 trace::record(Event::PipelineRestart(index));
             }
         }
+        // Start every stage before joining so the endpoints can drain bounded
+        // pipes concurrently. The final stage supplies the chain's status.
         let code = std::thread::scope(|scope| {
             let handles: Vec<_> = stage_streams
                 .into_iter()

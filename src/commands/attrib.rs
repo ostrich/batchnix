@@ -157,6 +157,8 @@ impl Listing<'_> {
                 Ok(identity) => identity,
                 Err(error) => return self.directory_error(directory, error),
             };
+            // Track only the active branch. Distinct junctions to the same directory
+            // can each contribute results, while a link back to an ancestor stops descent.
             if ancestors.contains(&identity) {
                 return Ok(false);
             }
@@ -165,7 +167,8 @@ impl Listing<'_> {
                 Err(error) => return self.directory_error(directory, error),
             };
             ancestors.push(identity);
-            // Stock ATTRIB /S /L still visits descendants of junctions.
+            // Stock ATTRIB /S /L still visits junction descendants. See
+            // attrib-torture.junction-recursion-link-mode.
             for path in children.into_iter().filter(|path| path.is_dir()) {
                 found |= self.visit(&path, ancestors)?;
             }
@@ -185,6 +188,8 @@ impl Listing<'_> {
                 continue;
             }
             found = true;
+            // Report the operand's path even when the read or update acts on the
+            // link target. /L keeps the operation on the link entry itself.
             let display = self.shell.paths.display_path(&path);
             if is_link && !self.request.link {
                 match path
@@ -212,6 +217,8 @@ impl Listing<'_> {
         match error.kind() {
             io::ErrorKind::NotFound | io::ErrorKind::NotADirectory => Ok(false),
             io::ErrorKind::PermissionDenied => {
+                // An unreadable branch has its own diagnostic. Count it as handled so
+                // the caller continues with siblings without adding a missing-file message.
                 let shown = self.shell.paths.display_path(directory);
                 self.streams
                     .write_stdout_line(&format!("Access denied - {shown}"))?;

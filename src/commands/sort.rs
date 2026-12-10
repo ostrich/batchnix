@@ -124,6 +124,8 @@ pub(super) fn run(
     }
     drop(reader);
 
+    // Delay opening /O until all input has been accepted. Invalid records and
+    // memory failures leave any existing output intact, and input can share its path.
     let output = match request.output_path.as_ref() {
         Some(path) => Stream::file(File::create(path)?),
         None => streams.stdout().clone(),

@@ -631,6 +631,8 @@ pub(super) fn create_junction(link: &Path, target: &Path) -> io::Result<()> {
     let print = print_name.encode_wide().collect::<Vec<_>>();
     let substitute_bytes = substitute.len() * 2;
     let print_bytes = print.len() * 2;
+    // Offsets are in bytes from the start of the path data. Each length
+    // excludes its NUL, but the print-name offset includes the first NUL.
     let print_offset = substitute_bytes + 2;
     let data_bytes = 8 + print_offset + print_bytes + 2;
     let buffer_bytes = 8 + data_bytes;

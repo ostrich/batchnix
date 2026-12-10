@@ -128,6 +128,8 @@ fn page(shell: &Shell, request: Request, streams: &mut Streams) -> io::Result<()
         let mut page = PageState::new(page_height, skip);
         let mut form_feed_blank = false;
         loop {
+            // Form-feed padding consumes a screen row without advancing the input
+            // line number or counting toward the byte progress shown at the prompt.
             let padding = std::mem::take(&mut form_feed_blank);
             if padding {
                 line.extend_from_slice(b"\r\n");
@@ -314,6 +316,8 @@ fn read_pager_action(
     percentage: Option<u128>,
 ) -> io::Result<PagerAction> {
     let mut label = PromptLabel::Progress;
+    // Read pager keys from the console. The command's stdin may be the pipe
+    // whose bytes are being paged.
     let mut console = Streams::default();
     let progress = percentage
         .map(|percentage| format!("({percentage}%)"))

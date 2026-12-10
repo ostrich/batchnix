@@ -218,6 +218,8 @@ impl ShellPaths {
         let translated = text.replace('\\', "/");
         for part in Path::new(&translated).components() {
             match part {
+                // Resolve parent components within the logical drive. An empty relative
+                // path stays at its mapped root even when the operand has more parents.
                 Component::ParentDir => {
                     relative.pop();
                 }

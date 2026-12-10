@@ -45,6 +45,8 @@ impl Shell {
         {
             return commands::companion(self, "CHCP", argument_tail, streams).unwrap();
         }
+        // A program in the current directory can shadow a bundled companion.
+        // An explicit path bypasses companion lookup and PATH search.
         let local_program = if has_explicit_path {
             None
         } else {
@@ -63,6 +65,8 @@ impl Shell {
         {
             return self.complete_with_status(code);
         }
+        // Batch command names have extra delimiters. Apply that spelling only after
+        // confirming it names a script, since native program names can contain them.
         if raw_command_word.contains([',', ';', '=']) {
             let (batch_word, batch_tail) = syntax::split_batch_word(command_text);
             if batch_word != raw_command_word

@@ -70,6 +70,8 @@ impl Line {
         }
     }
 
+    // Normalization supplies comparison keys only. Keep the display text and
+    // physical line number for the mismatch report.
     fn key(&self) -> &str {
         self.normalized.as_deref().unwrap_or(&self.original)
     }

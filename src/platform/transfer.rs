@@ -175,6 +175,8 @@ pub(crate) fn commit_staged(
     destination: &Path,
 ) -> io::Result<()> {
     #[cfg(windows)]
+    // Windows can reject replacement of a read-only entry. Save its mode before
+    // clearing the bit so a failed rename leaves the old destination protected.
     let readonly = match destination.symlink_metadata() {
         Ok(metadata)
             if !super::metadata::is_link(&metadata) && metadata.permissions().readonly() =>

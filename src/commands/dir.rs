@@ -61,6 +61,8 @@ fn parse(defaults: &str, argument_tail: &str) -> io::Result<Request> {
         .chain(decode_argument_words(argument_tail))
         .enumerate()
     {
+        // Track DIRCMD's ordering separately so explicit /O keys can replace it
+        // instead of being appended to the inherited keys.
         if index == default_count {
             default_order = std::mem::take(&mut options.order);
         }
@@ -208,6 +210,8 @@ fn list(
             #[cfg(not(windows))]
             None
         };
+        // The recursive footer totals only displayed entries, while each directory
+        // still prints its own file count. See dir-torture.display.results-recursive-totals.
         let mut totals = ListingTotals::default();
         let mut print = |directory: &Path, listing: &Directory| -> io::Result<()> {
             let entries = sorted_entries(directory, listing, &mask, options)?;
@@ -294,6 +298,8 @@ fn sorted_entries(
     if let Some(parent) = directory.parent()
         && directory.is_dir()
     {
+        // Enumeration omits the dot entries. DIR synthesizes them here so they
+        // participate in the same filtering and sorting as real directory entries.
         for (name, path) in [(".", directory), ("..", parent)] {
             if mask.matches(name) {
                 let metadata = path.metadata()?;

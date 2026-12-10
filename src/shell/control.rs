@@ -106,6 +106,8 @@ pub(crate) fn loop_command(
         .map_err(|&error| io::Error::other(error))?;
     let key = operands.key;
     let root = operands.root;
+    // Expand the iteration set once, then execute the prepared body for each
+    // binding so the body's late expansions can see that iteration's state.
     let set = shell.expand_late(operands.set);
     let body = operands.body.statement();
     match kind {
@@ -149,6 +151,8 @@ pub(crate) fn loop_command(
                     let mask = filesystem::Wildcard::new(&word, WildcardMode::Dos);
                     let patterned = filesystem::has_wildcards(&word);
                     filesystem::walk(&directory, &mut |path, listing| {
+                        // A literal FOR /R set produces a path in each visited directory even
+                        // when that file does not exist. Wildcards enumerate existing files.
                         if patterned {
                             values.extend(
                                 listing
@@ -214,6 +218,8 @@ fn for_text(
     let mut scratch = Vec::new();
     let mut execute =
         |reader: &mut dyn BufRead, lossy: bool, shell: &mut Shell, streams: &mut Streams| {
+            // SKIP applies to physical input lines, including blank or comment lines.
+            // Each file gets a fresh allowance.
             let mut skip = options.skip;
             loop {
                 scratch.clear();
@@ -360,6 +366,8 @@ impl TextOptions {
         if line.is_empty() || line.starts_with(self.eol) {
             return None;
         }
+        // Stop after the last requested field. The remaining text supplies the
+        // optional tokens=* remainder without rejoining or normalizing its words.
         let mut fields = [""; 31];
         for field in &mut fields[..self.tokens.last().copied().unwrap_or(0)] {
             let end = line.find(split).unwrap_or(line.len());

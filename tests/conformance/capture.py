@@ -18,6 +18,8 @@ from workspace import NATIVE, fixture_path, workspace
 
 def prepare_invocation(workspace_root, case, candidate, use_reference):
     system = Path(os.environ["SystemRoot"]) / "System32" if use_reference else None
+    # Run stock utilities by absolute path to keep the reference independent of
+    # PATH, bundled command discovery, and CMD's builtin resolution.
     if case["invocation"] == "utility" and use_reference:
         name, *args = case["direct"]
         program = next((path for extension in (".exe", ".com")

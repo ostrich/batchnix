@@ -59,6 +59,8 @@ impl rustyline::completion::Completer for EditorHelper {
 
 /// Returns whether the shell read an explicit EXIT rather than reaching EOF.
 pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) -> io::Result<bool> {
+    // Use the command stream directly for redirected sessions. In /K mode
+    // this still emits the prompt before attempting the next read.
     if !streams.stdin().is_terminal() || !streams.stdout().is_terminal() {
         loop {
             if keep_open {
@@ -90,6 +92,8 @@ pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) ->
     }));
     loop {
         interrupt::take_interrupt();
+        // Commands can change the active drive or directory between prompts.
+        // Refresh the completion context after those changes.
         editor.helper_mut().unwrap().paths = shell.paths.clone();
         let mut line = match editor.readline(&shell.render_prompt()) {
             Ok(line) => Cow::Owned(line),

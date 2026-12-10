@@ -117,6 +117,8 @@ impl Drop for RawMode {
 fn terminal_key(wait: Option<Duration>) -> io::Result<Option<char>> {
     let started = Instant::now();
     loop {
+        // Keep one deadline while skipping non-key events, including key-release
+        // notifications, so they cannot extend the timeout.
         if let Some(wait) = wait {
             let remaining = wait.saturating_sub(started.elapsed());
             if remaining.is_zero() || !event::poll(remaining)? {

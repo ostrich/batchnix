@@ -141,6 +141,8 @@ impl Options {
         if directory && !name.ends_with('\\') {
             name.push('\\');
         }
+        // XCOPY exclusion-file entries are path substrings. A trailing separator
+        // allows an entry to identify a directory distinctly from a filename.
         self.excludes.iter().any(|item| name.contains(item))
     }
 }
@@ -762,6 +764,8 @@ fn replace_blocking_file(blocker: &Path, directory: &Path) -> io::Result<()> {
         .strip_prefix(blocker)
         .expect("directory is below its blocker");
     fs::create_dir_all(replacement.join(remainder))?;
+    // Prepare the replacement tree before moving the blocker. If installation
+    // fails, restore the original file or keep the backup for recovery.
     fs::rename(blocker, &backup)?;
     if let Err(error) = fs::rename(replacement, blocker) {
         if let Err(restore_error) = fs::hard_link(&backup, blocker) {

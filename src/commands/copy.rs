@@ -311,6 +311,8 @@ fn tokenize_operands(shell: &Shell, argument_tail: &str) -> Vec<Token> {
             }
             ch => {
                 if ch == '/' && quotes.is_unquoted() && !escaped {
+                    // Keep offsets of unquoted slashes until finish_word can interpret COPY's
+                    // attached switches separately from any pathname text.
                     switches.push(word.len());
                 }
                 word.push(ch);

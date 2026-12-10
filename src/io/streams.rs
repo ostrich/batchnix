@@ -220,6 +220,8 @@ impl Streams {
         self.write_text(1, text, false)
     }
 
+    // CMD's text encoding switches apply to redirected shell output. A live
+    // terminal retains its normal encoding.
     fn write_text(&mut self, descriptor: usize, text: &str, line: bool) -> io::Result<()> {
         let stream = &mut self.standard[descriptor];
         let encoding = if self.output_encoding == OutputEncoding::Default || stream.is_terminal() {
@@ -250,6 +252,8 @@ impl Streams {
         }
     }
 
+    // Read only through the next line. Another command may inherit the same
+    // stdin binding and must be able to read the bytes that follow.
     pub fn read_line(&mut self) -> io::Result<Option<String>> {
         let mut bytes = Vec::new();
         let mut byte = [0];

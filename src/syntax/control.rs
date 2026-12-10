@@ -49,6 +49,8 @@ impl<'a> IfBranch<'a> {
         {
             let group_end = body.len() - command.len() + end + 1;
             let tail = &body[group_end..];
+            // Redirects between the closing parenthesis and ELSE belong to the
+            // then branch. Preserve them when cutting the two bodies apart.
             let else_start = leading_redirects_end(tail).unwrap_or(0);
             let (otherwise, alternative) = consume_leading_word(&tail[else_start..], "else");
             if otherwise {

@@ -193,6 +193,8 @@ fn pair(
     level: usize,
     request: &Request,
 ) -> Result<Directory, BranchFailure> {
+    // Both directory snapshots must succeed before classifying extras.
+    // An unreadable source must never be mistaken for an empty source during purge.
     let sources = entries(&source.path).map_err(|error| BranchFailure {
         path: source.path.clone(),
         error,
@@ -419,6 +421,8 @@ fn file(
             && (request.include_attributes == 0 || attributes & request.include_attributes != 0)
             && attributes & request.exclude_attributes == 0
     };
+    // Classification describes the source and destination pair. Selection
+    // controls the action independently, so reporting can retain the class.
     let class = classify(&source, previous.as_ref(), request)?;
     let mut planned = File {
         source,
