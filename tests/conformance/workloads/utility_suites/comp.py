@@ -30,8 +30,13 @@ def cases():
         yield comp(f"compare.{name}", "a.txt", right, *flags, "/M", binary=basic)
     yield comp("compare.ten-differences", "a", "b", "/M",
                binary={"a": b"A" * 128, "b": b"B" * 128})
+    non_ascii = {"a": b"\x00\xff\x80\x81", "b": b"\x03\x85\xa0\xa1"}
     yield comp("compare.oem-character", "a", "b", "/A", "/M",
-               binary={"a": b"\x00\xff\x80\x81", "b": b"\x03\x85\xa0\xa1"})
+               binary=non_ascii, console_output_page=437)
+    yield comp("compare.utf8-console-character", "a", "b", "/A", "/M",
+               binary=non_ascii, console_output_page=65001, requires_windows=True)
+    yield comp("compare.ansi-console-character", "a", "b", "/A", "/M",
+               binary=non_ascii, console_output_page=1252, requires_windows=True)
     yield comp("compare.empty-pair", "a", "b", "/N=3", "/M",
                binary={"a": b"", "b": b""})
 

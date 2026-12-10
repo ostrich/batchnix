@@ -51,7 +51,7 @@ py -3 tools/test_runner.py record --only copy.missing-source-leaves-no-output --
 
 Review the new snapshot. Check it on Windows with `run.py reference --expectations PATH --only PREFIX` before replacing the saved snapshot. Use `--refresh PREFIX` to re-record matching, new, or stale cases. Partial recordings keep the Windows build, locale, and code page of untouched observations.
 
-Observations contain exit status, stdout, stderr, and declared filesystem effects. The default comparison normalizes line endings and temporary workspace paths in streams. Files use exact bytes unless listed in `watch_text`. Use `windows_bytes` for exact redirected stream bytes on Windows or `raw_bytes` and `raw_stderr` for exact bytes on every host. For binary fixtures use `files_base64` and `stdin_base64`.
+Observations contain exit status, stdout, stderr, and declared filesystem effects. The default comparison normalizes line endings and temporary workspace paths in streams. Files use exact bytes unless listed in `watch_text`. Use `windows_bytes` for exact redirected stream bytes on Windows or `raw_bytes` and `raw_stderr` for exact bytes on every host. For binary fixtures use `files_base64` and `stdin_base64`. Set `console_output_page` for Windows fixtures whose output depends on the active console output code page. The runner restores the previous page after the case.
 
 When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure.
 

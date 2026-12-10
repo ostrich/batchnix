@@ -15,7 +15,7 @@ CASE_FIELDS = {
     "stdin", "stdin_base64", "env", "mtimes", "readonly", "sparse_files", "sort_records",
     "watch", "watch_sha256", "watch_sparse", "archive_flags", "workload",
     "stress", "timeout", "host_expectations", "comparison",
-    "help_command", "help_options", "windows_bytes", "raw_bytes", "raw_stderr", "watch_text",
+    "help_command", "help_options", "console_output_page", "windows_bytes", "raw_bytes", "raw_stderr", "watch_text",
     "suite", "contract", "requires_windows", "watch_mtime", "streams", "watch_streams",
     "grant_builtin_users_read", "watch_builtin_users_read", "hidden", "watch_attributes",
 }
@@ -66,6 +66,9 @@ def validate_case(case, subjects, switches):
     require(case.get("comparison", "exact") in COMPARISONS | {"exact"}, "unknown comparison")
     require(("help_command" in case) == (case.get("comparison") == "help-options"),
             "help-options comparison requires help_command")
+    if "console_output_page" in case:
+        page = case["console_output_page"]
+        require(type(page) is int and 1 <= page <= 65535, "invalid console output page")
     if "stress" in case:
         require(case.get("workload") == "stress" and set(case["stress"]) == STRESS_FIELDS
                 and case["stress"]["profile"] in {"quick", "full"}, "invalid stress scenario")

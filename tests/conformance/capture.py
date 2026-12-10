@@ -9,6 +9,7 @@ import signal
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 
 from fixtures import HERE, environment, prepare
 from observations import collect_observation, encoded, normalize_observation
@@ -76,6 +77,32 @@ def matches_workload_expectation(case, result):
             and "stage" not in work and work.get("nested result.txt") == nested)
 
 
+@contextmanager
+def console_output_page(page):
+    if not NATIVE or page is None:
+        yield
+        return
+
+    import ctypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    previous = kernel.GetConsoleOutputCP()
+    allocated = previous == 0
+    if allocated and not kernel.AllocConsole():
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        if not kernel.SetConsoleOutputCP(page):
+            raise ctypes.WinError(ctypes.get_last_error())
+        yield
+    finally:
+        if allocated:
+            restored = kernel.FreeConsole()
+        else:
+            restored = kernel.SetConsoleOutputCP(previous)
+        if not restored:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
 def run_process(invocation, workspace_root, env, timeout, stdin=b""):
     # A blocked pipeline can outlive its launching shell. Own the test
     # process group so a deadline also releases descendants and their pipes.
@@ -117,7 +144,8 @@ def observe(case, candidate=None, *, programs, use_reference=False, expected=Non
                 return run_pager(invocation, workspace_root, env, case["terminal_keys"]), invocation
             stdin = (base64.b64decode(case["stdin_base64"]) if "stdin_base64" in case
                      else case.get("stdin", "").encode())
-            result = run_process(invocation, workspace_root, env, case.get("timeout", 8), stdin)
+            with console_output_page(case.get("console_output_page")):
+                result = run_process(invocation, workspace_root, env, case.get("timeout", 8), stdin)
         except subprocess.TimeoutExpired:
             if retain:
                 retain_failed_workspace(workspace_root, case, {"timeout": True}, invocation)

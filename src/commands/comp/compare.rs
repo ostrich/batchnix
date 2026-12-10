@@ -12,7 +12,6 @@ use crate::{
     io::{
         Streams,
         file::{ByteComparison, CompareError, CompareFlow, compare_chunks},
-        oem437,
     },
     shell::Shell,
 };
@@ -191,20 +190,45 @@ fn write_byte(streams: &mut Streams, file: u8, byte: u8, display: Display) -> io
     match display {
         Display::Hex => streams.write_stdout_line(&format!("file{file} = {byte:X}")),
         Display::Decimal => streams.write_stdout_line(&format!("file{file} = {byte}")),
-        Display::Character => {
-            if byte == 0 {
-                return streams.write_stdout_line(&format!("file{file} = "));
-            }
-            let ch = oem437::decode_byte(byte);
-            if streams.stdout_mut().is_terminal() {
-                return streams.write_stdout_line(&format!("file{file} = {ch}"));
-            }
-            let mut utf8 = [0; 4];
-            let (encoded, _, failed) = encoding_rs::WINDOWS_1252.encode(ch.encode_utf8(&mut utf8));
-            let output = streams.stdout_mut();
-            write!(output, "file{file} = ")?;
-            output.write_all(if failed { b"?" } else { &encoded })?;
-            output.write_line_ending()
-        }
+        Display::Character => write_character(streams, file, byte),
     }
+}
+
+fn write_character(streams: &mut Streams, file: u8, byte: u8) -> io::Result<()> {
+    if byte == 0 {
+        return streams.write_stdout_line(&format!("file{file} = "));
+    }
+    #[cfg(windows)]
+    let ch = crate::platform::code_page::console_byte(byte);
+    #[cfg(not(windows))]
+    let ch = Some(crate::io::oem437::decode_byte(byte));
+    let Some(ch) = ch else {
+        return streams.write_stdout_line(&format!("file{file} = "));
+    };
+
+    if streams.stdout().is_terminal() {
+        return streams.write_stdout_line(&format!("file{file} = {ch}"));
+    }
+
+    let mut utf8 = [0; 4];
+    let character = ch.encode_utf8(&mut utf8);
+    // COMP writes these diagnostics in the ANSI page when redirected.
+    #[cfg(windows)]
+    let encoded = crate::platform::code_page::encode_lossy(
+        character,
+        crate::platform::code_page::ansi_code_page(),
+    )?;
+    #[cfg(not(windows))]
+    let (encoded, _, failed) = encoding_rs::WINDOWS_1252.encode(character);
+    #[cfg(not(windows))]
+    let encoded = if failed {
+        std::borrow::Cow::Borrowed(&b"?"[..])
+    } else {
+        encoded
+    };
+
+    let output = streams.stdout_mut();
+    write!(output, "file{file} = ")?;
+    output.write_all(&encoded)?;
+    output.write_line_ending()
 }

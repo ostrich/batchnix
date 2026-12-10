@@ -4,7 +4,7 @@ use std::io;
 use std::ptr::{null, null_mut};
 
 use windows_sys::Win32::Globalization::{
-    CP_UTF8, GetACP, GetOEMCP, MultiByteToWideChar, WideCharToMultiByte,
+    CP_UTF8, GetACP, GetOEMCP, MB_ERR_INVALID_CHARS, MultiByteToWideChar, WideCharToMultiByte,
 };
 use windows_sys::Win32::System::Console::GetConsoleOutputCP;
 
@@ -24,6 +24,37 @@ pub(crate) fn legacy_console_code_page() -> u32 {
             Some(page) => page,
         }
     }
+}
+
+pub(crate) fn ansi_code_page() -> u32 {
+    // SAFETY: The query takes no pointers or handles.
+    unsafe { GetACP() }
+}
+
+/// Stock COMP /A interprets each byte independently in the output page.
+/// On a UTF-8 console it widens the byte directly.
+pub(crate) fn console_byte(byte: u8) -> Option<char> {
+    // SAFETY: GetOEMCP takes no pointers or handles.
+    let page = console_output_code_page().unwrap_or_else(|| unsafe { GetOEMCP() });
+    if page == CP_UTF8 {
+        return Some(char::from(byte));
+    }
+
+    let mut wide = 0;
+    // SAFETY: The input byte and output code unit are live for the call.
+    let count = unsafe {
+        MultiByteToWideChar(
+            page,
+            MB_ERR_INVALID_CHARS,
+            &raw const byte,
+            1,
+            &raw mut wide,
+            1,
+        )
+    };
+    (count == 1)
+        .then(|| char::from_u32(u32::from(wide)))
+        .flatten()
 }
 
 pub(crate) fn decode(bytes: &[u8], page: u32) -> io::Result<String> {

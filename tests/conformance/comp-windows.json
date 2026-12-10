@@ -210,6 +210,20 @@
       },
       "reference": "b4e3a39221bf61bb"
     },
+    "comp-torture.compare.ansi-console-character": {
+      "fingerprint": "86b588a9611a9108b380cc9fc7898b0b9189de002ebc9177d5904aae1b34ac48",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 0\nfile1 = \nfile2 = \u0003\nCompare error at OFFSET 1\nfile1 = \u00a0\nfile2 = \u00e0\nCompare error at OFFSET 2\nfile1 = \u00c7\nfile2 = \u00e1\nCompare error at OFFSET 3\nfile1 = \u00fc\nfile2 = \u00ed\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDANCmZpbGUxID0gDQpmaWxlMiA9IAMNCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDENCmZpbGUxID0g/w0KZmlsZTIgPSCFDQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAyDQpmaWxlMSA9IIANCmZpbGUyID0goA0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSCBDQpmaWxlMiA9IKENCg=="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
     "comp-torture.compare.ascii": {
       "fingerprint": "d7cfaeaddc2c3c0e709e1f3fa75daea9c29af0d4715e219f7550c249df5633b3",
       "observation": {
@@ -365,7 +379,7 @@
       "reference": "b4e3a39221bf61bb"
     },
     "comp-torture.compare.oem-character": {
-      "fingerprint": "0bbd54edbccd080b683a348db8e5c8a75cc0841cac576c4bfde22ce54b256183",
+      "fingerprint": "3dfea8748723fc24c2acb1a8b48fc3a6206a3c5b7762e0669f5c6bc6d49757d6",
       "observation": {
         "artifacts": {},
         "exit": 1,
@@ -500,6 +514,20 @@
         "windows_bytes": {
           "stderr": "",
           "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDANCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDENCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDINCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDMNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDQNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDUNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDYNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDcNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDgNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDkNCmZpbGUxID0gNDENCmZpbGUyID0gNDINCjEwIG1pc21hdGNoZXMgLSBlbmRpbmcgY29tcGFyZQ0KDQo="
+        }
+      },
+      "reference": "b4e3a39221bf61bb"
+    },
+    "comp-torture.compare.utf8-console-character": {
+      "fingerprint": "1beafc11e24080cab25deade77f84aeb60f5cd2eae46dd2526570975ec233ae4",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "",
+        "stdout": "Comparing a and b...\nCompare error at OFFSET 0\nfile1 = \nfile2 = \u0003\nCompare error at OFFSET 1\nfile1 = \u00a0\nfile2 = ?\nCompare error at OFFSET 2\nfile1 = ?\nfile2 = \u00e1\nCompare error at OFFSET 3\nfile1 = \u00fc\nfile2 = \u00ed\n",
+        "windows_bytes": {
+          "stderr": "",
+          "stdout": "Q29tcGFyaW5nIGEgYW5kIGIuLi4NCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDANCmZpbGUxID0gDQpmaWxlMiA9IAMNCkNvbXBhcmUgZXJyb3IgYXQgT0ZGU0VUIDENCmZpbGUxID0g/w0KZmlsZTIgPSA/DQpDb21wYXJlIGVycm9yIGF0IE9GRlNFVCAyDQpmaWxlMSA9ID8NCmZpbGUyID0goA0KQ29tcGFyZSBlcnJvciBhdCBPRkZTRVQgMw0KZmlsZTEgPSCBDQpmaWxlMiA9IKENCg=="
         }
       },
       "reference": "b4e3a39221bf61bb"

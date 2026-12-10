@@ -47,7 +47,7 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 
 ### COMP
 
-COMP compares bytes and reports up to ten differences per pair. With `/M`, it finishes without prompting for another comparison. It returns 0 for equal files, 1 for differences, and 2 for invalid arguments or an incomplete comparison. It supports DOS wildcard pairing and directory operands. `/N=number` compares a prefix measured in carriage returns, like stock COMP. `/A` interprets bytes as OEM 437 and uses Windows-1252 for redirected character diagnostics. [Microsoft COMP reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/comp)
+COMP compares bytes and reports up to ten differences per pair. With `/M`, it finishes without prompting for another comparison. It returns 0 for equal files, 1 for differences, and 2 for invalid arguments or an incomplete comparison. It supports DOS wildcard pairing and directory operands. `/N=number` compares a prefix measured in carriage returns, like stock COMP. `/A` uses the active console output code page on Windows and the system ANSI page for redirected character diagnostics. On Unix it uses OEM 437 and redirects these diagnostics as Windows-1252. [Microsoft COMP reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/comp)
 
 ### ATTRIB
 
