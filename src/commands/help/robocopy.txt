@@ -35,7 +35,9 @@ Copy files between directories. The default file mask is *.*.
 
 /L skips replication and purge. Explicit log and job outputs still write.
 /MOV and /MOVE can delete source files after metadata-only updates or /CREATE.
-With /X, /MIR or /PURGE can delete destination-only files excluded by /XF.
+With /NOCOPY or /COPY:X, a move can remove a source without copying its data.
+/XF protects files in paired directories, including with /X. A purge removes
+a selected destination-only tree in full. Use /XD on its root to preserve it.
 
 Exit status combines copied (1), extras (2), mismatches (4), and failures (8).
 A rejected invocation returns 16. Advanced Windows metadata, transfer and scheduling

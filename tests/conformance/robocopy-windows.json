@@ -3827,11 +3827,100 @@
         "stdout": "\n"
       },
       "reference": "b4e3a39221bf61bb"
+    },
+    "robocopy-torture.review.move-empty": {
+      "fingerprint": "1658da746fc6a84396af8c4015f6c1ab30e0d6325733bb8d1720e2ce4a0b355c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a": {
+                "bytes": "b2xk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "ceb2041ad7335d4d"
+    },
+    "robocopy-torture.review.move-streams-only": {
+      "fingerprint": "b0bdf3da85413f39027bda0e709c33fa3b84ad1831655de19686e26a897a77d2",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a": {
+                "bytes": "b2xk"
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 1,
+        "stderr": "",
+        "stdout": "\n"
+      },
+      "reference": "ceb2041ad7335d4d"
+    },
+    "robocopy-torture.review.purge-mirror": {
+      "fingerprint": "e02a3a417a6315baa861b50560c7f245b91f78560775c491dc9493c3fcdad117",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "protected.txt": {
+                "bytes": "cm9vdA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t*EXTRA Dir        -1\t$ROOT/dst/only/\n\t  *EXTRA File \t\t       6\t$ROOT/dst/only/protected.txt\n\t*EXTRA Dir        -1\t$ROOT/dst/only/keep/\n\t  *EXTRA File \t\t       6\t$ROOT/dst/only/keep/item\n"
+      },
+      "reference": "ceb2041ad7335d4d"
+    },
+    "robocopy-torture.review.purge-report-extras": {
+      "fingerprint": "a3a48d647c38b6e4a206a5c9a4d506d44cf585473ac7ace2c1f8564cc3306544",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "protected.txt": {
+                "bytes": "cm9vdA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {}
+          }
+        },
+        "exit": 2,
+        "stderr": "",
+        "stdout": "\n\t*EXTRA Dir        -1\t$ROOT/dst/only/\n\t  *EXTRA File \t\t       6\t$ROOT/dst/only/protected.txt\n\t*EXTRA Dir        -1\t$ROOT/dst/only/keep/\n\t  *EXTRA File \t\t       6\t$ROOT/dst/only/keep/item\n"
+      },
+      "reference": "ceb2041ad7335d4d"
     }
   },
   "references": {
     "b4e3a39221bf61bb": {
       "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    },
+    "ceb2041ad7335d4d": {
+      "build": "Microsoft Windows [Version 10.0.26300.10248]",
       "code_page": "Active code page: 437",
       "locale": "en-US"
     }

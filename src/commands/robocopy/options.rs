@@ -2,7 +2,7 @@
 
 use chrono::{Days, Local, NaiveDate};
 
-use crate::filesystem::{Wildcard, WildcardMode};
+use crate::filesystem::{ShellPaths, Wildcard, WildcardMode};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Recursion {
@@ -112,6 +112,26 @@ impl Mask {
 }
 
 impl Request {
+    pub(super) fn resolve_masks(&mut self, paths: &ShellPaths) -> std::io::Result<()> {
+        // Keep the original spelling for reports and job files. The planner
+        // compares paths in host coordinates, including wildcard components.
+        for mask in self
+            .masks
+            .iter_mut()
+            .chain(&mut self.exclude_files)
+            .chain(&mut self.exclude_dirs)
+        {
+            if ShellPaths::drive_prefix(&mask.text).is_some() || mask.text.starts_with('\\') {
+                let path = paths.resolve_path(&mask.text)?;
+                mask.wildcard = Wildcard::new(
+                    &path.to_string_lossy().replace('\\', "/"),
+                    WildcardMode::Dos,
+                );
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn flag(&self, value: &str) -> bool {
         self.flags.iter().any(|flag| flag == value)
     }
@@ -371,19 +391,21 @@ fn switch(arg: &str) -> bool {
 
 #[cfg(windows)]
 fn parse_attributes(value: &str, writing: bool) -> Option<u32> {
-    use windows_sys::Win32::Storage::FileSystem::*;
+    use crate::platform::metadata::{
+        ARCHIVE, COMPRESSED, ENCRYPTED, HIDDEN, NOT_INDEXED, OFFLINE, READONLY, SYSTEM, TEMPORARY,
+    };
 
     value.bytes().try_fold(0, |flags, letter| {
         let attribute = match letter.to_ascii_uppercase() {
-            b'R' => FILE_ATTRIBUTE_READONLY,
-            b'A' => FILE_ATTRIBUTE_ARCHIVE,
-            b'S' => FILE_ATTRIBUTE_SYSTEM,
-            b'H' => FILE_ATTRIBUTE_HIDDEN,
-            b'N' => FILE_ATTRIBUTE_NOT_CONTENT_INDEXED,
-            b'T' => FILE_ATTRIBUTE_TEMPORARY,
-            b'O' => FILE_ATTRIBUTE_OFFLINE,
-            b'C' if !writing => FILE_ATTRIBUTE_COMPRESSED,
-            b'E' if !writing => FILE_ATTRIBUTE_ENCRYPTED,
+            b'R' => READONLY,
+            b'A' => ARCHIVE,
+            b'S' => SYSTEM,
+            b'H' => HIDDEN,
+            b'N' => NOT_INDEXED,
+            b'T' => TEMPORARY,
+            b'O' => OFFLINE,
+            b'C' if !writing => COMPRESSED,
+            b'E' if !writing => ENCRYPTED,
             _ => return None,
         };
         Some(flags | attribute)

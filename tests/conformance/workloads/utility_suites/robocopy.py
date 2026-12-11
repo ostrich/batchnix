@@ -17,6 +17,18 @@ def cases():
     directories = ["src/empty"]
     mtimes = {name: 1704153600 if name.startswith("src/") else 1704067200 for name in files}
     quiet = ["/NJH", "/NJS", "/NFL", "/NDL", "/NP", "/R:0", "/W:0"]
+    # A destination-only subtree and its paired parent have different purge rules.
+    for name, args in (("mirror", []), ("report-extras", ["/X"])):
+        yield utility("robocopy", f"review.purge-{name}", "src", "dst", "/MIR", *args,
+                      "/XF", "protected.txt", "/XD", "keep", *quiet,
+                      files={"dst/protected.txt": "root", "dst/only/keep/item": "nested",
+                             "dst/only/protected.txt": "nested"},
+                      directories=["src"], watch=["src", "dst"])
+    for name, mask in (("empty", "/NOCOPY"), ("streams-only", "/COPY:X")):
+        yield utility("robocopy", f"review.move-{name}", "src", "dst", "/MOV", mask, *quiet,
+                      files={"src/a": "source", "dst/a": "old"},
+                      mtimes={"src/a": 1704153600, "dst/a": 1704067200}, watch=["src", "dst"])
+
     for name, arguments in (
         ("default", []),
         ("recursive", ["/S"]),

@@ -285,19 +285,11 @@ pub(super) fn remove_entry(entry: &Entry) -> io::Result<()> {
 }
 
 fn retryable(error: &io::Error) -> bool {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::Foundation::{ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION};
-        if error.raw_os_error().is_some_and(|code| {
-            matches!(code as u32, ERROR_SHARING_VIOLATION | ERROR_LOCK_VIOLATION)
-        }) {
-            return true;
-        }
-    }
-    matches!(
-        error.kind(),
-        io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted | io::ErrorKind::PermissionDenied
-    )
+    crate::platform::transfer::sharing_violation(error)
+        || matches!(
+            error.kind(),
+            io::ErrorKind::WouldBlock | io::ErrorKind::PermissionDenied
+        )
 }
 
 fn wait(seconds: u64, interrupt: InterruptAccess) {

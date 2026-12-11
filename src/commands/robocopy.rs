@@ -3,20 +3,16 @@
 mod job;
 mod options;
 mod plan;
+mod purge;
 mod report;
+mod selection;
 mod transfer;
+mod workers;
 
-use std::fs;
-use std::io;
-use std::path::Path;
-use std::sync::{
-    atomic::{AtomicUsize, Ordering},
-    mpsc,
-};
-use std::thread;
+use std::{fs, io, path::Path};
 
 use self::options::{Move, Recursion, Request};
-use self::plan::{Class, Directory, Entry, check_path};
+use self::plan::{Class, Directory, check_path};
 use self::report::Report;
 use crate::io::Streams;
 use crate::platform::interrupt::InterruptAccess;
@@ -38,7 +34,7 @@ pub(super) fn run(
     let parsed = job::expand(shell, decode_argument_words(argument_tail))
         .map_err(|error| error.to_string())
         .and_then(|(arguments, jobs)| Request::parse(arguments).map(|request| (request, jobs)));
-    let (request, jobs) = match parsed {
+    let (mut request, jobs) = match parsed {
         Ok(request) => request,
         Err(message) => {
             streams.write_stdout_line(&format!("ERROR : {message}"))?;
@@ -55,6 +51,7 @@ pub(super) fn run(
                 .then(|| shell.paths.resolve_path(path))
                 .transpose()
         };
+        request.resolve_masks(&shell.paths)?;
         let source = resolve(&request.source)?;
         let destination = resolve(&request.destination)?;
         // Save the resolved request before discovery so /SAVE with /QUIT can write
@@ -86,13 +83,17 @@ pub(super) fn run(
         let mut executor = Executor {
             request: &request,
             report,
-            interrupt: shell.interrupt_access(),
+            // Only the owning shell consumes SIGINT after all workers join.
+            interrupt: InterruptAccess::Observe,
             status: 0,
         };
         executor.directory(&tree)?;
         executor.report.summary(&request)?;
         Ok(executor.status)
     })();
+    if shell.interrupt_access().requested() {
+        return shell.interrupt_execution();
+    }
     match result {
         Ok(status) => shell.complete_with_status(status),
         Err(error) => {
@@ -156,6 +157,11 @@ impl Executor<'_, '_> {
             directory.files.len(),
         )?;
 
+        for entry in &directory.excluded_extra_files {
+            self.status |= EXTRA;
+            self.report.files.extras += 1;
+            self.report.bytes.extras += entry.len();
+        }
         if !directory.excluded_extra_dirs.is_empty() {
             self.status |= EXTRA;
             self.report.directories.extras += directory.excluded_extra_dirs.len() as u64;
@@ -225,48 +231,6 @@ impl Executor<'_, '_> {
         Ok(())
     }
 
-    fn resolve_conflict(&mut self, conflict: &plan::Conflict) -> io::Result<bool> {
-        self.report.mismatch(&conflict.source)?;
-        if !self.listing()
-            && transfer::contains_log(&conflict.destination.path, self.report.log_path())
-        {
-            self.failure(
-                &conflict.destination.path,
-                &io::Error::other("Directory contains the active ROBOCOPY log"),
-            )?;
-            return Ok(false);
-        }
-        if conflict.destination.metadata.is_dir() {
-            let entries = check_path(&conflict.destination.path)
-                .and_then(|()| plan::entries(&conflict.destination.path));
-            match entries {
-                Ok(entries) => {
-                    for child in entries.values() {
-                        self.extra(child, true)?;
-                    }
-                }
-                Err(error) => {
-                    self.failure(&conflict.destination.path, &error)?;
-                    return Ok(false);
-                }
-            }
-            self.status |= EXTRA;
-            if !self.listing()
-                && !self.interrupt.requested()
-                && let Err(error) = transfer::remove_entry(&conflict.destination)
-            {
-                self.failure(&conflict.destination.path, &error)?;
-                return Ok(false);
-            }
-        } else {
-            self.extra(&conflict.destination, true)?;
-        }
-        Ok(!self.interrupt.requested()
-            && (self.listing()
-                || fs::symlink_metadata(&conflict.destination.path)
-                    .is_err_and(|error| error.kind() == io::ErrorKind::NotFound)))
-    }
-
     fn blocked_directory(&mut self, directory: &Directory) -> io::Result<()> {
         self.report
             .directory_blocker("Creating Destination Directory", &directory.destination)?;
@@ -284,138 +248,6 @@ impl Executor<'_, '_> {
             }
         }
         Ok(())
-    }
-
-    fn extra(&mut self, entry: &Entry, replacing: bool) -> io::Result<()> {
-        if self.interrupt.requested() {
-            self.status |= FAILED;
-            return Ok(());
-        }
-        self.status |= EXTRA;
-        let log_len = self.report.log_initial_len(&entry.path);
-        if entry.metadata.is_dir() {
-            self.report.directories.extras += 1;
-        } else {
-            self.report.files.extras += 1;
-            self.report.bytes.extras += log_len.unwrap_or_else(|| entry.len());
-        }
-        if self.request.flag("/XX") && !replacing {
-            return Ok(());
-        }
-        if entry.metadata.is_dir() {
-            if self.request.purge || !self.request.flag("/NDL") {
-                self.report.extra_directory(&entry.path)?;
-            }
-            if self.request.purge && !entry.is_link() {
-                // Never use recursive deletion here. Recheck each directory, and
-                // remove it only after its children have been handled.
-                let entries = check_path(&entry.path).and_then(|()| plan::entries(&entry.path));
-                match entries {
-                    Ok(entries) => {
-                        for child in entries.values() {
-                            self.extra(child, replacing)?;
-                        }
-                    }
-                    Err(error) => return self.failure(&entry.path, &error),
-                }
-            }
-        } else {
-            self.report.file(self.request, Class::Extra, entry)?;
-        }
-        if self.request.purge && !self.listing() && !self.interrupt.requested() {
-            if log_len.is_some() {
-                // Stock reports a sharing violation for its own log without setting the failure bit.
-                self.report.log_delete_blocked(&entry.path)?;
-            } else if !transfer::contains_log(&entry.path, self.report.log_path())
-                && let Err(error) = transfer::remove_entry(entry)
-            {
-                self.failure(&entry.path, &error)?;
-            }
-        }
-        Ok(())
-    }
-
-    fn files(&mut self, files: &[plan::File]) -> io::Result<()> {
-        let threads = self.request.threads.unwrap_or(1).min(files.len());
-        if threads <= 1 || self.listing() {
-            for file in files {
-                if self.interrupt.requested() {
-                    self.status |= FAILED;
-                    break;
-                }
-                self.file(file, None)?;
-            }
-            return Ok(());
-        }
-
-        enum Event {
-            Retry(io::Error),
-            Done(usize, io::Result<transfer::Outcome>),
-        }
-
-        let request = self.request;
-        let interrupt = self.interrupt;
-        let log_path = self.report.log_path().map(Path::to_path_buf);
-        let next = AtomicUsize::new(0);
-        let mut results: Vec<_> = std::iter::repeat_with(|| None).take(files.len()).collect();
-        thread::scope(|scope| -> io::Result<()> {
-            let (send, receive) = mpsc::channel();
-            for _ in 0..threads {
-                let send = send.clone();
-                let next = &next;
-                let log_path = log_path.as_deref();
-                thread::Builder::new().spawn_scoped(scope, move || {
-                    while !interrupt.requested() {
-                        let index = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(file) = files.get(index) else { break };
-                        if let Some(action) = file.action
-                            && !file.depth_blocked
-                        {
-                            let result = transfer::execute(
-                                file,
-                                action,
-                                request,
-                                interrupt,
-                                log_path,
-                                |error| {
-                                    send.send(Event::Retry(error))
-                                        .map_err(|_| io::ErrorKind::BrokenPipe.into())
-                                },
-                            );
-                            if send.send(Event::Done(index, result)).is_err() {
-                                break;
-                            }
-                        }
-                    }
-                })?;
-            }
-            drop(send);
-            for event in receive {
-                match event {
-                    Event::Retry(error) => self.report_retry(&error)?,
-                    Event::Done(index, result) => results[index] = Some(result),
-                }
-            }
-            Ok(())
-        })?;
-
-        // Preserve directory order in file rows. Retry notices are emitted live.
-        for (file, result) in files.iter().zip(results) {
-            if self.interrupt.requested() && result.is_none() {
-                self.status |= FAILED;
-                continue;
-            }
-            self.file(file, result)?;
-        }
-        Ok(())
-    }
-
-    fn report_retry(&mut self, error: &io::Error) -> io::Result<()> {
-        self.report.line(&format!("ERROR : {error}"))?;
-        self.report.line(&format!(
-            "Waiting {} seconds... Retrying...",
-            self.request.wait
-        ))
     }
 
     fn file(
