@@ -252,8 +252,8 @@ impl Streams {
         }
     }
 
-    // Read only through the next line. Another command may inherit the same
-    // stdin binding and must be able to read the bytes that follow.
+    // Stop at the newline. The next command might read from the same
+    // input stream, so reading ahead could take its data.
     pub fn read_line(&mut self) -> io::Result<Option<String>> {
         let mut bytes = Vec::new();
         let mut byte = [0];

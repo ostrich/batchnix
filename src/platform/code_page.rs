@@ -31,8 +31,9 @@ pub(crate) fn ansi_code_page() -> u32 {
     unsafe { GetACP() }
 }
 
-/// Stock COMP /A interprets each byte independently in the output page.
-/// On a UTF-8 console it widens the byte directly.
+/// Windows COMP /A displays one byte at a time using the console's code
+/// page. On a UTF-8 console, it uses the byte value as a Unicode code point
+/// even if the byte is part of a longer UTF-8 sequence.
 pub(crate) fn console_byte(byte: u8) -> Option<char> {
     // SAFETY: GetOEMCP takes no pointers or handles.
     let page = console_output_code_page().unwrap_or_else(|| unsafe { GetOEMCP() });

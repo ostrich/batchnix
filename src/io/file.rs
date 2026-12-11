@@ -47,8 +47,9 @@ pub(crate) enum CompareError {
     Report(io::Error),
 }
 
-/// Visit unequal pairs of chunks at their common byte offset. The readers
-/// may refill at different boundaries, so advance each by the same count.
+/// Report differences at the same byte position in both files. One reader
+/// may return more bytes than the other, so compare only as many as both
+/// have ready and leave the rest for the next read.
 pub(crate) fn compare_bytes(
     left: impl BufRead,
     right: impl BufRead,
@@ -57,7 +58,7 @@ pub(crate) fn compare_bytes(
     compare_chunks(left, right, false, unequal)
 }
 
-/// Optionally include equal chunks, for consumers that track line boundaries.
+/// A caller counting lines needs to see newlines even in matching chunks.
 pub(crate) fn compare_chunks(
     mut left: impl BufRead,
     mut right: impl BufRead,

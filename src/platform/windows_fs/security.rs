@@ -151,8 +151,9 @@ fn copy_security_parts(
     Ok(())
 }
 
-// SACL access requires enabling an existing token privilege. Use a private
-// impersonation token so concurrent shell commands retain their own privileges.
+// Reading or writing the audit rules (SACL) needs a privilege that may
+// be disabled. Enable it on a private copy of the token for this thread
+// so other commands keep their original privileges.
 struct AuditAccess(Option<OwnedHandle>);
 
 impl AuditAccess {

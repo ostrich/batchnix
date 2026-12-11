@@ -134,8 +134,9 @@ fn copy_posix(source: &Path, destination: &Path, sparse: bool) -> io::Result<()>
     #[cfg(target_os = "macos")]
     if !holes.is_empty() {
         let block = output.metadata()?.blksize().max(1);
-        // Extending the file can allocate blocks across a gap on APFS.
-        // Punch coalesced ranges after the last write and length change.
+        // APFS can allocate space in a gap when we extend the file.
+        // Wait until the file reaches its final size, then release the
+        // blocks for consecutive stretches of zeros in one operation each.
         for (start, end) in holes {
             punch_macos_blocks(&output, start, end, block)?;
         }
@@ -185,8 +186,8 @@ pub(crate) fn clear_readonly(path: &Path) -> io::Result<()> {
     fs::set_permissions(path, permissions)
 }
 
-/// Clear protection only on the entry being replaced. Never follow a
-/// reparse point to change its target's permissions.
+/// Temporarily clear the read-only flag on Windows and restore it if the
+/// operation fails. Skip links so we never change the target's permissions.
 pub(crate) fn with_writable_entry(
     path: &Path,
     entry: Option<&fs::Metadata>,

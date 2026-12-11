@@ -21,8 +21,8 @@ fn register_handler() -> io::Result<()> {
         INTERRUPTED.store(true, Ordering::Relaxed);
     }
 
-    // Publish the interrupt during signal delivery. Deferring it to another
-    // thread lets the foreground child exit and the next prompt appear first.
+    // Record Ctrl+C immediately. If another thread handled it later, the
+    // child could exit first and the interrupt could reach the next prompt.
     // SAFETY: The zeroed action gets a C-ABI handler and an initialized mask
     // before registration. The handler performs only a lock-free atomic store.
     unsafe {
@@ -43,8 +43,8 @@ fn register_handler() -> io::Result<()> {
     ctrlc::set_handler(|| INTERRUPTED.store(true, Ordering::Relaxed)).map_err(io::Error::other)
 }
 
-/// Owned by the interactive loop. A foreground command includes its nested
-/// interpreters and every pipeline stage until they have all returned.
+/// The interactive loop owns the interrupt flag for the entire command.
+/// Wait until nested shells and all pipeline stages finish before clearing it.
 pub(crate) struct InterruptOwner(&'static AtomicBool);
 
 impl InterruptOwner {
@@ -68,7 +68,7 @@ impl CommandInterrupt<'_> {
     }
 }
 
-/// Operations borrow a read-only view. Polling never acknowledges SIGINT.
+/// Checking for Ctrl+C leaves the flag set so every worker can see it.
 #[derive(Clone, Copy)]
 pub(crate) struct Cancellation<'a>(&'a AtomicBool);
 

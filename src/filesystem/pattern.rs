@@ -17,8 +17,8 @@ pub(crate) struct PathPattern {
 
 impl PathPattern {
     pub(crate) fn new(paths: &ShellPaths, text: String) -> io::Result<Self> {
-        // Resolve logical drives once, leaving wildcard components intact.
-        // Reports and saved jobs must retain the user's original spelling.
+        // Translate the drive in a pattern such as `C:\src\*.txt` once.
+        // Keep the original text for reports and saved jobs.
         let (scope, pattern) =
             if ShellPaths::drive_prefix(&text).is_some() || text.starts_with(['\\', '/']) {
                 (
@@ -43,7 +43,8 @@ impl PathPattern {
     }
 }
 
-/// Fold each spelling at most once, skipping full paths for name-only lists.
+/// Convert each path to lowercase only if a pattern needs it. A list of
+/// filename patterns like `*.txt` never needs the full path.
 pub(crate) fn matches_path(patterns: &[PathPattern], absolute: &Path, relative: &Path) -> bool {
     let (mut name, mut rel, mut abs) = (None, None, None);
     let fold = |path: &Path| path.to_string_lossy().replace('\\', "/").to_lowercase();

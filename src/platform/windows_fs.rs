@@ -122,8 +122,8 @@ impl Drop for FileSearch {
     }
 }
 
-/// Enumerate long names in native search order, including matches found via
-/// short aliases. Callers that list dot entries supply them separately.
+/// Return long filenames in Windows search order, even when a pattern
+/// matched a short name. Callers add `.` and `..` if needed.
 pub(crate) fn matching_files(directory: &Path, pattern: &str) -> io::Result<Vec<PathBuf>> {
     use std::ffi::OsString;
     use std::os::windows::ffi::OsStringExt;
@@ -347,8 +347,9 @@ pub(crate) fn set_attributes(path: &Path, attributes: u32) -> io::Result<()> {
     Ok(())
 }
 
-/// Construct the mount-point buffer defined by MS-FSCC 2.1.2.5 and set it on
-/// a newly created directory opened as a reparse point.
+/// Create a directory junction. Open the new directory as a reparse point
+/// so we can write the target path in the format Windows expects
+/// (MS-FSCC 2.1.2.5).
 pub(super) fn create_junction(link: &Path, target: &Path) -> io::Result<()> {
     use std::ffi::OsString;
     use windows_sys::Win32::Storage::FileSystem::MAXIMUM_REPARSE_DATA_BUFFER_SIZE;
@@ -373,8 +374,9 @@ pub(super) fn create_junction(link: &Path, target: &Path) -> io::Result<()> {
     let print = print_name.encode_wide().collect::<Vec<_>>();
     let substitute_bytes = substitute.len() * 2;
     let print_bytes = print.len() * 2;
-    // Offsets are in bytes from the start of the path data. Each length
-    // excludes its NUL, but the print-name offset includes the first NUL.
+    // Windows stores two UTF-16 paths back to back. The length of each
+    // path excludes its terminating NUL, but the second path starts after
+    // the first NUL. That adds two bytes to its offset.
     let print_offset = substitute_bytes + 2;
     let data_bytes = 8 + print_offset + print_bytes + 2;
     let buffer_bytes = 8 + data_bytes;

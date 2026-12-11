@@ -55,7 +55,8 @@ impl<'a> StagedFile<'a> {
         Ok(())
     }
 
-    /// Native rename preserves staged Windows attributes that persist resets.
+    /// Use rename here because `NamedTempFile::persist` can reset the
+    /// Windows attributes we just set on the temporary file.
     pub(crate) fn install_with_attributes(self) -> io::Result<()> {
         let Self {
             destination,
@@ -89,8 +90,9 @@ pub(crate) fn replace_blocking_file(blocker: &Path, directory: &Path) -> io::Res
         .strip_prefix(blocker)
         .expect("directory is below its blocker");
     fs::create_dir_all(replacement.join(remainder))?;
-    // Prepare the replacement tree before moving the blocker. If installation
-    // fails, restore the original file or keep the backup for recovery.
+    // Build the directory tree before moving the file that's in its way.
+    // If we can't install the tree, put the file back. If another entry
+    // has taken its place, keep the backup so the user can recover it.
     fs::rename(blocker, &backup)?;
     if let Err(error) = fs::rename(replacement, blocker) {
         if let Err(restore_error) = fs::hard_link(&backup, blocker) {

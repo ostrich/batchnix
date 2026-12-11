@@ -52,8 +52,9 @@ impl Directory {
         Ok(self.entries.get_or_init(|| entries))
     }
 
-    /// Native DOS queries preserve Windows search order and short-alias matches.
-    /// The portable matcher orders the cached entries by folded filename.
+    /// Let Windows search when possible so short names like PROGRA~1 work
+    /// and results stay in Windows order. Otherwise, sort the cached names
+    /// without regard to case.
     pub(crate) fn matches(&self, pattern: &Wildcard) -> io::Result<Vec<PathBuf>> {
         #[cfg(windows)]
         if let Some(mask) = pattern.native_pattern() {
@@ -111,8 +112,8 @@ pub(crate) fn expand_operand(
     )
 }
 
-/// Recover the final component when a Windows operand uses a short alias.
-/// A failed spelling lookup leaves the original path usable for direct I/O.
+/// Look up the long filename when the user supplied a Windows short name.
+/// If lookup fails, we can still try opening the path as written.
 pub(crate) fn long_filename(path: PathBuf) -> PathBuf {
     #[cfg(windows)]
     if let Some((directory, name)) = path.parent().zip(path.file_name())
@@ -164,7 +165,7 @@ pub(crate) fn walk_filtered(
     .map(|_| ())
 }
 
-/// Visit one snapshot at a time and let a loop body exit traversal early.
+/// Read one directory at a time so the caller can stop the walk early.
 pub(crate) fn walk_until<T>(
     path: &Path,
     mut include: impl FnMut(&Path) -> bool,

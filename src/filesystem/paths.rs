@@ -144,8 +144,9 @@ impl ShellPaths {
         ))
     }
 
-    /// PATH and PATHEXT add a final component after resolving the directory.
-    /// Apply the same case and ambiguity rules as for explicit mapped operands.
+    /// Program lookup adds the filename after resolving the directory.
+    /// On a mapped drive, check its spelling too, just as we would if
+    /// the user had typed the full path.
     pub(crate) fn lookup_candidate(&self, path: PathBuf) -> io::Result<PathBuf> {
         if self
             .drives
@@ -158,8 +159,9 @@ impl ShellPaths {
         Ok(path)
     }
 
-    /// Share one directory read across PATHEXT probes. Keep only matching
-    /// stems and discard the snapshot before the next command can change PATH.
+    /// Read the directory once while trying extensions like .EXE and .CMD.
+    /// Keep only names with the requested stem. The next command gets a
+    /// fresh listing so it can find programs created in the meantime.
     pub(crate) fn extension_candidates<'a>(
         &self,
         path: &'a Path,
@@ -218,8 +220,8 @@ impl ShellPaths {
         Ok(self.host_working_dir().join(text.replace('\\', "/")))
     }
 
-    /// Resolve a DOS operand for a command that matches literal path components
-    /// case-insensitively. Prefer an exact native spelling when it exists.
+    /// Look up each part of the path without regard to case. If both
+    /// `Data` and `data` exist, prefer the spelling the user supplied.
     pub(crate) fn resolve_case_insensitive(&self, text: &str) -> io::Result<PathBuf> {
         let path = self.resolve_path(text)?;
         #[cfg(unix)]
@@ -269,8 +271,8 @@ impl ShellPaths {
         let translated = text.replace('\\', "/");
         for part in Path::new(&translated).components() {
             match part {
-                // Resolve parent components within the logical drive. An empty relative
-                // path stays at its mapped root even when the operand has more parents.
+                // At the root of a mapped drive, `..` stays at the root.
+                // Resolve it here so it can't select the host directory above it.
                 Component::ParentDir => {
                     relative.pop();
                 }
@@ -340,8 +342,8 @@ fn ensure_directory(path: &Path) -> io::Result<()> {
 }
 
 fn match_entry_case(directory: &Path, name: &std::ffi::OsStr) -> io::Result<std::ffi::OsString> {
-    // Opening a mismatched spelling can succeed on case-insensitive volumes.
-    // Read the directory entry to preserve the spelling reported by CD.
+    // A case-insensitive filesystem may open `docs` when the directory
+    // is named `Docs`. Read the stored name so CD prints `Docs`.
     let entries = match directory.read_dir() {
         Ok(entries) => entries,
         Err(error)

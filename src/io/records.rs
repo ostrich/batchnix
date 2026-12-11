@@ -19,8 +19,8 @@ pub(crate) enum Record<'a> {
     EndOfBuffer,
 }
 
-/// Visit records until the callback returns false or the input ends. Callers
-/// can flush output on EndOfBuffer before the next read can block.
+/// Read until the input ends or the callback returns false. At `EndOfBuffer`,
+/// the caller can flush pending output before waiting for more input.
 pub(crate) fn scan_records(
     source: impl Read,
     mut visit: impl FnMut(Record<'_>) -> io::Result<bool>,

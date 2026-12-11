@@ -78,8 +78,8 @@ fn wildcard(pattern: &str, text: &str, optional_question: bool) -> bool {
         match (pattern.peek().copied(), input.peek().copied()) {
             (Some('*'), _) => {
                 pattern.next();
-                // Save the position after the most recent star. On mismatch, retry the
-                // suffix with that star consuming one more character.
+                // Remember where the pattern resumes after `*`. If the rest
+                // doesn't match, let `*` cover one more character and try again.
                 retry = Some((pattern.clone(), input.clone()));
             }
             (Some('?'), Some(ch)) if ch != '.' || !optional_question => {
@@ -125,8 +125,8 @@ pub(crate) fn rename_wildcard(original: &str, pattern: &str) -> String {
                         source = "";
                     }
                     Some(next) => {
-                        // Copy through the last occurrence of the next literal.
-                        // In particular, *. uses the last remaining source dot.
+                        // Find the last occurrence of the character after `*`.
+                        // For example, `*.bak` keeps `a.b.` from `a.b.txt`.
                         if let Some(at) = source.rfind(next) {
                             let end = at + next.len_utf8();
                             name.push_str(&source[..end]);
@@ -161,8 +161,9 @@ pub(crate) fn rename_wildcard(original: &str, pattern: &str) -> String {
     name
 }
 
-// File comparison treats the last source dot as the extension boundary. In each mask
-// component, a star copies the remainder and ignores any following literals.
+// Split the name at its last dot. Match the stem and extension separately.
+// In either part, `*` copies everything left in that part of the filename
+// and ends processing of that part of the pattern.
 pub(crate) fn counterpart_name(filename: &str, mask: &str) -> Option<String> {
     fn substitute(source: &str, mask: &str) -> Option<String> {
         let mut source = source.chars();

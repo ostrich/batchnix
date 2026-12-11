@@ -5,7 +5,8 @@ use std::{fs, io, path::Path};
 #[cfg(windows)]
 pub(crate) use super::windows_fs::{short_name, streams as alternate_streams, volume};
 
-/// A dangling link is an existing entry. Only absence is optional.
+/// Return `None` only for a missing entry. A link still exists when
+/// its target is missing. Report other lookup errors to the caller.
 pub(crate) fn existing_entry(path: &Path) -> io::Result<Option<fs::Metadata>> {
     match path.symlink_metadata() {
         Ok(metadata) => Ok(Some(metadata)),
@@ -49,8 +50,9 @@ impl Owners {
     }
 }
 
-/// Renames operate on the last directory entry, even when it is a link.
-/// Only resolve ancestors when deciding whether an overwrite is in place.
+/// Would a rename use the same directory entry for both names?
+/// Resolve links in the parent directories, then compare the final names
+/// without following them. Renaming a link moves the link itself.
 pub(crate) fn same_entry(left: &Path, right: &Path) -> io::Result<bool> {
     if left == right {
         return Ok(true);
@@ -66,7 +68,8 @@ pub(crate) fn same_entry(left: &Path, right: &Path) -> io::Result<bool> {
     if a == b {
         return Ok(true);
     }
-    // Two case-distinct hard links can coexist on a case-sensitive volume.
+    // On a case-sensitive disk, `A` and `a` can be two names for the
+    // same file. Check the directory before treating them as one name.
     if FileIdentity::at(left)? != FileIdentity::at(right)? {
         return Ok(false);
     }
@@ -82,7 +85,8 @@ pub(crate) fn same_entry(left: &Path, right: &Path) -> io::Result<bool> {
     Ok(true)
 }
 
-/// Unix group/other write access is independent of the owner bit used by ATTRIB.
+/// ATTRIB uses the owner's write bit on Unix. Group and other users
+/// may still have write access when the DOS read-only flag is set.
 pub(crate) fn readonly(metadata: &fs::Metadata) -> bool {
     let permissions = metadata.permissions();
     #[cfg(unix)]
@@ -187,8 +191,9 @@ pub(crate) fn copy_times(path: &Path, metadata: &fs::Metadata) -> io::Result<()>
     open.read(true).open(path)?.set_times(times)
 }
 
-/// Compare the attributes transferable by the native copy operation.
-/// Unix copy preserves permissions, not the synthetic DOS xattr flags.
+/// Return the DOS flags ROBOCOPY compares to decide if attributes changed.
+/// Unix copies preserve permissions, so only read-only participates here.
+/// The other DOS flags live in a separate extended attribute.
 pub(crate) fn copy_attributes(metadata: &fs::Metadata) -> u32 {
     #[cfg(windows)]
     {
@@ -290,8 +295,8 @@ pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfile
     }
 }
 
-/// Apply only the requested flags. Like the native API, this operates on the
-/// link entry if the caller passes one. Follow links before calling as needed.
+/// Change only the requested flags. A symlink path changes the link itself.
+/// Resolve the path first to change the target.
 pub(crate) fn update_dos_attributes(
     path: &Path,
     metadata: &fs::Metadata,
@@ -330,8 +335,8 @@ pub(crate) fn update_dos_attributes(
         } else {
             original_mode & !0o200
         };
-        // Directory read-only is a stored DOS flag. Applying it to Unix mode bits
-        // would change access to children instead of just recording the attribute.
+        // Store a directory's read-only flag separately. Removing write
+        // permission on Unix would prevent creating or deleting children.
         let mutable_flags = !(DIRECTORY | REPARSE | if metadata.is_dir() { 0 } else { READONLY });
         let changed = ((old ^ new) & mutable_flags) | if explicit_hidden { HIDDEN } else { 0 };
         let set_mode = |mode| fs::set_permissions(path, fs::Permissions::from_mode(mode));
@@ -358,8 +363,9 @@ pub(crate) fn update_dos_attributes(
             && original_mode & 0o200 == 0
             && !metadata.is_symlink()
         {
-            // Linux requires write access for user xattrs. Preserve the original
-            // mode if the update fails and when +R is meant to stay in effect.
+            // Linux needs write access to change user extended attributes.
+            // If we temporarily allow writes, restore the old permissions on
+            // failure or when the file should remain read-only.
             current_mode = original_mode | 0o200;
             set_mode(current_mode)?;
             write = super::dos_attributes::write(path, flags);

@@ -57,7 +57,8 @@ pub(crate) fn is_hidden(path: &Path, metadata: &fs::Metadata) -> bool {
     dos_attributes(path, metadata) & (HIDDEN | SYSTEM) != 0
 }
 
-/// Format the fixed-width attribute field used by the percent-tilde-a modifier.
+/// Build the attribute string for `%~a1`. Each flag has a fixed position,
+/// so missing flags appear as dashes.
 pub(crate) fn modifier_attributes(path: &Path, metadata: &fs::Metadata) -> String {
     let attrs = dos_attributes(path, metadata);
     [

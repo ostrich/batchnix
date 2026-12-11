@@ -5,8 +5,9 @@ use std::borrow::Cow;
 use crate::syntax::QuoteState;
 use crate::syntax::decode_operand;
 
-/// Return the replacement byte offset, decoded prefix, and opening-quote flag.
-/// Offsets refer to the original input so quotes and carets stay in range.
+/// Return where to start replacing text, the decoded prefix to match,
+/// and whether the word started with a quote. Measure the byte offset
+/// in the original line because decoding can remove quotes and carets.
 pub(crate) fn completion_word(line: &str) -> (usize, Cow<'_, str>, bool) {
     let mut start = 0;
     let mut quotes = QuoteState::default();
