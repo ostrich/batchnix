@@ -91,6 +91,18 @@ pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) ->
         completer: rustyline::completion::FilenameCompleter::new(),
     }));
     loop {
+        if std::mem::take(&mut shell.doskey.reset) {
+            use rustyline::config::Configurer;
+            editor.clear_history().map_err(io::Error::other)?;
+            editor
+                .set_max_history_size(shell.doskey.limit)
+                .map_err(io::Error::other)?;
+            for entry in &shell.doskey.history {
+                editor
+                    .add_history_entry(entry.as_str())
+                    .map_err(io::Error::other)?;
+            }
+        }
         // Commands can change the active drive or directory between prompts.
         // Refresh the completion context after those changes.
         editor.helper_mut().unwrap().paths = shell.paths.clone();
@@ -113,11 +125,13 @@ pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) ->
         editor
             .add_history_entry(line.as_ref())
             .map_err(io::Error::other)?;
-        if matches!(
-            shell.execute_interactive(interrupts.begin_command(), &line, streams)?,
-            ControlFlow::ExitShell
-        ) {
-            return Ok(true);
+        for command in shell.doskey.enter(&line) {
+            if matches!(
+                shell.execute_interactive(interrupts.begin_command(), &command, streams)?,
+                ControlFlow::ExitShell
+            ) {
+                return Ok(true);
+            }
         }
     }
     Ok(false)

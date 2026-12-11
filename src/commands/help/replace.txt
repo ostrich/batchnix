@@ -1,0 +1,8 @@
+Replaces matching files in a destination directory.
+
+REPLACE source [directory] [/A] [/P] [/R] [/S] [/W] [/U]
+
+/A adds missing files instead of replacing existing files.
+/P prompts before each file. /R permits replacement of read-only files.
+/S searches destination subdirectories. /W waits for a key before starting.
+/U replaces only older files. /A cannot be used with /U or /S.

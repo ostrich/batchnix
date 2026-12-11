@@ -6,6 +6,7 @@ use std::path::{Component, Path, PathBuf};
 
 #[derive(Clone)]
 struct Drive {
+    substituted: bool,
     root: PathBuf,
     relative_working_dir: PathBuf,
 }
@@ -64,10 +65,44 @@ impl ShellPaths {
         self.drives.insert(
             drive,
             Drive {
+                substituted: false,
                 root,
                 relative_working_dir,
             },
         );
+        Ok(())
+    }
+
+    pub(crate) fn substitutions(&self) -> impl Iterator<Item = (char, &Path)> {
+        self.drive_mappings()
+            .filter(|(id, _)| self.drives[id].substituted)
+    }
+
+    pub(crate) fn can_remove(&self, id: char) -> bool {
+        self.active_mapped_drive != Some(id) && self.drives.get(&id).is_some_and(|d| d.substituted)
+    }
+
+    pub(crate) fn substitute(&mut self, id: char, root: Option<&Path>) -> io::Result<()> {
+        if let Some(root) = root {
+            ensure_directory(root)?;
+            if self.drives.contains_key(&id)
+                || (cfg!(windows) && Path::new(&format!("{id}:\\")).exists())
+            {
+                return Err(io::Error::other("Drive already in use"));
+            }
+            self.drives.insert(
+                id,
+                Drive {
+                    root: root.to_owned(),
+                    relative_working_dir: PathBuf::new(),
+                    substituted: true,
+                },
+            );
+        } else if self.can_remove(id) {
+            self.drives.remove(&id);
+        } else {
+            return Err(io::Error::other("Invalid drive"));
+        }
         Ok(())
     }
 
@@ -243,7 +278,12 @@ impl ShellPaths {
     }
 
     fn mapped_path(&self, text: &str) -> io::Result<Option<(char, PathBuf)>> {
-        if cfg!(windows) || text.starts_with('/') {
+        if text.starts_with('/')
+            || (cfg!(windows)
+                && (text.starts_with("\\\\")
+                    || Self::drive_prefix(text)
+                        .is_some_and(|(id, _)| !self.drives.contains_key(&id))))
+        {
             return Ok(None);
         }
         if text.starts_with("\\\\") {

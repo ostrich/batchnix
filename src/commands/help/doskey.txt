@@ -1,0 +1,8 @@
+Defines interactive macros and displays command history.
+
+DOSKEY [name=[text]] [/HISTORY] [/MACROS[:ALL]] [/LISTSIZE=size]
+       [/REINSTALL] [/MACROFILE=file] [/EXENAME=cmd.exe]
+
+Use $1 through $9 for arguments, $* for all arguments, $T for a new
+command, $G and $L for redirection, $B for a pipe and $$ for a dollar sign.
+A definition with no text deletes the macro. Macros expand at the prompt only.

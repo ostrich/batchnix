@@ -633,6 +633,26 @@
       },
       "reference": "ceb2041ad7335d4d"
     },
+    "extensions.help.doskey": {
+      "fingerprint": "fd1deae588947ab80fb8ce9a17b4e86e6d988f2b97f6160bce35eb571697b917",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": {
+          "command": "DOSKEY",
+          "options": [
+            "/HISTORY",
+            "/LISTSIZE",
+            "/MACROFILE",
+            "/MACROS",
+            "/REINSTALL"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "ceb2041ad7335d4d"
+    },
     "extensions.help.path": {
       "fingerprint": "72149d6a046bde432b4ac5ed9d0aef51bda66751cdd06f81b025683c9d63e03b",
       "observation": {
@@ -642,6 +662,43 @@
         "stdout": {
           "command": "PATH",
           "options": [],
+          "usage": true
+        }
+      },
+      "reference": "ceb2041ad7335d4d"
+    },
+    "extensions.help.replace": {
+      "fingerprint": "c81005aa337c8fc64ca3bff1456441d115a3657f9de86cd7a98edaecb1fe0aee",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": {
+          "command": "REPLACE",
+          "options": [
+            "/A",
+            "/P",
+            "/R",
+            "/S",
+            "/U",
+            "/W"
+          ],
+          "usage": true
+        }
+      },
+      "reference": "ceb2041ad7335d4d"
+    },
+    "extensions.help.subst": {
+      "fingerprint": "a167d100f5d0c369980bcc3ba8870ab6f414be4d06c70ea5e46d68c1d99df519",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": {
+          "command": "SUBST",
+          "options": [
+            "/D"
+          ],
           "usage": true
         }
       },

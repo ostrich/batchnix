@@ -143,5 +143,80 @@
       "path;",
       "path"
     ]
+  },
+  {
+    "id": "extensions.help.subst",
+    "covers": [
+      "SUBST"
+    ],
+    "switches": [
+      "SUBST:/D",
+      "SUBST:/?"
+    ],
+    "help_command": "SUBST",
+    "script": [
+      "SUBST /?"
+    ],
+    "help_options": [
+      "/D"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.replace",
+    "covers": [
+      "REPLACE"
+    ],
+    "switches": [
+      "REPLACE:/A",
+      "REPLACE:/P",
+      "REPLACE:/R",
+      "REPLACE:/S",
+      "REPLACE:/W",
+      "REPLACE:/U",
+      "REPLACE:/?"
+    ],
+    "help_command": "REPLACE",
+    "script": [
+      "REPLACE /?"
+    ],
+    "help_options": [
+      "/A",
+      "/P",
+      "/R",
+      "/S",
+      "/W",
+      "/U"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.doskey",
+    "covers": [
+      "DOSKEY"
+    ],
+    "switches": [
+      "DOSKEY:/HISTORY",
+      "DOSKEY:/MACROS",
+      "DOSKEY:/LISTSIZE",
+      "DOSKEY:/REINSTALL",
+      "DOSKEY:/MACROFILE",
+      "DOSKEY:/?"
+    ],
+    "help_command": "DOSKEY",
+    "script": [
+      "DOSKEY /?"
+    ],
+    "help_options": [
+      "/HISTORY",
+      "/MACROS",
+      "/LISTSIZE",
+      "/REINSTALL",
+      "/MACROFILE"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
   }
 ]

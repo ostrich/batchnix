@@ -712,5 +712,47 @@
     "switches": [
       "/?"
     ]
+  },
+  {
+    "names": [
+      "SUBST"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/subst",
+    "interface": "Associates a directory with a shell-local drive letter.",
+    "switches": [
+      "/D",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "REPLACE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/replace",
+    "interface": "Replaces matching files in a destination directory.",
+    "switches": [
+      "/A",
+      "/P",
+      "/R",
+      "/S",
+      "/W",
+      "/U",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "DOSKEY"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/doskey",
+    "interface": "Defines interactive macros and displays command history.",
+    "switches": [
+      "/HISTORY",
+      "/MACROS",
+      "/LISTSIZE",
+      "/REINSTALL",
+      "/MACROFILE",
+      "/?"
+    ]
   }
 ]

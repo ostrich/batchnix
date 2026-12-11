@@ -235,3 +235,52 @@ fn chcp_controls_redirected_conversion_and_multibyte_boundaries() {
             .collect::<Vec<_>>()
     );
 }
+
+#[test]
+fn substitutions_survive_popd_and_doskey_is_prompt_only() {
+    let f = Fixture::new();
+    fs::create_dir(f.0.join("data")).unwrap();
+    f.write("data/item", "found\n");
+    f.write("defs", "greet=echo hello\n");
+    f.write(
+        "test.cmd",
+        r#"@echo off
+pushd data
+subst Q: .
+popd
+type Q:\item
+subst Q: /D
+doskey /macrofile=defs
+doskey echo=echo changed
+echo original
+doskey echo=
+doskey /macros
+"#,
+    );
+    expect(
+        &f.run(&["test.cmd"]),
+        0,
+        "found\noriginal\ngreet=echo hello\n",
+    );
+}
+
+#[test]
+fn replace_recurses_only_on_destination_and_adds_only_missing_files() {
+    let f = Fixture::new();
+    fs::create_dir_all(f.0.join("out/sub")).unwrap();
+    f.write("a.txt", "new");
+    f.write("b.txt", "extra");
+    f.write("out/sub/a.txt", "old");
+    expect(&f.run(&["/c", "replace *.txt out"]), 0, "");
+    assert!(f.run(&["/c", "replace *.txt out /s"]).status.success());
+    assert_eq!(fs::read(f.0.join("out/sub/a.txt")).unwrap(), b"new");
+    assert!(!f.0.join("out/sub/b.txt").exists());
+    f.write("out/a.txt", "keep");
+    assert!(f.run(&["/c", "replace *.txt out /a"]).status.success());
+    assert_eq!(fs::read(f.0.join("out/a.txt")).unwrap(), b"keep");
+    assert_eq!(fs::read(f.0.join("out/b.txt")).unwrap(), b"extra");
+    assert_eq!(
+        f.run(&["/c", "replace *.txt out /a /s"]).status.code(),
+        Some(11)
+    );
+}

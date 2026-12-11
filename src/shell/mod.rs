@@ -3,6 +3,7 @@
 mod batch;
 mod control;
 mod dispatch;
+mod doskey;
 mod environment;
 mod execute;
 mod expansion;
@@ -43,6 +44,7 @@ pub(crate) struct Shell {
     pub(crate) extensions: bool,
     pub(crate) delayed: bool,
     pub(crate) console_code_page: Arc<AtomicU16>,
+    pub(crate) doskey: doskey::Doskey,
     directory_stack: Vec<ShellPaths>,
     frames: Vec<BatchFrame>,
     inherited_frames: usize,
@@ -72,6 +74,26 @@ pub(crate) enum ControlFlow {
 pub(crate) type ExecutionResult = io::Result<ControlFlow>;
 
 impl Shell {
+    // PUSHD saves a directory, not the set of drives that existed at the time.
+    pub(crate) fn substitute(&mut self, id: char, target: Option<&str>) -> io::Result<()> {
+        let root = target
+            .map(|text| self.paths.resolve_path(text))
+            .transpose()?;
+        if root.is_none()
+            && self
+                .directory_stack
+                .iter()
+                .any(|paths| !paths.can_remove(id))
+        {
+            return Err(io::Error::other("Drive in use"));
+        }
+        self.paths.substitute(id, root.as_deref())?;
+        for paths in &mut self.directory_stack {
+            paths.substitute(id, root.as_deref())?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn active_page(&self) -> u16 {
         match self
             .console_code_page
@@ -105,6 +127,7 @@ impl Shell {
             extensions: true,
             delayed: false,
             console_code_page: Arc::new(AtomicU16::new(0)),
+            doskey: Default::default(),
             directory_stack: Vec::new(),
             frames: Vec::new(),
             inherited_frames: 0,
@@ -229,6 +252,7 @@ impl Shell {
             extensions: self.extensions,
             delayed: self.delayed,
             console_code_page: Arc::clone(&self.console_code_page),
+            doskey: self.doskey.clone(),
             directory_stack: self.directory_stack.clone(),
             inherited_frames: frames.len(),
             frames,

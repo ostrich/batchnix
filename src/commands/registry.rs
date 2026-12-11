@@ -196,6 +196,9 @@ macro_rules! commands {
 }
 
 commands! {
+    DOSKEY: Companion "DOSKEY" => super::doskey::run => raw, 0, 1, "help/doskey.txt";
+    REPLACE: Companion "REPLACE" => super::replace::run => decoded, 0, 1, "help/replace.txt";
+    SUBST: Companion "SUBST" => super::subst::run => decoded, 0, 1, "help/subst.txt";
     COLOR: Builtin "COLOR" => super::color::run => raw, 1, 1, "help/color.txt";
     TITLE: Builtin "TITLE" => super::title::run => raw, 1, 1, "help/title.txt";
     TIME: Builtin "TIME" => super::date_time::time => raw, 1, 1, "help/time.txt";

@@ -150,6 +150,7 @@ impl Shell {
         if let Some(path) = self.env.get("PATH") {
             process.env("PATH", path);
         }
+        #[cfg(unix)]
         for (drive, path) in self.paths.drive_mappings() {
             process
                 .arg("--drive")

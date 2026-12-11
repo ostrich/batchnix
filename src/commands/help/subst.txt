@@ -1,0 +1,7 @@
+Associates a directory with a shell-local drive letter.
+
+SUBST [drive: path]
+SUBST drive: /D
+
+Without arguments, list the drives created by SUBST. /D removes an inactive mapping.
+Native programs do not see these virtual drives.
