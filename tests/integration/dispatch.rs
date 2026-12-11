@@ -79,6 +79,11 @@ fn unix_drives_and_native_processes() {
         assert!(text(&output.stderr).contains("Ambiguous mapped path component"));
     }
 
+    expect(
+        &root.run(&["/C", r#""/bin/echo" "two words""#]),
+        0,
+        "two words\n",
+    );
     let output = root.run(&["/C", r#"/bin/echo "two words""#]);
     expect(&output, 0, "two words\n");
 }
@@ -282,5 +287,15 @@ fn replace_recurses_only_on_destination_and_adds_only_missing_files() {
     assert_eq!(
         f.run(&["/c", "replace *.txt out /a /s"]).status.code(),
         Some(11)
+    );
+}
+
+#[test]
+fn startup_color_and_completion_also_work_in_nested_cmd() {
+    let f = Fixture::new();
+    expect(
+        &f.run(&["/T:0A", "/F:off", "/c", "cmd /f:on /t:1e /c echo ok"]),
+        0,
+        "ok\n",
     );
 }

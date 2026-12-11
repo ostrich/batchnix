@@ -12,6 +12,12 @@ The full candidate job uses rustfmt and Clippy, then runs Rust and Python tests,
 
 Every job needs a fresh `--output` directory. It contains step logs and `summary.json`. Exit codes are 0 for success, 1 for a failed test step, 2 for a setup or argument error, and 3 for an SSH transport or result-transfer failure.
 
+## CMD, CALL and START quoting
+
+Run `cargo build --locked`, then `python3 tests/quoting.py target/debug/batchnix tests/quoting-windows.json`. Append `.exe` to the binary path on Windows. The harness compares status, both output streams and redirected file contents. It also checks command echo inside blocks.
+
+To refresh the observations, run `py -3 tests/quoting.py` without arguments in Windows Command Prompt and redirect stdout to a temporary JSON file. Compare it with [the saved reference](quoting-windows.json) before replacing it. The stock run passes raw command strings directly to CMD so Python does not add quotes.
+
 ## Run on another host
 
 Use `--ssh` with an OpenSSH destination for the execution host. For example, run stock Windows tests from Linux or macOS.

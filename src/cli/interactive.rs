@@ -13,6 +13,7 @@ use crate::shell::{ControlFlow, Shell};
 use crate::syntax;
 
 struct EditorHelper {
+    completion: bool,
     paths: ShellPaths,
     completer: rustyline::completion::FilenameCompleter,
 }
@@ -31,6 +32,9 @@ impl rustyline::completion::Completer for EditorHelper {
         pos: usize,
         context: &rustyline::Context<'_>,
     ) -> rustyline::Result<(usize, Vec<Self::Candidate>)> {
+        if !self.completion {
+            return Ok((pos, Vec::new()));
+        }
         let (start, token, quote) = completion_word(&line[..pos]);
         let end = token.rfind(['/', '\\']).map_or(0, |i| i + 1);
         let (directory, prefix) = token.split_at(end);
@@ -87,6 +91,7 @@ pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) ->
     // ours afterward so Ctrl+C reaches the interpreter when a script runs.
     let mut interrupts = interrupt::install_interrupt_handler()?;
     editor.set_helper(Some(EditorHelper {
+        completion: shell.completion,
         paths: shell.paths.clone(),
         completer: rustyline::completion::FilenameCompleter::new(),
     }));

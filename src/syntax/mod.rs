@@ -2,6 +2,8 @@
 
 mod args;
 mod cmd;
+mod echo;
+pub(crate) use echo::batch_echo;
 mod control;
 mod redirect;
 mod statement;
@@ -12,7 +14,7 @@ pub(crate) use args::{
     is_batch_delimiter, raw_argument_words, split_batch_word, split_first_raw_word,
     strip_outer_quotes, unescape_carets,
 };
-pub(crate) use cmd::{CmdSwitch, CommandMode, strip_command_quotes};
+pub(crate) use cmd::{CmdSwitch, CommandMode, CommandQuotes, strip_command_quotes};
 pub(crate) use control::{Condition, ForKind, PreparedFor, PreparedIf};
 pub(crate) use redirect::{Redirect, Target, parse_redirections};
 pub(crate) use statement::{Atom, Operation, PreparedStatement, Stage};

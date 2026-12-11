@@ -44,6 +44,10 @@ jobs:
       - name: Test Batchnix against recorded Windows observations
         id: candidate
         run: python tools/test_runner.py candidate --output target/test-results/candidate
+      - name: Replay CMD and CALL quoting against Windows observations
+        run: |
+          cargo build --locked
+          python tests/quoting.py target/debug/batchnix${{ runner.os == 'Windows' && '.exe' || '' }} tests/quoting-windows.json
       - name: Validate recorded observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py reference --output target/test-results/reference

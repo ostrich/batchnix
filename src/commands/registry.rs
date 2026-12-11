@@ -196,26 +196,20 @@ macro_rules! commands {
 }
 
 commands! {
-    DOSKEY: Companion "DOSKEY" => super::doskey::run => raw, 0, 1, "help/doskey.txt";
-    REPLACE: Companion "REPLACE" => super::replace::run => decoded, 0, 1, "help/replace.txt";
-    SUBST: Companion "SUBST" => super::subst::run => decoded, 0, 1, "help/subst.txt";
-    COLOR: Builtin "COLOR" => super::color::run => raw, 1, 1, "help/color.txt";
-    TITLE: Builtin "TITLE" => super::title::run => raw, 1, 1, "help/title.txt";
-    TIME: Builtin "TIME" => super::date_time::time => raw, 1, 1, "help/time.txt";
-    DATE: Builtin "DATE" => super::date_time::date => raw, 1, 1, "help/date.txt";
-    BREAK: Builtin "BREAK" => super::break_command::run => raw, 1, 1, "help/break.txt";
-    VERIFY: Builtin "VERIFY" => super::verify::run => raw, 1, 1, "help/verify.txt";
-    PATH: Builtin "PATH" => super::path::run => raw, 1, 1, "help/path.txt";
     ATTRIB: Companion "ATTRIB" => attrib::run => decoded, 0, 1, "help/attrib.txt", anywhere;
+    BREAK: Builtin "BREAK" => super::break_command::run => raw, 1, 1, "help/break.txt";
     CALL: Builtin "CALL" => Shell::call => raw, 1, 1, "help/call.txt";
     CD: Builtin "CD" | "CHDIR" => cd_pushd_popd::cd => raw, 1, 1, "help/cd.txt";
     CHCP: Companion "CHCP" => chcp::run => words, 0, 1, "help/chcp.txt";
     CHOICE: Companion "CHOICE" => choice::run => decoded, 0, 0, "help/choice.txt";
     CLS: Builtin "CLS" => cls::run => raw, 1, 1, "help/cls.txt";
+    COLOR: Builtin "COLOR" => super::color::run => raw, 1, 1, "help/color.txt";
     COMP: Companion "COMP" => comp::run => decoded, 2, 1, "help/comp.txt", anywhere;
     COPY: Builtin "COPY" => copy::run => raw, 1, 1, "help/copy.txt";
+    DATE: Builtin "DATE" => super::date_time::date => raw, 1, 1, "help/date.txt";
     DEL: Builtin "DEL" | "ERASE" => del::run => decoded, 1, 1, "help/del.txt";
     DIR: Builtin "DIR" => dir::run => decoded, 1, 1, "help/dir.txt";
+    DOSKEY: Companion "DOSKEY" => super::doskey::run => raw, 0, 1, "help/doskey.txt";
     ECHO: Builtin "ECHO" => echo::run => raw, 1, 1, "help/echo.txt";
     ENDLOCAL: Builtin "ENDLOCAL" => setlocal_endlocal::endlocal => raw, 1, 1, "help/endlocal.txt";
     EXIT: Builtin "EXIT" => exit::run => decoded, 1, 1, "help/exit.txt";
@@ -231,6 +225,7 @@ commands! {
     MKLINK: Builtin "MKLINK" => mklink::run => decoded, 1, 1, "help/mklink.txt", anywhere;
     MORE: Companion "MORE" => more::run => decoded, 0, 1, "help/more.txt";
     MOVE: Builtin "MOVE" => move_and_rename::move_files => named_decoded, 1, 1, "help/move.txt";
+    PATH: Builtin "PATH" => super::path::run => raw, 1, 1, "help/path.txt";
     PAUSE: Builtin "PAUSE" => pause::run => raw, 1, 1, "help/pause.txt";
     POPD: Builtin "POPD" => cd_pushd_popd::popd => raw, 1, 1, "help/popd.txt";
     PROMPT: Builtin "PROMPT" => prompt::run => raw, 1, 1, "help/prompt.txt";
@@ -238,17 +233,22 @@ commands! {
     RD: Builtin "RD" | "RMDIR" => rd::run => named_decoded, 1, 1, "help/rd.txt";
     REM: Builtin "REM" => rem::run => raw, 0, 1, "help/rem.txt";
     REN: Builtin "REN" | "RENAME" => move_and_rename::rename_files => named_decoded, 1, 1, "help/ren.txt";
+    REPLACE: Companion "REPLACE" => super::replace::run => decoded, 0, 1, "help/replace.txt";
+    ROBOCOPY: Companion "ROBOCOPY" => robocopy::run => decoded, 16, 1, "help/robocopy.txt";
     SET: Builtin "SET" => set::run => raw, 1, 1, "help/set.txt";
     SETLOCAL: Builtin "SETLOCAL" => setlocal_endlocal::setlocal => decoded, 1, 1, "help/setlocal.txt";
     SHIFT: Builtin "SHIFT" => Shell::shift => raw_no_streams, 1, 1, "help/shift.txt";
     SORT: Companion "SORT" => sort::run => decoded, 0, 1, "help/sort.txt";
     START: Builtin "START" => start::run => raw, 1, 1, "help/start.txt";
+    SUBST: Companion "SUBST" => super::subst::run => decoded, 0, 1, "help/subst.txt";
+    TIME: Builtin "TIME" => super::date_time::time => raw, 1, 1, "help/time.txt";
     TIMEOUT: Companion "TIMEOUT" => timeout::run => decoded, 0, 0, "help/timeout.txt";
+    TITLE: Builtin "TITLE" => super::title::run => raw, 1, 1, "help/title.txt";
     TREE: Companion "TREE" => tree::run => decoded, 0, 1, "help/tree.txt";
     TYPE: Builtin "TYPE" => type_command::run => decoded, 1, 1, "help/type.txt";
     VER: Builtin "VER" => ver::run => raw, 1, 1, "help/ver.txt";
+    VERIFY: Builtin "VERIFY" => super::verify::run => raw, 1, 1, "help/verify.txt";
     WHERE: Companion "WHERE" => where_command::run => decoded, 0, 0, "help/where.txt";
-    ROBOCOPY: Companion "ROBOCOPY" => robocopy::run => decoded, 16, 1, "help/robocopy.txt";
     XCOPY: Companion "XCOPY" => xcopy::run => words, 0, 1, "help/xcopy.txt";
 }
 

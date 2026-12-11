@@ -100,5 +100,11 @@
     "abc\n[\"x y\"] [x y]\n",
     "",
     null
+  ],
+  "/c echo-block.cmd": [
+    0,
+    "\n>(echo one ) \none\n\n>(echo one   & echo two ) \none \ntwo\n\n>(\necho one  \n echo two \n) \none\ntwo\n\n>if 1 == 1 (\necho one  \n echo two \n)  else (echo three  ) \none\ntwo\n\n>(echo a  && echo b ) \na\nb\n\n>if 1 == 1 (echo one ) \none\n",
+    "",
+    null
   ]
 }

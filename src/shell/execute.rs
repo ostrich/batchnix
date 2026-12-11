@@ -86,13 +86,15 @@ impl Shell {
         };
         let command = expanded.trim_start();
         if self.echo && !command.is_empty() && !command.starts_with(['@', ':']) {
-            let suffix = if command.contains(char::is_whitespace) {
-                " "
-            } else {
-                ""
-            };
-            let command = syntax::unescape_carets(command);
-            streams.write_stdout_line(&format!("\n{}{command}{suffix}", self.render_prompt()))?;
+            let command = syntax::batch_echo(command);
+            streams.write_stdout_line("")?;
+            for (index, line) in command.split('\n').enumerate() {
+                if index == 0 {
+                    streams.write_stdout_line(&format!("{}{line}", self.render_prompt()))?;
+                } else {
+                    streams.write_stdout_line(line)?;
+                }
+            }
         }
         self.execute_percent_expanded_source(command, streams)
     }

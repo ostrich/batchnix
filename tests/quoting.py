@@ -22,7 +22,7 @@ CASES = [
     ('/c', 'call echo ^"ab cd^"'),
     ('/c', 'call echo ok>out.txt'), ('/c', 'echo "a&b"'),
     ('/c', 'start "" /b /wait cmd /d /c "echo child"'),
-    ('/c', 'test.cmd'),
+    ('/c', 'test.cmd'), ('/c', 'echo-block.cmd'),
 ]
 
 
@@ -34,6 +34,11 @@ def capture(binary):
         (root / 'test.cmd').write_bytes(
             b'@echo off\r\nset "v=abc"\r\ncall echo %%v%%\r\n'
             b'call :show "x y"\r\nexit /b\r\n:show\r\necho [%1] [%~1]\r\n')
+        (root / 'echo-block.cmd').write_bytes(
+            b'@prompt $G\r\n(echo one)\r\n(echo one & echo two)\r\n'
+            b'(\r\n echo one\r\n  echo two\r\n)\r\n'
+            b'if 1==1 (\r\n echo one\r\n echo two\r\n) else ( echo three )\r\n'
+            b'(echo a&&echo b)\r\nif 1==1 (echo one)\r\n')
         for switches, command in CASES:
             output = root / 'out.txt'
             output.unlink(missing_ok=True)

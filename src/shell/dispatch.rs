@@ -3,7 +3,7 @@
 use std::{borrow::Cow, io};
 
 use super::{ControlFlow, ExecutionResult, Shell, is_batch, launch};
-use crate::syntax::{CmdSwitch, CommandMode};
+use crate::syntax::{CmdSwitch, CommandMode, CommandQuotes};
 use crate::{
     commands,
     filesystem::ShellPaths,
@@ -133,37 +133,55 @@ impl Shell {
         self.complete_with_status(status.code().unwrap_or(130))
     }
 
-    pub(crate) fn apply_cmd_switch(&mut self, switch: CmdSwitch, streams: &mut Streams) {
+    pub(crate) fn apply_cmd_switch(
+        &mut self,
+        switch: CmdSwitch,
+        streams: &mut Streams,
+    ) -> io::Result<()> {
         match switch {
             CmdSwitch::Extensions(enabled) => self.extensions = enabled,
             CmdSwitch::DelayedExpansion(enabled) => self.delayed = enabled,
+            CmdSwitch::Completion(enabled) => self.completion = enabled,
+            CmdSwitch::Color(code) => {
+                if code >> 4 != code & 15 && streams.stdout().is_terminal() {
+                    crate::io::terminal::set_colors(streams.stdout_mut(), Some(code))?;
+                }
+            }
             CmdSwitch::Quiet => self.echo = false,
             CmdSwitch::OemOutput => streams.output_encoding = OutputEncoding::ConsolePage,
             CmdSwitch::UnicodeOutput => streams.output_encoding = OutputEncoding::Utf16Le,
             CmdSwitch::DisableAutoRun | CmdSwitch::StripCommandQuotes | CmdSwitch::Command(_) => {}
         }
+        Ok(())
     }
 
     pub(crate) fn execute_cmd_command(
         &mut self,
         mode: CommandMode,
         command: &str,
-        strip_quotes: bool,
+        quotes: CommandQuotes,
         streams: &mut Streams,
     ) -> io::Result<i32> {
         // Without /S, CMD can keep a single pair of quotes around a
-        // program path with spaces. In every other case the first and
-        // last quotes wrap the command string itself.
+        // program path with spaces. The CLI also accepts an already decoded
+        // argument like '"/bin/echo" "hello world"'. Its first and last
+        // quotes belong to different words. Nested CMD sees raw source.
         let program = command
             .trim_start()
             .strip_prefix('"')
             .and_then(|s| s.split_once('"'));
-        let preserve = !strip_quotes
+        let preserve = quotes != CommandQuotes::Strip
             && program.is_some_and(|(name, rest)| {
-                !rest.contains('"')
+                let explicit_path = quotes == CommandQuotes::Argument
+                    && name.contains(['/', '\\'])
+                    && rest.starts_with(char::is_whitespace);
+                let single_pair = !rest.contains('"')
                     && name.contains(char::is_whitespace)
-                    && !name.contains(['&', '<', '>', '(', ')', '@', '^', '|'])
-                    && self.find_program(name).is_some()
+                    && !name.contains(['&', '<', '>', '(', ')', '@', '^', '|']);
+                (explicit_path || single_pair)
+                    && self
+                        .expand_percent(name)
+                        .is_ok_and(|path| self.find_program(&path).is_some())
             });
         let command = if preserve {
             Cow::Borrowed(command)
@@ -190,17 +208,17 @@ impl Shell {
         child.command_line = Some(invocation.into());
         let mut streams = streams.clone();
         streams.output_encoding = OutputEncoding::Default;
-        let mut strip_quotes = false;
+        let mut quotes = CommandQuotes::Nested;
         loop {
             let (option, rest) = syntax::split_first_raw_word(argument_tail);
             match CmdSwitch::parse(option) {
                 Some(CmdSwitch::Command(mode)) => {
                     return child
-                        .execute_cmd_command(mode, rest, strip_quotes, &mut streams)
+                        .execute_cmd_command(mode, rest, quotes, &mut streams)
                         .map(Some);
                 }
-                Some(CmdSwitch::StripCommandQuotes) => strip_quotes = true,
-                Some(switch) => child.apply_cmd_switch(switch, &mut streams),
+                Some(CmdSwitch::StripCommandQuotes) => quotes = CommandQuotes::Strip,
+                Some(switch) => child.apply_cmd_switch(switch, &mut streams)?,
                 None => return Ok(None),
             }
             argument_tail = rest;

@@ -6,10 +6,19 @@ pub(crate) enum CommandMode {
     KeepOpen,
 }
 
+#[derive(PartialEq, Eq, Clone, Copy)]
+pub(crate) enum CommandQuotes {
+    Argument,
+    Nested,
+    Strip,
+}
+
 pub(crate) enum CmdSwitch {
     Command(CommandMode),
     Extensions(bool),
     DelayedExpansion(bool),
+    Completion(bool),
+    Color(u8),
     Quiet,
     OemOutput,
     UnicodeOutput,
@@ -27,7 +36,12 @@ impl CmdSwitch {
             [b'/', b'u' | b'U'] => Self::UnicodeOutput,
             [b'/', b'd' | b'D'] => Self::DisableAutoRun,
             [b'/', b's' | b'S'] => Self::StripCommandQuotes,
-            [b'/', flag, b':', value @ ..] if matches!(flag, b'e' | b'E' | b'v' | b'V') => {
+            [b'/', b't' | b'T', b':', a, b] if a.is_ascii_hexdigit() && b.is_ascii_hexdigit() => {
+                Self::Color(u8::from_str_radix(&word[3..], 16).ok()?)
+            }
+            [b'/', flag, b':', value @ ..]
+                if matches!(flag, b'e' | b'E' | b'v' | b'V' | b'f' | b'F') =>
+            {
                 let enabled = match value {
                     value if value.eq_ignore_ascii_case(b"on") => true,
                     value if value.eq_ignore_ascii_case(b"off") => false,
@@ -35,6 +49,8 @@ impl CmdSwitch {
                 };
                 if flag.eq_ignore_ascii_case(&b'e') {
                     Self::Extensions(enabled)
+                } else if flag.eq_ignore_ascii_case(&b'f') {
+                    Self::Completion(enabled)
                 } else {
                     Self::DelayedExpansion(enabled)
                 }

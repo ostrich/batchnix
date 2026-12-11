@@ -34,8 +34,10 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
   -e, --encoding LABEL       Set the batch script encoding
   /E:ON | /E:OFF             Enable or disable command extensions
   /V:ON | /V:OFF             Enable or disable delayed expansion
+  /F:ON | /F:OFF             Enable or disable interactive filename completion
+  /T:bf                      Set terminal background and foreground colors in hex
   /Q                         Start with command echoing off
-  /A                         Write redirected shell text as OEM code page 437
+  /A                         Write redirected shell text using the active code page
   /U                         Write redirected shell text as UTF-16LE
   /S                         Strip outer command quotes for /C or /K
   /D                         Disable AutoRun (already disabled)";
@@ -70,17 +72,17 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     }
     let mut streams = Streams::default();
     let mut index = 0;
-    let mut strip_quotes = false;
+    let mut quotes = syntax::CommandQuotes::Argument;
     while let Some(arg) = args.get(index) {
         if let Some(switch) = CmdSwitch::parse(arg) {
             if let CmdSwitch::Command(mode) = switch {
                 let command = args[index + 1..].join(" ");
-                return shell.execute_cmd_command(mode, &command, strip_quotes, &mut streams);
+                return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
             }
             if matches!(switch, CmdSwitch::StripCommandQuotes) {
-                strip_quotes = true;
+                quotes = syntax::CommandQuotes::Strip;
             }
-            shell.apply_cmd_switch(switch, &mut streams);
+            shell.apply_cmd_switch(switch, &mut streams)?;
             index += 1;
             continue;
         }
