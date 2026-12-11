@@ -19,14 +19,25 @@ RUNNER_FILES = {"tools/test_runner.py", "tools/test_transport.py"}
 # Run through the target's configured shell with an ASCII-only command. The
 # actual job options travel inside the archive rather than through that shell.
 BOOTSTRAP = """
-import base64,io,pathlib,runpy,sys,tempfile,zipfile
-with tempfile.TemporaryDirectory(prefix='batchnix-test-') as tmp:
-    root=pathlib.Path(tmp)
+import base64,io,pathlib,runpy,sys,tempfile,time,zipfile
+tmp=tempfile.TemporaryDirectory(prefix='batchnix-test-')
+try:
+    root=pathlib.Path(tmp.name)
     with zipfile.ZipFile(io.BytesIO(base64.b64decode(sys.stdin.buffer.read()))) as package:
         package.extractall(root)
     sys.path.insert(0,str(root/'tools'))
     sys.argv=[str(root/'tools/test_transport.py'),str(root)]
     runpy.run_path(sys.argv[0],run_name='__main__')
+finally:
+    # Windows can briefly retain an image lock after the last process exits.
+    for attempt in range(21):
+        try:
+            tmp.cleanup()
+            break
+        except PermissionError as error:
+            if getattr(error,'winerror',None) not in (5,32) or attempt==20:
+                raise
+            time.sleep(0.1)
 """
 
 
