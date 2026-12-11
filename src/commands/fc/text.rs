@@ -70,8 +70,8 @@ impl Line {
         }
     }
 
-    // Normalization supplies comparison keys only. Keep the display text and
-    // physical line number for the mismatch report.
+    // FC can ignore case or whitespace when comparing lines. Keep the
+    // original text and line number so the report shows what was in the file.
     fn key(&self) -> &str {
         self.normalized.as_deref().unwrap_or(&self.original)
     }
@@ -103,8 +103,8 @@ impl<'a> Input<'a> {
     }
 
     fn fill(&mut self, count: usize, options: &Options, streams: &mut Streams) -> io::Result<bool> {
-        // Each physical line uses one read from this window, even when /W
-        // drops the line from the buffer used for comparison.
+        // Count every line we read against the buffer limit, even when /W
+        // makes us skip a blank line.
         for _ in self.pending.len()..count {
             if self.eof {
                 break;
@@ -154,7 +154,8 @@ impl<'a> Input<'a> {
                 break;
             }
             if bytes.len() == 1 {
-                // A code unit can straddle the buffer boundary.
+                // The two bytes of a UTF-16 code unit can land in separate
+                // buffers. Read both before decoding it.
                 let mut pair = [0; 2];
                 match self.source.read_exact(&mut pair) {
                     Ok(()) => {
@@ -261,8 +262,9 @@ pub(super) fn compare(
             continue;
         }
         different = true;
-        // The last matching line in this window can frame the difference.
-        // It takes one slot in the resynchronization window.
+        // When the lines first differ, FC shows the last matching line for
+        // context if we have one. That leaves one fewer slot to look ahead
+        // for the next match.
         let context = mismatch && equal != 0;
         let window = capacity.saturating_sub(usize::from(context)).max(1);
         if !a.fill(window, options, streams)? || !b.fill(window, options, streams)? {
@@ -310,8 +312,8 @@ fn resync(left: &[Line], right: &[Line], context: bool, required: usize) -> Opti
     for (index, line) in right.iter().enumerate().skip(first) {
         positions.entry(line.key()).or_default().push(index);
     }
-    // The reference numbers the buffer from the context line when present.
-    // Its resynchronization search starts at index one in either case.
+    // Windows FC starts looking for a match at slot 1. Slot 0 holds
+    // either the previous matching line or the first differing line.
     let context = usize::from(context);
     let left_len = left.len() + context;
     let right_len = right.len() + context;
@@ -341,8 +343,8 @@ fn resync(left: &[Line], right: &[Line], context: bool, required: usize) -> Opti
                     }
                     continue;
                 }
-                // A matching suffix at the end of either window can supply
-                // fewer lines than the requested resynchronization count.
+                // If either buffer ends early, FC accepts a shorter match
+                // as long as every line we could compare matched.
                 if left[x..]
                     .iter()
                     .zip(&right[y..])
@@ -364,9 +366,11 @@ fn resync_step(outer: usize, inner: usize, inner_len: usize) -> usize {
     if outer < inner_len {
         return inner - 1;
     }
-    // Each outer index d occupies d steps. Once the shorter buffer runs out
-    // of outer indices, its inner index cycles through 1..=inner_len. The
-    // last slot in that cycle is past the last line and cannot match.
+    // When several lines match, pick the one Windows FC would try first.
+    // At distance d, FC tries d positions in the other buffer. If that
+    // buffer is shorter, the search wraps around, counting one slot past
+    // the end as a miss. Sum the earlier steps (1 + ... + d-1) to find
+    // where this round starts without repeating the whole search.
     let start = |d: usize| d as u128 * (d - 1) as u128 / 2;
     let phase = (start(outer) - start(inner_len)) % inner_len as u128;
     ((inner as u128 - 1 + inner_len as u128 - phase) % inner_len as u128) as usize

@@ -89,8 +89,8 @@ impl Literals {
         let mut cursor = 0;
         while cursor < line.len() {
             if state == 0 {
-                // Skip stretches that cannot start any pattern. Wider
-                // starting alphabets use a single indexed transition.
+                // With at most three possible starting bytes, we can jump
+                // to the next one. Otherwise, let `step` check this byte.
                 let rest = &line[cursor..];
                 let start = match self.starters.as_slice() {
                     [a] => memchr(*a, rest),

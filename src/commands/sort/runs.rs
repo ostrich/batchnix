@@ -1,4 +1,5 @@
-//! Spill sorted runs and merge them with a bounded number of open files.
+//! Write sorted batches of records (runs) to temporary files, then merge
+//! them without opening too many files at once.
 
 use std::cmp::Ordering;
 use std::fs::File;
@@ -112,9 +113,10 @@ impl RunHead {
     }
 }
 
-// Each branch keeps the run that lost its last comparison. Advancing a
-// winner replays its path to the root. Equal keys favor the advancing run,
-// which determines the spelling emitted by /UNIQUE.
+// Each run offers its next record. Compare them in pairs and remember
+// which run lost at each branch. After emitting the winner, we only need
+// to compare its next record with the losers along the same path.
+// The incoming record wins ties. This determines the spelling /UNIQUE keeps.
 struct MergeTree {
     losers: Vec<Option<usize>>,
 }
@@ -158,7 +160,7 @@ fn merge(
     if heads.is_empty() {
         return Ok(());
     }
-    // Seed the challengers before playing run zero's opening record.
+    // Insert run 0 last so it wins the first comparison if all keys tie.
     for run in 1..heads.len() {
         tree.advance(run, &heads, request);
     }

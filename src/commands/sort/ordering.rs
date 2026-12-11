@@ -34,8 +34,9 @@ fn quicksort<T>(records: &mut [T], compare: &impl Fn(&T, &T) -> Ordering, depth:
         }
     }
 
-    // Scan past equals on the left, then leave the contiguous pivot ties
-    // between the resulting partitions. Track the pivot when it is swapped.
+    // The left scan skips records equal to the pivot. Keep track of the
+    // pivot if a swap moves it. At the end, skip the group of equal records
+    // between the two halves so we don't sort them again.
     let (mut left, mut right) = (1, last - 1);
     loop {
         while left <= last && !compare(&records[left], &records[pivot]).is_gt() {

@@ -54,8 +54,9 @@ impl Parser<'_, '_> {
             }
             self.input = &self.input[op.len()..];
             let assign = precedence == 2;
-            // Assignment groups from the right so A=B=1 updates both variables.
-            // An equal-precedence binary operator otherwise stays in the outer loop.
+            // Read `A=B=1` as `A=(B=1)` so both variables get the value.
+            // For other operators of equal precedence, work from left to right,
+            // as in `8-3-1`.
             let right = self.expression(precedence + u8::from(!assign))?.number;
             let verb = if op == "=" {
                 ","

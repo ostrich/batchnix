@@ -190,8 +190,8 @@ impl ByteSet {
     }
 }
 
-// FINDSTR orders class ranges by its OEM collation. In particular it
-// interleaves lowercase and uppercase letters rather than ordering ASCII.
+// FINDSTR uses the Windows OEM sort order for ranges such as `[A-Z]`.
+// Uppercase and lowercase letters alternate in that order.
 const OEM437_RANK: [u8; 256] = [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 32, 33, 34, 35, 36, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 30, 37, 38, 39, 40, 41, 42, 28, 43, 44, 45, 69, 46, 29, 47, 48, 140,

@@ -349,8 +349,8 @@ impl Search<'_> {
         let mut offset = 0;
         records::scan_records(source, |record| {
             let Record::Line(line_number, line) = record else {
-                // Release pending output before reading more input, including
-                // when a producer is waiting for the consumer to respond.
+                // Flush matches before reading again. The process feeding us input
+                // may be waiting to see our output before it writes more.
                 if !self.output.buffer().is_empty() {
                     self.output.flush()?;
                 }
@@ -368,8 +368,9 @@ impl Search<'_> {
             offset += line.len();
             let unterminated = !line.ends_with(b"\n");
             let append_ending = name.is_none() && unterminated;
-            // Stock drops one dangling byte on stdin and adds CRLF to longer
-            // fragments. The synthetic CR also participates in anchor matching.
+            // If stdin ends without a newline, Windows FINDSTR ignores a
+            // one-byte final line and adds CRLF to longer ones. Include the
+            // added carriage return when testing the end of the line.
             if append_ending && line.len() < 2 {
                 return Ok(false);
             }

@@ -1,4 +1,5 @@
-//! Bit-parallel matcher for FINDSTR's linear sequence of atoms.
+//! Match FINDSTR patterns by tracking many possible positions at once.
+//! Each bit marks a position we could have reached in the pattern.
 
 use memchr::{memchr, memchr2, memmem::Finder};
 
@@ -180,8 +181,9 @@ impl<const WORDS: usize> ByteProgram<WORDS> {
                 repeat_length = 0;
             }
         }
-        // A skip of distance d is legal wherever d adjacent stars can be
-        // skipped. Applying powers of two closes all such runs in log steps.
+        // In `a*b*c`, both a and b can occur zero times, so we can jump
+        // straight to c. Precompute jumps of 1, 2, 4, ... terms. Combining
+        // them lets us skip any number of consecutive starred terms.
         let mut skips = Vec::new();
         let mut distance = 1;
         while distance <= longest_repeat {
@@ -194,8 +196,8 @@ impl<const WORDS: usize> ByteProgram<WORDS> {
             skips.push(Skip { mask, distance });
             distance *= 2;
         }
-        // A set bit means the matcher can be at that position in the pattern.
-        // Position terms.len() is past the last term and represents acceptance.
+        // Reaching the position just after the final term means we have
+        // matched the whole pattern. Reserve one extra bit for that position.
         let accept_word = terms.len() / 64;
         let accept_bit = 1 << (terms.len() % 64);
         let mut eof = [0; WORDS];
@@ -262,8 +264,9 @@ impl<const WORDS: usize> ByteProgram<WORDS> {
             let matches = &self.byte_masks[usize::from(byte)];
             for index in 0..WORDS {
                 let taken = states[index] & matches[index];
-                // A starred match can consume another byte at the same position.
-                // Ordinary matches advance one position, carrying across bitset words.
+                // After matching `a*`, stay on that term so another a can match.
+                // For a plain `a`, move to the next bit, even if that means crossing
+                // into the next 64-bit word.
                 let advanced = taken & !self.repeated[index];
                 states[index] = (taken & self.repeated[index]) | (advanced << 1) | carry;
                 carry = advanced >> 63;
@@ -307,8 +310,8 @@ mod tests {
     use super::*;
     use crate::commands::findstr::pattern::parse;
 
-    // The former reverse scan is a straightforward oracle for compiled-state
-    // transitions, especially with zero-width anchors and virtual EOF.
+    // Compare the new matcher with the old reverse scan. They must agree
+    // even when an anchor consumes no input or the file ends without a newline.
     fn scalar(terms: &[Term], line: &[u8], start: bool, end: bool, virtual_eof: bool) -> bool {
         let len = line.len();
         let mut next: Vec<_> = (0..=len)

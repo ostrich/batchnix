@@ -25,8 +25,8 @@ impl<R: Read> Records<R> {
             }
         }
         let unicode = prefix == [0xff, 0xfe];
-        // Replay the bytes used for BOM detection when they are part of a byte
-        // stream. SORT can read from a pipe that cannot rewind.
+        // If the first bytes aren't a byte order mark, they belong to the
+        // first record. Feed them back to the reader because a pipe can't rewind.
         let prefix = Cursor::new(prefix).take(if unicode { 0 } else { count as u64 });
         Ok(Self {
             input: BufReader::new(prefix.chain(input)),

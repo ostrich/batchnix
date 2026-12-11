@@ -124,8 +124,9 @@ pub(super) fn run(
     }
     drop(reader);
 
-    // Delay opening /O until all input has been accepted. Invalid records and
-    // memory failures leave any existing output intact, and input can share its path.
+    // Wait until all input has been read before opening the output file.
+    // This lets `/O` name the input file and protects existing output if
+    // a record is invalid or we run out of memory.
     let output = match request.output_path.as_ref() {
         Some(path) => Stream::file(File::create(path)?),
         None => streams.stdout().clone(),
@@ -312,9 +313,10 @@ fn partition_record_offsets(records: &mut Vec<Record>, column: usize) -> usize {
     let mut regular = VecDeque::new();
     for record in std::mem::take(records) {
         if record.len <= column {
-            // Stock SORT keeps offsets in two adjacent partitions, growing
-            // backwards. Adding a short record displaces the last regular
-            // offset to the front of the regular partition.
+            // Windows SORT stores short and regular records in two groups
+            // that grow backwards. A short record takes the last regular
+            // record's slot, moving that regular record to the front.
+            // Here we rotate the other way because we reverse both groups below.
             if let Some(displaced) = regular.pop_front() {
                 regular.push_back(displaced);
             }
