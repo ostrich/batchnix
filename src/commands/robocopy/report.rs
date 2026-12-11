@@ -125,7 +125,12 @@ impl<'a> Report<'a> {
 
     pub(super) fn line(&mut self, line: &str) -> io::Result<()> {
         if let Some(log) = &mut self.log {
-            write_line(&mut log.file, line, self.unicode_log)?;
+            write_line(
+                &mut log.file,
+                line,
+                self.unicode_log,
+                self.streams.code_page,
+            )?;
         }
         if self.console {
             self.console_line(line)?;
@@ -137,6 +142,7 @@ impl<'a> Report<'a> {
         if self.streams.stdout().is_terminal() {
             return self.streams.write_stdout_line(line);
         }
+        let page = self.streams.code_page;
         let stream = self.streams.stdout_mut();
         #[cfg(windows)]
         if let Some(page) = self.unicode_code_page {
@@ -144,7 +150,7 @@ impl<'a> Report<'a> {
             stream.write_all(&encoded)?;
             return stream.write_all(b"\n");
         }
-        let encoded: Vec<_> = line.chars().map(crate::io::oem437::encode_char).collect();
+        let encoded = crate::io::encoding::encode(page, line);
         stream.write_all(&encoded)?;
         if self.unicode {
             stream.write_all(b"\n")
@@ -454,13 +460,13 @@ fn metadata_flags(metadata: &super::options::Metadata) -> String {
     .collect()
 }
 
-fn write_line(output: &mut impl Write, line: &str, unicode: bool) -> io::Result<()> {
+fn write_line(output: &mut impl Write, line: &str, unicode: bool, page: u16) -> io::Result<()> {
     if unicode {
         for character in line.encode_utf16().chain([13, 10]) {
             output.write_all(&character.to_le_bytes())?;
         }
     } else {
-        let encoded: Vec<_> = line.chars().map(crate::io::oem437::encode_char).collect();
+        let encoded = crate::io::encoding::encode(page, line);
         output.write_all(&encoded)?;
         output.write_all(b"\r\n")?;
     }

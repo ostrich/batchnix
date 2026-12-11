@@ -243,8 +243,15 @@ fn for_text(
                 if reader.read_until(b'\n', &mut scratch)? == 0 {
                     return Ok(ControlFlow::Continue);
                 }
+                // A literal FOR /F string and captured shell text are already
+                // UTF-8. Apply an explicit CHCP only to bytes read from files.
+                let page = shell
+                    .console_code_page
+                    .load(std::sync::atomic::Ordering::Relaxed);
                 let text = if lossy {
                     String::from_utf8_lossy(&scratch)
+                } else if page != 0 {
+                    crate::io::encoding::decode(page, &scratch)
                 } else {
                     match std::str::from_utf8(&scratch) {
                         Ok(text) => std::borrow::Cow::Borrowed(text),
@@ -281,7 +288,7 @@ fn for_text(
         .strip_prefix(literal_quote)
         .and_then(|tail| tail.strip_suffix(literal_quote))
     {
-        return execute(&mut literal.as_bytes(), false, shell, streams);
+        return execute(&mut literal.as_bytes(), true, shell, streams);
     }
     for arg in decode_argument_words(set) {
         let path = shell.paths.resolve_path(&arg)?;

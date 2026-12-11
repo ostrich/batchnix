@@ -28,6 +28,7 @@ impl Shell {
         command: ExpandedCommand<'_>,
         streams: &mut Streams,
     ) -> ExecutionResult {
+        streams.code_page = self.active_page();
         let command_text = command.0.as_ref();
         let (raw_command_word, tail) = syntax::split_first_raw_word(command_text);
         let argument_tail = syntax::ArgumentTail::new(tail);
@@ -137,7 +138,7 @@ impl Shell {
             CmdSwitch::Extensions(enabled) => self.extensions = enabled,
             CmdSwitch::DelayedExpansion(enabled) => self.delayed = enabled,
             CmdSwitch::Quiet => self.echo = false,
-            CmdSwitch::OemOutput => streams.output_encoding = OutputEncoding::Oem437,
+            CmdSwitch::OemOutput => streams.output_encoding = OutputEncoding::ConsolePage,
             CmdSwitch::UnicodeOutput => streams.output_encoding = OutputEncoding::Utf16Le,
             CmdSwitch::DisableAutoRun | CmdSwitch::StripCommandQuotes | CmdSwitch::Command(_) => {}
         }

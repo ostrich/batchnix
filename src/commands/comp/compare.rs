@@ -201,7 +201,13 @@ fn write_character(streams: &mut Streams, file: u8, byte: u8) -> io::Result<()> 
     #[cfg(windows)]
     let ch = crate::platform::code_page::console_byte(byte);
     #[cfg(not(windows))]
-    let ch = Some(crate::io::oem437::decode_byte(byte));
+    let ch = if streams.code_page == 65001 {
+        Some(char::from(byte))
+    } else {
+        crate::io::encoding::decode(streams.code_page, &[byte])
+            .chars()
+            .next()
+    };
     let Some(ch) = ch else {
         return streams.write_stdout_line(&format!("file{file} = "));
     };

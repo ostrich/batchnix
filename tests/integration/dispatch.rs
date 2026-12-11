@@ -214,3 +214,24 @@ fn cmd_s_removes_the_outer_quotes_and_preserves_trailing_text() {
     root.write("nested.cmd", "@echo off\ncmd /s /c \"echo value\" tail\n");
     expect(&root.run(&["nested.cmd"]), 0, "value tail\n");
 }
+
+#[cfg(unix)]
+#[test]
+fn chcp_controls_redirected_conversion_and_multibyte_boundaries() {
+    let root = Fixture::new();
+    root.write("convert.cmd","@echo off\r\nchcp 1252 >nul\r\nfor /f %%i in (input) do echo %%i\r\nchcp 65001 >nul\r\necho café\r\n");
+    fs::write(root.0.join("input"), b"caf\xe9").unwrap();
+    assert_eq!(
+        root.run(&["/a", "convert.cmd"]).stdout,
+        b"caf\xe9\r\ncaf\xc3\xa9\r\n"
+    );
+    let text = format!("{}😀!", "a".repeat(8191));
+    root.write("split", &text);
+    let result = root.run(&["/u", "/c", "chcp 65001 >nul & type split"]);
+    assert_eq!(
+        result.stdout,
+        text.encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect::<Vec<_>>()
+    );
+}

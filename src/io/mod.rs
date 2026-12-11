@@ -1,5 +1,6 @@
 //! Interpreter streams, terminal operations, and shared file I/O.
 
+pub(crate) mod encoding;
 pub(crate) mod file;
 pub(crate) mod oem437;
 pub(crate) mod records;

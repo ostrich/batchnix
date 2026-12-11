@@ -5,7 +5,7 @@ use std::io::{self, BufRead, BufReader, Write};
 
 use super::options::operands;
 use crate::filesystem::{self, WildcardMode};
-use crate::io::{OutputEncoding, Streams, oem437};
+use crate::io::{OutputEncoding, Streams, encoding};
 use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
@@ -46,7 +46,7 @@ pub(super) fn run(
             }
             if streams.output_encoding == OutputEncoding::Utf16Le && !streams.stdout().is_terminal()
             {
-                write_unicode(file, streams.stdout_mut())?;
+                write_unicode(file, streams.stdout_mut(), shell.active_page())?;
             } else {
                 streams.stdout_mut().copy_from_file(file)?;
             }
@@ -62,29 +62,32 @@ pub(super) fn run(
     }
 }
 
-fn write_unicode(input: fs::File, output: &mut impl Write) -> io::Result<()> {
+fn write_unicode(input: fs::File, output: &mut impl Write, page: u16) -> io::Result<()> {
     let mut input = BufReader::new(input);
     if input.fill_buf()?.starts_with(&[0xff, 0xfe]) {
         input.consume(2);
         io::copy(&mut input, output)?;
         return Ok(());
     }
-    let mut converted = Vec::new();
+    // A multibyte character can span two reads. Keep the decoder alive
+    // until EOF (or the DOS end-of-text byte) so we don't split it.
+    let mut decoder = encoding::codec(page).map(|enc| enc.new_decoder_without_bom_handling());
+    let mut text = String::new();
     loop {
         let bytes = input.fill_buf()?;
-        if bytes.is_empty() {
-            return Ok(());
+        let count = bytes.iter().position(|&b| b == 0x1a).unwrap_or(bytes.len());
+        let last = bytes.is_empty() || count < bytes.len();
+        text.clear();
+        if let Some(decoder) = &mut decoder {
+            text.reserve(decoder.max_utf8_buffer_length(count).unwrap());
+            let (_, read, _) = decoder.decode_to_string(&bytes[..count], &mut text, last);
+            debug_assert_eq!(read, count);
+        } else {
+            text.push_str(&encoding::decode(page, &bytes[..count]));
         }
-        let end = bytes.iter().position(|&byte| byte == 0x1a);
-        let count = end.unwrap_or(bytes.len());
-        converted.clear();
-        converted.extend(
-            bytes[..count]
-                .iter()
-                .flat_map(|&byte| (oem437::decode_byte(byte) as u16).to_le_bytes()),
-        );
+        let converted: Vec<_> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
         output.write_all(&converted)?;
-        if end.is_some() {
+        if last {
             return Ok(());
         }
         input.consume(count);

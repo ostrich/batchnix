@@ -72,6 +72,16 @@ pub(crate) enum ControlFlow {
 pub(crate) type ExecutionResult = io::Result<ControlFlow>;
 
 impl Shell {
+    pub(crate) fn active_page(&self) -> u16 {
+        match self
+            .console_code_page
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            0 => 437,
+            page => page,
+        }
+    }
+
     pub(crate) fn new() -> io::Result<Self> {
         let mut env = Environment::from_host();
         let executable = std::env::current_exe().ok().map(Arc::new);
@@ -94,7 +104,7 @@ impl Shell {
             echo: true,
             extensions: true,
             delayed: false,
-            console_code_page: Arc::new(AtomicU16::new(437)),
+            console_code_page: Arc::new(AtomicU16::new(0)),
             directory_stack: Vec::new(),
             frames: Vec::new(),
             inherited_frames: 0,

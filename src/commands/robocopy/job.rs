@@ -5,8 +5,6 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use super::options::Request;
-#[cfg(not(windows))]
-use crate::io::oem437;
 #[cfg(windows)]
 use crate::platform::code_page;
 use crate::shell::Shell;
@@ -53,10 +51,10 @@ pub(super) fn expand(
             // Older Batchnix releases used UTF-8 for jobs with this header.
             match String::from_utf8(content) {
                 Ok(text) => text,
-                Err(error) => decode_legacy(&error.into_bytes())?,
+                Err(error) => decode_legacy(shell, &error.into_bytes())?,
             }
         } else {
-            decode_legacy(&content)?
+            decode_legacy(shell, &content)?
         };
 
         let mut layer = Vec::new();
@@ -92,7 +90,9 @@ pub(super) fn save(
     let path = resolve(shell, name)?;
     let mut output = crate::platform::transfer::StagedFile::new(&path)?;
     let mut line = |line: &str| -> io::Result<()> {
-        output.as_file_mut().write_all(&encode_legacy(line)?)?;
+        output
+            .as_file_mut()
+            .write_all(&encode_legacy(shell, line)?)?;
         output.as_file_mut().write_all(b"\r\n")
     };
     line(":: Robocopy Job (Batchnix)")?;
@@ -126,27 +126,41 @@ pub(super) fn save(
     Ok(())
 }
 
-fn decode_legacy(bytes: &[u8]) -> io::Result<String> {
+fn legacy_page(shell: &Shell) -> u16 {
     #[cfg(windows)]
-    return code_page::decode(bytes, code_page::legacy_console_code_page());
-    #[cfg(not(windows))]
-    Ok(bytes.iter().copied().map(oem437::decode_byte).collect())
+    {
+        let _ = shell;
+        code_page::legacy_console_code_page() as u16
+    }
+    #[cfg(unix)]
+    match shell.active_page() {
+        65001 => 1252,
+        page => page,
+    }
 }
 
-fn encode_legacy(text: &str) -> io::Result<Vec<u8>> {
+fn decode_legacy(shell: &Shell, bytes: &[u8]) -> io::Result<String> {
     #[cfg(windows)]
-    return code_page::encode(text, code_page::legacy_console_code_page());
-    #[cfg(not(windows))]
-    text.chars()
-        .map(|character| {
-            oem437::try_encode(character).ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::InvalidInput,
-                    "Character cannot be written to a code page 437 job file",
-                )
-            })
-        })
-        .collect()
+    return code_page::decode(bytes, legacy_page(shell).into());
+    #[cfg(unix)]
+    Ok(crate::io::encoding::decode(legacy_page(shell), bytes).into_owned())
+}
+
+fn encode_legacy(shell: &Shell, text: &str) -> io::Result<Vec<u8>> {
+    #[cfg(windows)]
+    return code_page::encode(text, legacy_page(shell).into());
+    #[cfg(unix)]
+    {
+        let page = legacy_page(shell);
+        let bytes = crate::io::encoding::encode(page, text);
+        if crate::io::encoding::decode(page, &bytes) != text {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("Character cannot be written to a code page {page} job file"),
+            ));
+        }
+        Ok(bytes)
+    }
 }
 
 fn resolve(shell: &Shell, name: &str) -> io::Result<PathBuf> {

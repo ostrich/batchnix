@@ -136,7 +136,7 @@ impl Write for Stream {
 pub(crate) enum OutputEncoding {
     #[default]
     Default,
-    Oem437,
+    ConsolePage,
     Utf16Le,
 }
 
@@ -144,6 +144,7 @@ pub(crate) enum OutputEncoding {
 pub struct Streams {
     standard: [Stream; 3],
     additional: [Option<Stream>; 7],
+    pub(crate) code_page: u16,
     pub(crate) output_encoding: OutputEncoding,
 }
 
@@ -158,6 +159,7 @@ impl Streams {
         Self {
             standard,
             additional: std::array::from_fn(|_| None),
+            code_page: 437,
             output_encoding: OutputEncoding::Default,
         }
     }
@@ -233,13 +235,9 @@ impl Streams {
         match encoding {
             OutputEncoding::Default if line => stream.write_line(text),
             OutputEncoding::Default => stream.write_all(text.as_bytes()),
-            OutputEncoding::Oem437 => {
-                let bytes: Vec<_> = text
-                    .chars()
-                    .chain(ending.chars())
-                    .map(super::oem437::encode_char)
-                    .collect();
-                stream.write_all(&bytes)
+            OutputEncoding::ConsolePage => {
+                stream.write_all(&super::encoding::encode(self.code_page, text))?;
+                stream.write_all(ending.as_bytes())
             }
             OutputEncoding::Utf16Le => {
                 let bytes: Vec<_> = text

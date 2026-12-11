@@ -122,7 +122,7 @@ fn search(shell: &Shell, arguments: Vec<String>, streams: &mut Streams) -> io::R
     };
     for (text, literal) in &request.patterns {
         if !add_pattern(
-            text.chars().map(crate::io::oem437::encode_char).collect(),
+            crate::io::encoding::encode(shell.active_page(), text),
             *literal,
         )? {
             return Ok(CLASS_TABLE_OVERFLOW);

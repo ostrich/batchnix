@@ -4,7 +4,8 @@ CHCP [nnn]
 
   nnn          Code page number. With no number, displays the current page.
 
-On Windows, CHCP uses the native console utility. On Linux and macOS the
-selected value is tracked for batch scripts, while terminal and file I/O
-keep their host encoding. Portable values include 437, 850, 852, 855, 857,
-860, 861, 863, 865, 866, 869, 936, and 65001.
+Windows uses the native console utility. Unix keeps terminal output in
+the host encoding. The selected page controls /A output, TYPE under /U,
+FOR /F file input and command-specific conversions.
+Portable pages include 437, 850, 852, 855, 857, 860, 861, 863, 865, 866,
+869, 932, 936, 949, 950, 1250 through 1258 and 65001.
