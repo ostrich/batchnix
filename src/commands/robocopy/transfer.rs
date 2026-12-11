@@ -151,7 +151,7 @@ fn stage_data(
 ) -> io::Result<()> {
     let destination = &file.destination;
     // Stage output beside the destination so a failed data transfer preserves the old file.
-    let mut staged = StagedFile::new(destination)?;
+    let mut staged = StagedFile::ordinary(destination)?;
     copy_interruptible(input, staged.as_file_mut(), interrupt)?;
     #[cfg(windows)]
     if !request.file_metadata.skip_streams {
@@ -195,12 +195,18 @@ fn stage_data(
         return Err(io::ErrorKind::Interrupted.into());
     }
     check_path(destination)?;
-    let origin = if request.file_metadata.attributes || file.previous.is_none() {
-        &file.source.path
-    } else {
-        destination
-    };
-    set_file_attributes(staged.path(), origin, attributes, request)?;
+    if request.file_metadata.attributes {
+        set_file_attributes(staged.path(), &file.source.path, attributes, request)?;
+    } else if file.previous.is_some() {
+        set_file_attributes(staged.path(), destination, attributes, request)?;
+    } else if request.add_attributes != 0 || request.remove_attributes != 0 {
+        set_file_attributes(
+            staged.path(),
+            staged.path(),
+            &staged.as_file().metadata()?,
+            request,
+        )?;
+    }
     staged.install_with_attributes()
 }
 
@@ -251,6 +257,9 @@ pub(super) fn apply_directory_metadata(
     data: &Metadata,
     options: &options::Metadata,
 ) -> io::Result<()> {
+    if options.extended {
+        metadata::copy_directory_eas(source, path);
+    }
     if options.times {
         copy_times(path, data)?;
     }

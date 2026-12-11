@@ -452,6 +452,7 @@ fn metadata_flags(metadata: &super::options::Metadata) -> String {
         (metadata.data, 'D'),
         (metadata.attributes, 'A'),
         (metadata.times, 'T'),
+        (metadata.extended, 'E'),
         (metadata.skip_streams, 'X'),
         (metadata.security, 'S'),
     ]

@@ -16,10 +16,11 @@ tempfile = "3.27"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
+xattr = "1.6"
 
 [target."cfg(windows)".dependencies]
 ctrlc = "3"
-windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Environment", "Win32_System_Threading", "Win32_Security_Authorization", "Win32_Foundation", "Win32_Globalization", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_SystemServices"] }
+windows-sys = { version = "0.61.2", features = ["Wdk_Storage_FileSystem", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Environment", "Win32_System_Threading", "Win32_Security_Authorization", "Win32_Foundation", "Win32_Globalization", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_SystemServices"] }
 
 [profile.release]
 lto = "thin"

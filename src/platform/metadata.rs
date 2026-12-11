@@ -239,7 +239,13 @@ pub(crate) fn copy_stored(source: &Path, path: &Path, add: u32, remove: u32) -> 
         if protected {
             fs::set_permissions(path, info.permissions())?;
         }
-        result?;
+        // An implicit archive bit should not prevent a plain data copy to
+        // a filesystem without extended attributes.
+        if let Err(error) = result
+            && !(error.kind() == io::ErrorKind::Unsupported && flags == ARCHIVE && stored == 0)
+        {
+            return Err(error);
+        }
     }
     Ok(())
 }
@@ -423,5 +429,23 @@ pub(crate) fn update_dos_attributes(
             return Err(error);
         }
         Ok(())
+    }
+}
+
+/// ROBOCOPY /DCOPY:E is best effort. Unix exposes several privileged
+/// namespaces. Copy only user data and leave DOS flags to /DCOPY:A.
+pub(crate) fn copy_directory_eas(source: &Path, target: &Path) {
+    #[cfg(windows)]
+    let _ = super::windows_fs::copy_directory_eas(source, target);
+    #[cfg(unix)]
+    if let Ok(names) = xattr::list(source) {
+        for name in names {
+            if name.as_encoded_bytes().starts_with(b"user.")
+                && name != super::dos_attributes::NAME
+                && let Ok(Some(value)) = xattr::get(source, &name)
+            {
+                let _ = xattr::set(target, &name, &value);
+            }
+        }
     }
 }

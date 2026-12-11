@@ -436,3 +436,69 @@ pub(super) fn create_junction(link: &Path, target: &Path) -> io::Result<()> {
     }
     result
 }
+
+/// Directory EAs are a packed list distinct from alternate data streams.
+/// Pass the list straight back to NT without interpreting its contents.
+pub(super) fn copy_directory_eas(source: &Path, target: &Path) -> io::Result<()> {
+    use windows_sys::{
+        Wdk::Storage::FileSystem::{NtQueryEaFile, NtSetEaFile},
+        Win32::{
+            Foundation::STATUS_NO_EAS_ON_FILE,
+            Storage::FileSystem::{FILE_READ_EA, FILE_WRITE_EA},
+            System::IO::IO_STATUS_BLOCK,
+        },
+    };
+    let open = |path: &Path, access| {
+        std::fs::File::options()
+            .access_mode(access)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
+            .open(path)
+    };
+    let input = open(source, FILE_READ_EA)?;
+    // NTFS limits the list to 64 KiB. Use aligned storage for the records.
+    let mut buffer = vec![0u32; 16384];
+    let mut result = IO_STATUS_BLOCK::default();
+    // SAFETY: synchronous handles keep the buffer and status block live for
+    // both calls. No filter or index is supplied, so NT returns the full list.
+    let status = unsafe {
+        NtQueryEaFile(
+            input.as_raw_handle(),
+            &mut result,
+            buffer.as_mut_ptr().cast(),
+            std::mem::size_of_val(buffer.as_slice()) as u32,
+            false,
+            std::ptr::null(),
+            0,
+            std::ptr::null(),
+            true,
+        )
+    };
+    if status == STATUS_NO_EAS_ON_FILE {
+        return Ok(());
+    }
+    if status != 0 || result.Information > std::mem::size_of_val(buffer.as_slice()) {
+        return Err(io::Error::other(format!(
+            "Cannot read directory EAs ({status:#x})"
+        )));
+    }
+    let length = result.Information as u32;
+    if length == 0 {
+        return Ok(());
+    }
+    let output = open(target, FILE_WRITE_EA)?;
+    // SAFETY: length was checked against the same buffer that NT filled.
+    let status = unsafe {
+        NtSetEaFile(
+            output.as_raw_handle(),
+            &mut result,
+            buffer.as_ptr().cast(),
+            length,
+        )
+    };
+    if status != 0 {
+        return Err(io::Error::other(format!(
+            "Cannot set directory EAs ({status:#x})"
+        )));
+    }
+    Ok(())
+}

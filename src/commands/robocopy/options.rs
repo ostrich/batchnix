@@ -23,6 +23,7 @@ pub(super) struct Metadata {
     pub(super) attributes: bool,
     pub(super) times: bool,
     pub(super) skip_streams: bool,
+    pub(super) extended: bool,
     pub(super) security: bool,
 }
 
@@ -30,13 +31,14 @@ impl Metadata {
     fn parse(flags: &str) -> Option<Self> {
         flags
             .chars()
-            .all(|flag| "DATX".contains(flag) || cfg!(windows) && flag == 'S')
+            .all(|flag| "DATXE".contains(flag) || cfg!(windows) && flag == 'S')
             .then(|| Self {
                 data: flags.contains('D'),
                 attributes: flags.contains('A'),
                 times: flags.contains('T'),
                 skip_streams: flags.contains('X'),
                 security: flags.contains('S'),
+                extended: flags.contains('E'),
             })
     }
 }
@@ -279,6 +281,9 @@ impl Request {
                     let mask = Metadata::parse(&value.to_ascii_uppercase())
                         .ok_or_else(|| unsupported(&arg))?;
                     if upper == "/COPY" {
+                        if mask.extended {
+                            return Err(invalid());
+                        }
                         request.file_metadata = mask;
                     } else if mask.security {
                         return Err(invalid());

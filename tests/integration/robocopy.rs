@@ -270,3 +270,19 @@ fn mirror_preserves_a_link_acting_as_a_type_blocker() -> io::Result<()> {
     );
     Ok(())
 }
+
+#[cfg(unix)]
+#[test]
+fn directory_eas_are_independent_of_dos_flags() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    let source = root.path().join("src");
+    fs::create_dir(&source)?;
+    xattr::set(&source, "user.test", b"payload")?;
+    xattr::set(&source, "user.batchnix.dosattr", &4u32.to_le_bytes())?;
+    let output = run(root.path(), "robocopy src dst /e /dcopy:e")?;
+    assert!(output.status.code().unwrap() < 8, "{output:?}");
+    let target = root.path().join("dst");
+    assert_eq!(xattr::get(&target, "user.test")?, Some(b"payload".to_vec()));
+    assert_eq!(xattr::get(&target, "user.batchnix.dosattr")?, None);
+    Ok(())
+}
