@@ -77,7 +77,8 @@ impl Executor<'_, '_> {
             Ok(())
         })?;
 
-        // Preserve directory order in file rows. Retry notices are emitted live.
+        // Workers may finish out of order. Print file results in directory
+        // order, but show retries as they happen.
         for (file, result) in files.iter().zip(results) {
             if self.interrupt.requested() {
                 self.status |= FAILED;

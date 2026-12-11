@@ -55,8 +55,8 @@ pub(super) fn concatenate_wildcards(
                 staged.as_file_mut(),
                 operand.mode.unwrap_or(TransferMode::Ascii),
             )?;
-            // Each later mask is applied to the primary filename using the
-            // same substitution rules as a wildcard destination.
+            // For `*.txt+*.log`, pair `a.txt` with `a.log`. Apply each
+            // later pattern to the name matched by the first pattern.
             for suffix in &request.sources[index + 1..] {
                 let (prefix, mask) = filesystem::parent_pattern(&suffix.name);
                 let mapped = filesystem::rename_wildcard(&name, mask);
@@ -104,8 +104,8 @@ pub(super) fn concatenate(
             && !discard
             && !matches!(destination, Destination::File(_))
         {
-            // Earlier operands were declined. The final operand now uses
-            // the ordinary per-file copy path, including wildcard expansion.
+            // The user declined the earlier overwrites. Only the last
+            // source remains, so copy its matches as individual files.
             return copy_files(
                 shell,
                 &sources[index..],
@@ -164,8 +164,9 @@ pub(super) fn concatenate(
         Err(error) => return Err(error),
     };
     let destination_exists = destination_path.exists();
-    // Resuming within an expanded wildcard switches the default transfer
-    // mode for the remaining inputs. Explicit source modes still apply.
+    // If the user skipped the first few matches of a wildcard, COPY
+    // defaults the remaining inputs to binary. An explicit /A or /B
+    // still wins for that input.
     for (index, source) in sources.iter().enumerate() {
         if index != 0 {
             if destination_exists && source.is_target(&destination_path)? {

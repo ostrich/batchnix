@@ -195,8 +195,9 @@ struct Source {
 }
 
 impl Source {
-    /// Only the original name is eligible for in-place concatenation. Publishing
-    /// a staged file through an alias would break a hard link or replace a symlink.
+    /// COPY can append to its own input by replacing the original name.
+    /// Reject a second name for the same file. Renaming the temporary file
+    /// over it would break a hard link or replace a symbolic link.
     fn is_target(&self, target: &Path) -> io::Result<bool> {
         use crate::platform::metadata::{is_link, same_entry, same_file};
         if self.null_device || !same_file(&self.path, target)? {

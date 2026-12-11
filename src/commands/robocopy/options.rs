@@ -155,8 +155,8 @@ impl Request {
     fn parse_layer(&mut self, paths: &ShellPaths, arguments: Vec<String>) -> Result<(), String> {
         let request = self;
         let mut args = arguments.into_iter().peekable();
-        // Each job or command-line layer can supply its own source and destination.
-        // Operands that follow those roots accumulate as file masks.
+        // Each job file and the command line can specify their own source
+        // and destination. Collect the file masks that follow each pair.
         let mut source_set = false;
         let mut destination_set = false;
         while let Some(arg) = args.next() {

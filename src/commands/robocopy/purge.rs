@@ -1,4 +1,5 @@
-//! Purge destination-only entries and resolve type conflicts.
+//! Remove entries found only at the destination and handle cases where
+//! one side has a file and the other has a directory with the same name.
 
 use std::{fs, io};
 
@@ -75,10 +76,11 @@ impl Executor<'_, '_> {
                 self.report.extra_directory(&entry.path)?;
             }
             if self.request.purge && !entry.is_link() {
-                // Stock purges a wholly extra subtree even when a child matches
-                // /XF or /XD. See review.purge-mirror in the Windows corpus.
-                // Never use recursive deletion here. Recheck each directory, and
-                // remove it only after its children have been handled.
+                // Once Windows ROBOCOPY selects a destination-only directory
+                // for deletion, /XF and /XD no longer protect its children.
+                // See review.purge-mirror in the Windows tests.
+                // Walk the tree ourselves so we can check for links and Ctrl+C
+                // before removing each entry. Remove the parent last.
                 let entries = check_path(&entry.path)
                     .and_then(|()| plan::entries(&entry.path, self.interrupt));
                 match entries {
@@ -103,7 +105,8 @@ impl Executor<'_, '_> {
         }
         if self.request.purge && !self.listing() && !self.interrupt.requested() {
             if log_len.is_some() {
-                // Stock reports a sharing violation for its own log without setting the failure bit.
+                // Windows reports its open log as locked but doesn't count
+                // that as a failed transfer in the exit code.
                 self.report.log_delete_blocked(&entry.path)?;
             } else if !transfer::contains_log(&entry.path, self.report.log_path())
                 && let Err(error) = transfer::remove_entry(entry)

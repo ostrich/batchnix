@@ -1,4 +1,4 @@
-//! Read-only directory pairing and file classification.
+//! Compare the two directory trees and plan the work without changing any files.
 
 use std::collections::BTreeMap;
 use std::fs::{self, Metadata};
@@ -111,8 +111,10 @@ impl File {
                 FileAction::Data
             })
         } else if self.previous.is_some() || self.depth_blocked {
-            // Stock /MOV removes an existing pair's source even with /NOCOPY
-            // or /COPY:X. See review.move-empty and review.move-streams-only.
+            // If the destination file already exists, Windows ROBOCOPY can
+            // delete the source with `/MOV /NOCOPY` or `/MOV /COPY:X` even
+            // though it copied no file data. Keep the move step in the plan.
+            // See review.move-empty and review.move-streams-only.
             Some(FileAction::Metadata)
         } else {
             None
@@ -199,8 +201,9 @@ fn pair(
     request: &Request,
     interrupt: Cancellation<'_>,
 ) -> Result<Directory, BranchFailure> {
-    // Both directory snapshots must succeed before classifying extras.
-    // An unreadable source must never be mistaken for an empty source during purge.
+    // Read both directories before deciding which files exist only at
+    // the destination. Treating a failed source read as an empty listing
+    // could make /PURGE delete the entire destination directory.
     let sources = entries(&source.path, interrupt).map_err(|error| BranchFailure {
         path: source.path.clone(),
         error,
@@ -282,8 +285,9 @@ fn pair(
                         destination: previous.take().unwrap(),
                     });
                 } else if !selected && descend && !request.flag("/XL") && !entry.is_link() {
-                    // The destination file is outside the file mask. Stock can
-                    // still attempt to descend into the selected source directory.
+                    // The destination has a file where the source has a directory.
+                    // Even if the file doesn't match the mask, Windows ROBOCOPY
+                    // still tries to enter the source directory.
                     previous = None;
                     blocked = true;
                 } else {
@@ -380,8 +384,9 @@ fn pair(
         }
         let child = relative.join(entry.path.file_name().unwrap());
         if entry.metadata.is_dir() {
-            // Stock only considers directories inside the requested depth.
-            // A top-level file search also applies its masks to extra directory names.
+            // Respect the depth limit. Without recursion, the file mask
+            // also filters directory names found only at the destination
+            // unless /X asks to show all extras.
             if level >= request.levels
                 || (request.recursion == Recursion::Root
                     && !request.flag("/X")
@@ -397,7 +402,8 @@ fn pair(
             if !request.flag("/X") && !matches_path(&request.masks, &entry.path, &child) {
                 continue;
             }
-            // /X widens the file mask, but /XF still protects paired extras.
+            // In a directory present on both sides, /XF protects a file found
+            // only at the destination even if /X includes it in the report.
             if matches_path(&request.exclude_files, &entry.path, &child) {
                 directory.excluded_extra_files.push(entry);
                 continue;

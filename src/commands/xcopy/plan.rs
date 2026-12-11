@@ -1,4 +1,5 @@
-//! Read-only XCOPY selection. Defer blockers and destination prompts to execution.
+//! Choose what XCOPY should copy. Wait until execution to ask the user
+//! about overwrites or remove files that block directory creation.
 
 use std::{
     io,
@@ -35,8 +36,8 @@ pub(super) fn discover(
     let source_path = shell.paths.resolve_path(source)?;
     let source_directory = source_path.is_dir();
     let has_wildcard_source = filesystem::has_wildcards(source);
-    // XCOPY treats a single trailing star after a literal destination filename
-    // as a file-type hint when copying a single named file.
+    // For a single source file, `xcopy in.txt out.txt*` tells XCOPY
+    // that out.txt is a file. Strip the star before resolving its path.
     let file_hint = (!source_directory && !has_wildcard_source)
         .then(|| destination.strip_suffix('*'))
         .flatten()
@@ -58,9 +59,9 @@ pub(super) fn discover(
             (shell.paths.resolve_path(prefix)?, pattern)
         };
         let mask = filesystem::Wildcard::new(pattern, WildcardMode::Dos);
-        // Windows includes the dot directory entries in the initial wildcard
-        // lookup. A matching directory suppresses the missing-file diagnostic
-        // without becoming a file transfer.
+        // Windows includes `.` and `..` in the initial wildcard search.
+        // Matching any directory prevents a “file not found” message,
+        // even though the directory itself isn't a file to copy.
         root_has_match = mask.matches(".") || mask.matches("..");
         let inspect_blockers = !options.update_only
             && !options.list_only

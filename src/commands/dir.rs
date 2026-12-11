@@ -60,8 +60,8 @@ fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
     let default_count = defaults.len();
     let mut default_order = String::new();
     for (index, arg) in defaults.into_iter().chain(arguments).enumerate() {
-        // Track DIRCMD's ordering separately so explicit /O keys can replace it
-        // instead of being appended to the inherited keys.
+        // Keep the order from DIRCMD separate so a command-line /O can
+        // replace it without inheriting extra sort keys.
         if index == default_count {
             default_order = std::mem::take(&mut options.order);
         }
@@ -298,8 +298,8 @@ fn sorted_entries(
     if let Some(parent) = directory.parent()
         && directory.is_dir()
     {
-        // Enumeration omits the dot entries. DIR synthesizes them here so they
-        // participate in the same filtering and sorting as real directory entries.
+        // The directory listing leaves out `.` and `..`. Add them back
+        // before filtering and sorting so DIR treats them like other entries.
         for (name, path) in [(".", directory), ("..", parent)] {
             if mask.matches(name) {
                 let metadata = path.metadata()?;

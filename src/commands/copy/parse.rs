@@ -135,8 +135,9 @@ fn tokenize_operands(shell: &Shell, argument_tail: &str) -> Vec<Token> {
             }
             ch => {
                 if ch == '/' && quotes.is_unquoted() && !escaped {
-                    // Keep offsets of unquoted slashes until finish_word can interpret COPY's
-                    // attached switches separately from any pathname text.
+                    // Remember where the unquoted slashes are. Once we have the
+                    // whole word, we can tell an attached switch like `file/B`
+                    // from a slash in a Unix path.
                     switches.push(word.len());
                 }
                 word.push(ch);
@@ -175,8 +176,8 @@ fn finish_word(
     if let Some(index) = split {
         let start = switches[index];
         let prefix = &text[..start];
-        // On Unix an existing directory prefix can introduce a real path
-        // component named, for example, "a". Keep native path operands usable.
+        // On Unix, keep absolute paths intact. In a relative path such as
+        // `docs/a`, treat `/a` as part of the name if `docs` is a directory.
         let native_path = cfg!(unix)
             && start != 0
             && (text.starts_with('/')

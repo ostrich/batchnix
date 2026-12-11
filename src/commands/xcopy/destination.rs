@@ -22,9 +22,10 @@ pub(super) fn remove_unused_blockers(
     ignore_errors: bool,
 ) -> io::Result<()> {
     for (source, target) in blockers {
-        // A successful transfer replaces the blocker with a directory. When
-        // filters leave no transfers, stock removes the file without creating
-        // the directory if the source subtree contained files.
+        // A file at the destination can block creation of a directory.
+        // If the source tree contains files but the filters skip them all,
+        // Windows XCOPY still removes the blocking file. It leaves the
+        // directory uncreated because there is nothing to put in it.
         if is_writable_blocker(target)
             && source_tree_contains_file(source)?
             && let Err(error) = fs::remove_file(target)

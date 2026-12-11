@@ -39,8 +39,8 @@ pub(super) fn file(
             && (request.include_attributes == 0 || attributes & request.include_attributes != 0)
             && attributes & request.exclude_attributes == 0
     };
-    // Classification describes the source and destination pair. Selection
-    // controls the action independently, so reporting can retain the class.
+    // The report can still call a file “Older” even when /XO skips it.
+    // Keep the comparison result separate from the decision to copy.
     let class = classify(&source, previous.as_ref(), request)?;
     let mut planned = File {
         source,
