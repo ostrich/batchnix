@@ -74,6 +74,9 @@ pub(super) fn run(
             report.line(" Quitting : /QUIT Specified on Command Line.")?;
             return Ok(0);
         }
+        if !request.flag("/L") {
+            request.wait_for_hours(interrupt)?;
+        }
         let tree = match Directory::discover(source, destination, &request, interrupt) {
             Ok(tree) => tree,
             Err(error) => {

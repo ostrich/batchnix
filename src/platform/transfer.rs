@@ -213,9 +213,11 @@ pub(crate) fn copy_interruptible(
     input: &mut fs::File,
     output: &mut fs::File,
     interrupt: super::interrupt::Cancellation<'_>,
+    gap_ms: u32,
 ) -> io::Result<()> {
     use std::io::{Read, Write};
-    let mut buffer = vec![0; 128 * 1024];
+    let mut buffer = vec![0; if gap_ms == 0 { 128 * 1024 } else { 64 * 1024 }];
+    let mut first = true;
     loop {
         if interrupt.requested() {
             return Err(io::ErrorKind::Interrupted.into());
@@ -224,7 +226,11 @@ pub(crate) fn copy_interruptible(
         if count == 0 {
             return Ok(());
         }
+        if !first && gap_ms != 0 {
+            interrupt.wait(std::time::Duration::from_millis(gap_ms.into()))?;
+        }
         output.write_all(&buffer[..count])?;
+        first = false;
     }
 }
 

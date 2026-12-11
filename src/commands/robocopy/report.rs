@@ -439,6 +439,15 @@ fn option_line(request: &Request) -> String {
     }
     values.push(format!("/DCOPY:{}", metadata_flags(&request.dir_metadata)));
     values.push(format!("/COPY:{}", metadata_flags(&request.file_metadata)));
+    if let Some(hours) = &request.hours {
+        values.push(hours.option());
+    }
+    if request.flag("/PF") {
+        values.push("/PF".into());
+    }
+    if let Some(gap) = request.gap_ms {
+        values.push(format!("/IPG:{gap}"));
+    }
     if request.flag("/NP") {
         values.push("/NP".into());
     }

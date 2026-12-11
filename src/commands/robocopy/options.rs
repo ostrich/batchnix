@@ -1,6 +1,6 @@
 //! ROBOCOPY command-line options and selection operands.
 
-use chrono::{Days, Local, NaiveDate};
+use chrono::{Days, Local, NaiveDate, Timelike};
 
 use crate::filesystem::{PathPattern, ShellPaths};
 
@@ -75,6 +75,8 @@ pub(super) struct Request {
     pub(super) log: Option<Log>,
     pub(super) save: Option<String>,
     pub(super) job_options: Vec<String>,
+    pub(super) hours: Option<Hours>,
+    pub(super) gap_ms: Option<u32>,
     pub(super) threads: Option<usize>,
     pub(super) include_attributes: u32,
     pub(super) exclude_attributes: u32,
@@ -83,7 +85,52 @@ pub(super) struct Request {
     pub(super) reset_archive: bool,
 }
 
+pub(super) struct Hours(u32, u32);
+
+impl Hours {
+    fn parse(value: &str) -> Option<Self> {
+        fn time(text: &str) -> Option<u32> {
+            if text.len() != 4 || !text.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            let value = text.parse::<u32>().ok()?;
+            (value < 2400 && value % 100 < 60).then_some(value)
+        }
+        let (start, end) = value.split_once('-')?;
+        Some(Self(time(start)?, time(end)?))
+    }
+
+    fn allows(&self, now: u32) -> bool {
+        if self.0 <= self.1 {
+            (self.0..=self.1).contains(&now)
+        } else {
+            now >= self.0 || now <= self.1
+        }
+    }
+
+    pub(super) fn option(&self) -> String {
+        format!("/RH:{:04}-{:04}", self.0, self.1)
+    }
+}
+
 impl Request {
+    pub(super) fn wait_for_hours(
+        &self,
+        interrupt: crate::platform::interrupt::Cancellation<'_>,
+    ) -> std::io::Result<()> {
+        if let Some(hours) = &self.hours {
+            loop {
+                // Re-read local time after each minute, including across DST changes.
+                let now = Local::now();
+                if hours.allows(now.hour() * 100 + now.minute()) {
+                    break;
+                }
+                interrupt.wait(std::time::Duration::from_secs((60 - now.second()).into()))?;
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn flag(&self, value: &str) -> bool {
         self.flags.iter().any(|flag| flag == value)
     }
@@ -115,6 +162,8 @@ impl Request {
             log: None,
             save: None,
             job_options: Vec::new(),
+            hours: None,
+            gap_ms: None,
             threads: None,
             include_attributes: 0,
             exclude_attributes: 0,
@@ -124,6 +173,9 @@ impl Request {
         };
         for arguments in layers {
             request.parse_layer(paths, arguments)?;
+        }
+        if request.threads.is_some() && request.gap_ms.is_some() {
+            return Err("/IPG cannot be used with /MT".into());
         }
         let save_only = request.save.is_some() && request.flag("/QUIT");
         if (request.source.is_empty() || request.destination.is_empty()) && !save_only {
@@ -175,6 +227,8 @@ impl Request {
                     "/SD"
                         | "/DD"
                         | "/SAVE"
+                        | "/RH"
+                        | "/IPG"
                         | "/MT"
                         | "/IA"
                         | "/XA"
@@ -228,6 +282,8 @@ impl Request {
                 "/NOSD" => request.source.clear(),
                 "/NODD" => request.destination.clear(),
                 "/SAVE" if !value.is_empty() => request.save = Some(value.into()),
+                "/IPG" => request.gap_ms = Some(value.parse().map_err(|_| invalid())?),
+                "/RH" => request.hours = Some(Hours::parse(value).ok_or_else(invalid)?),
                 "/MT" => {
                     request.threads = Some(if arg.contains(':') {
                         value
@@ -321,10 +377,10 @@ impl Request {
                         unicode: upper.starts_with("/UNI"),
                     });
                 }
-                "/L" | "/CREATE" | "/TIMFIX" | "/XC" | "/XN" | "/XO" | "/XX" | "/XL" | "/IS"
-                | "/IT" | "/FFT" | "/DST" | "/XJ" | "/XJD" | "/XJF" | "/SL" | "/X" | "/V"
-                | "/TS" | "/FP" | "/BYTES" | "/NS" | "/NC" | "/NFL" | "/NDL" | "/NP" | "/NJH"
-                | "/NJS" | "/TEE" | "/UNICODE" | "/QUIT"
+                "/PF" | "/L" | "/CREATE" | "/TIMFIX" | "/XC" | "/XN" | "/XO" | "/XX" | "/XL"
+                | "/IS" | "/IT" | "/FFT" | "/DST" | "/XJ" | "/XJD" | "/XJF" | "/SL" | "/X"
+                | "/V" | "/TS" | "/FP" | "/BYTES" | "/NS" | "/NC" | "/NFL" | "/NDL" | "/NP"
+                | "/NJH" | "/NJS" | "/TEE" | "/UNICODE" | "/QUIT"
                     if !arg.contains(':') =>
                 {
                     request.flags.push(upper);
@@ -364,4 +420,22 @@ fn parse_attributes(value: &str, writing: bool) -> Option<u32> {
         };
         Some(flags | attribute)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn hours_wrap_at_midnight() {
+        let hours = Hours::parse("2200-0130").unwrap();
+        for point in [2200, 2359, 0, 130] {
+            assert!(hours.allows(point));
+        }
+        for point in [131, 1300, 2159] {
+            assert!(!hours.allows(point));
+        }
+        for value in ["200-1300", "2460-0100", "1200-1200x", "1200-0060"] {
+            assert!(Hours::parse(value).is_none());
+        }
+    }
 }

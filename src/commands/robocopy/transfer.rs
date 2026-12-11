@@ -3,8 +3,7 @@
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io;
 use std::path::Path;
-use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::options::{self, Move, Request};
 use super::plan::{self, Entry, FileAction, check_path};
@@ -29,13 +28,16 @@ pub(super) fn execute(
     }
     let mut retries = 0;
     loop {
+        if request.flag("/PF") {
+            request.wait_for_hours(interrupt)?;
+        }
         match attempt(file, action, request, interrupt, log_path) {
             Ok(outcome) => return Ok(outcome),
             Err(error)
                 if retries < request.retries && retryable(&error) && !interrupt.requested() =>
             {
                 report_retry(error)?;
-                wait(request.wait, interrupt);
+                interrupt.wait(Duration::from_secs(request.wait))?;
                 retries += 1;
             }
             Err(error) => return Err(error),
@@ -152,7 +154,12 @@ fn stage_data(
     let destination = &file.destination;
     // Stage output beside the destination so a failed data transfer preserves the old file.
     let mut staged = StagedFile::ordinary(destination)?;
-    copy_interruptible(input, staged.as_file_mut(), interrupt)?;
+    copy_interruptible(
+        input,
+        staged.as_file_mut(),
+        interrupt,
+        request.gap_ms.unwrap_or(0),
+    )?;
     #[cfg(windows)]
     if !request.file_metadata.skip_streams {
         for (name, _) in metadata::alternate_streams(&file.source.path)? {
@@ -164,6 +171,7 @@ fn stage_data(
                 &mut File::open(source_name)?,
                 &mut File::create(destination_name)?,
                 interrupt,
+                request.gap_ms.unwrap_or(0),
             )?;
         }
     }
@@ -297,14 +305,4 @@ fn retryable(error: &io::Error) -> bool {
             error.kind(),
             io::ErrorKind::WouldBlock | io::ErrorKind::PermissionDenied
         )
-}
-
-fn wait(seconds: u64, interrupt: Cancellation<'_>) {
-    let start = Instant::now();
-    while let Some(left) = Duration::from_secs(seconds).checked_sub(start.elapsed()) {
-        if interrupt.requested() {
-            break;
-        }
-        thread::sleep(left.min(Duration::from_millis(100)));
-    }
 }

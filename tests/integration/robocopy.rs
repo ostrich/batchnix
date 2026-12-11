@@ -286,3 +286,29 @@ fn directory_eas_are_independent_of_dos_flags() -> io::Result<()> {
     assert_eq!(xattr::get(&target, "user.batchnix.dosattr")?, None);
     Ok(())
 }
+
+#[test]
+fn scheduled_transfers_validate_before_copying_and_delay_between_buffers() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    fs::create_dir(root.path().join("src"))?;
+    let data = vec![1; 131073];
+    fs::write(root.path().join("src/file"), &data)?;
+    for invalid in ["/ipg:1 /mt", "/ipg:-1", "/rh:2460-0000"] {
+        assert_eq!(
+            run(root.path(), &format!("robocopy src dst {invalid}"))?
+                .status
+                .code(),
+            Some(16)
+        );
+        assert!(!root.path().join("dst").exists());
+    }
+    let start = std::time::Instant::now();
+    let output = run(
+        root.path(),
+        "robocopy src dst /ipg:10 /rh:0000-2359 /pf /r:0",
+    )?;
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(start.elapsed() >= std::time::Duration::from_millis(20));
+    assert_eq!(fs::read(root.path().join("dst/file"))?, data);
+    Ok(())
+}

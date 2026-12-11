@@ -78,6 +78,21 @@ impl Cancellation<'_> {
         Self(&DISABLED)
     }
 
+    /// Poll during long waits so retry delays and scheduled runs can be
+    /// interrupted without waiting for the full delay to elapse.
+    pub(crate) fn wait(self, duration: std::time::Duration) -> io::Result<()> {
+        let start = std::time::Instant::now();
+        loop {
+            if self.requested() {
+                return Err(io::ErrorKind::Interrupted.into());
+            }
+            let Some(left) = duration.checked_sub(start.elapsed()) else {
+                return Ok(());
+            };
+            std::thread::sleep(left.min(std::time::Duration::from_millis(100)));
+        }
+    }
+
     pub(crate) fn requested(self) -> bool {
         self.0.load(Ordering::Relaxed)
     }
