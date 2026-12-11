@@ -43,8 +43,10 @@ Put startup options before the script name, `/C`, or `/K`.
 | `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
 | `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |
 | `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
+| `/F:ON`, `/F:OFF` | Enable or disable Tab completion at the interactive prompt. It defaults to on. |
+| `/T:bf` | Set the background and foreground colors with hexadecimal digits, as in `/T:1F`. |
 | `/Q` | Start with command echoing off. |
-| `/A` | Write redirected shell text in OEM code page 437. |
+| `/A` | Write redirected shell text using the active code page, initially 437. |
 | `/U` | Write redirected shell text as UTF-16LE. |
 | `/S` | Strip outer quotes from the `/C` or `/K` command. |
 | `/D` | Disable AutoRun, which Batchnix always skips. |

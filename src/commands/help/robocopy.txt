@@ -5,6 +5,10 @@ Copy files between directories. The default file mask is *.*.
   /PURGE /MIR                 Delete destination extras, or mirror the tree.
   /MOV /MOVE                  Remove source files and, with /MOVE, directories.
   /COPY:DAT /DCOPY:DA          File and directory data, attributes, and times.
+  /DCOPY:E                    Copy directory extended attributes if available.
+  /FAT /256                   Use 8.3 names or enforce legacy path lengths.
+  /RH:hhmm-hhmm /PF           Limit start hours, optionally checking each file.
+  /IPG:n                      Delay n ms between chunks. Incompatible with /MT.
   /NOCOPY /NODCOPY            Use an empty file or directory copy mask.
   /TIMFIX                     Update timestamps on skipped files.
   /XF files /XD dirs          Exclude file or directory names or paths.
@@ -40,5 +44,5 @@ With /NOCOPY or /COPY:X, a move can remove a source without copying its data.
 a selected destination-only tree in full. Use /XD on its root to preserve it.
 
 Exit status combines copied (1), extras (2), mismatches (4), and failures (8).
-A rejected invocation returns 16. Advanced Windows metadata, transfer and scheduling
-features are unavailable.
+A rejected invocation returns 16. Backup mode, owner and audit copying,
+monitoring, and restartable transfers are unavailable.

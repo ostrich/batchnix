@@ -7,16 +7,20 @@ Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The primary stoc
 | Commands | Purpose |
 | --- | --- |
 | `CALL`, `EXIT`, `FOR`, `GOTO`, `IF`, `REM`, `SHIFT` | Control execution and process batch arguments. |
-| `SET`, `SETLOCAL`, `ENDLOCAL` | Read, change, and scope environment variables and interpreter modes. |
+| `PATH`, `SET`, `SETLOCAL`, `ENDLOCAL` | Read, change, and scope environment variables and interpreter modes. |
 | `CD` (`CHDIR`), `PUSHD`, `POPD` | Change directories and manage the directory stack. |
 | `COPY`, `DEL` (`ERASE`), `DIR`, `MD` (`MKDIR`), `MKLINK`, `MOVE`, `RD` (`RMDIR`), `REN` (`RENAME`), `TYPE` | List, display, and manage files and directories. |
-| `CLS`, `ECHO`, `HELP`, `PAUSE`, `PROMPT`, `VER` | Display output, configure the prompt, and interact with the console. |
+| `CLS`, `COLOR`, `TITLE`, `ECHO`, `HELP`, `PAUSE`, `PROMPT`, `VER` | Display output, configure the prompt, and interact with the console. |
+| `DATE`, `TIME` | Display the local date and time with `/T` or prompt for input. Batchnix never changes the system clock. |
+| `VERIFY`, `BREAK` | VERIFY enables byte verification for binary COPY. BREAK accepts legacy DOS syntax and leaves Ctrl+C handling unchanged. |
 | `START` | Launch a program, command, or batch file. |
 
 ## Bundled companion commands
 
 | Commands | Purpose |
 | --- | --- |
+| `DOSKEY` | Define prompt macros and inspect interactive history. |
+| `SUBST`, `REPLACE` | Associate a drive with a directory or replace files by name. |
 | `CHCP`, `CHOICE`, `TIMEOUT` | Manage console code-page state, select an option, or wait. |
 | `COMP`, `FC`, `FIND`, `FINDSTR`, `MORE`, `SORT` | Compare, search, page, and sort text or files. |
 | `ATTRIB` | Display and change DOS file attributes. |
@@ -30,9 +34,9 @@ Batchnix implements parenthesized blocks, caret continuations, command chains, p
 
 | Area | Behavior to account for |
 | --- | --- |
-| Command echo | With echo enabled, Batchnix prints the expanded compound command using the script's internal spacing. CMD normalizes formatting inside parenthesized blocks. Use `@ECHO OFF` when comparing a script’s actual output. |
+| Command echo | Batchnix formats simple parenthesized blocks and IF branches when echoing commands. Nested blocks, mixed separators, and repeated FOR body echoes can differ from CMD. Use `@ECHO OFF` when comparing a script’s actual output. |
 | Redirection | Native child processes receive descriptors 0–2. Extra descriptors such as `3>log.txt` work for shell redirections and descriptor duplication such as `2>&3`. |
-| Startup | `/D` has no effect because Batchnix skips registry defaults and AutoRun on every invocation. Pass a single command argument to `/C` or `/K`. `/S` strips outer quotes from that command. Batchnix does not apply CMD’s default executable-name quote exception. The `/T` and `/F` startup switches are unavailable. |
+| Startup | `/D` has no effect because Batchnix skips registry defaults and AutoRun on every invocation. Pass a single command argument to `/C` or `/K`. `/S` strips outer quotes from that command. Without `/S`, a quoted executable name containing spaces can keep its quotes. The CLI also accepts a quoted explicit program path followed by quoted arguments. `/T:bf` sets terminal colors and `/F:ON` or `/F:OFF` controls Tab completion. |
 | Dynamic variables | With command extensions enabled, Batchnix provides `CD`, `CMDCMDLINE`, `CMDEXTVERSION`, `DATE`, `ERRORLEVEL`, `RANDOM`, and `TIME`. An environment variable of the same name takes precedence. `DATE` uses English weekday names and month/day/year order. `CMDCMDLINE` reconstructs the invocation from arguments on Linux and macOS. |
 | File modifiers | `%~a` uses Windows attributes on Windows and Unix file metadata and stored DOS flags on Linux and macOS. `%~t` reports local last-write time in month/day/year and 12-hour format. `%~s` uses filesystem-provided Windows short names, falling back to long names. Linux and macOS use long names. |
 
@@ -45,9 +49,11 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 ## Files and utilities
 
 - Windows DOS-style searches can match filesystem-provided 8.3 names. Linux and macOS use a portable wildcard matcher. Map Windows drive letters to local absolute directories with [`--drive`](usage.md). UNC paths require Windows. `PUSHD` does not allocate temporary drive letters for UNC shares.
-- `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names when the filesystem provides them. XCOPY archive selection (`/A`, `/M`) and security copying (`/O`, `/X`) require Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
+- `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names when the filesystem provides them. XCOPY archive selection (`/A`, `/M`) uses the same flags as ATTRIB. Security copying (`/O`, `/X`) requires Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
 - FINDSTR uses the Windows byte-pattern dialect. Case folding with `/I` and character-class ranges use OEM code page 437, even after a script changes its active console code page.
 - SORT defaults to Windows en-US ordering for OEM code page 437. Use `/L C` for byte ordering. An explicit `/M` can return insufficient memory before writing output. With `/M` omitted, SORT can merge sorted runs using temporary disk space.
+
+SUBST creates shell-local drives. A mapping survives POPD. Remove it with `SUBST Q: /D` after leaving the drive and unwinding any saved locations on it. Native programs and separate Windows processes cannot see these mappings. REPLACE searches the destination tree with `/S`. It skips links at the destination and stages replacements beside each target. Use `/A` to add missing files only.
 
 Mapped drive components use case-insensitive lookup. An exact spelling wins when two host entries differ only by case. An ambiguous spelling produces a resolution error. Ordinary Unix paths follow host rules, although individual commands can use DOS wildcard and case matching. Parent components stop at the mapped root. Mappings provide path translation only. Host absolute paths, links and native programs can access locations outside the mapping.
 
@@ -68,7 +74,7 @@ On Windows, ATTRIB reads and writes native attributes. On Linux and macOS, it us
 | File `R` | `+R` removes owner write permission and `-R` restores it. Group and other permissions are preserved. |
 | Directory `R` | Stored as metadata, so setting it leaves directory permissions and child access unchanged. |
 | `H` | A leading dot supplies the default. `+H` and `-H` can override it without renaming the file. DIR applies explicitly stored hidden flags and treats other dot-prefixed names as ordinary names. |
-| `A`, `S`, `O`, `I`, `X`, `P`, `U` | Stored in the private `user.batchnix.dosattr` extended attribute. Unix file writes do not set the archive bit automatically. Offline and pinning flags carry metadata without moving file data. |
+| `A`, `S`, `O`, `I`, `X`, `P`, `U` | Stored in the private `user.batchnix.dosattr` extended attribute. COPY, XCOPY, REPLACE and shell output redirection can mark files for archiving. Writes by other Unix programs do not automatically set the flag. Use `ATTRIB +A` to mark existing inputs. Offline and pinning flags carry metadata without moving file data. |
 
 The private attribute follows Samba’s practice of storing DOS metadata in extended attributes. Batchnix uses its own format. NTFS copies, Samba, and filesystems without writable extended attributes may drop or reject these flags. `/L` selects the link itself. Linux generally rejects user extended attributes on symbolic links, and Unix cannot change symlink permissions. Integrity (`V`) and SMR blob (`B`) changes are unavailable on the stock reference used for testing. [Microsoft ATTRIB reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib) · [Samba DOS attribute storage](https://devel.samba.org/samba/docs/current/man-html/smb.conf.5.html#STOREDOSATTRIBUTES) · [WSL file permissions](https://learn.microsoft.com/en-us/windows/wsl/file-permissions)
 
@@ -78,11 +84,13 @@ MKLINK creates file and directory symbolic links and hard links. Relative symbol
 
 ## Encoding and console
 
-Scripts default to UTF-8 and accept LF or CRLF. Use [`--encoding`](usage.md) to read scripts in another encoding. `FOR /F` reads UTF-8 files and decodes lines with invalid UTF-8 as OEM code page 437. This differs from CMD when the active code page is different or legacy bytes happen to form valid UTF-8.
+Scripts default to UTF-8 and accept LF or CRLF. Use [`--encoding`](usage.md) to read scripts in another encoding. By default, `FOR /F` reads UTF-8 files and falls back to OEM 437 for invalid UTF-8 lines. After CHCP selects a page, file input uses that page.
 
-Shell-generated pipe and file lines use CRLF. Inherited output normally uses the host line ending. `/A` writes redirected shell text and diagnostics in OEM code page 437. `/U` writes them as UTF-16LE without a byte-order mark. These switches leave terminal output in the host encoding. With `/U`, TYPE reads byte files as OEM code page 437 and recognizes UTF-16LE files with a byte-order mark. Pipeline stages, nested CMD, and companion commands use their own output settings.
+Shell-generated pipe and file lines use CRLF. Inherited output normally uses the host line ending. `/A` writes redirected shell text and diagnostics using the active page, initially 437. `/U` writes them as UTF-16LE without a byte-order mark. These switches leave terminal output in the host encoding. With `/U`, TYPE decodes byte files using the active page and recognizes UTF-16LE files with a byte-order mark. Pipeline stages, nested CMD, and companion commands use their own output settings.
 
-On Windows, CHCP queries and changes the native console code page. On Linux and macOS, CHCP tracks a value for scripts that save and restore it. The terminal retains its host encoding. `PROMPT $V` displays the Batchnix version. `PROMPT $M` does not display a remote-drive name. An interactive interrupt returns Batchnix to its prompt with status 130.
+On Windows, CHCP queries and changes the native console code page. On Linux and macOS, CHCP selects an encoding for shell conversions, COMP character output, FINDSTR command patterns and ROBOCOPY reports. See `CHCP /?` for the supported pages. The terminal retains its host encoding. `PROMPT $V` displays the Batchnix version. `PROMPT $M` does not display a remote-drive name. An interactive interrupt returns Batchnix to its prompt with status 130.
+
+DOSKEY expands the first word at an interactive prompt once. It leaves batch scripts and redirected command input alone. A leading space bypasses expansion. For example, `doskey show=type $1$Techo done` defines two commands. `doskey show=` removes the macro. Macros and history belong to the interpreter. Only the CMD macro table is supported.
 
 ## START
 
@@ -101,11 +109,13 @@ The primary reference is Windows 11 build 26300.9974, en-US, with code page 437 
 | --- | --- |
 | Directory copying | Top-level, recursive, empty-directory, depth-limited, incremental, create-only, and list-only transfers. Selection includes file masks, exclusions, size and date filters, and selected source/destination classes. |
 | Mirror and move | `/MIR`, `/PURGE`, `/MOV`, and `/MOVE` use file identity and path checks. Overlapping roots are rejected. Purge can remove destination-only links without following them. Type conflicts normally leave the blocker in place. With `/MIR` or `/PURGE`, a selected blocker is reported and removed before a replacement is copied. `/L` skips replication, metadata updates, source removal, and purge. Explicit log and job outputs can still write inside either tree. `/SL` copies symbolic links as links. `/XJ`, `/XJD`, and `/XJF` filter source links. Following links and replicating junctions are limited. |
-| Metadata | Data, modification and access times, and host attributes. Windows additionally copies creation time and file alternate data streams, accepts `/COPY:DATX` to omit those streams, and implements archive and attribute filters and updates. `/SEC` and `/COPY:S` request discretionary ACLs. Unix permissions stand in for basic attributes. Directory extended attributes, NTFS owner and audit data, and Windows change-time classification are unavailable. |
-| Reporting | Header, file classes, totals and exit bits, plain and Unicode logs, append and tee. Sizes already appear in bytes by default, and `/BYTES` keeps that format. Redirected console text uses code page 437 by default. `/UNICODE` adds an `FF FE` marker and uses LF line endings. It uses the active console output code page on Windows and code page 437 on Unix or when a Windows console is unavailable. Use `/UNILOG` for UTF-16LE logs. Detailed progress and ETA, localized formatting, and some diagnostic and size formatting differ from stock. |
+| Metadata | Data, modification and access times, and host attributes. Windows additionally copies creation time and file alternate data streams, and accepts `/COPY:DATX` to omit those streams. Archive and attribute filters and updates use the host DOS flags or their Unix equivalents. `/SEC` and `/COPY:S` request discretionary ACLs. `/DCOPY:E` copies directory extended attributes on a best-effort basis. On Unix it copies `user.*` except the private DOS mask, which follows `/DCOPY:A`. NTFS owner and audit data and Windows change-time classification are unavailable. |
+| Reporting | Header, file classes, totals and exit bits, plain and Unicode logs, append and tee. Sizes already appear in bytes by default, and `/BYTES` keeps that format. Redirected console text uses code page 437 by default. `/UNICODE` adds an `FF FE` marker and uses LF line endings. It uses the active console output code page on Windows and the shell page on Unix. Use `/UNILOG` for UTF-16LE logs. Detailed progress and ETA, localized formatting, and some diagnostic and size formatting differ from stock. |
 | Retry and parallel copy | `/R` and `/W` govern retries for transient failures. `/MT` bounds concurrent transfers within a directory. Each worker retries its own file. Errors and cancellation preserve the source of an incomplete move. |
-| Jobs | `/JOB` and `/SAVE` read and write `.RCJ` files for supported options, and `/QUIT` processes arguments without running the copy. Command-line operands override job defaults. Legacy job text uses the native console code page on Windows and code page 437 on Unix. |
-| Advanced modes | Backup mode, restartable copies, EFS raw mode, explicit sparse or block-cloning controls, SMB offload and compression, monitoring, run hours, registry defaults, free-space mode, and throttling are unavailable. An unsupported switch fails before file replication begins. |
+| Jobs | `/JOB` and `/SAVE` read and write `.RCJ` files for supported options, and `/QUIT` processes arguments without running the copy. Command-line operands override job defaults. Legacy job text uses the native console code page on Windows and the shell page on Unix, with 1252 used for legacy jobs under UTF-8. |
+| Names | `/FAT` uses short names supplied by Windows where available. Otherwise Batchnix generates deterministic 8.3 aliases per directory. These may differ from NTFS and can change when colliding names are added or removed. Preview with `/L` before moving or mirroring. `/256` checks resolved host paths against legacy limits of 248 UTF-16 units for directories and 260 for files, including the terminator. |
+| Scheduling | `/RH:hhmm-hhmm` waits for a local time window before scanning. The window can cross midnight. `/PF` repeats the check before each file attempt. `/L` and `/QUIT` skip waiting. `/IPG:n` waits n milliseconds between 64 KiB chunks and is incompatible with `/MT`. Host buffering and network packet sizes can change actual throughput. |
+| Advanced modes | Backup mode, restartable copies, EFS raw mode, explicit sparse or block-cloning controls, SMB offload and compression, monitoring, registry defaults, free-space mode, and bandwidth targets are unavailable. An unsupported switch fails before file replication begins. |
 
 When ROBOCOPY scans a directory present in both trees, a destination-only subdirectory excluded by `/XD` can still count as an extra. It is preserved during purge, and verbose output labels it `*named dir`.
 
@@ -117,6 +127,6 @@ An interactive Ctrl+C stops scheduling new transfers, interrupts retry waits and
 
 `/MOV` and `/MOVE` remove selected source files after the requested operation succeeds, including metadata-only updates and `/CREATE`, as on stock Windows. Windows removes the verified source by handle. Unix checks the identity immediately before unlinking the pathname, so concurrent pathname changes can still race that check.
 
-The unsupported stock option families include `/Z`, `/B`, `/ZB`, `/J`, `/EFSRAW`, `/COPYALL`, `/COPY:O`, `/COPY:U`, `/DCOPY:E`, `/IM`, `/FAT`, `/256`, `/SJ`, `/NOOFFLOAD`, `/COMPRESS`, `/SPARSE`, `/NOCLONE`, `/IO*:`, `/THRESHOLD:`, `/MON:`, `/MOT:`, `/RH:`, `/PF`, `/IPG:`, `/REG`, `/TBD`, `/LFSM`, and `/ETA`.
+The unsupported stock option families include `/Z`, `/B`, `/ZB`, `/J`, `/EFSRAW`, `/COPYALL`, `/COPY:O`, `/COPY:U`, `/IM`, `/SJ`, `/NOOFFLOAD`, `/COMPRESS`, `/SPARSE`, `/NOCLONE`, `/IO*:`, `/THRESHOLD:`, `/MON:`, `/MOT:`, `/REG`, `/TBD`, `/LFSM`, and `/ETA`.
 
 See the [ROBOCOPY test instructions](../tests/README.md#robocopy) for candidate and reference runs.

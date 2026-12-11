@@ -35,7 +35,8 @@ For variables such as %%I, use %%~I to remove quotes, %%~fI for a full path,
 %%~aI for attributes, %%~tI for the last write time, and %%~$PATH:I to find
 the value on PATH. %%~sI uses Windows short names when the filesystem supplies
 them. Linux and macOS use the full path and report their available attributes.
-FOR /F reads UTF-8 files and falls back to OEM code page 437 for invalid UTF-8.
+FOR /F reads files using the page selected by CHCP. Before a page is selected,
+it reads UTF-8 with an OEM 437 fallback for invalid lines.
 
   FOR /L %%I IN (1,1,3) DO ECHO %%I
   FOR /F "usebackq delims=" %%L IN ("input file.txt") DO ECHO %%L
