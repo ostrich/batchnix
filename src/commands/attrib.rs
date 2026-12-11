@@ -112,12 +112,13 @@ impl Request {
             streams,
         };
         if matches!(mask, "." | "..") && !self.recurse {
-            let path = directory.join(mask).canonicalize()?;
-            // Use the logical path for display, without the native verbatim prefix.
-            let shown = if mask == ".." {
+            // Resolve .. before translating a drive root into its host directory.
+            let logical = shell.paths.resolve_path(&self.operand)?;
+            let path = logical.canonicalize()?;
+            let shown = if logical.ends_with("..") {
                 directory.parent().unwrap_or(&directory)
             } else {
-                &directory
+                &logical
             };
             return listing.apply(&path, &path.metadata()?, &shell.paths.display_path(shown));
         }

@@ -1,12 +1,17 @@
 //! MOVE and REN operands, destination selection, and file operations.
 
 use std::fs;
-use std::{io, path::Path};
+use std::io;
+use std::path::PathBuf;
 
 use super::options::{is_switch, operands};
 use crate::filesystem::{self, WildcardMode, rename_wildcard};
 use crate::io::Streams;
 use crate::io::terminal::OverwritePolicy;
+use crate::platform::{
+    metadata::{readonly, same_entry},
+    transfer::move_entry,
+};
 use crate::shell::{ExecutionResult, Shell};
 use crate::syntax::decode_argument_words;
 
@@ -25,7 +30,7 @@ pub(super) fn rename_files(
         ));
     }
     let wildcard = filesystem::has_wildcards(&source);
-    let sources = filesystem::expand_operand(&shell.paths, &source, WildcardMode::Dos)?;
+    let sources = source_entries(shell, &source)?;
     let mut found = false;
     let mut failed = false;
     for source in sources
@@ -38,7 +43,7 @@ pub(super) fn rename_files(
             &destination,
         );
         let destination = source.with_file_name(name.trim_end_matches('.'));
-        if destination.exists() && !same_path(&source, &destination)? {
+        if existing_entry(&destination)?.is_some() && !same_entry(&source, &destination)? {
             streams.write_stderr_line(DUPLICATE_OR_MISSING)?;
             failed = true;
         } else {
@@ -66,7 +71,7 @@ pub(super) fn move_files(
         )?;
         return shell.complete_with_status(1);
     }
-    let mut sources = filesystem::expand_operand(&shell.paths, &source, WildcardMode::Dos)?;
+    let mut sources = source_entries(shell, &source)?;
     if wildcard {
         sources.retain(|path| !path.is_dir());
     }
@@ -94,8 +99,9 @@ pub(super) fn move_files(
         } else {
             destination_path.clone()
         };
-        let in_place = destination.exists() && same_path(&source, &destination)?;
-        if destination.exists()
+        let previous = existing_entry(&destination)?;
+        let in_place = previous.is_some() && same_entry(&source, &destination)?;
+        if previous.is_some()
             && !in_place
             && !overwrite.allows(streams, || {
                 let shown = shell.paths.display_path(&destination);
@@ -104,17 +110,25 @@ pub(super) fn move_files(
         {
             continue;
         }
+        // Replacing a link's own target would leave a self-referential link,
+        // even when overwrite prompting is disabled.
+        if !in_place
+            && source.symlink_metadata()?.is_symlink()
+            && destination.exists()
+            && source.exists()
+            && crate::platform::metadata::same_file(&source, &destination)?
+        {
+            streams.write_stderr_line(DUPLICATE_OR_MISSING)?;
+            failed = true;
+            continue;
+        }
         if wildcard {
             streams.write_stdout_line(&shell.paths.display_path(&source))?;
         }
-        let transfer = if !in_place
-            && destination
-                .metadata()
-                .is_ok_and(|info| info.permissions().readonly())
-        {
+        let transfer = if !in_place && previous.is_some_and(|info| readonly(&info.permissions())) {
             Err(io::Error::from(io::ErrorKind::PermissionDenied))
         } else {
-            move_file(&source, &destination)
+            move_entry(&source, &destination)
         };
         match transfer {
             Ok(()) => count += 1,
@@ -139,6 +153,28 @@ pub(super) fn move_files(
         streams.write_stdout_line(&format!("{count:>9} {unit}(s) moved."))?;
     }
     shell.complete_with_status(i32::from(failed))
+}
+
+/// REN and MOVE manipulate entries, so a dangling link is a valid operand.
+fn source_entries(shell: &Shell, source: &str) -> io::Result<Vec<PathBuf>> {
+    if !filesystem::has_wildcards(source) {
+        let path = shell.paths.resolve_path(source)?;
+        if path
+            .symlink_metadata()
+            .is_ok_and(|metadata| metadata.is_symlink())
+        {
+            return Ok(vec![path]);
+        }
+    }
+    filesystem::expand_operand(&shell.paths, source, WildcardMode::Dos)
+}
+
+fn existing_entry(path: &std::path::Path) -> io::Result<Option<fs::Metadata>> {
+    match path.symlink_metadata() {
+        Ok(metadata) => Ok(Some(metadata)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 fn transfer_operands(
@@ -171,18 +207,4 @@ fn transfer_operands(
         )));
     };
     Ok((source, destination, overwrite))
-}
-
-fn same_path(source: &Path, destination: &Path) -> io::Result<bool> {
-    Ok(source.canonicalize()? == destination.canonicalize()?)
-}
-
-fn move_file(source: &Path, destination: &Path) -> io::Result<()> {
-    match fs::rename(source, destination) {
-        Err(error) if error.kind() == io::ErrorKind::CrossesDevices && source.is_file() => {
-            fs::copy(source, destination)?;
-            fs::remove_file(source)
-        }
-        result => result,
-    }
 }

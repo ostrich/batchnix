@@ -7,25 +7,83 @@ pub(crate) use super::windows_fs::{
     archived, clear_archive, short_name, streams as alternate_streams, volume,
 };
 
-pub(crate) fn owner_name(path: &Path, metadata: &fs::Metadata) -> String {
-    #[cfg(windows)]
-    {
-        let _ = metadata;
-        super::windows_fs::owner(path).unwrap_or_else(|| "...".into())
+/// Cache Unix account lookups only for the lifetime of one DIR listing.
+#[derive(Default)]
+pub(crate) struct Owners {
+    #[cfg(unix)]
+    names: std::collections::HashMap<u32, String>,
+}
+
+impl Owners {
+    pub(crate) fn name(&mut self, path: &Path, metadata: &fs::Metadata) -> String {
+        #[cfg(windows)]
+        {
+            let _ = metadata;
+            super::windows_fs::owner(path).unwrap_or_else(|| "...".into())
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let _ = path;
+            self.names
+                .entry(metadata.uid())
+                .or_insert_with_key(|id| {
+                    let uid = id.to_string();
+                    std::process::Command::new("id")
+                        .args(["-nu", &uid])
+                        .output()
+                        .ok()
+                        .filter(|output| output.status.success())
+                        .map(|output| String::from_utf8_lossy(&output.stdout).trim().into())
+                        .unwrap_or(uid)
+                })
+                .clone()
+        }
     }
+}
+
+/// Renames operate on the last directory entry, even when it is a link.
+/// Only resolve ancestors when deciding whether an overwrite is in place.
+pub(crate) fn same_entry(left: &Path, right: &Path) -> io::Result<bool> {
+    if left == right {
+        return Ok(true);
+    }
+    let (Some(a), Some(b)) = (left.file_name(), right.file_name()) else {
+        return Ok(false);
+    };
+    if !a.eq_ignore_ascii_case(b)
+        || left.parent().unwrap().canonicalize()? != right.parent().unwrap().canonicalize()?
+    {
+        return Ok(false);
+    }
+    if a == b {
+        return Ok(true);
+    }
+    // Two case-distinct hard links can coexist on a case-sensitive volume.
+    if FileIdentity::at(left)? != FileIdentity::at(right)? {
+        return Ok(false);
+    }
+    let (mut found_a, mut found_b) = (false, false);
+    for entry in left.parent().unwrap().read_dir()? {
+        let name = entry?.file_name();
+        found_a |= name == a;
+        found_b |= name == b;
+        if found_a && found_b {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// Unix group/other write access is independent of the owner bit used by ATTRIB.
+pub(crate) fn readonly(permissions: &fs::Permissions) -> bool {
     #[cfg(unix)]
     {
-        use std::os::unix::fs::MetadataExt;
-        let _ = path;
-        let uid = metadata.uid().to_string();
-        std::process::Command::new("id")
-            .args(["-nu", &uid])
-            .output()
-            .ok()
-            .filter(|output| output.status.success())
-            .map(|output| String::from_utf8_lossy(&output.stdout).trim().into())
-            .unwrap_or(uid)
+        use std::os::unix::fs::PermissionsExt;
+        permissions.mode() & 0o200 == 0
     }
+    #[cfg(windows)]
+    permissions.readonly()
 }
 
 pub(crate) fn same_file(left: &Path, right: &Path) -> io::Result<bool> {
@@ -175,8 +233,6 @@ pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfile
     }
     #[cfg(unix)]
     {
-        use std::os::unix::fs::PermissionsExt;
-
         let stored = super::dos_attributes::read(path)
             .ok()
             .flatten()
@@ -194,7 +250,7 @@ pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfile
             flags |= DIRECTORY;
         } else if metadata.is_symlink() {
             flags |= REPARSE;
-        } else if metadata.permissions().mode() & 0o200 == 0 {
+        } else if readonly(&metadata.permissions()) {
             flags |= READONLY;
         }
         flags

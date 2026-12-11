@@ -5,6 +5,19 @@ use std::{fs, io, path::Path};
 #[cfg(windows)]
 pub(crate) use super::windows_fs::{copy_security, decrypt};
 
+#[cfg(windows)]
+pub(crate) fn sharing_violation(error: &io::Error) -> bool {
+    use windows_sys::Win32::Foundation::{ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION};
+    error
+        .raw_os_error()
+        .is_some_and(|code| matches!(code as u32, ERROR_SHARING_VIOLATION | ERROR_LOCK_VIOLATION))
+}
+
+#[cfg(unix)]
+pub(crate) fn sharing_violation(_: &io::Error) -> bool {
+    false
+}
+
 pub(crate) struct CopyOptions {
     #[cfg(windows)]
     pub(crate) allow_decrypted: bool,
@@ -246,33 +259,76 @@ pub(crate) fn remove_moved_source(
     fs::remove_file(path)
 }
 
+pub(crate) fn move_entry(source: &Path, destination: &Path) -> io::Result<()> {
+    use super::metadata::{FileIdentity, is_link};
+    let error = match fs::rename(source, destination) {
+        Ok(()) => return Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::CrossesDevices => error,
+        Err(error) => return Err(error),
+    };
+    let metadata = source.symlink_metadata()?;
+    let identity = FileIdentity::at(source)?;
+    if is_link(&metadata) {
+        copy_link(source, destination)?;
+    } else if metadata.is_file() {
+        let input = fs::File::open(source)?;
+        if FileIdentity::from_file(&input)? != identity {
+            return Err(io::Error::other("Source changed before move"));
+        }
+        let mut staged = tempfile::NamedTempFile::new_in(destination.parent().unwrap())?;
+        #[cfg(unix)]
+        {
+            io::copy(&mut &input, staged.as_file_mut())?;
+            staged.as_file().set_permissions(metadata.permissions())?;
+        }
+        #[cfg(windows)]
+        {
+            // Use native copy to include alternate streams.
+            fs::copy(source, staged.path())?;
+        }
+        commit_staged(&mut staged, destination)?;
+    } else {
+        return Err(error);
+    }
+    remove_moved_source(source, identity)
+}
+
 pub(crate) fn copy_link(source: &Path, destination: &Path) -> io::Result<()> {
     let link = fs::read_link(source)?;
-    if destination.symlink_metadata().is_ok() {
-        if destination.is_dir() && cfg!(windows) {
-            fs::remove_dir(destination)?;
-        } else {
-            fs::remove_file(destination)?;
-        }
-    }
+    // Build the link in a private sibling directory. A failed creation or
+    // replacement leaves the previous destination intact, including dangling links.
+    let staging = tempfile::tempdir_in(destination.parent().unwrap())?;
+    let staged = staging.path().join("link");
     #[cfg(unix)]
-    {
-        std::os::unix::fs::symlink(link, destination)
-    }
+    std::os::unix::fs::symlink(link, &staged)?;
     #[cfg(windows)]
-    {
-        if source.is_dir() {
-            std::os::windows::fs::symlink_dir(link, destination)
-        } else {
-            std::os::windows::fs::symlink_file(link, destination)
-        }
+    if super::metadata::is_directory_entry(&source.symlink_metadata()?) {
+        std::os::windows::fs::symlink_dir(link, &staged)?;
+    } else {
+        std::os::windows::fs::symlink_file(link, &staged)?;
     }
+    fs::rename(staged, destination)
 }
 
 #[cfg(test)]
 mod tests {
     use super::super::metadata::FileIdentity;
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn failed_link_replacement_preserves_the_previous_entry() -> io::Result<()> {
+        let root = tempfile::tempdir()?;
+        let source = root.path().join("link");
+        let destination = root.path().join("destination");
+        std::os::unix::fs::symlink("relative", &source)?;
+        fs::create_dir(&destination)?;
+        fs::write(destination.join("original"), b"keep")?;
+        assert!(copy_link(&source, &destination).is_err());
+        assert_eq!(fs::read(destination.join("original"))?, b"keep");
+        assert_eq!(fs::read_dir(root.path())?.count(), 2);
+        Ok(())
+    }
 
     #[test]
     fn move_cleanup_preserves_a_replacement_source() -> io::Result<()> {
