@@ -7,7 +7,7 @@ use std::{
 };
 
 use crate::filesystem::matches_path;
-use crate::platform::metadata::copy_attributes;
+use crate::platform::metadata::dos_attributes;
 use chrono::{DateTime, Local};
 
 use super::{
@@ -32,8 +32,9 @@ pub(super) fn file(
             request.max_access,
             request.min_access,
         )?;
-    #[cfg(windows)]
-    let selected = {
+    let selected = if request.include_attributes | request.exclude_attributes == 0 {
+        selected
+    } else {
         let attributes = crate::platform::metadata::dos_attributes(&source.path, &source.metadata);
         selected
             && (request.include_attributes == 0 || attributes & request.include_attributes != 0)
@@ -81,7 +82,9 @@ fn classify(source: &Entry, destination: Option<&Entry>, request: &Request) -> i
         }
     } else if source.len() != destination.len() {
         Class::Changed
-    } else if copy_attributes(&source.metadata) != copy_attributes(&destination.metadata) {
+    } else if dos_attributes(&source.path, &source.metadata)
+        != dos_attributes(&destination.path, &destination.metadata)
+    {
         Class::Tweaked
     } else {
         Class::Same

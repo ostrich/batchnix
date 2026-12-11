@@ -164,3 +164,36 @@ fn cross_device_move_stages_data_and_preserves_link_text() {
     assert!(source.symlink_metadata().is_err());
     assert_eq!(fs::read_dir(other.path()).unwrap().count(), 1);
 }
+
+#[cfg(unix)]
+#[test]
+fn archive_selection_and_copy_masks_share_attrib_state() {
+    let f = Fixture::new();
+    fs::create_dir(f.0.join("src")).unwrap();
+    let run = |cmd: &str| f.run(&["/c", cmd]);
+    assert!(run("echo text>src/a.txt").status.success());
+    f.write("src/b.txt", "untouched");
+    let out = run("robocopy src dst /m /a+:h /r:0");
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert!(f.0.join("dst/a.txt").exists() && !f.0.join("dst/b.txt").exists());
+    let flags = |path: &str| {
+        String::from_utf8(run(&format!("attrib {path}")).stdout)
+            .unwrap()
+            .split_at(20)
+            .0
+            .to_owned()
+    };
+    assert!(!flags("src/a.txt").contains('A'));
+    assert!(flags("dst/a.txt").contains('H'));
+    assert!(run("attrib +a src/b.txt").status.success());
+    assert_eq!(
+        run("robocopy src dst /ia:a /a-:a /r:0").status.code(),
+        Some(1)
+    );
+    assert!(!flags("dst/b.txt").contains('A'));
+    assert_eq!(
+        run("robocopy dst filtered /xa:h /r:0").status.code(),
+        Some(1)
+    );
+    assert!(!f.0.join("filtered/a.txt").exists());
+}

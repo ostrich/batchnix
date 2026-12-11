@@ -269,6 +269,7 @@ pub(crate) fn move_entry(source: &Path, destination: &Path) -> io::Result<()> {
         #[cfg(unix)]
         {
             io::copy(&mut &input, &mut staged.as_file())?;
+            super::metadata::copy_stored(source, staged.path(), 0, 0)?;
             staged.as_file().set_permissions(metadata.permissions())?;
         }
         #[cfg(windows)]

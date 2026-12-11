@@ -258,8 +258,8 @@ fn unsupported_request_reason(
     {
         return Some("XCOPY restartable or compressed network transfers are unavailable");
     }
-    if !cfg!(windows) && (options.archive_only || options.owner) {
-        return Some("XCOPY Windows archive or security metadata is unavailable on this host");
+    if !cfg!(windows) && options.owner {
+        return Some("XCOPY Windows security metadata is unavailable on this host");
     }
     None
 }
@@ -375,7 +375,6 @@ fn copy_files(
                 continue;
             }
         };
-        #[cfg(windows)]
         if options.archive_only && !crate::platform::metadata::archived(&file)? {
             continue;
         }
@@ -544,6 +543,13 @@ fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<
             restartable: options.restartable,
         },
     )?;
+    #[cfg(unix)]
+    crate::platform::metadata::copy_stored(
+        file,
+        destination,
+        crate::platform::metadata::ARCHIVE,
+        0,
+    )?;
     if !options.preserve_readonly && readonly(&destination.metadata()?) {
         clear_readonly(destination)?;
     }
@@ -555,9 +561,9 @@ fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<
         if options.owner {
             crate::platform::transfer::copy_security(file, destination, options.audit)?;
         }
-        if options.clear_archive {
-            crate::platform::metadata::clear_archive(file)?;
-        }
+    }
+    if options.clear_archive {
+        crate::platform::metadata::clear_archive(file)?;
     }
     Ok(())
 }

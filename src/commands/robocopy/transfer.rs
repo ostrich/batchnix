@@ -69,10 +69,7 @@ fn attempt(
     }
 
     let moving = request.moving != Move::None;
-    #[cfg(windows)]
     let reset_archive = request.reset_archive && action == FileAction::Data;
-    #[cfg(not(windows))]
-    let reset_archive = false;
     let mut input = if action == FileAction::Data {
         if !source.metadata.is_file() {
             return Err(io::Error::new(
@@ -128,7 +125,6 @@ fn attempt(
             && !contains_log(&source.path, log_path)
         {
             check_path(source.path.parent().unwrap())?;
-            #[cfg(windows)]
             if reset_archive {
                 if FileIdentity::at(&source.path)? != identity {
                     return Err(io::Error::other("Source was replaced during copy"));
@@ -199,7 +195,12 @@ fn stage_data(
         return Err(io::ErrorKind::Interrupted.into());
     }
     check_path(destination)?;
-    set_file_attributes(staged.path(), attributes, request)?;
+    let origin = if request.file_metadata.attributes || file.previous.is_none() {
+        &file.source.path
+    } else {
+        destination
+    };
+    set_file_attributes(staged.path(), origin, attributes, request)?;
     staged.install_with_attributes()
 }
 
@@ -212,29 +213,41 @@ fn apply_file_metadata(file: &plan::File, request: &Request) -> io::Result<()> {
         crate::platform::windows_fs::copy_dacl(&file.source.path, &file.destination)?;
     }
     if request.file_metadata.attributes {
-        set_file_attributes(&file.destination, &file.source.metadata, request)?;
-    } else {
-        #[cfg(windows)]
-        if request.add_attributes != 0 || request.remove_attributes != 0 {
-            set_file_attributes(&file.destination, &file.destination.metadata()?, request)?;
-        }
+        set_file_attributes(
+            &file.destination,
+            &file.source.path,
+            &file.source.metadata,
+            request,
+        )?;
+    } else if request.add_attributes != 0 || request.remove_attributes != 0 {
+        set_file_attributes(
+            &file.destination,
+            &file.destination,
+            &file.destination.metadata()?,
+            request,
+        )?;
     }
     Ok(())
 }
 
-fn set_file_attributes(path: &Path, metadata: &Metadata, request: &Request) -> io::Result<()> {
-    #[cfg(windows)]
-    let changes = (request.add_attributes, request.remove_attributes);
-    #[cfg(unix)]
-    let changes = {
-        let _ = request;
-        (0, 0)
-    };
-    metadata::set_copy_attributes(path, metadata, changes.0, changes.1)
+fn set_file_attributes(
+    path: &Path,
+    source: &Path,
+    metadata: &Metadata,
+    request: &Request,
+) -> io::Result<()> {
+    metadata::set_copy_attributes(
+        path,
+        source,
+        metadata,
+        request.add_attributes,
+        request.remove_attributes,
+    )
 }
 
 pub(super) fn apply_directory_metadata(
     path: &Path,
+    source: &Path,
     data: &Metadata,
     options: &options::Metadata,
 ) -> io::Result<()> {
@@ -242,7 +255,7 @@ pub(super) fn apply_directory_metadata(
         copy_times(path, data)?;
     }
     if options.attributes {
-        metadata::set_copy_attributes(path, data, 0, 0)?;
+        metadata::set_copy_attributes(path, source, data, 0, 0)?;
     }
     Ok(())
 }

@@ -30,6 +30,17 @@ def file_effect(path, hash_large):
     return {"bytes": encoded(data)}
 
 
+def archived(path):
+    if NATIVE:
+        return bool(path.stat().st_file_attributes & stat.FILE_ATTRIBUTE_ARCHIVE)
+    if hasattr(os, "getxattr"):
+        flags = os.getxattr(path, "user.batchnix.dosattr")
+    else:
+        flags = bytes.fromhex(subprocess.check_output(
+            ["xattr", "-px", "user.batchnix.dosattr", path], text=True))
+    return bool(int.from_bytes(flags, "little") & 32)
+
+
 def artifacts(workspace_root, names, archive_flags=(), *, hash_large=False, text_paths=()):
     text_paths = set(text_paths)
 
@@ -54,9 +65,9 @@ def artifacts(workspace_root, names, archive_flags=(), *, hash_large=False, text
             }
         else:
             result[name] = None
-    if NATIVE and archive_flags:
+    if archive_flags:
         result["archive_flags"] = {
-            name: bool(fixture_path(workspace_root, name).stat().st_file_attributes & stat.FILE_ATTRIBUTE_ARCHIVE)
+            name: archived(fixture_path(workspace_root, name))
             for name in archive_flags
         }
     return result

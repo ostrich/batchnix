@@ -11,7 +11,7 @@ XCOPY source [destination] [/A | /M] [/D[:date]] [/P] [/S [/E]] [/V] [/W]
                   directory. An ambiguous new destination may prompt.
   /A              Copies only files with the archive attribute.
   /M              Like /A, and clears the source's archive attribute.
-                  Archive filtering and updates require Windows.
+                  Unix stores the archive flag in a user extended attribute.
   /D:date         Copies files modified on or after date (month-day-year).
   /D              Copies when the source is newer or the target is absent.
   /P              Confirms each file before creating it.

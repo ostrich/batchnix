@@ -197,8 +197,12 @@ fn finish_concatenation(
         staged.as_file_mut().write_all(&[0x1a])?;
     }
     if let Ok(metadata) = target.metadata() {
+        #[cfg(unix)]
+        crate::platform::metadata::copy_stored(target, staged.path(), 0, 0)?;
         staged.as_file().set_permissions(metadata.permissions())?;
     }
+    #[cfg(unix)]
+    crate::platform::metadata::mark_written(staged.path());
     staged.install()?;
     decrypt(target, options)
 }

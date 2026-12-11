@@ -51,6 +51,13 @@ def prepare(root, case, programs):
         path = fixture_path(root, name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(body.encode("utf-8"))
+        # Windows sets archive on creation. Seed only the files whose archive
+        # state the case explicitly checks, using Batchnix's Unix storage.
+        if not NATIVE and name in case.get("archive_flags", ()):
+            if hasattr(os, "setxattr"):
+                os.setxattr(path, "user.batchnix.dosattr", (32).to_bytes(4, "little"))
+            else:
+                subprocess.run(["xattr", "-wx", "user.batchnix.dosattr", "20000000", path], check=True)
         calendar = datetime.datetime.fromtimestamp(FIXTURE_TIME, datetime.timezone.utc).replace(tzinfo=None)
         stamp = calendar.timestamp()
         os.utime(path, (stamp, stamp))

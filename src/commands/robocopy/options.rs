@@ -74,15 +74,10 @@ pub(super) struct Request {
     pub(super) save: Option<String>,
     pub(super) job_options: Vec<String>,
     pub(super) threads: Option<usize>,
-    #[cfg(windows)]
     pub(super) include_attributes: u32,
-    #[cfg(windows)]
     pub(super) exclude_attributes: u32,
-    #[cfg(windows)]
     pub(super) add_attributes: u32,
-    #[cfg(windows)]
     pub(super) remove_attributes: u32,
-    #[cfg(windows)]
     pub(super) reset_archive: bool,
 }
 
@@ -119,15 +114,10 @@ impl Request {
             save: None,
             job_options: Vec::new(),
             threads: None,
-            #[cfg(windows)]
             include_attributes: 0,
-            #[cfg(windows)]
             exclude_attributes: 0,
-            #[cfg(windows)]
             add_attributes: 0,
-            #[cfg(windows)]
             remove_attributes: 0,
-            #[cfg(windows)]
             reset_archive: false,
         };
         for arguments in layers {
@@ -247,12 +237,10 @@ impl Request {
                         8
                     });
                 }
-                #[cfg(windows)]
                 "/A" | "/M" if value.is_empty() => {
                     request.include_attributes = parse_attributes("A", false).unwrap();
                     request.reset_archive = upper == "/M";
                 }
-                #[cfg(windows)]
                 "/IA" | "/XA" | "/A+" | "/A-" if !value.is_empty() => {
                     let flags = parse_attributes(value, matches!(upper.as_str(), "/A+" | "/A-"))
                         .ok_or_else(invalid)?;
@@ -351,7 +339,6 @@ fn switch(arg: &str) -> bool {
     arg.starts_with('/') && (cfg!(windows) || !arg[1..].split(':').next().unwrap().contains('/'))
 }
 
-#[cfg(windows)]
 fn parse_attributes(value: &str, writing: bool) -> Option<u32> {
     use crate::platform::metadata::{
         ARCHIVE, COMPRESSED, ENCRYPTED, HIDDEN, NOT_INDEXED, OFFLINE, READONLY, SYSTEM, TEMPORARY,
@@ -366,8 +353,8 @@ fn parse_attributes(value: &str, writing: bool) -> Option<u32> {
             b'N' => NOT_INDEXED,
             b'T' => TEMPORARY,
             b'O' => OFFLINE,
-            b'C' if !writing => COMPRESSED,
-            b'E' if !writing => ENCRYPTED,
+            b'C' if cfg!(windows) && !writing => COMPRESSED,
+            b'E' if cfg!(windows) && !writing => ENCRYPTED,
             _ => return None,
         };
         Some(flags | attribute)

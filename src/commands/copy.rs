@@ -367,6 +367,15 @@ fn copy_file(
     } else {
         copy_binary(&source.path, destination, options)?;
     }
+    #[cfg(unix)]
+    if !source.null_device && !destination.is_symlink() && destination.is_file() {
+        crate::platform::metadata::copy_stored(
+            &source.path,
+            destination,
+            crate::platform::metadata::ARCHIVE,
+            0,
+        )?;
+    }
     decrypt(destination, options)
 }
 

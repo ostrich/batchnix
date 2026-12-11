@@ -30,7 +30,7 @@ Copy files between directories. The default file mask is *.*.
   /JOB:name /SAVE:name        Load or save a supported .RCJ job file.
   /QUIT                       Read arguments and report without copying.
   /COPY:DATX                  Skip named file streams on Windows.
-  /A /M /IA /XA /A+ /A-      Select or change Windows file attributes.
+  /A /M /IA /XA /A+ /A-      Select or change DOS file attributes.
   /SEC /COPY:DATS /SECFIX     Copy or repair Windows discretionary ACLs.
 
 /L skips replication and purge. Explicit log and job outputs still write.

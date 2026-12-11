@@ -305,12 +305,15 @@ impl Shell {
                 Target::Duplicate(fd) => streams.stream_for_descriptor(*fd)?.clone(),
                 Target::Read(name) => self.open_redirection(name, File::open)?,
                 Target::Write(name, append) => self.open_redirection(name, |path| {
-                    OpenOptions::new()
+                    let file = OpenOptions::new()
                         .create(true)
                         .write(true)
                         .append(*append)
                         .truncate(!append)
-                        .open(path)
+                        .open(&path)?;
+                    #[cfg(unix)]
+                    crate::platform::metadata::mark_written(&path);
+                    Ok(file)
                 })?,
             };
             streams.redirect(redirection.fd, stream)?;

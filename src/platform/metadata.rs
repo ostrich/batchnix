@@ -191,53 +191,89 @@ pub(crate) fn copy_times(path: &Path, metadata: &fs::Metadata) -> io::Result<()>
     open.read(true).open(path)?.set_times(times)
 }
 
-/// Return the DOS flags ROBOCOPY compares to decide if attributes changed.
-/// Unix copies preserve permissions, so only read-only participates here.
-/// The other DOS flags live in a separate extended attribute.
-pub(crate) fn copy_attributes(metadata: &fs::Metadata) -> u32 {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        metadata.file_attributes()
-    }
-    #[cfg(unix)]
-    {
-        if readonly(metadata) { READONLY } else { 0 }
-    }
-}
-
-#[cfg(windows)]
 pub(crate) fn archived(path: &Path) -> io::Result<bool> {
     Ok(dos_attributes(path, &path.metadata()?) & ARCHIVE != 0)
 }
 
-#[cfg(windows)]
 pub(crate) fn clear_archive(path: &Path) -> io::Result<()> {
-    super::windows_fs::set_attributes(path, dos_attributes(path, &path.metadata()?) & !ARCHIVE)
+    let info = path.symlink_metadata()?;
+    let flags = dos_attributes(path, &info);
+    update_dos_attributes(path, &info, flags, flags & !ARCHIVE, false)
 }
 
 #[cfg(unix)]
-pub(crate) fn set_copy_attributes(
-    path: &Path,
-    metadata: &fs::Metadata,
-    _: u32,
-    _: u32,
-) -> io::Result<()> {
-    fs::set_permissions(path, metadata.permissions())
+pub(crate) fn mark_written(path: &Path) {
+    // A filesystem can support ordinary writes without supporting user
+    // attributes. Only explicit requests to change attributes should fail.
+    if let Ok(info) = path.symlink_metadata()
+        && info.is_file()
+    {
+        let old = dos_attributes(path, &info);
+        let _ = update_dos_attributes(path, &info, old, old | ARCHIVE, false);
+    }
 }
 
-#[cfg(windows)]
+/// Copy only Batchnix's stored flags. A leading dot is a property of the
+/// destination name and must not become a permanent hidden flag on a copy.
+#[cfg(unix)]
+pub(crate) fn copy_stored(source: &Path, path: &Path, add: u32, remove: u32) -> io::Result<()> {
+    let info = path.symlink_metadata()?;
+    if is_link(&info) {
+        return Err(io::Error::other("Cannot set metadata through a link"));
+    }
+    let stored = super::dos_attributes::read(source)?.unwrap_or(0);
+    let previous = super::dos_attributes::read(path)?.unwrap_or(0);
+    let mut flags = (stored | add) & !remove;
+    if (add | remove) & HIDDEN != 0 {
+        flags |= HIDDEN_OVERRIDE;
+    }
+    if !info.is_dir() {
+        flags &= !READONLY;
+    }
+    if flags != previous {
+        let protected = readonly(&info);
+        if protected {
+            super::transfer::clear_readonly(path)?;
+        }
+        let result = super::dos_attributes::write(path, flags);
+        if protected {
+            fs::set_permissions(path, info.permissions())?;
+        }
+        result?;
+    }
+    Ok(())
+}
+
 pub(crate) fn set_copy_attributes(
     path: &Path,
+    source: &Path,
     metadata: &fs::Metadata,
     add: u32,
     remove: u32,
 ) -> io::Result<()> {
-    const SETTABLE: u32 = ARCHIVE | HIDDEN | SYSTEM | NOT_INDEXED | OFFLINE | READONLY | TEMPORARY;
-    super::windows_fs::set_attributes(
-        path,
-        ((copy_attributes(metadata) | add) & !remove) & SETTABLE,
-    )
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        copy_stored(source, path, add, remove)?;
+        let mut permissions = metadata.permissions();
+        if !metadata.is_dir() {
+            if remove & READONLY != 0 {
+                permissions.set_mode(permissions.mode() | 0o200);
+            } else if add & READONLY != 0 {
+                permissions.set_mode(permissions.mode() & !0o200);
+            }
+        }
+        fs::set_permissions(path, permissions)
+    }
+    #[cfg(windows)]
+    {
+        const SETTABLE: u32 =
+            ARCHIVE | HIDDEN | SYSTEM | NOT_INDEXED | OFFLINE | READONLY | TEMPORARY;
+        super::windows_fs::set_attributes(
+            path,
+            ((dos_attributes(source, metadata) | add) & !remove) & SETTABLE,
+        )
+    }
 }
 
 pub(crate) const READONLY: u32 = 0x0001;
@@ -267,7 +303,8 @@ pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfile
     #[cfg(windows)]
     {
         let _ = (path, hide_dotfiles);
-        copy_attributes(metadata)
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes()
     }
     #[cfg(unix)]
     {

@@ -1728,18 +1728,6 @@
     "watch": [
       "to.txt"
     ],
-    "host_expectations": {
-      "posix": {
-        "exit": 4,
-        "stdout": "",
-        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
-        "artifacts": {
-          "to.txt": {
-            "bytes": "b2xk"
-          }
-        }
-      }
-    },
     "archive_flags": [
       "from.txt"
     ],
@@ -1768,18 +1756,6 @@
     "watch": [
       "to.txt"
     ],
-    "host_expectations": {
-      "posix": {
-        "exit": 4,
-        "stdout": "",
-        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
-        "artifacts": {
-          "to.txt": {
-            "bytes": "b2xk"
-          }
-        }
-      }
-    },
     "archive_flags": [
       "from.txt"
     ],
@@ -1812,7 +1788,7 @@
       "posix": {
         "exit": 4,
         "stdout": "",
-        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
+        "stderr": "XCOPY Windows security metadata is unavailable on this host\n",
         "artifacts": {
           "to.txt": {
             "bytes": "b2xk"
@@ -1849,7 +1825,7 @@
       "posix": {
         "exit": 4,
         "stdout": "",
-        "stderr": "XCOPY Windows archive or security metadata is unavailable on this host\n",
+        "stderr": "XCOPY Windows security metadata is unavailable on this host\n",
         "artifacts": {
           "to.txt": {
             "bytes": "b2xk"

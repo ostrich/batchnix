@@ -208,6 +208,7 @@ impl Executor<'_, '_> {
             }
             transfer::apply_directory_metadata(
                 &directory.destination,
+                &directory.source.path,
                 &directory.source.metadata,
                 &self.request.dir_metadata,
             )
