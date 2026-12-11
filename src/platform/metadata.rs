@@ -213,6 +213,23 @@ pub(crate) fn mark_written(path: &Path) {
     }
 }
 
+/// A normal copy follows source links. Copy the target's flags as well.
+/// Never change permissions through a destination link after the write.
+#[cfg(unix)]
+pub(crate) fn copied_file(source: &Path, destination: &Path) -> io::Result<()> {
+    if destination.is_symlink() || !destination.is_file() {
+        return Ok(());
+    }
+    let resolved;
+    let source = if source.is_symlink() {
+        resolved = source.canonicalize()?;
+        resolved.as_path()
+    } else {
+        source
+    };
+    copy_stored(source, destination, ARCHIVE, 0)
+}
+
 /// Copy only Batchnix's stored flags. A leading dot is a property of the
 /// destination name and must not become a permanent hidden flag on a copy.
 #[cfg(unix)]

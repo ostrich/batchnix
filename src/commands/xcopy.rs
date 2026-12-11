@@ -544,12 +544,7 @@ fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<
         },
     )?;
     #[cfg(unix)]
-    crate::platform::metadata::copy_stored(
-        file,
-        destination,
-        crate::platform::metadata::ARCHIVE,
-        0,
-    )?;
+    crate::platform::metadata::copied_file(file, destination)?;
     if !options.preserve_readonly && readonly(&destination.metadata()?) {
         clear_readonly(destination)?;
     }

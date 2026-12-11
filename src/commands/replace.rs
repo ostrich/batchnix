@@ -1,26 +1,13 @@
 //! REPLACE uses one source list for every destination directory.
 
-use crate::{
-    io::Streams,
-    shell::{ExecutionResult, Shell},
-};
+use std::{fs, io, path::Path};
 
 use crate::{
     filesystem::{self, WildcardMode},
-    io::terminal,
+    io::{Streams, terminal},
     platform::{metadata, transfer::StagedFile},
+    shell::{ExecutionResult, Shell},
 };
-use std::{fs, io, path::Path};
-
-#[derive(Default)]
-struct Options {
-    add: bool,
-    prompt: bool,
-    readonly: bool,
-    recursive: bool,
-    wait: bool,
-    update: bool,
-}
 
 pub(super) fn run(
     shell: &mut Shell,
@@ -37,11 +24,7 @@ pub(super) fn run(
             "/S" => options.recursive = true,
             "/W" => options.wait = true,
             "/U" => options.update = true,
-            switch
-                if switch.starts_with('/')
-                    && !switch[1..].contains('/')
-                    && !Path::new(word).exists() =>
-            {
+            _ if super::options::is_switch(word) => {
                 streams.write_stderr_line(&format!("Invalid switch - {word}"))?;
                 return shell.complete_with_status(11);
             }
@@ -76,6 +59,16 @@ pub(super) fn run(
         "No files replaced"
     })?;
     shell.complete_with_status(status)
+}
+
+#[derive(Default)]
+struct Options {
+    add: bool,
+    prompt: bool,
+    readonly: bool,
+    recursive: bool,
+    wait: bool,
+    update: bool,
 }
 
 impl Options {
@@ -136,7 +129,7 @@ impl Options {
                 fs::copy(source, staged.path())?;
                 staged.as_file().set_modified(info.modified()?)?;
                 #[cfg(unix)]
-                metadata::copy_stored(source, staged.path(), metadata::ARCHIVE, 0)?;
+                metadata::copied_file(source, staged.path())?;
                 staged.install_with_attributes()?;
                 streams.write_stdout_line(&format!(
                     "{} {name}",

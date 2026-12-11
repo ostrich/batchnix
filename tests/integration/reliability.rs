@@ -197,3 +197,20 @@ fn archive_selection_and_copy_masks_share_attrib_state() {
     );
     assert!(!f.0.join("filtered/a.txt").exists());
 }
+
+#[cfg(unix)]
+#[test]
+fn following_a_source_link_copies_the_target_flags() {
+    let f = Fixture::new();
+    f.write("source", "data");
+    std::os::unix::fs::symlink("source", f.0.join("link")).unwrap();
+    assert!(
+        f.run(&["/c", "attrib +s source & copy /y link target"])
+            .status
+            .success()
+    );
+    let flags = xattr::get(f.0.join("target"), "user.batchnix.dosattr")
+        .unwrap()
+        .unwrap();
+    assert_eq!(u32::from_le_bytes(flags.try_into().unwrap()) & 0x24, 0x24);
+}
