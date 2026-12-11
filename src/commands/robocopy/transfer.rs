@@ -179,13 +179,6 @@ fn stage_data(
     // We replace the destination with a temporary file. If /COPY omits
     // attributes, give that file the old destination's attributes before
     // renaming it into place.
-    let attributes = if request.file_metadata.attributes {
-        current
-    } else {
-        file.previous
-            .as_ref()
-            .map_or(current, |entry| &entry.metadata)
-    };
     if request.file_metadata.times {
         copy_times(staged.path(), current)?;
     } else if let Some(previous) = &file.previous {
@@ -204,9 +197,9 @@ fn stage_data(
     }
     check_path(destination)?;
     if request.file_metadata.attributes {
-        set_file_attributes(staged.path(), &file.source.path, attributes, request)?;
-    } else if file.previous.is_some() {
-        set_file_attributes(staged.path(), destination, attributes, request)?;
+        set_file_attributes(staged.path(), &file.source.path, current, request)?;
+    } else if let Some(previous) = &file.previous {
+        set_file_attributes(staged.path(), destination, &previous.metadata, request)?;
     } else if request.add_attributes != 0 || request.remove_attributes != 0 {
         set_file_attributes(
             staged.path(),

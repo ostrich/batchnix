@@ -4,7 +4,8 @@ use std::{collections::BTreeSet, io, path::Path};
 
 pub(super) fn check_length(path: &Path, directory: bool) -> io::Result<()> {
     let text = path.to_string_lossy();
-    if text.encode_utf16().count() >= if directory { 248 } else { 260 } {
+    let limit = if directory { 248 } else { 260 };
+    if text.encode_utf16().count() >= limit {
         return Err(io::Error::other(format!("Path too long for /256: {text}")));
     }
     Ok(())

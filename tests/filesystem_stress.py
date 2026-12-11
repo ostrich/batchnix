@@ -89,12 +89,15 @@ def cancel(binary, root, mode):
     dst.mkdir()
     retry = mode == "retry"
     purge = mode == "purge"
+    paced = mode == "paced"
     initial = dst if purge else src
-    for i in range(2 if retry else 1500):
-        (initial / f"item{i:04}").write_bytes(b"original")
+    count = 2 if retry or paced else 1500
+    data = b"original" * (16384 if paced else 1)
+    for i in range(count):
+        (initial / f"item{i:04}").write_bytes(data)
     if retry:
         (src / "item0000").chmod(0)
-    flags = {"parallel": "/mov /mt:4", "purge": "/mir"}.get(mode, "/mov")
+    flags = {"parallel": "/mov /mt:4", "purge": "/mir", "paced": "/mov /ipg:30000"}.get(mode, "/mov")
     (root / "move.cmd").write_text(
         f"@echo off\nrobocopy src dst /r:3 /w:30 /np /njh {flags}\necho resumed>resumed\n")
     transcript = Transcript()
@@ -105,6 +108,13 @@ def cancel(binary, root, mode):
         console.type(b"move.cmd\r")
         if retry:
             transcript.expect(b"Retrying...")
+        elif paced:
+            # Interrupt during the inter-packet delay, before publication.
+            deadline = time.monotonic() + 8
+            while not any(p.stat().st_size for p in dst.iterdir()):
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("paced transfer never wrote its first packet")
+                time.sleep(0.01)
         else:
             # /MT buffers file rows until all workers have finished.
             deadline = time.monotonic() + 8
@@ -127,10 +137,10 @@ def cancel(binary, root, mode):
             (src / "item0000").chmod(0o600)
         else:
             assert len(list(src.iterdir())) > 1
-        for i in range(2 if retry else 1500):
+        for i in range(count):
             name = f"item{i:04}"
             retained = src / name if (src / name).exists() else dst / name
-            assert retained.read_bytes() == b"original", (mode, name)
+            assert retained.read_bytes() == data, (mode, name)
         assert all(path.name.startswith("item") for path in dst.iterdir())
     finally:
         console.close()
@@ -149,7 +159,7 @@ def main():
         with tempfile.TemporaryDirectory() as directory:
             exercise(binary, Path(directory), seed, args.count)
             print(f"PASS filesystem seed={seed} count={args.count}", flush=True)
-    for mode in ("serial", "parallel", "purge", "retry"):
+    for mode in ("serial", "parallel", "purge", "retry", "paced"):
         if mode == "retry" and os.geteuid() == 0:
             print("SKIP retry (root can read a mode-000 file)")
             continue
