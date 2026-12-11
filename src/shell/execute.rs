@@ -117,8 +117,8 @@ impl Shell {
         })
     }
 
-    /// Prepare a statement whose percent substitutions have already run.
-    /// FOR and delayed substitutions still happen when each atom executes.
+    /// The caller has already expanded %variables%. Wait until each command
+    /// runs to substitute FOR variables and delayed values such as !name!.
     pub(crate) fn execute_percent_expanded_source(
         &mut self,
         source: &str,
@@ -158,8 +158,8 @@ impl Shell {
                     if self.cancellation().requested() {
                         return self.interrupt_execution();
                     }
-                    // Test the previous command's status before any late expansion or file
-                    // redirection belonging to this operation.
+                    // Decide whether to run the command before expanding variables or
+                    // opening files. A skipped `echo x >out` must leave the file untouched.
                     let allowed = chain_gate.allows(*gate, self.command_status());
                     #[cfg(test)]
                     trace::record(Event::Branch(allowed));
@@ -205,8 +205,9 @@ impl Shell {
                 trace::record(Event::PipelineRestart(index));
             }
         }
-        // Start every stage before joining so the endpoints can drain bounded
-        // pipes concurrently. The final stage supplies the chain's status.
+        // Start every command before waiting for any to finish. Otherwise
+        // a writer can fill its pipe and block before its reader starts.
+        // The last command sets the pipeline's exit status.
         let code = std::thread::scope(|scope| {
             let handles: Vec<_> = stage_streams
                 .into_iter()
@@ -246,7 +247,7 @@ impl Shell {
     }
 
     fn pipeline_child(&self, stage: &Stage<'_>) -> Self {
-        // A grouped stage restarts parsing with delayed expansion disabled.
+        // CMD reparses a parenthesized command in a pipe with delayed expansion off.
         Self {
             delayed: self.delayed && !matches!(stage, Stage::Restart { .. }),
             ..self.child_inheriting_batch_context()
@@ -299,8 +300,8 @@ impl Shell {
             #[cfg(test)]
             trace::record(Event::Redirect(redirection.fd));
             let stream = match &redirection.target {
-                // Duplicating a descriptor captures its binding at this point.
-                // A later redirect of that descriptor leaves the duplicate intact.
+                // In `2>&1 >out`, stderr keeps the original stdout destination.
+                // Only stdout goes to the file.
                 Target::Duplicate(fd) => streams.stream_for_descriptor(*fd)?.clone(),
                 Target::Read(name) => self.open_redirection(name, File::open)?,
                 Target::Write(name, append) => self.open_redirection(name, |path| {
@@ -353,9 +354,9 @@ impl Shell {
         std::thread::scope(|scope| {
             let worker = scope.spawn(move || child.execute_source(text, &mut streams));
             let mut output = tempfile::spooled_tempfile(1024 * 1024);
-            // Drain before joining so the writer can finish when the pipe fills.
+            // Read while the child runs so it can't block on a full pipe.
             let read = io::copy(&mut reader, &mut output);
-            // A read failure must release the pipe before waiting for the writer.
+            // If reading failed, close our end so the writer can exit.
             drop(reader);
             worker
                 .join()
@@ -368,8 +369,8 @@ impl Shell {
 }
 
 fn connect_pipeline(count: usize, streams: &Streams) -> io::Result<Vec<Streams>> {
-    // Each worker owns its endpoints. A parent-held writer would keep
-    // the downstream reader from observing EOF after the worker exits.
+    // Only the command writing to a pipe should keep its write end open.
+    // If the parent kept a copy, the reader could wait forever for EOF.
     let mut stage_streams = streams.clone();
     // Stock CMD runs pipeline stages without the parent's output startup switches.
     stage_streams.output_encoding = crate::io::OutputEncoding::Default;

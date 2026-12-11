@@ -11,8 +11,8 @@ impl Shell {
     pub(crate) fn call(&mut self, argument_tail: &str, streams: &mut Streams) -> ExecutionResult {
         #[cfg(test)]
         trace::record(Event::CallReparse);
-        // CALL supplies a second percent-expansion pass. Dispatch the result as already
-        // expanded text so ordinary commands do not receive a third pass.
+        // CMD expands %variables% once when it reads the line and again for
+        // CALL. Run the result directly so we don't expand it a third time.
         let reparsed = match self.expand_percent(argument_tail) {
             Ok(expanded) => expanded,
             Err(unexpected) => {
@@ -98,15 +98,16 @@ impl Shell {
         tail: &str,
         streams: &mut Streams,
     ) -> ExecutionResult {
-        // Pipeline and FORFILES children can inherit frames without inheriting
-        // an active batch execution loop. Start a loop in those children.
+        // A pipeline stage or FORFILES can see the caller's batch arguments,
+        // but it has no loop running those scripts. Start its own loop here.
         if self.frames.len() == self.inherited_frames {
             return self.execute_batch_script(path, arg0, tail, streams);
         }
         let script = self.load_script(path)?;
         let frame = self.frames.last_mut().unwrap();
         *frame = BatchFrame::new(script, arg0, tail, 0, frame.scope_depth_at_entry);
-        // Leave the current compound command, retaining any local redirects.
+        // Without CALL, the new script takes over. Stop the current command
+        // and pass its redirections along to the new script.
         Ok(ControlFlow::Chain(Box::new(streams.clone())))
     }
 
@@ -125,8 +126,8 @@ impl Shell {
         drop(bytes);
         let mut lines = Vec::new();
         let mut labels = BTreeMap::<_, Vec<_>>::new();
-        // Frames share the decoded script. Byte ranges let execution borrow physical
-        // lines, and each label points to the line immediately after it.
+        // Keep one copy of the script text. Store the start and end of each
+        // line and point each label at the next line to execute.
         for (idx, line) in source.lines().enumerate() {
             let start = line.as_ptr().addr() - source.as_ptr().addr();
             lines.push(start..start + line.len());
@@ -155,8 +156,8 @@ impl Shell {
 
     fn finish_call(&mut self, flow: ControlFlow) -> ExecutionResult {
         if matches!(flow, ControlFlow::Continue) {
-            // CALL conditionals report the callee's ERRORLEVEL even when the
-            // last command in the callee succeeded.
+            // In `CALL :work && echo ok`, CMD tests the ERRORLEVEL left by
+            // :work. A successful final command can leave an earlier error intact.
             self.set_command_status(self.errorlevel());
         }
         Ok(flow)
@@ -182,8 +183,8 @@ impl Shell {
             scope_depth_at_entry,
         ));
         let result = self.execute_batch_frame(streams);
-        // A callee can leave SETLOCAL scopes open, even on error. Restore the caller's
-        // environment before discarding the callee's frame.
+        // A script can return without matching every SETLOCAL with ENDLOCAL.
+        // Undo its outstanding changes even if the script failed.
         self.unwind_scopes(scope_depth_at_entry);
         self.frames.pop();
         result.map(|flow| {

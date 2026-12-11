@@ -20,9 +20,10 @@ pub(super) fn substitute<'a>(
         return value;
     };
 
-    // Each folded scalar corresponds to one source scalar. The ASCII path
-    // needs no offset translation. With Unicode, walk both boundaries in
-    // tandem because the representative scalar can have a different width.
+    // We search a case-insensitive copy but splice the original text.
+    // Each character still has one counterpart, yet its UTF-8 byte length
+    // can change. Pair up the character positions to translate match offsets.
+    // ASCII offsets already line up.
     let ascii = value.is_ascii();
     let mut boundaries = folded_value
         .char_indices()

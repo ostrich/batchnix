@@ -1,5 +1,5 @@
-//! Structure borrowed from percent-expanded source. FOR and delayed expansion
-//! of command text and redirect operands happen when the executor reaches the atom.
+//! Parse the command structure after expanding %variables%. FOR variables
+//! and !variables! in commands and filenames wait until execution.
 
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -77,8 +77,8 @@ impl<'a> PreparedStatement<'a> {
                 } else {
                     Operation::Atom(Atom::new(part))
                 };
-            // A pipe chain is one operation for && and ||. The gate attached to its
-            // first stage controls whether any of the stages run.
+            // In `A && B | C`, the result of A decides whether the entire
+            // pipeline `B | C` runs.
             chain.push((gate, operation));
             current = parts.next();
         }
@@ -86,8 +86,9 @@ impl<'a> PreparedStatement<'a> {
     }
 }
 
-/// Borrowed slices retain their positions in the post-percent-expansion statement.
-/// Prepare compound bodies on first use so skipped branches do not recurse.
+/// Keep the body as a slice of the line after %variables% have expanded.
+/// Parse it the first time it runs. A skipped branch needs no parsing,
+/// and a loop can reuse the result.
 pub(crate) struct Body<'a> {
     source: &'a str,
     prepared: OnceLock<PreparedStatement<'a>>,

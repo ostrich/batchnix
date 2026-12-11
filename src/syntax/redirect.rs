@@ -1,4 +1,4 @@
-//! Ordered descriptor operations and their source operands.
+//! Parse redirections in the order they appear on the command line.
 
 use std::{borrow::Cow, iter::Peekable, str::CharIndices};
 
@@ -41,8 +41,8 @@ pub fn parse_redirections(input: &str) -> Result<(Cow<'_, str>, Vec<Redirect<'_>
                 digit = None;
             }
             '<' | '>' if quotes.is_unquoted() => {
-                // Only the digit adjacent to the operator belongs to the descriptor.
-                // Keep any preceding digits in the command text.
+                // In `echo 12>err`, only the 2 selects stderr. The 1 is still
+                // part of the text passed to ECHO.
                 let previous = digit.take();
                 let fd = previous.unwrap_or(usize::from(ch == '>'));
                 if previous.is_some() {

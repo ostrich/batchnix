@@ -118,8 +118,8 @@ impl Shell {
                     Self::modifier(rest, |ch| ch.is_ascii_digit())
                 {
                     if let Some(arg) = frame.arguments.get(key.to_digit(10).unwrap() as usize) {
-                        // File modifiers on %0 use the loaded path. Plain %0 retains the
-                        // invocation spelling, which may omit the directory or extension.
+                        // %0 shows the name used to start the script, which may omit
+                        // the directory or extension. %~f0 uses the path we opened.
                         out.push_str(&self.modified(
                             if modifiers.is_empty() {
                                 arg
@@ -164,8 +164,8 @@ impl Shell {
 
     fn modifier(rest: &str, accepts: impl Fn(char) -> bool) -> Option<(usize, &str, char)> {
         let tail = rest.strip_prefix('~')?;
-        // A FOR variable can have the same letter as a modifier. Keep the last
-        // valid variable position while the modifier prefix remains valid.
+        // In `%~fI`, f might itself be a FOR variable. Remember it as a
+        // fallback, then try reading f as the full-path modifier for I.
         let mut candidate = None;
         for (index, ch) in tail.char_indices() {
             if ch == '$' {
@@ -333,8 +333,8 @@ impl Shell {
                     }
                 }
                 '!' => {
-                    // Adjacent opening bangs collapse. A lone unmatched bang
-                    // disappears without consuming the rest of the command.
+                    // Treat several opening `!` characters as one. If there is no
+                    // closing `!`, drop the opening marks and keep reading the text.
                     let tail = chars.as_str().trim_start_matches('!');
                     let Some((key, rest)) = tail.split_once('!') else {
                         chars = tail.chars();
@@ -343,8 +343,8 @@ impl Shell {
                     chars = rest.chars();
                     if let Some(value) = self.expansion(key) {
                         if protect_carets {
-                            // Delayed values were absent when carets were
-                            // parsed. Protect them from dispatch's lexer.
+                            // A `^` inserted by !name! is literal. Double it outside
+                            // quotes so the argument parser won't treat it as an escape.
                             for ch in value.chars() {
                                 if ch == '"' {
                                     quotes.toggle();

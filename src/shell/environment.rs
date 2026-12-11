@@ -1,4 +1,4 @@
-//! Environment lookup and SETLOCAL scope journals.
+//! Look up environment variables and track changes for ENDLOCAL.
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -39,8 +39,8 @@ impl Environment {
                 continue;
             }
             let key = fold_name(&name).into_owned();
-            // Unix can supply multiple spellings of one CMD variable. Prefer
-            // its uppercase spelling, then use a stable lexical tie-breaker.
+            // Unix can supply both PATH and Path. CMD sees one variable.
+            // Prefer the uppercase name, then break ties alphabetically.
             if values
                 .get(&key)
                 .is_none_or(|old| name == key || (old.name != key && name < old.name))
@@ -115,7 +115,8 @@ impl Environment {
     }
 
     fn record(&mut self, key: &str) {
-        // Each scope needs only the value that preceded its first write.
+        // Save the value ENDLOCAL must restore. Later writes in the same
+        // scope must leave that saved value alone.
         if let Some(changes) = self.scopes.last_mut().map(|scope| &mut scope.changes)
             && !changes.contains_key(key)
         {
@@ -184,8 +185,8 @@ impl Shell {
         self.succeed_preserving_errorlevel()
     }
 
-    // ENDLOCAL pops one scope. Frame exit uses the same pop operation until
-    // every scope owned by that frame has been unwound.
+    // ENDLOCAL restores one saved environment. When a script returns,
+    // repeat this for every SETLOCAL it left open.
     pub(super) fn restore_scope(&mut self) {
         if let Some(modes) = self.env.end_scope() {
             self.extensions = modes.extensions;

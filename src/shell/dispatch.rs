@@ -11,7 +11,8 @@ use crate::{
     syntax,
 };
 
-/// A complete command after FOR and delayed expansion, before argument decoding.
+/// A command with FOR variables and delayed values expanded. Its arguments
+/// still contain the quotes and carets that the command parser needs.
 pub(crate) struct ExpandedCommand<'a>(pub(super) Cow<'a, str>);
 
 #[cfg(windows)]
@@ -57,8 +58,8 @@ impl Shell {
         {
             return commands::companion(self, "CHCP", argument_tail, streams).unwrap();
         }
-        // A program in the current directory can shadow a bundled companion.
-        // An explicit path bypasses companion lookup and PATH search.
+        // Check the current directory before using a bundled command.
+        // If the user supplied a path, look only there.
         let local_program = if has_explicit_path {
             None
         } else {
@@ -78,8 +79,9 @@ impl Shell {
         {
             return self.complete_with_status(code);
         }
-        // Batch command names have extra delimiters. Apply that spelling only after
-        // confirming it names a script, since native program names can contain them.
+        // CMD can read `job.cmd,arg` as a script followed by an argument.
+        // Try that split only for scripts, since a comma can also be part
+        // of a program's filename.
         if raw_command_word.contains([',', ';', '=']) {
             let (batch_word, batch_tail) = syntax::split_batch_word(command_text);
             if batch_word != raw_command_word

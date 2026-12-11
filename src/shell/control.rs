@@ -106,8 +106,8 @@ pub(crate) fn loop_command(
         .map_err(|&error| io::Error::other(error))?;
     let key = operands.key;
     let root = operands.root;
-    // Expand the iteration set once, then execute the prepared body for each
-    // binding so the body's late expansions can see that iteration's state.
+    // Expand the list in `IN (...)` once. Each time the DO command runs,
+    // it reads the current loop variable and any delayed `!variables!`.
     let set = shell.expand_late(operands.set);
     let body = operands.body.statement();
     match kind {
@@ -140,8 +140,9 @@ pub(crate) fn loop_command(
             return for_text(shell, &set, &parsed, key, body, streams);
         }
         ForKind::Recursive => {
-            // CMD uses the literal /R root (even !name!) and silently skips
-            // a missing root. See shell.review.expansion.
+            // In `FOR /R !root!`, CMD looks for a directory literally named
+            // !root!. If it doesn't exist, the loop runs zero times.
+            // See shell.review.expansion.
             let directory = shell.paths.resolve_path(root)?;
             if !directory.is_dir() {
                 return Ok(ControlFlow::Continue);
@@ -154,8 +155,8 @@ pub(crate) fn loop_command(
                     (word, mask)
                 })
                 .collect();
-            // A body can create files in a later directory. Enumerate that
-            // directory only when reached, keeping memory bounded by one listing.
+            // The loop body can create files in a directory we haven't visited yet.
+            // Read each directory when we reach it so those files show up.
             let flow = filesystem::walk_until(&directory, |_| true, &mut |path, listing| {
                 for (word, mask) in &patterns {
                     let files = match mask {
@@ -193,7 +194,7 @@ pub(crate) fn loop_command(
                         }
                     }
                 } else {
-                    // Plain FOR preserves quotes until the ~ modifier removes them.
+                    // In a batch file, %%I keeps the quotes and %%~I removes them.
                     values.push(syntax::unescape_carets(raw.source()).into_owned());
                 }
             }
@@ -234,8 +235,8 @@ fn for_text(
     let mut scratch = Vec::new();
     let mut execute =
         |reader: &mut dyn BufRead, lossy: bool, shell: &mut Shell, streams: &mut Streams| {
-            // SKIP applies to physical input lines, including blank or comment lines.
-            // Each file gets a fresh allowance.
+            // FOR /F counts blank lines and comments toward SKIP.
+            // Start counting again at the beginning of each file.
             let mut skip = options.skip;
             loop {
                 scratch.clear();
@@ -382,8 +383,8 @@ impl TextOptions {
         if line.is_empty() || line.starts_with(self.eol) {
             return None;
         }
-        // Stop after the last requested field. The remaining text supplies the
-        // optional tokens=* remainder without rejoining or normalizing its words.
+        // For `tokens=1,*`, split off the first field and keep the rest of
+        // the line together. Splitting every word would lose the spacing.
         let mut fields = [""; 31];
         for field in &mut fields[..self.tokens.last().copied().unwrap_or(0)] {
             let end = line.find(split).unwrap_or(line.len());

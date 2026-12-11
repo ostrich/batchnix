@@ -50,8 +50,9 @@ pub fn split_chain(input: &str, include_pipes: bool) -> impl Iterator<Item = (&s
                             && !starts_with_help_switch(tail)
                     })
                 {
-                    // IF and FOR own the rest of this logical line. A surrounding
-                    // group can end that body before the next outer operator.
+                    // Let IF or FOR parse the rest of its command, including any
+                    // operators inside it. A closing parenthesis can return control
+                    // to the surrounding group.
                     continue;
                 }
                 let double = op != '\n' && input[index + 1..].starts_with(op);
@@ -302,8 +303,8 @@ pub(super) fn restart_pipe_group(input: &str, end: usize) -> Option<String> {
     if structure.comments {
         while !structure.saw_remark && structure.next().is_some() {}
         if structure.saw_remark {
-            // CMD restarts the group on one physical line. REM consumes the
-            // closing parenthesis and the child rejects the whole group.
+            // CMD puts the whole group on one line when restarting it in a
+            // pipeline. REM then hides the closing `)`, so parsing fails.
             return None;
         }
     }
@@ -377,8 +378,9 @@ impl StatementScanner {
             )
             && !input.trim_end().ends_with(')')
         {
-            // The next physical newline resets lexical state here. Retain
-            // the earlier checkpoint across escapes, open quotes, and FOR sets.
+            // Save our place only when the next line can be read on its own.
+            // If a quote, escape or FOR list continues across lines, we need
+            // to scan again from the last safe position.
             self.scanned = input.len();
             self.depth = depth;
         }

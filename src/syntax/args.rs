@@ -26,8 +26,8 @@ pub(super) fn command_text(source: &str) -> &str {
     source.trim_start().trim_start_matches('@').trim_start()
 }
 
-/// Late expansion has run, but quotes and caret escapes still belong to
-/// the command's grammar. Decoding is an explicit, one-way choice.
+/// The text after the command name, with variables already expanded.
+/// Keep quotes and carets until the command decides how to read them.
 #[derive(Clone, Copy)]
 pub(crate) struct ArgumentTail<'a>(&'a str);
 
@@ -74,14 +74,14 @@ pub fn decode_command_name(head: &str) -> Cow<'_, str> {
     )
 }
 
-/// Split the raw head using quote-aware whitespace. Carets stay in the source.
+/// Split at the first whitespace outside quotes. Leave carets untouched.
 pub fn split_first_raw_word(input: &str) -> (&str, &str) {
     let input = input.trim_start();
     let (head, tail) = split_raw(input, char::is_whitespace, false);
     (head, tail.trim_start())
 }
 
-/// Iterate over the source of each decoded argument, including quotes and carets.
+/// Yield each argument exactly as written, including quotes and carets.
 pub(crate) fn raw_argument_words(mut input: &str) -> impl Iterator<Item = RawWord<'_>> {
     std::iter::from_fn(move || {
         input = input.trim_start();

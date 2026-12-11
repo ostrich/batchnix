@@ -181,8 +181,8 @@ fn reparse_start_batch(command: &str) -> Cow<'_, str> {
     Cow::Owned(format!("{program} {tail}"))
 }
 
-// Windows hands a raw tail to the child's command-line parser. Unix exec
-// needs a vector of arguments, so decode the shell's quoting here.
+// Windows lets each program parse its own quoted command line.
+// Unix expects separate arguments, so we split and unquote them here.
 pub(super) fn append_native_arguments(
     process: &mut Command,
     argument_tail: crate::syntax::ArgumentTail<'_>,

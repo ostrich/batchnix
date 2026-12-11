@@ -50,8 +50,8 @@ pub(crate) struct Shell {
     program_lookup_cache: program_lookup::ProgramLookupCache,
 }
 
-// Conditional chains use command status. Percent expansion exposes ERRORLEVEL,
-// which some successful builtins preserve when they update command status.
+// `&&` and `||` test whether the last command succeeded. `%ERRORLEVEL%`
+// can still show an earlier failure if that command left it unchanged.
 #[derive(Clone, Copy, Default)]
 struct Status {
     command: i32,
@@ -191,14 +191,15 @@ impl Shell {
         }
     }
 
-    /// Pipeline stages and FORFILES keep a private copy of the caller's batch
-    /// frames and scope journals. Writes detach from the shared environment.
+    /// Pipeline stages and FORFILES inherit batch arguments and the changes
+    /// saved by SETLOCAL. They can update their own variables without
+    /// changing the caller's environment.
     pub(crate) fn child_inheriting_batch_context(&self) -> Self {
         self.child(self.env.fork_with_scopes(), self.frames.clone())
     }
 
-    /// A nested interpreter starts with the current environment and loop
-    /// bindings, with its own batch frames and environment scopes.
+    /// Nested CMD inherits variables, including the current FOR values.
+    /// It starts with an empty call stack and no active SETLOCAL scopes.
     fn detached_child(&self) -> Self {
         self.child(self.env.fork(), Vec::new())
     }
