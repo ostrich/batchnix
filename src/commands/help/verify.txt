@@ -1,0 +1,3 @@
+Displays or changes write verification for binary COPY.
+
+VERIFY [ON | OFF]

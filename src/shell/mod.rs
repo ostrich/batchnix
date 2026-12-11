@@ -6,6 +6,7 @@ mod dispatch;
 mod environment;
 mod execute;
 mod expansion;
+pub(crate) use expansion::current_time;
 mod launch;
 mod program_lookup;
 mod prompt;
@@ -37,6 +38,7 @@ pub(crate) struct Shell {
     pub(crate) env: Environment,
     startup_env: Environment,
     status: Status,
+    pub(crate) verify: bool,
     pub(crate) echo: bool,
     pub(crate) extensions: bool,
     pub(crate) delayed: bool,
@@ -88,6 +90,7 @@ impl Shell {
             executable,
             command_line: None,
             program_lookup_cache: program_lookup::ProgramLookupCache::default(),
+            verify: false,
             echo: true,
             extensions: true,
             delayed: false,
@@ -211,6 +214,7 @@ impl Shell {
             env,
             startup_env: self.startup_env.fork(),
             status: self.status,
+            verify: self.verify,
             echo: self.echo,
             extensions: self.extensions,
             delayed: self.delayed,

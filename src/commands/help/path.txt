@@ -1,0 +1,6 @@
+Displays or sets the executable search path.
+
+PATH [directory[;...]]
+PATH ;
+
+Use PATH ; to clear the search path. Include %PATH% to retain existing entries.

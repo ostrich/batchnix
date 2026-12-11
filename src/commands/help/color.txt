@@ -1,0 +1,6 @@
+Sets the console background and text colors.
+
+COLOR [attr]
+
+Use two hexadecimal digits for background and foreground, or one for foreground.
+The colors must be different. Omit attr to restore the terminal defaults.

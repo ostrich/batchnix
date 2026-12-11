@@ -1,0 +1,5 @@
+Displays the current date or prompts for a date.
+
+DATE [/T | date]
+
+/T displays the date without prompting. Changing the host clock is unavailable.

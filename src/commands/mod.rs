@@ -1,12 +1,15 @@
 //! Command handlers and registry.
 
 mod attrib;
+mod break_command;
 mod cd_pushd_popd;
 mod chcp;
 mod choice;
 mod cls;
+mod color;
 mod comp;
 mod copy;
+mod date_time;
 mod del;
 mod dir;
 mod echo;
@@ -21,6 +24,7 @@ mod mklink;
 mod more;
 mod move_and_rename;
 mod options;
+mod path;
 mod pause;
 mod prompt;
 mod rd;
@@ -32,9 +36,11 @@ mod setlocal_endlocal;
 mod sort;
 mod start;
 mod timeout;
+mod title;
 mod tree;
 mod type_command;
 mod ver;
+mod verify;
 mod where_command;
 mod xcopy;
 

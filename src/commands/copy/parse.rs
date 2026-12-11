@@ -22,6 +22,7 @@ impl Request {
             concatenate_sources: false,
             options: Options {
                 overwrite: shell.in_batch(),
+                verify: shell.verify,
                 ..Options::default()
             },
         };

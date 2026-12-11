@@ -1,0 +1,3 @@
+Sets the console window title.
+
+TITLE [string]

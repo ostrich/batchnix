@@ -59,30 +59,8 @@ fn write_ansi_colors(
     attributes: u8,
     write: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> io::Result<()> {
-    use crossterm::style::{Color, ResetColor, SetBackgroundColor, SetForegroundColor};
-    const COLORS: [Color; 16] = [
-        Color::Black,
-        Color::DarkBlue,
-        Color::DarkGreen,
-        Color::DarkCyan,
-        Color::DarkRed,
-        Color::DarkMagenta,
-        Color::DarkYellow,
-        Color::Grey,
-        Color::DarkGrey,
-        Color::Blue,
-        Color::Green,
-        Color::Cyan,
-        Color::Red,
-        Color::Magenta,
-        Color::Yellow,
-        Color::White,
-    ];
-    crossterm::execute!(
-        output,
-        SetForegroundColor(COLORS[usize::from(attributes & 15)]),
-        SetBackgroundColor(COLORS[usize::from(attributes >> 4)])
-    )?;
+    use crossterm::style::ResetColor;
+    set_colors(output, Some(attributes))?;
     let result = write(output);
     let reset = crossterm::execute!(output, ResetColor);
     result.and(reset)
@@ -186,4 +164,34 @@ fn prompt_answer(streams: &mut Streams, prompt: &str) -> io::Result<String> {
         streams.write_stdout_line(answer)?;
     }
     Ok(answer.trim().to_ascii_lowercase())
+}
+
+pub(crate) fn set_colors(output: &mut impl Write, attributes: Option<u8>) -> io::Result<()> {
+    let Some(attributes) = attributes else {
+        return crossterm::execute!(output, crossterm::style::ResetColor);
+    };
+    use crossterm::style::{Color, SetBackgroundColor, SetForegroundColor};
+    const COLORS: [Color; 16] = [
+        Color::Black,
+        Color::DarkBlue,
+        Color::DarkGreen,
+        Color::DarkCyan,
+        Color::DarkRed,
+        Color::DarkMagenta,
+        Color::DarkYellow,
+        Color::Grey,
+        Color::DarkGrey,
+        Color::Blue,
+        Color::Green,
+        Color::Cyan,
+        Color::Red,
+        Color::Magenta,
+        Color::Yellow,
+        Color::White,
+    ];
+    crossterm::execute!(
+        output,
+        SetForegroundColor(COLORS[usize::from(attributes & 15)]),
+        SetBackgroundColor(COLORS[usize::from(attributes >> 4)])
+    )
 }

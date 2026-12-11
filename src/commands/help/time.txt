@@ -1,0 +1,5 @@
+Displays the current time or prompts for a time.
+
+TIME [/T | time]
+
+/T displays the time without prompting. Changing the host clock is unavailable.

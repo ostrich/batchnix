@@ -640,5 +640,77 @@
       "/SHARED",
       "/?"
     ]
+  },
+  {
+    "names": [
+      "PATH"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path",
+    "interface": "Displays or sets the executable search path.",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "VERIFY"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/verify",
+    "interface": "Displays or changes write verification for binary COPY.",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "BREAK"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/break",
+    "interface": "Accepts the DOS extended Ctrl+C setting for compatibility.",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "DATE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/date",
+    "interface": "Displays the current date or prompts for a date.",
+    "switches": [
+      "/T",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "TIME"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/time",
+    "interface": "Displays the current time or prompts for a time.",
+    "switches": [
+      "/T",
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "TITLE"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/title",
+    "interface": "Sets the console window title.",
+    "switches": [
+      "/?"
+    ]
+  },
+  {
+    "names": [
+      "COLOR"
+    ],
+    "doc": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/color",
+    "interface": "Sets the console background and text colors.",
+    "switches": [
+      "/?"
+    ]
   }
 ]

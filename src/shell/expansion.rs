@@ -378,7 +378,7 @@ pub(super) fn current_date() -> String {
     Local::now().format("%a %m/%d/%Y").to_string()
 }
 
-pub(super) fn current_time() -> String {
+pub(crate) fn current_time() -> String {
     let now = Local::now();
     format!(
         "{:2}:{:02}:{:02}.{:02}",

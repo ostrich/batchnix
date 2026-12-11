@@ -279,3 +279,18 @@ fn for_f_decodes_utf8_and_legacy_oem_files() {
     );
     expect(&root.run(&["read.cmd"]), 0, "café\ncafé\n");
 }
+
+#[test]
+fn path_verify_and_clock_commands() {
+    let root = super::support::Fixture::new();
+    root.write("check.cmd", "@echo off\r\npath=before\r\nsetlocal\r\npath after\r\npath\r\nendlocal\r\npath\r\nverify on\r\nverify\r\nverify other 2>nul\r\necho %errorlevel%\r\n");
+    let result = root.run(&["check.cmd"]);
+    assert_eq!(
+        super::support::text(&result.stdout),
+        "PATH=after\nPATH=before\nVERIFY is on.\n1\n"
+    );
+    for (line, marker) in [("date /t", "/"), ("time /t", ":")] {
+        let result = root.run(&["/c", line]);
+        assert!(result.status.success() && super::support::text(&result.stdout).contains(marker));
+    }
+}

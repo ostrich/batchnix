@@ -24,6 +24,20 @@ pub(crate) fn builtin(
     source: &str,
     streams: &mut Streams,
 ) -> Option<ExecutionResult> {
+    // PATH accepts an attached assignment or a lone semicolon to clear it.
+    if source
+        .get(..4)
+        .is_some_and(|head| head.eq_ignore_ascii_case("path"))
+        && source[4..].starts_with([';', '='])
+    {
+        return Some(invoke(
+            &PATH,
+            "PATH",
+            shell,
+            ArgumentTail::new(&source[4..]),
+            streams,
+        ));
+    }
     // ECHO punctuation is decided from the original (late-expanded) command.
     let source = source.trim_start();
     if source
@@ -182,6 +196,13 @@ macro_rules! commands {
 }
 
 commands! {
+    COLOR: Builtin "COLOR" => super::color::run => raw, 1, 1, "help/color.txt";
+    TITLE: Builtin "TITLE" => super::title::run => raw, 1, 1, "help/title.txt";
+    TIME: Builtin "TIME" => super::date_time::time => raw, 1, 1, "help/time.txt";
+    DATE: Builtin "DATE" => super::date_time::date => raw, 1, 1, "help/date.txt";
+    BREAK: Builtin "BREAK" => super::break_command::run => raw, 1, 1, "help/break.txt";
+    VERIFY: Builtin "VERIFY" => super::verify::run => raw, 1, 1, "help/verify.txt";
+    PATH: Builtin "PATH" => super::path::run => raw, 1, 1, "help/path.txt";
     ATTRIB: Companion "ATTRIB" => attrib::run => decoded, 0, 1, "help/attrib.txt", anywhere;
     CALL: Builtin "CALL" => Shell::call => raw, 1, 1, "help/call.txt";
     CD: Builtin "CD" | "CHDIR" => cd_pushd_popd::cd => raw, 1, 1, "help/cd.txt";

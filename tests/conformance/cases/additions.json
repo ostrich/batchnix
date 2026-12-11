@@ -1,0 +1,147 @@
+[
+  {
+    "id": "extensions.help.path",
+    "covers": [
+      "PATH"
+    ],
+    "switches": [
+      "PATH:/?"
+    ],
+    "help_command": "PATH",
+    "script": [
+      "PATH /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.verify",
+    "covers": [
+      "VERIFY"
+    ],
+    "switches": [
+      "VERIFY:/?"
+    ],
+    "help_command": "VERIFY",
+    "script": [
+      "VERIFY /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.break",
+    "covers": [
+      "BREAK"
+    ],
+    "switches": [
+      "BREAK:/?"
+    ],
+    "help_command": "BREAK",
+    "script": [
+      "BREAK /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.date",
+    "covers": [
+      "DATE"
+    ],
+    "switches": [
+      "DATE:/T",
+      "DATE:/?"
+    ],
+    "help_command": "DATE",
+    "script": [
+      "DATE /?"
+    ],
+    "help_options": [
+      "/T"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.time",
+    "covers": [
+      "TIME"
+    ],
+    "switches": [
+      "TIME:/T",
+      "TIME:/?"
+    ],
+    "help_command": "TIME",
+    "script": [
+      "TIME /?"
+    ],
+    "help_options": [
+      "/T"
+    ],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.title",
+    "covers": [
+      "TITLE"
+    ],
+    "switches": [
+      "TITLE:/?"
+    ],
+    "help_command": "TITLE",
+    "script": [
+      "TITLE /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.help.color",
+    "covers": [
+      "COLOR"
+    ],
+    "switches": [
+      "COLOR:/?"
+    ],
+    "help_command": "COLOR",
+    "script": [
+      "COLOR /?"
+    ],
+    "help_options": [],
+    "invocation": "batch",
+    "comparison": "help-options"
+  },
+  {
+    "id": "extensions.state",
+    "covers": [
+      "VERIFY",
+      "PATH",
+      "BREAK",
+      "TITLE",
+      "COLOR"
+    ],
+    "invocation": "batch",
+    "script": [
+      "verify",
+      "verify on",
+      "verify",
+      "verify other",
+      "echo status=%errorlevel%",
+      "verify off",
+      "break on",
+      "title test",
+      "color 11",
+      "echo status=%errorlevel%",
+      "path=first;second",
+      "path",
+      "path;",
+      "path"
+    ]
+  }
+]

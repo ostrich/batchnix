@@ -1,0 +1,5 @@
+Accepts the DOS extended Ctrl+C setting for compatibility.
+
+Use BREAK [ON | OFF] to accept legacy DOS syntax.
+
+This setting has no effect.
