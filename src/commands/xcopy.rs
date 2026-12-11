@@ -1,20 +1,27 @@
 //! XCOPY request preparation, traversal, and transfer policy.
 
+mod destination;
+mod plan;
+
 use std::fs;
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use chrono::{Local, NaiveDate};
 
 use super::options::{ParseError, is_switch};
-use crate::filesystem::is_hidden;
-use crate::filesystem::{self, WildcardMode};
+use crate::filesystem;
 use crate::io::Streams;
 use crate::io::file::same_file_contents;
 use crate::io::terminal::{OverwritePolicy, confirm, key};
+use crate::platform::metadata::readonly;
 use crate::platform::transfer::clear_readonly;
 use crate::shell::{ExecutionResult, Shell};
 use crate::syntax::{decode_operand, raw_argument_words, strip_outer_quotes, unescape_carets};
+use destination::{
+    DestinationDirectories, blocking_file, remove_unused_blockers, source_tree_contains_file,
+};
+use plan::{CopyStep, Plan};
 
 pub(super) fn run(
     shell: &mut Shell,
@@ -257,12 +264,6 @@ fn unsupported_request_reason(
     None
 }
 
-enum CopyStep {
-    File { source: PathBuf, relative: PathBuf },
-    CreateDirectory(PathBuf),
-    CheckDirectoryBlocker { source: PathBuf, relative: PathBuf },
-}
-
 fn copy_files(
     shell: &Shell,
     source: &str,
@@ -270,149 +271,18 @@ fn copy_files(
     options: &Options,
     streams: &mut Streams,
 ) -> io::Result<CopySummary> {
-    let source_path = shell.paths.resolve_path(source)?;
-    let source_directory = source_path.is_dir();
-    let has_wildcard_source = filesystem::has_wildcards(source);
-    // XCOPY treats a single trailing star after a literal destination filename
-    // as a file-type hint when copying a single named file.
-    let file_hint = (!source_directory && !has_wildcard_source)
-        .then(|| destination.strip_suffix('*'))
-        .flatten()
-        .filter(|name| {
-            !filesystem::has_wildcards(name) && !filesystem::parent_pattern(name).1.is_empty()
-        });
-    let mut destination_root = shell.paths.resolve_path(file_hint.unwrap_or(destination))?;
-    let mut steps = Vec::new();
-    let mut writable_blockers = Vec::new();
-    let mut existing_update_directory = false;
-    let mut root_has_match = false;
-    let mut excluded_files = false;
-    let mut excluded_directories = false;
-    if source_directory || has_wildcard_source {
-        let (base, pattern) = if source_directory {
-            (source_path, "*")
-        } else {
-            let (prefix, pattern) = filesystem::parent_pattern(source);
-            (shell.paths.resolve_path(prefix)?, pattern)
-        };
-        let mask = filesystem::Wildcard::new(pattern, WildcardMode::Dos);
-        // Windows includes the dot directory entries in the initial wildcard
-        // lookup. A matching directory suppresses the missing-file diagnostic
-        // without becoming a file transfer.
-        root_has_match = mask.matches(".") || mask.matches("..");
-        let inspect_blockers = !options.update_only
-            && !options.list_only
-            && !options.tree_only
-            && !options.empty_directories;
-        let mut include_directory = |path: &Path| {
-            let excluded = options.excludes_path(shell, path, true);
-            excluded_directories |= excluded;
-            !excluded
-        };
-        let mut collect = |directory: &Path, listing: &filesystem::Directory| -> io::Result<()> {
-            let relative = directory.strip_prefix(&base).unwrap_or(Path::new(""));
-            if !relative.as_os_str().is_empty() {
-                if options.update_only && options.empty_directories {
-                    existing_update_directory |= destination_root.join(relative).is_dir();
-                } else if inspect_blockers {
-                    let target = destination_root.join(relative);
-                    if let Some(permissions) = blocking_file(&target) {
-                        if permissions.readonly() {
-                            steps.push(CopyStep::CheckDirectoryBlocker {
-                                source: directory.to_owned(),
-                                relative: relative.to_owned(),
-                            });
-                        } else {
-                            writable_blockers.push((directory.to_owned(), target));
-                        }
-                    }
-                }
-            }
-            let mut listed_directory = options.empty_directories && !options.update_only;
-            if listed_directory {
-                steps.push(CopyStep::CreateDirectory(relative.to_owned()));
-            }
-            let mut matches = listing.matches(&mask)?;
-            matches.sort_by_cached_key(|path| {
-                path.file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .to_lowercase()
-            });
-            for file in matches {
-                let info = file.symlink_metadata()?;
-                let copyable = info.is_file()
-                    || (info.is_symlink() && (options.preserve_link || file.is_file()));
-                let visible = options.include_hidden || !is_hidden(&file, &info);
-                root_has_match |=
-                    relative.as_os_str().is_empty() && visible && (copyable || info.is_dir());
-                if copyable && visible {
-                    if options.excludes_path(shell, &file, false) {
-                        excluded_files = true;
-                        continue;
-                    }
-                    if options.tree_only && !listed_directory {
-                        steps.push(CopyStep::CreateDirectory(relative.to_owned()));
-                        listed_directory = true;
-                    }
-                    let relative = file.strip_prefix(&base).unwrap().to_owned();
-                    steps.push(CopyStep::File {
-                        source: file,
-                        relative,
-                    });
-                }
-            }
-            Ok(())
-        };
-        if !base.is_dir() {
-            return Ok(CopySummary::default());
-        }
-        if options.recursive {
-            filesystem::walk_filtered(&base, include_directory, &mut collect)?;
-        } else if include_directory(&base) {
-            collect(&base, &filesystem::Directory::new(&base))?;
-        }
-
-        if source_directory
-            && (destination_root.starts_with(&base)
-                || destination_root
-                    .canonicalize()
-                    .is_ok_and(|path| base.canonicalize().is_ok_and(|base| path.starts_with(base))))
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "Cannot copy a directory into itself",
-            ));
-        }
-    } else if source_path.is_file()
-        || (options.preserve_link
-            && source_path
-                .symlink_metadata()
-                .is_ok_and(|info| info.is_symlink()))
-    {
-        if options.excludes_path(shell, &source_path, false) {
-            return Ok(CopySummary::default());
-        }
-        let source_path = filesystem::long_filename(source_path);
-        let name = source_path.file_name().unwrap_or_default().to_owned();
-        steps.push(CopyStep::File {
-            source: source_path,
-            relative: PathBuf::from(name),
-        });
-    }
-
-    if options.tree_only && !options.list_only {
-        if options.update_only {
-            return Ok(CopySummary::default());
-        }
-        steps.retain(|step| !matches!(step, CopyStep::File { .. }));
-    }
-    let report_missing = !options.tree_only
-        && if has_wildcard_source {
-            !options.list_only && !root_has_match && !existing_update_directory
-        } else {
-            !(source_directory && options.list_only || excluded_files || excluded_directories)
-        };
+    let Some(Plan {
+        steps,
+        writable_blockers,
+        mut destination_root,
+        source_directory,
+        has_wildcard_source,
+        file_hint,
+        report_missing,
+    }) = plan::discover(shell, source, destination, options)?
+    else {
+        return Ok(CopySummary::default());
+    };
     let (_, pattern) = filesystem::parent_pattern(source);
     if steps.is_empty() {
         remove_unused_blockers(&writable_blockers, options.ignore_errors)?;
@@ -421,7 +291,7 @@ fn copy_files(
         }
         return Ok(CopySummary::default());
     }
-    let directory = if file_hint.is_some() {
+    let directory = if file_hint {
         false
     } else if destination_root.is_dir() || destination.ends_with(['\\', '/']) {
         true
@@ -493,7 +363,7 @@ fn copy_files(
                 let target = destination_root.join(relative);
                 // Stock checks the directory when its source subtree has files,
                 // before applying the wildcard, date, and exclusion filters.
-                if blocking_file(&target).is_some_and(|permissions| permissions.readonly())
+                if blocking_file(&target).is_some_and(|permissions| readonly(&permissions))
                     && source_tree_contains_file(&source)?
                 {
                     directories.report_blocked(shell, &target, streams)?;
@@ -644,147 +514,11 @@ fn copy_files(
     Ok(summary)
 }
 
-fn blocking_file(path: &Path) -> Option<fs::Permissions> {
-    path.symlink_metadata()
-        .ok()
-        .filter(fs::Metadata::is_file)
-        .map(|info| info.permissions())
-}
-
-fn is_writable_blocker(path: &Path) -> bool {
-    blocking_file(path).is_some_and(|permissions| !permissions.readonly())
-}
-
-fn remove_unused_blockers(blockers: &[(PathBuf, PathBuf)], ignore_errors: bool) -> io::Result<()> {
-    for (source, target) in blockers {
-        // A successful transfer replaces the blocker with a directory. When
-        // filters leave no transfers, stock removes the file without creating
-        // the directory if the source subtree contained files.
-        if is_writable_blocker(target)
-            && source_tree_contains_file(source)?
-            && let Err(error) = fs::remove_file(target)
-            && !ignore_errors
-            && error.kind() != io::ErrorKind::NotFound
-        {
-            return Err(error);
-        }
-    }
-    Ok(())
-}
-
-fn source_tree_contains_file(root: &Path) -> io::Result<bool> {
-    let mut pending = vec![root.to_owned()];
-    while let Some(directory) = pending.pop() {
-        for entry in fs::read_dir(directory)? {
-            let entry = entry?;
-            let kind = entry.file_type()?;
-            if kind.is_file() || kind.is_symlink() && entry.path().is_file() {
-                return Ok(true);
-            }
-            if kind.is_dir() {
-                pending.push(entry.path());
-            }
-        }
-    }
-    Ok(false)
-}
-
-struct DestinationDirectories<'a> {
-    root: &'a Path,
-    blocked: Vec<PathBuf>,
-}
-
-impl DestinationDirectories<'_> {
-    fn prepare(
-        &mut self,
-        shell: &Shell,
-        directory: &Path,
-        ignore_errors: bool,
-        streams: &mut Streams,
-    ) -> io::Result<bool> {
-        if self.is_blocked(directory) {
-            return Ok(false);
-        }
-        match self.create(directory) {
-            Ok(()) => Ok(true),
-            Err(error) => {
-                let blocker = directory.ancestors().find(|ancestor| ancestor.is_file());
-                if blocker.is_none() && !ignore_errors {
-                    return Err(error);
-                }
-                self.report_blocked(shell, blocker.unwrap_or(directory), streams)?;
-                Ok(false)
-            }
-        }
-    }
-
-    fn is_blocked(&self, path: &Path) -> bool {
-        self.blocked.iter().any(|blocked| path.starts_with(blocked))
-    }
-
-    fn report_blocked(
-        &mut self,
-        shell: &Shell,
-        path: &Path,
-        streams: &mut Streams,
-    ) -> io::Result<()> {
-        streams.write_stderr_line("Access denied")?;
-        streams.write_stderr_line(&format!(
-            "Unable to create directory - {}",
-            shell.paths.display_path(path)
-        ))?;
-        self.blocked.push(path.to_owned());
-        Ok(())
-    }
-
-    fn create(&self, directory: &Path) -> io::Result<()> {
-        let error = match fs::create_dir_all(directory) {
-            Ok(()) => return Ok(()),
-            Err(error) => error,
-        };
-        let Some(blocker) = directory
-            .ancestors()
-            .take_while(|path| *path != self.root && path.starts_with(self.root))
-            .find(|path| is_writable_blocker(path))
-        else {
-            return Err(error);
-        };
-        replace_blocking_file(blocker, directory)
-    }
-}
-
-fn replace_blocking_file(blocker: &Path, directory: &Path) -> io::Result<()> {
-    let parent = blocker
-        .parent()
-        .ok_or_else(|| io::Error::other("Missing XCOPY destination parent"))?;
-    let staging = tempfile::tempdir_in(parent)?;
-    let backup = staging.path().join("original");
-    let replacement = staging.path().join("directory");
-    let remainder = directory
-        .strip_prefix(blocker)
-        .expect("directory is below its blocker");
-    fs::create_dir_all(replacement.join(remainder))?;
-    // Prepare the replacement tree before moving the blocker. If installation
-    // fails, restore the original file or keep the backup for recovery.
-    fs::rename(blocker, &backup)?;
-    if let Err(error) = fs::rename(replacement, blocker) {
-        if let Err(restore_error) = fs::hard_link(&backup, blocker) {
-            let saved = staging.keep().join("original");
-            return Err(io::Error::other(format!(
-                "{error}; could not restore {}: {restore_error}",
-                saved.display()
-            )));
-        }
-        return Err(error);
-    }
-    Ok(())
-}
-
 fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<()> {
     if options.preserve_link && file.symlink_metadata()?.is_symlink() {
         return crate::platform::transfer::copy_link(file, destination);
     }
-    if destination.is_file() && destination.metadata()?.permissions().readonly() {
+    if destination.is_file() && readonly(&destination.metadata()?.permissions()) {
         if !options.overwrite_readonly {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
@@ -810,7 +544,7 @@ fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<
             restartable: options.restartable,
         },
     )?;
-    if !options.preserve_readonly && destination.metadata()?.permissions().readonly() {
+    if !options.preserve_readonly && readonly(&destination.metadata()?.permissions()) {
         clear_readonly(destination)?;
     }
     if options.verify && !same_file_contents(file, destination)? {
