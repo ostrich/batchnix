@@ -312,3 +312,57 @@ fn scheduled_transfers_validate_before_copying_and_delay_between_buffers() -> io
     assert_eq!(fs::read(root.path().join("dst/file"))?, data);
     Ok(())
 }
+
+#[cfg(unix)]
+#[test]
+fn fat_reserves_short_names_and_matches_original_masks() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    fs::create_dir_all(root.path().join("src/long directory"))?;
+    for name in [
+        "LONGNA~1.TXT",
+        "Long name here.txt",
+        "Long name two.txt",
+        "long directory/a.txt",
+        "skip.bin",
+    ] {
+        fs::write(root.path().join("src").join(name), name)?;
+    }
+    let copy = || run(root.path(), "robocopy src dst *.txt /fat /e /r:0");
+    assert_eq!(copy()?.status.code(), Some(1));
+    for (target, source) in [
+        ("LONGNA~1.TXT", "LONGNA~1.TXT"),
+        ("LONGNA~2.TXT", "Long name here.txt"),
+        ("LONGNA~3.TXT", "Long name two.txt"),
+        ("LONGDI~1/a.txt", "long directory/a.txt"),
+    ] {
+        assert_eq!(
+            fs::read_to_string(root.path().join("dst").join(target))?,
+            source
+        );
+    }
+    assert!(!root.path().join("dst/skip.bin").exists());
+    assert_eq!(copy()?.status.code(), Some(0));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn short_path_mode_rejects_long_sources_before_mirroring() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    fs::create_dir_all(
+        root.path()
+            .join("src")
+            .join("a".repeat(120))
+            .join("b".repeat(130)),
+    )?;
+    fs::create_dir(root.path().join("dst"))?;
+    fs::write(root.path().join("dst/keep"), "keep")?;
+    assert_eq!(
+        run(root.path(), "robocopy src dst /mir /256")?
+            .status
+            .code(),
+        Some(16)
+    );
+    assert!(root.path().join("dst/keep").exists());
+    Ok(())
+}

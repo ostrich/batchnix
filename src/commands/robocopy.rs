@@ -1,6 +1,7 @@
 //! Directory replication and reporting for ROBOCOPY.
 
 mod job;
+mod names;
 mod options;
 mod plan;
 mod purge;

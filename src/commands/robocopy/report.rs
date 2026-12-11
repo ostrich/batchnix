@@ -427,6 +427,7 @@ fn option_line(request: &Request) -> String {
     }
     for flag in [
         "/X", "/V", "/TS", "/FP", "/BYTES", "/NS", "/NC", "/NDL", "/NFL", "/NJH", "/NJS", "/L",
+        "/256", "/FAT",
     ] {
         if request.flag(flag) {
             values.push(flag.into());

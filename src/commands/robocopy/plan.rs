@@ -5,6 +5,7 @@ use std::fs::{self, Metadata};
 use std::io;
 use std::path::{Path, PathBuf};
 
+use super::names::{Aliases, check_length};
 use super::options::{Move, Recursion, Request};
 use super::selection::file;
 use crate::filesystem::matches_path;
@@ -154,6 +155,10 @@ impl Directory {
         request: &Request,
         interrupt: Cancellation<'_>,
     ) -> io::Result<Self> {
+        if request.flag("/256") {
+            check_length(source, true)?;
+            check_length(destination, true)?;
+        }
         let source = Entry::read(source.to_owned())?;
         if !source.metadata.is_dir() || source.is_link() {
             return Err(io::Error::new(
@@ -231,6 +236,9 @@ fn pair(
         branch_failures: Vec::new(),
     };
     let descend = request.recursion != Recursion::Root && level < request.levels;
+    let mut aliases = request
+        .flag("/FAT")
+        .then(|| Aliases::reserve(sources.keys()));
     for (key, source) in sources {
         if interrupt.requested() {
             return Err(BranchFailure {
@@ -238,14 +246,30 @@ fn pair(
                 error: io::ErrorKind::Interrupted.into(),
             });
         }
-        let previous = targets.remove(&key);
+        // Masks apply to the source spelling even when the destination uses
+        // a DOS alias. Pair by that alias so a second run finds the same file.
         let name = source.path.file_name().unwrap();
         let child = relative.join(name);
+        let alias = aliases.as_mut().map(|names| names.convert(&source.path));
+        let target_key = alias.as_ref().map(|value| value.to_lowercase());
+        let previous = targets.remove(target_key.as_ref().unwrap_or(&key));
         let target = previous.as_ref().map_or_else(
-            || directory.destination.join(name),
+            || {
+                directory
+                    .destination
+                    .join(alias.as_deref().map(std::ffi::OsStr::new).unwrap_or(name))
+            },
             |entry| entry.path.clone(),
         );
         let source_is_dir = source.metadata.is_dir();
+        if request.flag("/256") {
+            for path in [&source.path, &target] {
+                check_length(path, source_is_dir).map_err(|error| BranchFailure {
+                    path: path.clone(),
+                    error,
+                })?;
+            }
+        }
         let source_is_link = source.is_link();
         let directory_link = source_is_link && source.links_to_directory();
         if source_is_link
@@ -318,6 +342,7 @@ fn pair(
                             directory.children.push(subtree);
                         }
                     }
+                    Err(failure) if request.flag("/256") => return Err(failure),
                     Err(failure) => directory.branch_failures.push(failure),
                 }
             } else if descend && source_is_link {
@@ -381,6 +406,12 @@ fn pair(
         }
         if level == 1 && request.purge && key == "system volume information" {
             continue;
+        }
+        if request.flag("/256") {
+            check_length(&entry.path, entry.metadata.is_dir()).map_err(|error| BranchFailure {
+                path: entry.path.clone(),
+                error,
+            })?;
         }
         let child = relative.join(entry.path.file_name().unwrap());
         if entry.metadata.is_dir() {

@@ -60,6 +60,11 @@ impl Executor<'_, '_> {
             self.status |= FAILED;
             return Ok(());
         }
+        if self.request.flag("/256")
+            && let Err(error) = super::names::check_length(&entry.path, entry.metadata.is_dir())
+        {
+            return self.failure(&entry.path, &error);
+        }
         self.status |= EXTRA;
         let log_len = self.report.log_initial_len(&entry.path);
         if entry.metadata.is_dir() {

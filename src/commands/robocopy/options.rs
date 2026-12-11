@@ -377,10 +377,10 @@ impl Request {
                         unicode: upper.starts_with("/UNI"),
                     });
                 }
-                "/PF" | "/L" | "/CREATE" | "/TIMFIX" | "/XC" | "/XN" | "/XO" | "/XX" | "/XL"
-                | "/IS" | "/IT" | "/FFT" | "/DST" | "/XJ" | "/XJD" | "/XJF" | "/SL" | "/X"
-                | "/V" | "/TS" | "/FP" | "/BYTES" | "/NS" | "/NC" | "/NFL" | "/NDL" | "/NP"
-                | "/NJH" | "/NJS" | "/TEE" | "/UNICODE" | "/QUIT"
+                "/256" | "/FAT" | "/PF" | "/L" | "/CREATE" | "/TIMFIX" | "/XC" | "/XN" | "/XO"
+                | "/XX" | "/XL" | "/IS" | "/IT" | "/FFT" | "/DST" | "/XJ" | "/XJD" | "/XJF"
+                | "/SL" | "/X" | "/V" | "/TS" | "/FP" | "/BYTES" | "/NS" | "/NC" | "/NFL"
+                | "/NDL" | "/NP" | "/NJH" | "/NJS" | "/TEE" | "/UNICODE" | "/QUIT"
                     if !arg.contains(':') =>
                 {
                     request.flags.push(upper);
