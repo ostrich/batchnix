@@ -9,7 +9,7 @@ use crate::filesystem::{self, WildcardMode, rename_wildcard};
 use crate::io::Streams;
 use crate::io::terminal::OverwritePolicy;
 use crate::platform::{
-    metadata::{readonly, same_entry},
+    metadata::{existing_entry, readonly, same_entry},
     transfer::move_entry,
 };
 use crate::shell::{ExecutionResult, Shell};
@@ -167,14 +167,6 @@ fn source_entries(shell: &Shell, source: &str) -> io::Result<Vec<PathBuf>> {
         }
     }
     filesystem::expand_operand(&shell.paths, source, WildcardMode::Dos)
-}
-
-fn existing_entry(path: &std::path::Path) -> io::Result<Option<fs::Metadata>> {
-    match path.symlink_metadata() {
-        Ok(metadata) => Ok(Some(metadata)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(error),
-    }
 }
 
 fn transfer_operands(

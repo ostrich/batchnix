@@ -7,6 +7,15 @@ pub(crate) use super::windows_fs::{
     archived, clear_archive, short_name, streams as alternate_streams, volume,
 };
 
+/// A dangling link is an existing entry. Only absence is optional.
+pub(crate) fn existing_entry(path: &Path) -> io::Result<Option<fs::Metadata>> {
+    match path.symlink_metadata() {
+        Ok(metadata) => Ok(Some(metadata)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Cache Unix account lookups only for the lifetime of one DIR listing.
 #[derive(Default)]
 pub(crate) struct Owners {

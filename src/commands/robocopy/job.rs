@@ -90,10 +90,10 @@ pub(super) fn save(
     destination: Option<&Path>,
 ) -> io::Result<()> {
     let path = resolve(shell, name)?;
-    let mut output = tempfile::NamedTempFile::new_in(path.parent().unwrap())?;
+    let mut output = crate::platform::transfer::StagedFile::new(&path)?;
     let mut line = |line: &str| -> io::Result<()> {
-        output.write_all(&encode_legacy(line)?)?;
-        output.write_all(b"\r\n")
+        output.as_file_mut().write_all(&encode_legacy(line)?)?;
+        output.as_file_mut().write_all(b"\r\n")
     };
     line(":: Robocopy Job (Batchnix)")?;
     if let Some(source) = source {
@@ -122,7 +122,7 @@ pub(super) fn save(
     for option in &request.job_options {
         line(&format!("\t{option}"))?;
     }
-    output.persist(path).map_err(|error| error.error)?;
+    output.install()?;
     Ok(())
 }
 

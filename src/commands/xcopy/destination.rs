@@ -117,33 +117,6 @@ impl DestinationDirectories<'_> {
         else {
             return Err(error);
         };
-        replace_blocking_file(blocker, directory)
+        crate::platform::transfer::replace_blocking_file(blocker, directory)
     }
-}
-
-fn replace_blocking_file(blocker: &Path, directory: &Path) -> io::Result<()> {
-    let parent = blocker
-        .parent()
-        .ok_or_else(|| io::Error::other("Missing XCOPY destination parent"))?;
-    let staging = tempfile::tempdir_in(parent)?;
-    let backup = staging.path().join("original");
-    let replacement = staging.path().join("directory");
-    let remainder = directory
-        .strip_prefix(blocker)
-        .expect("directory is below its blocker");
-    fs::create_dir_all(replacement.join(remainder))?;
-    // Prepare the replacement tree before moving the blocker. If installation
-    // fails, restore the original file or keep the backup for recovery.
-    fs::rename(blocker, &backup)?;
-    if let Err(error) = fs::rename(replacement, blocker) {
-        if let Err(restore_error) = fs::hard_link(&backup, blocker) {
-            let saved = staging.keep().join("original");
-            return Err(io::Error::other(format!(
-                "{error}; could not restore {}: {restore_error}",
-                saved.display()
-            )));
-        }
-        return Err(error);
-    }
-    Ok(())
 }

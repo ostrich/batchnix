@@ -10,7 +10,7 @@ use super::options::{self, Move, Request};
 use super::plan::{self, Entry, FileAction, check_path};
 use crate::platform::interrupt::InterruptAccess;
 use crate::platform::metadata::{self, FileIdentity, copy_times, same_file};
-use crate::platform::transfer::{commit_staged, copy_interruptible, remove_moved_source};
+use crate::platform::transfer::{StagedFile, copy_interruptible, remove_moved_source};
 
 pub(super) struct Outcome {
     pub(super) removal_error: Option<io::Error>,
@@ -155,7 +155,7 @@ fn stage_data(
 ) -> io::Result<()> {
     let destination = &file.destination;
     // Stage output beside the destination so a failed data transfer preserves the old file.
-    let mut staged = tempfile::NamedTempFile::new_in(destination.parent().unwrap())?;
+    let mut staged = StagedFile::new(destination)?;
     copy_interruptible(input, staged.as_file_mut(), interrupt)?;
     #[cfg(windows)]
     if !request.file_metadata.skip_streams {
@@ -199,7 +199,7 @@ fn stage_data(
     }
     check_path(destination)?;
     set_file_attributes(staged.path(), attributes, request)?;
-    commit_staged(&mut staged, destination)
+    staged.install_with_attributes()
 }
 
 fn apply_file_metadata(file: &plan::File, request: &Request) -> io::Result<()> {

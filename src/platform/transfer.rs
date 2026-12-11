@@ -1,5 +1,8 @@
 //! Native file transfer and permission operations.
 
+mod staged;
+pub(crate) use staged::{StagedFile, replace_blocking_file};
+
 use std::{fs, io, path::Path};
 
 #[cfg(windows)]
@@ -182,43 +185,6 @@ pub(crate) fn clear_readonly(path: &Path) -> io::Result<()> {
     fs::set_permissions(path, permissions)
 }
 
-/// The staged file is on the destination filesystem. Rename without resetting its attributes.
-pub(crate) fn commit_staged(
-    staged: &mut tempfile::NamedTempFile,
-    destination: &Path,
-) -> io::Result<()> {
-    #[cfg(windows)]
-    // Windows can reject replacement of a read-only entry. Save its mode before
-    // clearing the bit so a failed rename leaves the old destination protected.
-    let readonly = match destination.symlink_metadata() {
-        Ok(metadata)
-            if !super::metadata::is_link(&metadata) && metadata.permissions().readonly() =>
-        {
-            clear_readonly(destination)?;
-            Some(metadata.permissions())
-        }
-        Ok(_) => None,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
-        Err(error) => return Err(error),
-    };
-    match fs::rename(staged.path(), destination) {
-        Ok(()) => {
-            staged.disable_cleanup(true);
-            Ok(())
-        }
-        Err(error) => {
-            #[cfg(windows)]
-            {
-                if let Some(permissions) = readonly {
-                    fs::set_permissions(destination, permissions)?;
-                }
-                clear_readonly(staged.path())?;
-            }
-            Err(error)
-        }
-    }
-}
-
 pub(crate) fn copy_interruptible(
     input: &mut fs::File,
     output: &mut fs::File,
@@ -275,10 +241,10 @@ pub(crate) fn move_entry(source: &Path, destination: &Path) -> io::Result<()> {
         if FileIdentity::from_file(&input)? != identity {
             return Err(io::Error::other("Source changed before move"));
         }
-        let mut staged = tempfile::NamedTempFile::new_in(destination.parent().unwrap())?;
+        let staged = StagedFile::new(destination)?;
         #[cfg(unix)]
         {
-            io::copy(&mut &input, staged.as_file_mut())?;
+            io::copy(&mut &input, &mut staged.as_file())?;
             staged.as_file().set_permissions(metadata.permissions())?;
         }
         #[cfg(windows)]
@@ -286,7 +252,7 @@ pub(crate) fn move_entry(source: &Path, destination: &Path) -> io::Result<()> {
             // Use native copy to include alternate streams.
             fs::copy(source, staged.path())?;
         }
-        commit_staged(&mut staged, destination)?;
+        staged.install_with_attributes()?;
     } else {
         return Err(error);
     }
@@ -297,7 +263,7 @@ pub(crate) fn copy_link(source: &Path, destination: &Path) -> io::Result<()> {
     let link = fs::read_link(source)?;
     // Build the link in a private sibling directory. A failed creation or
     // replacement leaves the previous destination intact, including dangling links.
-    let staging = tempfile::tempdir_in(destination.parent().unwrap())?;
+    let staging = tempfile::tempdir_in(staged::parent(destination))?;
     let staged = staging.path().join("link");
     #[cfg(unix)]
     std::os::unix::fs::symlink(link, &staged)?;

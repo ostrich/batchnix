@@ -435,11 +435,12 @@ pub(super) fn entries(path: &Path) -> io::Result<BTreeMap<String, Entry>> {
 }
 
 fn optional_entry(path: &Path) -> io::Result<Option<Entry>> {
-    match Entry::read(path.to_owned()) {
-        Ok(entry) => Ok(Some(entry)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(error),
-    }
+    Ok(
+        crate::platform::metadata::existing_entry(path)?.map(|metadata| Entry {
+            path: path.to_owned(),
+            metadata,
+        }),
+    )
 }
 
 pub(super) fn check_path(path: &Path) -> io::Result<()> {

@@ -10,6 +10,7 @@ use super::{
 };
 use crate::filesystem::{self, WildcardMode};
 use crate::io::{Streams, terminal::OverwritePolicy};
+use crate::platform::transfer::StagedFile;
 use crate::shell::{ExecutionResult, Shell};
 
 fn is_concat_target(source: &Source, target: &Path, target_exists: bool) -> io::Result<bool> {
@@ -55,7 +56,7 @@ pub(super) fn concatenate_wildcards(
                 )?;
                 return Ok(Some(1));
             }
-            let mut staged = match stage_concatenation(&target) {
+            let mut staged = match StagedFile::ordinary(&target) {
                 Ok(file) => file,
                 Err(error) if error.kind() == io::ErrorKind::NotFound => {
                     write_copy_count(streams, count)?;
@@ -168,7 +169,7 @@ pub(super) fn concatenate(
         return shell.complete_with_status(0);
     }
     let resumed_wildcard = start != 0 && sources[0].wildcard_continuation;
-    let mut staged = match stage_concatenation(&destination_path) {
+    let mut staged = match StagedFile::ordinary(&destination_path) {
         Ok(file) => file,
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
             write_copy_count(streams, 0)?;
@@ -200,23 +201,8 @@ pub(super) fn concatenate(
     shell.complete_with_status(0)
 }
 
-fn stage_concatenation(target: &Path) -> io::Result<tempfile::NamedTempFile> {
-    let parent = target
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let mut builder = tempfile::Builder::new();
-    builder.prefix(".batchnix-copy-");
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        builder.permissions(std::fs::Permissions::from_mode(0o666));
-    }
-    builder.tempfile_in(parent)
-}
-
 fn finish_concatenation(
-    mut staged: tempfile::NamedTempFile,
+    mut staged: StagedFile<'_>,
     target: &Path,
     destination_mode: Option<TransferMode>,
     options: &Options,
@@ -227,6 +213,6 @@ fn finish_concatenation(
     if let Ok(metadata) = target.metadata() {
         staged.as_file().set_permissions(metadata.permissions())?;
     }
-    staged.persist(target).map_err(|error| error.error)?;
+    staged.install()?;
     decrypt(target, options)
 }
