@@ -166,6 +166,10 @@ fn prompt_answer(streams: &mut Streams, prompt: &str) -> io::Result<String> {
     Ok(answer.trim().to_ascii_lowercase())
 }
 
+pub(crate) fn set_title(output: &mut impl Write, title: String) -> io::Result<()> {
+    crossterm::execute!(output, crossterm::terminal::SetTitle(title))
+}
+
 pub(crate) fn set_colors(output: &mut impl Write, attributes: Option<u8>) -> io::Result<()> {
     let Some(attributes) = attributes else {
         return crossterm::execute!(output, crossterm::style::ResetColor);

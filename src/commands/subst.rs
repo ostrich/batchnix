@@ -1,11 +1,10 @@
 //! Create and remove virtual drives in the current interpreter.
 
 use crate::{
+    filesystem::ShellPaths,
     io::Streams,
     shell::{ExecutionResult, Shell},
 };
-
-use crate::filesystem::ShellPaths;
 
 pub(super) fn run(
     shell: &mut Shell,

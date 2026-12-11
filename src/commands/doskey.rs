@@ -1,11 +1,9 @@
 //! DOSKEY definitions retain their original command text.
 
 use crate::{
-    io::Streams,
+    io::{Streams, encoding},
     shell::{ExecutionResult, Shell},
 };
-
-use crate::io::encoding;
 
 pub(super) fn run(shell: &mut Shell, tail: &str, streams: &mut Streams) -> ExecutionResult {
     let mut text = tail.trim_start();

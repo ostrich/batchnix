@@ -11,7 +11,7 @@ pub(super) fn run(shell: &mut Shell, tail: &str, streams: &mut Streams) -> Execu
             .chars()
             .filter(|c| !c.is_control())
             .collect();
-        crossterm::execute!(streams.stdout_mut(), crossterm::terminal::SetTitle(title))?;
+        crate::io::terminal::set_title(streams.stdout_mut(), title)?;
     }
     shell.succeed_preserving_errorlevel()
 }

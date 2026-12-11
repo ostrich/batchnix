@@ -1,15 +1,16 @@
 //! DATE and TIME share CMD's prompt and blank-input behavior.
 
+use chrono::{Local, NaiveDate, NaiveTime};
+
 use crate::{
     io::Streams,
     shell::{ExecutionResult, Shell},
 };
 
-use chrono::{Local, NaiveDate, NaiveTime};
-
 pub(super) fn date(shell: &mut Shell, tail: &str, streams: &mut Streams) -> ExecutionResult {
     run(shell, tail, streams, true)
 }
+
 pub(super) fn time(shell: &mut Shell, tail: &str, streams: &mut Streams) -> ExecutionResult {
     run(shell, tail, streams, false)
 }
