@@ -211,7 +211,7 @@ pub(crate) fn with_writable_entry(
 pub(crate) fn copy_interruptible(
     input: &mut fs::File,
     output: &mut fs::File,
-    interrupt: super::interrupt::InterruptAccess,
+    interrupt: super::interrupt::Cancellation<'_>,
 ) -> io::Result<()> {
     use std::io::{Read, Write};
     let mut buffer = vec![0; 128 * 1024];

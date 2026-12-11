@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use super::options::{self, Move, Request};
 use super::plan::{self, Entry, FileAction, check_path};
-use crate::platform::interrupt::InterruptAccess;
+use crate::platform::interrupt::Cancellation;
 use crate::platform::metadata::{self, FileIdentity, copy_times, same_file};
 use crate::platform::transfer::{StagedFile, copy_interruptible, remove_moved_source};
 
@@ -20,7 +20,7 @@ pub(super) fn execute(
     file: &plan::File,
     action: FileAction,
     request: &Request,
-    interrupt: InterruptAccess,
+    interrupt: Cancellation<'_>,
     log_path: Option<&Path>,
     mut report_retry: impl FnMut(io::Error) -> io::Result<()>,
 ) -> io::Result<Outcome> {
@@ -47,7 +47,7 @@ fn attempt(
     file: &plan::File,
     action: FileAction,
     request: &Request,
-    interrupt: InterruptAccess,
+    interrupt: Cancellation<'_>,
     log_path: Option<&Path>,
 ) -> io::Result<Outcome> {
     if interrupt.requested() {
@@ -151,7 +151,7 @@ fn stage_data(
     input: &mut File,
     current: &Metadata,
     request: &Request,
-    interrupt: InterruptAccess,
+    interrupt: Cancellation<'_>,
 ) -> io::Result<()> {
     let destination = &file.destination;
     // Stage output beside the destination so a failed data transfer preserves the old file.
@@ -276,7 +276,7 @@ fn retryable(error: &io::Error) -> bool {
         )
 }
 
-fn wait(seconds: u64, interrupt: InterruptAccess) {
+fn wait(seconds: u64, interrupt: Cancellation<'_>) {
     let start = Instant::now();
     while let Some(left) = Duration::from_secs(seconds).checked_sub(start.elapsed()) {
         if interrupt.requested() {

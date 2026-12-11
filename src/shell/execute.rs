@@ -13,7 +13,6 @@ use super::{ControlFlow, ExecutionResult, Shell, control};
 use crate::shell::trace::{self, Event};
 use crate::{
     io::{Stream, Streams},
-    platform::interrupt::InterruptAccess,
     syntax::{self, Atom, Operation, Operator, PreparedStatement, Stage, Target},
 };
 
@@ -47,6 +46,21 @@ impl Shell {
         #[cfg(test)]
         trace::record(Event::Percent);
         self.expand_percent(source)
+    }
+
+    pub(crate) fn execute_interactive(
+        &mut self,
+        command: crate::platform::interrupt::CommandInterrupt<'_>,
+        source: &str,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        let previous = std::mem::replace(&mut self.cancellation, command.observer());
+        let result = self.execute_source(source, streams);
+        self.cancellation = previous;
+        if command.finish() {
+            return self.interrupt_execution();
+        }
+        result
     }
 
     pub(crate) fn execute_source(
@@ -131,7 +145,7 @@ impl Shell {
     ) -> ExecutionResult {
         match statement {
             PreparedStatement::Single(atom) => {
-                if self.interrupt_access.requested() {
+                if self.cancellation().requested() {
                     return self.interrupt_execution();
                 }
                 let result = self.execute_atom(atom, streams);
@@ -140,7 +154,7 @@ impl Shell {
             PreparedStatement::Chain(operations) => {
                 let mut chain_gate = ChainGate::default();
                 for (gate, operation) in operations {
-                    if self.interrupt_access.requested() {
+                    if self.cancellation().requested() {
                         return self.interrupt_execution();
                     }
                     // Test the previous command's status before any late expansion or file
@@ -207,14 +221,14 @@ impl Shell {
                 .last()
                 .unwrap_or(0)
         });
-        if self.interrupt_access.requested() {
+        if self.cancellation().requested() {
             return self.interrupt_execution();
         }
         self.complete_with_status(code)
     }
 
     fn run_pipeline_stage(&mut self, stage: &Stage<'_>, streams: &mut Streams) -> i32 {
-        if self.interrupt_access.requested() {
+        if self.cancellation().requested() {
             return 130;
         }
         let result = match stage {
@@ -234,7 +248,6 @@ impl Shell {
         // A grouped stage restarts parsing with delayed expansion disabled.
         Self {
             delayed: self.delayed && !matches!(stage, Stage::Restart { .. }),
-            interrupt_access: InterruptAccess::Observe,
             ..self.child_inheriting_batch_context()
         }
     }

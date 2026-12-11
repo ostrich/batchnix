@@ -15,7 +15,7 @@ use self::options::{Move, Recursion, Request};
 use self::plan::{Class, Directory, check_path};
 use self::report::Report;
 use crate::io::Streams;
-use crate::platform::interrupt::InterruptAccess;
+use crate::platform::interrupt::Cancellation;
 use crate::platform::metadata::copy_times;
 use crate::shell::{ExecutionResult, Shell};
 use crate::syntax::decode_argument_words;
@@ -43,6 +43,7 @@ pub(super) fn run(
             return shell.complete_with_status(INVALID);
         }
     };
+    let interrupt = shell.cancellation();
     let result = (|| -> io::Result<i32> {
         for path in jobs {
             streams.write_stdout_line("")?;
@@ -74,7 +75,7 @@ pub(super) fn run(
             report.line(" Quitting : /QUIT Specified on Command Line.")?;
             return Ok(0);
         }
-        let tree = match Directory::discover(source, destination, &request) {
+        let tree = match Directory::discover(source, destination, &request, interrupt) {
             Ok(tree) => tree,
             Err(error) => {
                 report.line(&format!("ERROR : {error}"))?;
@@ -84,15 +85,14 @@ pub(super) fn run(
         let mut executor = Executor {
             request: &request,
             report,
-            // Only the owning shell consumes SIGINT after all workers join.
-            interrupt: InterruptAccess::Observe,
+            interrupt,
             status: 0,
         };
         executor.directory(&tree)?;
         executor.report.summary(&request)?;
         Ok(executor.status)
     })();
-    if shell.interrupt_access().requested() {
+    if interrupt.requested() {
         return shell.interrupt_execution();
     }
     match result {
@@ -107,7 +107,7 @@ pub(super) fn run(
 struct Executor<'a, 'streams> {
     request: &'a Request,
     report: Report<'streams>,
-    interrupt: InterruptAccess,
+    interrupt: Cancellation<'a>,
     status: i32,
 }
 

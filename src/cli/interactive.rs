@@ -85,13 +85,12 @@ pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) ->
         .map_err(io::Error::other)?;
     // Rustyline registers its terminal handlers when constructed. Register
     // ours afterward so Ctrl+C reaches the interpreter when a script runs.
-    interrupt::install_interrupt_handler()?;
+    let mut interrupts = interrupt::install_interrupt_handler()?;
     editor.set_helper(Some(EditorHelper {
         paths: shell.paths.clone(),
         completer: rustyline::completion::FilenameCompleter::new(),
     }));
     loop {
-        interrupt::take_interrupt();
         // Commands can change the active drive or directory between prompts.
         // Refresh the completion context after those changes.
         editor.helper_mut().unwrap().paths = shell.paths.clone();
@@ -115,7 +114,7 @@ pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) ->
             .add_history_entry(line.as_ref())
             .map_err(io::Error::other)?;
         if matches!(
-            shell.execute_source(&line, streams)?,
+            shell.execute_interactive(interrupts.begin_command(), &line, streams)?,
             ControlFlow::ExitShell
         ) {
             return Ok(true);

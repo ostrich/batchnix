@@ -25,7 +25,7 @@ impl Executor<'_, '_> {
         }
         if conflict.destination.metadata.is_dir() {
             let entries = check_path(&conflict.destination.path)
-                .and_then(|()| plan::entries(&conflict.destination.path));
+                .and_then(|()| plan::entries(&conflict.destination.path, self.interrupt));
             match entries {
                 Ok(entries) => {
                     for child in entries.values() {
@@ -79,7 +79,8 @@ impl Executor<'_, '_> {
                 // /XF or /XD. See review.purge-mirror in the Windows corpus.
                 // Never use recursive deletion here. Recheck each directory, and
                 // remove it only after its children have been handled.
-                let entries = check_path(&entry.path).and_then(|()| plan::entries(&entry.path));
+                let entries = check_path(&entry.path)
+                    .and_then(|()| plan::entries(&entry.path, self.interrupt));
                 match entries {
                     Ok(entries) => {
                         // Stock lists files before traversing extra directories.

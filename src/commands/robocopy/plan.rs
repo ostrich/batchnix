@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use super::options::{Move, Recursion, Request};
 use super::selection::file;
 use crate::filesystem::matches_path;
-use crate::platform::interrupt::InterruptAccess;
+use crate::platform::interrupt::Cancellation;
 use crate::platform::metadata::{is_link, same_file};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -150,6 +150,7 @@ impl Directory {
         source: &Path,
         destination: &Path,
         request: &Request,
+        interrupt: Cancellation<'_>,
     ) -> io::Result<Self> {
         let source = Entry::read(source.to_owned())?;
         if !source.metadata.is_dir() || source.is_link() {
@@ -183,6 +184,7 @@ impl Directory {
             Path::new(""),
             1,
             request,
+            interrupt,
         )
         .map_err(|failure| failure.error)
     }
@@ -195,15 +197,16 @@ fn pair(
     relative: &Path,
     level: usize,
     request: &Request,
+    interrupt: Cancellation<'_>,
 ) -> Result<Directory, BranchFailure> {
     // Both directory snapshots must succeed before classifying extras.
     // An unreadable source must never be mistaken for an empty source during purge.
-    let sources = entries(&source.path).map_err(|error| BranchFailure {
+    let sources = entries(&source.path, interrupt).map_err(|error| BranchFailure {
         path: source.path.clone(),
         error,
     })?;
     let mut targets = if exists {
-        entries(&destination).map_err(|error| BranchFailure {
+        entries(&destination, interrupt).map_err(|error| BranchFailure {
             path: destination.clone(),
             error,
         })?
@@ -226,7 +229,7 @@ fn pair(
     };
     let descend = request.recursion != Recursion::Root && level < request.levels;
     for (key, source) in sources {
-        if InterruptAccess::Observe.requested() {
+        if interrupt.requested() {
             return Err(BranchFailure {
                 path: source.path,
                 error: io::ErrorKind::Interrupted.into(),
@@ -303,6 +306,7 @@ fn pair(
                     &child,
                     level + 1,
                     request,
+                    interrupt,
                 ) {
                     Ok(mut subtree) => {
                         subtree.blocked = blocked;
@@ -365,7 +369,7 @@ fn pair(
         .conflicts
         .sort_by_key(|conflict| conflict.source.metadata.is_dir());
     for (key, entry) in targets {
-        if InterruptAccess::Observe.requested() {
+        if interrupt.requested() {
             return Err(BranchFailure {
                 path: entry.path,
                 error: io::ErrorKind::Interrupted.into(),
@@ -416,10 +420,13 @@ fn pair(
     Ok(directory)
 }
 
-pub(super) fn entries(path: &Path) -> io::Result<BTreeMap<String, Entry>> {
+pub(super) fn entries(
+    path: &Path,
+    interrupt: Cancellation<'_>,
+) -> io::Result<BTreeMap<String, Entry>> {
     let mut entries = BTreeMap::new();
     for item in fs::read_dir(path)? {
-        if InterruptAccess::Observe.requested() {
+        if interrupt.requested() {
             return Err(io::ErrorKind::Interrupted.into());
         }
         let item = item?;

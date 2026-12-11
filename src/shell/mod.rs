@@ -24,17 +24,17 @@ use std::sync::atomic::AtomicU16;
 
 use crate::filesystem::ShellPaths;
 use crate::io::Streams;
-use crate::platform::interrupt::InterruptAccess;
+use crate::platform::interrupt::Cancellation;
 use crate::syntax::PreparedStatement;
 use batch::BatchFrame;
 use program_lookup::is_batch;
 
 pub(crate) struct Shell {
+    cancellation: Cancellation<'static>,
     pub(crate) paths: ShellPaths,
     pub(crate) env: Environment,
     startup_env: Environment,
     status: Status,
-    interrupt_access: InterruptAccess,
     pub(crate) echo: bool,
     pub(crate) extensions: bool,
     pub(crate) delayed: bool,
@@ -78,11 +78,11 @@ impl Shell {
             env.insert("PATHEXT".into(), ".COM;.EXE;.BAT;.CMD".into());
         }
         Ok(Self {
+            cancellation: Cancellation::disabled(),
             paths: ShellPaths::new()?,
             startup_env: env.fork(),
             env,
             status: Status::default(),
-            interrupt_access: InterruptAccess::default(),
             executable,
             command_line: None,
             program_lookup_cache: program_lookup::ProgramLookupCache::default(),
@@ -109,8 +109,8 @@ impl Shell {
         Ok(ControlFlow::Continue)
     }
 
-    pub(crate) fn interrupt_access(&self) -> InterruptAccess {
-        self.interrupt_access
+    pub(crate) fn cancellation(&self) -> Cancellation<'_> {
+        self.cancellation
     }
 
     pub(crate) fn errorlevel(&self) -> i32 {
@@ -203,11 +203,11 @@ impl Shell {
 
     fn child(&self, env: Environment, frames: Vec<BatchFrame>) -> Self {
         Self {
+            cancellation: self.cancellation,
             paths: self.paths.clone(),
             env,
             startup_env: self.startup_env.fork(),
             status: self.status,
-            interrupt_access: self.interrupt_access,
             echo: self.echo,
             extensions: self.extensions,
             delayed: self.delayed,
