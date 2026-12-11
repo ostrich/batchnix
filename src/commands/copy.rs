@@ -195,6 +195,19 @@ struct Source {
 }
 
 impl Source {
+    /// Only the original name is eligible for in-place concatenation. Publishing
+    /// a staged file through an alias would break a hard link or replace a symlink.
+    fn is_target(&self, target: &Path) -> io::Result<bool> {
+        use crate::platform::metadata::{is_link, same_entry, same_file};
+        if self.null_device || !same_file(&self.path, target)? {
+            return Ok(false);
+        }
+        if !same_entry(&self.path, target)? || is_link(&target.symlink_metadata()?) {
+            return Err(io::Error::other("The file cannot be copied onto itself."));
+        }
+        Ok(true)
+    }
+
     fn transfer_to(&self, output: &mut impl Write, mode: TransferMode) -> io::Result<()> {
         if let Some(mut input) = self.open()? {
             transfer(&mut input, output, mode)?;
@@ -306,15 +319,10 @@ fn copy_files(
             streams.write_stdout_line(&source.display_path)?;
         }
         if destination_path.exists() {
-            if !source.null_device
-                && crate::platform::metadata::same_file(&source.path, &destination_path)?
-            {
-                if source.path.canonicalize()? == destination_path.canonicalize()? {
-                    streams.write_stdout_line("The file cannot be copied onto itself.")?;
-                    write_copy_count(streams, count)?;
-                    return shell.complete_with_status(1);
-                }
-                return Err(io::Error::other("The file cannot be copied onto itself."));
+            if source.is_target(&destination_path)? {
+                streams.write_stdout_line("The file cannot be copied onto itself.")?;
+                write_copy_count(streams, count)?;
+                return shell.complete_with_status(1);
             }
             if !overwrite.allows(streams, || {
                 let shown = destination.display(destination_operand, &destination_path);

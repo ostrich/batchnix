@@ -29,6 +29,36 @@ fn copy_commands_preserve_hard_linked_sources() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn concatenation_preserves_link_aliases_and_allows_the_original_name() {
+    let root = Fixture::new();
+    root.write("real", "first");
+    root.write("extra", "second");
+    std::os::unix::fs::symlink("real", root.0.join("link")).unwrap();
+    fs::hard_link(root.0.join("real"), root.0.join("alias")).unwrap();
+    for command in [
+        "copy /b real+extra link",
+        "copy /b link+extra real",
+        "copy /b link+extra link",
+        "copy /b real+extra alias",
+        "copy /b extra+link real /y",
+    ] {
+        let output = root.run(&["/c", command]);
+        assert_eq!(output.status.code(), Some(1), "{command}: {output:?}");
+        assert!(root.0.join("link").is_symlink());
+        for name in ["real", "alias", "link"] {
+            assert_eq!(fs::read(root.0.join(name)).unwrap(), b"first");
+        }
+    }
+    assert!(
+        root.run(&["/c", "copy /b real+extra real"])
+            .status
+            .success()
+    );
+    assert_eq!(fs::read(root.0.join("real")).unwrap(), b"firstsecond");
+}
+
 #[test]
 fn copy_wildcards_distinguish_joined_and_individual_destinations() {
     let root = Fixture::new();

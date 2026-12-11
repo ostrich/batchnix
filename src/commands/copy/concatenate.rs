@@ -13,21 +13,6 @@ use crate::io::{Streams, terminal::OverwritePolicy};
 use crate::platform::transfer::StagedFile;
 use crate::shell::{ExecutionResult, Shell};
 
-fn is_concat_target(source: &Source, target: &Path, target_exists: bool) -> io::Result<bool> {
-    if source.null_device
-        || !target_exists
-        || !crate::platform::metadata::same_file(&source.path, target)?
-    {
-        return Ok(false);
-    }
-    // Staging permits same-name concatenation. Refuse an alias that would
-    // otherwise hide a destructive overwrite of another name.
-    if source.path.canonicalize()? != target.canonicalize()? {
-        return Err(io::Error::other("The file cannot be copied onto itself."));
-    }
-    Ok(true)
-}
-
 pub(super) fn concatenate_wildcards(
     shell: &Shell,
     request: &Request,
@@ -133,7 +118,7 @@ pub(super) fn concatenate(
         }
         let target = destination.for_source(&source.path, options.use_short_names);
         let exists = !discard && target.exists();
-        let in_place = is_concat_target(source, &target, exists)?;
+        let in_place = exists && source.is_target(&target)?;
         streams.write_stdout_line(&source.display_path)?;
         if exists
             && !in_place
@@ -183,7 +168,7 @@ pub(super) fn concatenate(
     // mode for the remaining inputs. Explicit source modes still apply.
     for (index, source) in sources.iter().enumerate() {
         if index != 0 {
-            if is_concat_target(source, &destination_path, destination_exists)? {
+            if destination_exists && source.is_target(&destination_path)? {
                 continue;
             }
             streams.write_stdout_line(&source.display_path)?;
