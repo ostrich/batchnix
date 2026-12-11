@@ -4,12 +4,13 @@ mod collation;
 mod memory;
 mod ordering;
 mod records;
+mod runs;
 
 use std::cmp::Ordering;
 use std::collections::VecDeque;
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, BufWriter, Write};
-use std::path::{Path, PathBuf};
+use std::io::{self, BufWriter, Write};
+use std::path::PathBuf;
 
 use super::options::{is_switch_unless_existing_path, require_operand};
 use crate::io::file::input;
@@ -18,10 +19,10 @@ use crate::shell::{ExecutionResult, Shell};
 use crate::syntax::decode_argument_words;
 use memory::{RecordAdmission, WindowsRunBudget};
 use records::Records;
+use runs::RunFiles;
 
 const DEFAULT_MEMORY_BYTES: usize = 64 * 1024 * 1024;
 const MIN_RECORD_BYTES: usize = 128;
-const MERGE_FAN_IN: usize = 32;
 // Windows includes each resource's CRLF before the text-mode CRT adds a newline.
 const ADJUSTED_MEMORY: &[u8] =
     b"Warning: the specified memory size is too low and will be adjusted to the minimum.\r\r\n\r\n";
@@ -252,56 +253,6 @@ impl Request {
     }
 }
 
-struct RunFiles {
-    scratch: tempfile::TempDir,
-    paths: Vec<PathBuf>,
-}
-
-impl RunFiles {
-    fn new(temporary: &Path) -> io::Result<Self> {
-        Ok(Self {
-            scratch: tempfile::tempdir_in(temporary)?,
-            paths: Vec::new(),
-        })
-    }
-
-    fn spill(
-        &mut self,
-        records: &mut Vec<Record>,
-        bytes: &[u8],
-        request: &Request,
-    ) -> io::Result<()> {
-        let path = self.scratch.path().join(self.paths.len().to_string());
-        write_run(&path, records, bytes, request)?;
-        self.paths.push(path);
-        Ok(())
-    }
-
-    fn finish(
-        mut self,
-        request: &Request,
-        emit: impl FnMut(&[u8]) -> io::Result<()>,
-    ) -> io::Result<()> {
-        let mut pass = 0;
-        while self.paths.len() > MERGE_FAN_IN {
-            let mut next = Vec::new();
-            for batch in self.paths.chunks(MERGE_FAN_IN) {
-                let path = self.scratch.path().join(format!("{pass}-{}", next.len()));
-                let mut writer = BufWriter::new(File::create(&path)?);
-                merge(batch, request, |line| write_record(&mut writer, line))?;
-                writer.flush()?;
-                for source in batch {
-                    std::fs::remove_file(source)?;
-                }
-                next.push(path);
-            }
-            self.paths = next;
-            pass += 1;
-        }
-        merge(&self.paths, request, emit)
-    }
-}
-
 struct Record {
     start: usize,
     len: usize,
@@ -377,157 +328,4 @@ fn partition_record_offsets(records: &mut Vec<Record>, column: usize) -> usize {
     records.reverse();
     records.extend(regular.into_iter().rev());
     short_count
-}
-
-fn write_run(
-    path: &Path,
-    records: &mut Vec<Record>,
-    bytes: &[u8],
-    request: &Request,
-) -> io::Result<()> {
-    sort_records(records, bytes, request);
-    let mut writer = BufWriter::new(File::create(path)?);
-    for record in records.drain(..) {
-        write_record(&mut writer, record.line(bytes))?;
-    }
-    writer.flush()
-}
-
-fn write_record(output: &mut impl Write, line: &[u8]) -> io::Result<()> {
-    output.write_all(line)?;
-    output.write_all(b"\n")
-}
-
-#[derive(Default)]
-struct RunHead {
-    key: Vec<u8>,
-    line: Vec<u8>,
-    active: bool,
-}
-
-impl RunHead {
-    fn read_next(&mut self, reader: &mut impl BufRead) -> io::Result<()> {
-        self.line.clear();
-        self.active = reader.read_until(b'\n', &mut self.line)? != 0;
-        if self.active {
-            self.line.pop();
-            self.key.clear();
-            self.key
-                .extend(self.line.iter().map(u8::to_ascii_lowercase));
-        }
-        Ok(())
-    }
-
-    fn compare(&self, other: &Self, request: &Request) -> Ordering {
-        other.active.cmp(&self.active).then_with(|| {
-            let order = compare_keys(&self.key, &other.key, request.column, request.c_locale);
-            if request.reverse {
-                order.reverse()
-            } else {
-                order
-            }
-        })
-    }
-}
-
-// Each branch keeps the run that lost its last comparison. Advancing a
-// winner replays its path to the root. Equal keys favor the advancing run,
-// which determines the spelling emitted by /UNIQUE.
-struct MergeTree {
-    losers: Vec<Option<usize>>,
-}
-
-impl MergeTree {
-    fn advance(&mut self, mut run: usize, heads: &[RunHead], request: &Request) -> Option<usize> {
-        let mut branch = (run + heads.len()) / 2;
-        while branch != 0 {
-            let slot = &mut self.losers[branch];
-            let Some(loser) = slot else {
-                *slot = Some(run);
-                return None;
-            };
-            if heads[run].compare(&heads[*loser], request).is_gt() {
-                std::mem::swap(&mut run, loser);
-            }
-            branch /= 2;
-        }
-        heads[run].active.then_some(run)
-    }
-}
-
-fn merge(
-    paths: &[PathBuf],
-    request: &Request,
-    mut emit: impl FnMut(&[u8]) -> io::Result<()>,
-) -> io::Result<()> {
-    let mut readers = paths
-        .iter()
-        .map(|path| File::open(path).map(BufReader::new))
-        .collect::<io::Result<Vec<_>>>()?;
-    let mut heads = Vec::with_capacity(readers.len());
-    for reader in &mut readers {
-        let mut head = RunHead::default();
-        head.read_next(reader)?;
-        heads.push(head);
-    }
-    let mut tree = MergeTree {
-        losers: vec![None; heads.len()],
-    };
-    if heads.is_empty() {
-        return Ok(());
-    }
-    // Seed the challengers before playing run zero's opening record.
-    for run in 1..heads.len() {
-        tree.advance(run, &heads, request);
-    }
-    let mut winner = tree.advance(0, &heads, request);
-    let mut previous = Vec::new();
-    let mut emitted = false;
-    while let Some(run) = winner {
-        let head = &mut heads[run];
-        if !request.unique || !emitted || previous != head.key {
-            emit(&head.line)?;
-            if request.unique {
-                std::mem::swap(&mut previous, &mut head.key);
-                emitted = true;
-            }
-        }
-        head.read_next(&mut readers[run])?;
-        winner = tree.advance(run, &heads, request);
-    }
-    Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unique_merge_keeps_distinct_records_with_equal_column_keys() -> io::Result<()> {
-        let temporary = tempfile::tempdir()?;
-        let mut runs = RunFiles::new(temporary.path())?;
-        let request = Request::parse(&Shell::new()?, "/+3 /UNIQUE")
-            .unwrap_or_else(|_| panic!("expected valid SORT request"));
-        for index in 0..=MERGE_FAN_IN {
-            let path = runs.scratch.path().join(index.to_string());
-            let contents = if index == 0 {
-                b"\nB:alpha\nZ:BETA\n".as_slice()
-            } else {
-                b"\nA:ALPHA\nb:ALPHA\nz:beta\n"
-            };
-            std::fs::write(&path, contents)?;
-            runs.paths.push(path);
-        }
-
-        let scratch = runs.scratch.path().to_owned();
-        let mut output = Vec::new();
-        runs.finish(&request, |line| {
-            output.push(line.to_ascii_lowercase());
-            Ok(())
-        })?;
-
-        assert_eq!(output, [b"".as_slice(), b"a:alpha", b"b:alpha", b"z:beta"]);
-        assert!(!scratch.exists());
-        Ok(())
-    }
 }
