@@ -1,6 +1,6 @@
 # Windows compatibility
 
-Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The stock reference is `cmd.exe` and the bundled utilities on Windows 11 26H2, build 26300.9974. Use `HELP` to list commands and `command /?` for switches and platform restrictions. [Microsoft CMD reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)
+Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The primary stock reference is `cmd.exe` and the bundled utilities on Windows 11 26H2, build 26300.9974. Use `HELP` to list commands and `command /?` for switches and platform restrictions. [Microsoft CMD reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)
 
 ## Built-in commands
 
@@ -36,6 +36,10 @@ Batchnix implements parenthesized blocks, caret continuations, command chains, p
 | Dynamic variables | With command extensions enabled, Batchnix provides `CD`, `CMDCMDLINE`, `CMDEXTVERSION`, `DATE`, `ERRORLEVEL`, `RANDOM`, and `TIME`. An environment variable of the same name takes precedence. `DATE` uses English weekday names and month/day/year order. `CMDCMDLINE` reconstructs the invocation from arguments on Linux and macOS. |
 | File modifiers | `%~a` uses Windows attributes on Windows and Unix file metadata and stored DOS flags on Linux and macOS. `%~t` reports local last-write time in month/day/year and 12-hour format. `%~s` uses filesystem-provided Windows short names, falling back to long names. Linux and macOS use long names. |
 
+Batchnix supports 64 simultaneous batch frames, including the initial script. Calling a subroutine or another script with `CALL` creates a frame. Starting another script without `CALL` replaces the current frame and keeps its redirections.
+
+Plain `FOR` preserves quotes around literal values. Use `%%~I` to remove the quotes. `FOR /R` reads each directory when traversal reaches it. Its root uses percent expansion, so a literal `!root!` in that position does not select the delayed variable. A missing root produces no iterations.
+
 Environment variable names are case-insensitive. SET preserves an existing spelling until the variable is deleted. If the host supplies multiple spellings, Batchnix prefers uppercase and otherwise uses the first spelling in lexical order.
 
 ## Files and utilities
@@ -44,6 +48,10 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 - `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names when the filesystem provides them. XCOPY archive selection (`/A`, `/M`) and security copying (`/O`, `/X`) require Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
 - FINDSTR uses the Windows byte-pattern dialect. Case folding with `/I` and character-class ranges use OEM code page 437, even after a script changes its active console code page.
 - SORT defaults to Windows en-US ordering for OEM code page 437. Use `/L C` for byte ordering. An explicit `/M` can return insufficient memory before writing output. With `/M` omitted, SORT can merge sorted runs using temporary disk space.
+
+Mapped drive components use case-insensitive lookup. An exact spelling wins when two host entries differ only by case. An ambiguous spelling produces a resolution error. Ordinary Unix paths follow host rules, although individual commands can use DOS wildcard and case matching. Parent components stop at the mapped root. Mappings provide path translation only. Host absolute paths, links and native programs can access locations outside the mapping.
+
+`MOVE` uses a native rename when possible. Across filesystems it stages regular files and links beside the destination, installs them, then verifies the source identity before removal. Cross-filesystem directory moves are unsupported. Unix permissions are copied for regular files. Extended attributes and other filesystem-specific metadata may be lost. If source cleanup fails, both entries may remain.
 
 ### COMP
 
@@ -99,7 +107,11 @@ The primary reference is Windows 11 build 26300.9974, en-US, with code page 437 
 
 When ROBOCOPY scans a directory present in both trees, a destination-only subdirectory excluded by `/XD` can still count as an extra. It is preserved during purge, and verbose output labels it `*named dir`.
 
-**Purge compatibility gap.** With `/X`, Batchnix includes destination-only files excluded by `/XF` when identifying extras. `/MIR` or `/PURGE` can delete those files. Stock ROBOCOPY preserved them in the tested `/MIR /X /XF` case. Omit `/X` when relying on `/XF` to protect destination extras from purge.
+**Purge scope matters.** In a directory present on both sides, `/XF` protects matching destination-only files even with `/X`. They can still count as extras. Once `/MIR` or `/PURGE` selects an entire destination-only directory, it removes the subtree, including descendants matching `/XF` or `/XD`. Exclude the destination-only directory itself with `/XD` to preserve it. Preview with `/L` before purging.
+
+**Move can remove data without copying it.** On Windows build 26300.10248, `/MOV /NOCOPY` and `/MOV /COPY:X` removed a selected source when the destination already existed with different contents. Batchnix preserves this behavior. Use a data copy mask such as `/COPY:DAT` for a normal move.
+
+An interactive Ctrl+C stops scheduling new transfers, interrupts retry waits and cancels remaining purge work. Workers finish unwinding before the prompt returns with status 130. Previously completed transfers and removals remain in effect.
 
 `/MOV` and `/MOVE` remove selected source files after the requested operation succeeds, including metadata-only updates and `/CREATE`, as on stock Windows. Windows removes the verified source by handle. Unix checks the identity immediately before unlinking the pathname, so concurrent pathname changes can still race that check.
 
