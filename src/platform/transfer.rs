@@ -185,6 +185,29 @@ pub(crate) fn clear_readonly(path: &Path) -> io::Result<()> {
     fs::set_permissions(path, permissions)
 }
 
+/// Clear protection only on the entry being replaced. Never follow a
+/// reparse point to change its target's permissions.
+pub(crate) fn with_writable_entry(
+    path: &Path,
+    entry: Option<&fs::Metadata>,
+    operation: impl FnOnce() -> io::Result<()>,
+) -> io::Result<()> {
+    #[cfg(unix)]
+    let _ = (path, entry);
+    #[cfg(windows)]
+    if let Some(info) =
+        entry.filter(|info| !super::metadata::is_link(info) && super::metadata::readonly(info))
+    {
+        clear_readonly(path)?;
+        if let Err(error) = operation() {
+            fs::set_permissions(path, info.permissions())?;
+            return Err(error);
+        }
+        return Ok(());
+    }
+    operation()
+}
+
 pub(crate) fn copy_interruptible(
     input: &mut fs::File,
     output: &mut fs::File,

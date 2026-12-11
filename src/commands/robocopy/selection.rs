@@ -7,6 +7,7 @@ use std::{
 };
 
 use crate::filesystem::matches_path;
+use crate::platform::metadata::copy_attributes;
 use chrono::{DateTime, Local};
 
 use super::{
@@ -80,21 +81,11 @@ fn classify(source: &Entry, destination: Option<&Entry>, request: &Request) -> i
         }
     } else if source.len() != destination.len() {
         Class::Changed
-    } else if file_attributes(source) != file_attributes(destination) {
+    } else if copy_attributes(&source.metadata) != copy_attributes(&destination.metadata) {
         Class::Tweaked
     } else {
         Class::Same
     })
-}
-
-#[cfg(windows)]
-fn file_attributes(entry: &Entry) -> u32 {
-    crate::platform::metadata::dos_attributes(&entry.path, &entry.metadata)
-}
-
-#[cfg(unix)]
-fn file_attributes(entry: &Entry) -> bool {
-    crate::platform::metadata::readonly(&entry.metadata.permissions())
 }
 
 fn date_in_range(

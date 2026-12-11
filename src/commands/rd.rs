@@ -145,9 +145,12 @@ fn clear_current_branch(path: &Path, current: &Path) -> io::Result<Option<std::p
             }
         } else {
             #[cfg(windows)]
-            if entry.metadata()?.permissions().readonly() {
-                crate::platform::transfer::clear_readonly(&path)?;
-            }
+            crate::platform::transfer::with_writable_entry(
+                &path,
+                Some(&entry.metadata()?),
+                || fs::remove_file(&path),
+            )?;
+            #[cfg(unix)]
             fs::remove_file(&path)?;
         }
     }

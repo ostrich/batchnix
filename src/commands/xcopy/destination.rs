@@ -9,15 +9,12 @@ use crate::io::Streams;
 use crate::platform::metadata::readonly;
 use crate::shell::Shell;
 
-pub(super) fn blocking_file(path: &Path) -> Option<fs::Permissions> {
-    path.symlink_metadata()
-        .ok()
-        .filter(fs::Metadata::is_file)
-        .map(|info| info.permissions())
+pub(super) fn blocking_file(path: &Path) -> Option<fs::Metadata> {
+    path.symlink_metadata().ok().filter(fs::Metadata::is_file)
 }
 
 fn is_writable_blocker(path: &Path) -> bool {
-    blocking_file(path).is_some_and(|permissions| !readonly(&permissions))
+    blocking_file(path).is_some_and(|info| !readonly(&info))
 }
 
 pub(super) fn remove_unused_blockers(

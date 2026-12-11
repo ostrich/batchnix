@@ -363,7 +363,7 @@ fn copy_files(
                 let target = destination_root.join(relative);
                 // Stock checks the directory when its source subtree has files,
                 // before applying the wildcard, date, and exclusion filters.
-                if blocking_file(&target).is_some_and(|permissions| readonly(&permissions))
+                if blocking_file(&target).as_ref().is_some_and(readonly)
                     && source_tree_contains_file(&source)?
                 {
                     directories.report_blocked(shell, &target, streams)?;
@@ -518,7 +518,7 @@ fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<
     if options.preserve_link && file.symlink_metadata()?.is_symlink() {
         return crate::platform::transfer::copy_link(file, destination);
     }
-    if destination.is_file() && readonly(&destination.metadata()?.permissions()) {
+    if destination.is_file() && readonly(&destination.metadata()?) {
         if !options.overwrite_readonly {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
@@ -544,7 +544,7 @@ fn copy_entry(file: &Path, destination: &Path, options: &Options) -> io::Result<
             restartable: options.restartable,
         },
     )?;
-    if !options.preserve_readonly && readonly(&destination.metadata()?.permissions()) {
+    if !options.preserve_readonly && readonly(&destination.metadata()?) {
         clear_readonly(destination)?;
     }
     if options.verify && !same_file_contents(file, destination)? {

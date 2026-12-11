@@ -3,9 +3,7 @@
 use std::{fs, io, path::Path};
 
 #[cfg(windows)]
-pub(crate) use super::windows_fs::{
-    archived, clear_archive, short_name, streams as alternate_streams, volume,
-};
+pub(crate) use super::windows_fs::{short_name, streams as alternate_streams, volume};
 
 /// A dangling link is an existing entry. Only absence is optional.
 pub(crate) fn existing_entry(path: &Path) -> io::Result<Option<fs::Metadata>> {
@@ -85,7 +83,8 @@ pub(crate) fn same_entry(left: &Path, right: &Path) -> io::Result<bool> {
 }
 
 /// Unix group/other write access is independent of the owner bit used by ATTRIB.
-pub(crate) fn readonly(permissions: &fs::Permissions) -> bool {
+pub(crate) fn readonly(metadata: &fs::Metadata) -> bool {
+    let permissions = metadata.permissions();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -188,6 +187,40 @@ pub(crate) fn copy_times(path: &Path, metadata: &fs::Metadata) -> io::Result<()>
     open.read(true).open(path)?.set_times(times)
 }
 
+/// Compare the attributes transferable by the native copy operation.
+/// Unix copy preserves permissions, not the synthetic DOS xattr flags.
+pub(crate) fn copy_attributes(metadata: &fs::Metadata) -> u32 {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes()
+    }
+    #[cfg(unix)]
+    {
+        if readonly(metadata) { READONLY } else { 0 }
+    }
+}
+
+#[cfg(windows)]
+pub(crate) fn archived(path: &Path) -> io::Result<bool> {
+    Ok(dos_attributes(path, &path.metadata()?) & ARCHIVE != 0)
+}
+
+#[cfg(windows)]
+pub(crate) fn clear_archive(path: &Path) -> io::Result<()> {
+    super::windows_fs::set_attributes(path, dos_attributes(path, &path.metadata()?) & !ARCHIVE)
+}
+
+#[cfg(unix)]
+pub(crate) fn set_copy_attributes(
+    path: &Path,
+    metadata: &fs::Metadata,
+    _: u32,
+    _: u32,
+) -> io::Result<()> {
+    fs::set_permissions(path, metadata.permissions())
+}
+
 #[cfg(windows)]
 pub(crate) fn set_copy_attributes(
     path: &Path,
@@ -195,18 +228,10 @@ pub(crate) fn set_copy_attributes(
     add: u32,
     remove: u32,
 ) -> io::Result<()> {
-    use std::os::windows::fs::MetadataExt;
-    use windows_sys::Win32::Storage::FileSystem::*;
-    const SETTABLE: u32 = FILE_ATTRIBUTE_ARCHIVE
-        | FILE_ATTRIBUTE_HIDDEN
-        | FILE_ATTRIBUTE_SYSTEM
-        | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED
-        | FILE_ATTRIBUTE_OFFLINE
-        | FILE_ATTRIBUTE_READONLY
-        | FILE_ATTRIBUTE_TEMPORARY;
+    const SETTABLE: u32 = ARCHIVE | HIDDEN | SYSTEM | NOT_INDEXED | OFFLINE | READONLY | TEMPORARY;
     super::windows_fs::set_attributes(
         path,
-        ((metadata.file_attributes() | add) & !remove) & SETTABLE,
+        ((copy_attributes(metadata) | add) & !remove) & SETTABLE,
     )
 }
 
@@ -236,9 +261,8 @@ pub(crate) fn dos_attributes(path: &Path, metadata: &fs::Metadata) -> u32 {
 pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfiles: bool) -> u32 {
     #[cfg(windows)]
     {
-        use std::os::windows::fs::MetadataExt;
         let _ = (path, hide_dotfiles);
-        metadata.file_attributes()
+        copy_attributes(metadata)
     }
     #[cfg(unix)]
     {
@@ -259,7 +283,7 @@ pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfile
             flags |= DIRECTORY;
         } else if metadata.is_symlink() {
             flags |= REPARSE;
-        } else if readonly(&metadata.permissions()) {
+        } else if readonly(metadata) {
             flags |= READONLY;
         }
         flags

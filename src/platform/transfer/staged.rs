@@ -62,33 +62,19 @@ impl<'a> StagedFile<'a> {
             file: mut staged,
         } = self;
         #[cfg(windows)]
-        // Windows can reject replacement of a read-only entry. Save its mode before
-        // clearing the bit so a failed rename leaves the old destination protected.
-        let readonly = match destination.symlink_metadata() {
-            Ok(metadata)
-                if !crate::platform::metadata::is_link(&metadata)
-                    && metadata.permissions().readonly() =>
-            {
-                clear_readonly(destination)?;
-                Some(metadata.permissions())
-            }
-            Ok(_) => None,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
-            Err(error) => return Err(error),
-        };
-        match fs::rename(staged.path(), destination) {
+        let entry = crate::platform::metadata::existing_entry(destination)?;
+        #[cfg(unix)]
+        let entry = None;
+        match super::with_writable_entry(destination, entry.as_ref(), || {
+            fs::rename(staged.path(), destination)
+        }) {
             Ok(()) => {
                 staged.disable_cleanup(true);
                 Ok(())
             }
             Err(error) => {
                 #[cfg(windows)]
-                {
-                    if let Some(permissions) = readonly {
-                        fs::set_permissions(destination, permissions)?;
-                    }
-                    clear_readonly(staged.path())?;
-                }
+                clear_readonly(staged.path())?;
                 Err(error)
             }
         }

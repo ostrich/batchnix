@@ -175,7 +175,7 @@ fn remove(shell: &Shell, streams: &mut Streams, request: &Request) -> io::Result
                         Err(error) => return Err(error),
                     };
                     let flags = dos_attributes(&path, &metadata);
-                    if !attribute_match(flags, &metadata, attributes) {
+                    if !attribute_match(flags, attributes) {
                         continue;
                     }
                     // A matching directory suppresses the missing-pattern diagnostic.
@@ -236,7 +236,7 @@ fn confirmation_required(
 ) -> io::Result<bool> {
     // CMD considers the directory's dot entry as well as the selected files.
     let metadata = directory.metadata()?;
-    if attribute_match(dos_attributes(directory, &metadata), &metadata, attributes) {
+    if attribute_match(dos_attributes(directory, &metadata), attributes) {
         return Ok(true);
     }
     let owned;
@@ -248,9 +248,7 @@ fn confirmation_required(
     };
     for path in listing.matches(mask)? {
         let metadata = path.symlink_metadata()?;
-        if !metadata.is_dir()
-            && attribute_match(dos_attributes(&path, &metadata), &metadata, attributes)
-        {
+        if !metadata.is_dir() && attribute_match(dos_attributes(&path, &metadata), attributes) {
             return Ok(true);
         }
     }

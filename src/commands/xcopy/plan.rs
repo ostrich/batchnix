@@ -78,8 +78,8 @@ pub(super) fn discover(
                     existing_update_directory |= destination_root.join(relative).is_dir();
                 } else if inspect_blockers {
                     let target = destination_root.join(relative);
-                    if let Some(permissions) = blocking_file(&target) {
-                        if readonly(&permissions) {
+                    if let Some(info) = blocking_file(&target) {
+                        if readonly(&info) {
                             steps.push(CopyStep::CheckDirectoryBlocker {
                                 source: directory.to_owned(),
                                 relative: relative.to_owned(),

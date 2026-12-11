@@ -223,17 +223,13 @@ fn apply_file_metadata(file: &plan::File, request: &Request) -> io::Result<()> {
 
 fn set_file_attributes(path: &Path, metadata: &Metadata, request: &Request) -> io::Result<()> {
     #[cfg(windows)]
-    return metadata::set_copy_attributes(
-        path,
-        metadata,
-        request.add_attributes,
-        request.remove_attributes,
-    );
+    let changes = (request.add_attributes, request.remove_attributes);
     #[cfg(unix)]
-    {
+    let changes = {
         let _ = request;
-        fs::set_permissions(path, metadata.permissions())
-    }
+        (0, 0)
+    };
+    metadata::set_copy_attributes(path, metadata, changes.0, changes.1)
 }
 
 pub(super) fn apply_directory_metadata(
@@ -245,9 +241,6 @@ pub(super) fn apply_directory_metadata(
         copy_times(path, data)?;
     }
     if options.attributes {
-        #[cfg(unix)]
-        fs::set_permissions(path, data.permissions())?;
-        #[cfg(windows)]
         metadata::set_copy_attributes(path, data, 0, 0)?;
     }
     Ok(())
@@ -266,22 +259,13 @@ pub(super) fn remove_entry(entry: &Entry) -> io::Result<()> {
     {
         return Err(io::Error::other("Entry type changed during copy"));
     }
-    #[cfg(windows)]
-    let readonly = !metadata::is_link(&actual) && actual.permissions().readonly();
-    #[cfg(windows)]
-    if readonly {
-        crate::platform::transfer::clear_readonly(path)?;
-    }
-    let result = if metadata::is_directory_entry(&actual) {
-        fs::remove_dir(path)
-    } else {
-        fs::remove_file(path)
-    };
-    #[cfg(windows)]
-    if result.is_err() && readonly {
-        fs::set_permissions(path, actual.permissions())?;
-    }
-    result
+    crate::platform::transfer::with_writable_entry(path, Some(&actual), || {
+        if metadata::is_directory_entry(&actual) {
+            fs::remove_dir(path)
+        } else {
+            fs::remove_file(path)
+        }
+    })
 }
 
 fn retryable(error: &io::Error) -> bool {

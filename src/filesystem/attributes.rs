@@ -13,10 +13,10 @@ pub(crate) fn listing_attribute_match(
     metadata: &fs::Metadata,
     criteria: Option<&str>,
 ) -> bool {
-    attribute_match(file_attributes(path, metadata, false), metadata, criteria)
+    attribute_match(file_attributes(path, metadata, false), criteria)
 }
 
-pub(crate) fn attribute_match(flags: u32, metadata: &fs::Metadata, criteria: Option<&str>) -> bool {
+pub(crate) fn attribute_match(flags: u32, criteria: Option<&str>) -> bool {
     let Some(criteria) = criteria else {
         return flags & (HIDDEN | SYSTEM) == 0;
     };
@@ -27,12 +27,12 @@ pub(crate) fn attribute_match(flags: u32, metadata: &fs::Metadata, criteria: Opt
                 negative = true;
                 continue;
             }
-            'D' => metadata.is_dir(),
+            'D' => flags & DIRECTORY != 0,
             'R' => flags & READONLY != 0,
             'H' => flags & HIDDEN != 0,
             'S' => flags & SYSTEM != 0,
             'A' => flags & ARCHIVE != 0,
-            'L' => metadata.is_symlink(),
+            'L' => flags & REPARSE != 0,
             'I' => flags & NOT_INDEXED != 0,
             _ => false,
         };
@@ -43,6 +43,7 @@ pub(crate) fn attribute_match(flags: u32, metadata: &fs::Metadata, criteria: Opt
     }
     true
 }
+
 pub(crate) fn is_offline(path: &Path) -> bool {
     #[cfg(unix)]
     if path.is_symlink() {

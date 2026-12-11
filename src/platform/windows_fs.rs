@@ -16,7 +16,7 @@ use windows_sys::Win32::Foundation::{
 };
 use windows_sys::Win32::Storage::FileSystem::{
     BY_HANDLE_FILE_INFORMATION, COPYFILE_FLAGS, COPYFILE2_EXTENDED_PARAMETERS, CopyFile2, DELETE,
-    FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_NORMAL, FILE_DISPOSITION_FLAG_DELETE,
+    FILE_ATTRIBUTE_NORMAL, FILE_DISPOSITION_FLAG_DELETE,
     FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE, FILE_DISPOSITION_FLAG_POSIX_SEMANTICS,
     FILE_DISPOSITION_INFO, FILE_DISPOSITION_INFO_EX, FILE_FLAG_BACKUP_SEMANTICS,
     FILE_FLAG_OPEN_REPARSE_POINT, FileDispositionInfo, FileDispositionInfoEx, FindClose,
@@ -331,17 +331,6 @@ pub fn copy(source: &Path, destination: &Path, flags: COPYFILE_FLAGS) -> io::Res
         });
     }
     Ok(())
-}
-
-pub fn archived(path: &Path) -> io::Result<bool> {
-    use std::os::windows::fs::MetadataExt;
-    Ok(path.metadata()?.file_attributes() & FILE_ATTRIBUTE_ARCHIVE != 0)
-}
-
-pub fn clear_archive(path: &Path) -> io::Result<()> {
-    use std::os::windows::fs::MetadataExt;
-    let attributes = path.metadata()?.file_attributes() & !FILE_ATTRIBUTE_ARCHIVE;
-    set_attributes(path, attributes)
 }
 
 pub(crate) fn set_attributes(path: &Path, attributes: u32) -> io::Result<()> {
