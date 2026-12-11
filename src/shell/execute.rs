@@ -177,9 +177,9 @@ impl Shell {
         }
     }
 
-    fn interrupt_execution(&mut self) -> ExecutionResult {
+    pub(crate) fn interrupt_execution(&mut self) -> ExecutionResult {
         self.complete_with_status(130)?;
-        Ok(ControlFlow::ReturnFromBatch)
+        Ok(ControlFlow::Interrupted)
     }
 
     fn pipeline(&mut self, pipeline_stages: &[Stage<'_>], streams: &Streams) -> ExecutionResult {

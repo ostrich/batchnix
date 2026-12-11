@@ -87,6 +87,30 @@ impl Shell {
         argument_tail: &str,
         streams: &mut Streams,
     ) -> ExecutionResult {
+        let script = self.load_script(path)?;
+        self.execute_in_batch_frame(script, arg0, argument_tail, 0, streams)
+    }
+
+    pub(super) fn invoke_batch(
+        &mut self,
+        path: &Path,
+        arg0: &str,
+        tail: &str,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        // Pipeline and FORFILES children can inherit frames without inheriting
+        // an active batch execution loop. Start a loop in those children.
+        if self.frames.len() == self.inherited_frames {
+            return self.execute_batch_script(path, arg0, tail, streams);
+        }
+        let script = self.load_script(path)?;
+        let frame = self.frames.last_mut().unwrap();
+        *frame = BatchFrame::new(script, arg0, tail, 0, frame.scope_depth_at_entry);
+        // Leave the current compound command, retaining any local redirects.
+        Ok(ControlFlow::Chain(Box::new(streams.clone())))
+    }
+
+    fn load_script(&self, path: &Path) -> io::Result<Arc<Script>> {
         let bytes = fs::read(path)?;
         let source = if let Some(encoding) = self
             .env
@@ -118,7 +142,7 @@ impl Shell {
                     .push(idx + 1);
             }
         }
-        let script = Arc::new(Script {
+        Ok(Arc::new(Script {
             path: self.paths.display_path(path),
             source,
             lines,
@@ -126,8 +150,7 @@ impl Shell {
             cmd: path
                 .extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("cmd")),
-        });
-        self.execute_in_batch_frame(script, arg0, argument_tail, 0, streams)
+        }))
     }
 
     fn finish_call(&mut self, flow: ControlFlow) -> ExecutionResult {
@@ -150,25 +173,22 @@ impl Shell {
         if self.frames.len() >= 64 {
             return Err(std::io::Error::other("Too many nested batch calls"));
         }
-        let argument_tail = syntax::unescape_carets(argument_tail);
-        let mut arguments = vec![arg0.into()];
-        arguments.extend(parse_batch_arguments(&argument_tail));
         let scope_depth_at_entry = self.env.scope_depth();
-        self.frames.push(BatchFrame {
+        self.frames.push(BatchFrame::new(
             script,
-            arguments,
-            raw_argument_tail: argument_tail.trim_end_matches([' ', '\t']).into(),
-            next_line_index: line,
+            arg0,
+            argument_tail,
+            line,
             scope_depth_at_entry,
-        });
+        ));
         let result = self.execute_batch_frame(streams);
         // A callee can leave SETLOCAL scopes open, even on error. Restore the caller's
         // environment before discarding the callee's frame.
         self.unwind_scopes(scope_depth_at_entry);
         self.frames.pop();
         result.map(|flow| {
-            if matches!(flow, ControlFlow::ExitShell) {
-                ControlFlow::ExitShell
+            if matches!(flow, ControlFlow::ExitShell | ControlFlow::Interrupted) {
+                flow
             } else {
                 ControlFlow::Continue
             }
@@ -176,7 +196,8 @@ impl Shell {
     }
 
     fn execute_batch_frame(&mut self, streams: &mut Streams) -> ExecutionResult {
-        let script = Arc::clone(&self.frames.last().unwrap().script);
+        let mut script = Arc::clone(&self.frames.last().unwrap().script);
+        let mut streams = streams.clone();
         loop {
             let frame = self.frames.last_mut().unwrap();
             let Some(line) = script.line(frame.next_line_index) else {
@@ -192,10 +213,14 @@ impl Shell {
                 frame.next_line_index += usize::from(line.is_some());
                 Ok(line)
             })?;
-            match self.execute_batch_line(&source, streams)? {
+            match self.execute_batch_line(&source, &mut streams)? {
+                ControlFlow::Chain(next) => {
+                    streams = *next;
+                    script = Arc::clone(&self.frames.last().unwrap().script);
+                }
                 ControlFlow::Continue => {}
                 ControlFlow::ReturnFromBatch => return Ok(ControlFlow::Continue),
-                ControlFlow::ExitShell => return Ok(ControlFlow::ExitShell),
+                flow @ (ControlFlow::ExitShell | ControlFlow::Interrupted) => return Ok(flow),
                 ControlFlow::JumpToLabel(target) => {
                     let frame = self.frames.last_mut().unwrap();
                     let label = target.trim_start_matches(':').to_uppercase();
@@ -233,6 +258,27 @@ pub(super) struct BatchFrame {
     pub(super) raw_argument_tail: String,
     next_line_index: usize,
     pub(super) scope_depth_at_entry: usize,
+}
+
+impl BatchFrame {
+    fn new(
+        script: Arc<Script>,
+        arg0: &str,
+        argument_tail: &str,
+        line: usize,
+        scope_depth_at_entry: usize,
+    ) -> Self {
+        let argument_tail = syntax::unescape_carets(argument_tail);
+        let mut arguments = vec![arg0.into()];
+        arguments.extend(parse_batch_arguments(&argument_tail));
+        Self {
+            script,
+            arguments,
+            raw_argument_tail: argument_tail.trim_end_matches([' ', '\t']).into(),
+            next_line_index: line,
+            scope_depth_at_entry,
+        }
+    }
 }
 
 pub(super) struct Script {

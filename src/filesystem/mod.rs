@@ -11,7 +11,7 @@ pub(crate) use attributes::{
 };
 pub(crate) use directory::{
     Directory, directory_matches, expand_operand, long_filename, matched_operand_name,
-    parent_pattern, walk, walk_filtered,
+    parent_pattern, walk, walk_filtered, walk_until,
 };
 pub(crate) use paths::ShellPaths;
 pub(crate) use wildcard::{

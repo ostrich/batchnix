@@ -41,6 +41,7 @@ pub(crate) struct Shell {
     pub(crate) console_code_page: Arc<AtomicU16>,
     directory_stack: Vec<ShellPaths>,
     frames: Vec<BatchFrame>,
+    inherited_frames: usize,
     for_variables: BTreeMap<char, String>,
     executable: Option<Arc<PathBuf>>,
     pub(crate) command_line: Option<Arc<str>>,
@@ -55,12 +56,13 @@ struct Status {
     errorlevel: i32,
 }
 
-#[derive(Debug)]
 pub(crate) enum ControlFlow {
     Continue,
     JumpToLabel(String),
+    Chain(Box<Streams>),
     ReturnFromBatch,
     ExitShell,
+    Interrupted,
 }
 
 pub(crate) type ExecutionResult = io::Result<ControlFlow>;
@@ -90,6 +92,7 @@ impl Shell {
             console_code_page: Arc::new(AtomicU16::new(437)),
             directory_stack: Vec::new(),
             frames: Vec::new(),
+            inherited_frames: 0,
             for_variables: BTreeMap::new(),
         })
     }
@@ -210,6 +213,7 @@ impl Shell {
             delayed: self.delayed,
             console_code_page: Arc::clone(&self.console_code_page),
             directory_stack: self.directory_stack.clone(),
+            inherited_frames: frames.len(),
             frames,
             for_variables: self.for_variables.clone(),
             executable: self.executable.clone(),

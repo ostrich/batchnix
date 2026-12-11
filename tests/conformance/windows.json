@@ -6491,6 +6491,16 @@
         "stdout": "0 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
+    },
+    "shell.review.expansion": {
+      "fingerprint": "ab92739ec5020dd8c2330202ee8c542c1356aeef95bb537d2747759246b21cb0",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "hello world\nbeforeroot\nsub\nsub\n[\"one two\"] [one two]\n[\"three four\"] [three four]\ndone\n"
+      },
+      "reference": "ceb2041ad7335d4d"
     }
   },
   "references": {
@@ -6508,6 +6518,11 @@
     },
     "b4e3a39221bf61bb": {
       "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    },
+    "ceb2041ad7335d4d": {
+      "build": "Microsoft Windows [Version 10.0.26300.10248]",
       "code_page": "Active code page: 437",
       "locale": "en-US"
     }

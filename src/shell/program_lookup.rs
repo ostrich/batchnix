@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use super::Shell;
-#[cfg(unix)]
 use crate::filesystem::ShellPaths;
 
 #[derive(Clone, Default)]
@@ -43,18 +42,17 @@ impl ProgramSearchSpec {
         }
     }
 
-    fn find_with_pathext(&self, path: &Path) -> Option<PathBuf> {
-        self.extensions
-            .iter()
-            .map(|suffix| path.with_extension(suffix))
+    fn find_with_pathext(&self, paths: &ShellPaths, path: &Path) -> Option<PathBuf> {
+        paths
+            .extension_candidates(path, &self.extensions)
             .find(|candidate| executable(candidate))
     }
 
-    fn find_at_path(&self, path: PathBuf) -> Option<PathBuf> {
+    fn find_at_path(&self, paths: &ShellPaths, path: PathBuf) -> Option<PathBuf> {
         if executable(&path) {
             Some(path)
         } else if path.extension().is_none() {
-            self.find_with_pathext(&path)
+            self.find_with_pathext(paths, &path)
         } else {
             None
         }
@@ -85,13 +83,7 @@ impl Shell {
 
     pub(super) fn find_program_at_path(&self, name: &str) -> Option<PathBuf> {
         let path = self.paths.resolve_path(name).ok()?;
-        if executable(&path) {
-            Some(path)
-        } else if path.extension().is_none() {
-            self.program_search_spec().find_with_pathext(&path)
-        } else {
-            None
-        }
+        self.program_search_spec().find_at_path(&self.paths, path)
     }
 
     pub(crate) fn find_program(&self, name: &str) -> Option<PathBuf> {
@@ -109,7 +101,8 @@ impl Shell {
         spec.directories
             .iter()
             .filter_map(|dir| self.paths.resolve_path(dir).ok())
-            .find_map(|dir| spec.find_at_path(dir.join(name)))
+            .filter_map(|dir| self.paths.lookup_candidate(dir.join(name)).ok())
+            .find_map(|path| spec.find_at_path(&self.paths, path))
     }
 
     pub(crate) fn program_search_dirs(&self) -> Vec<PathBuf> {

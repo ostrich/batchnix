@@ -1,5 +1,22 @@
 [
   {
+    "id": "shell.review.expansion",
+    "covers": ["FOR", "ECHO", "SET", "SETLOCAL"],
+    "script": [
+      "setlocal enabledelayedexpansion",
+      "set root=sub",
+      "echo hello! world",
+      "echo before!root",
+      "echo !!root!!",
+      "echo !!!root!!!",
+      "for %%i in (\"one two\" \"three four\") do echo [%%i] [%%~i]",
+      "for /r !root! %%i in (*.txt) do echo loop=%%~nxi",
+      "echo done"
+    ],
+    "files": {"sub/file.txt": "test"},
+    "invocation": "batch"
+  },
+  {
     "id": "shell.variables",
     "covers": [
       "SET",

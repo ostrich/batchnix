@@ -203,7 +203,7 @@ impl Shell {
             };
             let Some(path) = self
                 .search_dirs(value_list)
-                .map(|directory| directory.join(value))
+                .filter_map(|directory| self.paths.lookup_candidate(directory.join(value)).ok())
                 .find(|path| path.is_file())
             else {
                 return String::new();
@@ -333,8 +333,13 @@ impl Shell {
                     }
                 }
                 '!' => {
-                    let tail = chars.as_str();
-                    let (key, rest) = tail.split_once('!').unwrap_or((tail, ""));
+                    // Adjacent opening bangs collapse. A lone unmatched bang
+                    // disappears without consuming the rest of the command.
+                    let tail = chars.as_str().trim_start_matches('!');
+                    let Some((key, rest)) = tail.split_once('!') else {
+                        chars = tail.chars();
+                        continue;
+                    };
                     chars = rest.chars();
                     if let Some(value) = self.expansion(key) {
                         if protect_carets {

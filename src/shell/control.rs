@@ -139,34 +139,49 @@ pub(crate) fn loop_command(
             let parsed = TextOptions::parse(&operands.settings)?;
             return for_text(shell, &set, &parsed, key, body, streams);
         }
-        ForKind::Files | ForKind::Directories | ForKind::Recursive => {
-            let mut values = Vec::new();
-            for word in decode_argument_words(&set) {
-                if kind == ForKind::Recursive {
-                    let directory = if root.is_empty() {
-                        shell.paths.host_working_dir()
-                    } else {
-                        shell.paths.resolve_path(root)?
+        ForKind::Recursive => {
+            // CMD uses the literal /R root (even !name!) and silently skips
+            // a missing root. See shell.review.expansion.
+            let directory = shell.paths.resolve_path(root)?;
+            if !directory.is_dir() {
+                return Ok(ControlFlow::Continue);
+            }
+            let patterns: Vec<_> = decode_argument_words(&set)
+                .into_iter()
+                .map(|word| {
+                    let mask = filesystem::has_wildcards(&word)
+                        .then(|| filesystem::Wildcard::new(&word, WildcardMode::Dos));
+                    (word, mask)
+                })
+                .collect();
+            // A body can create files in a later directory. Enumerate that
+            // directory only when reached, keeping memory bounded by one listing.
+            let flow = filesystem::walk_until(&directory, |_| true, &mut |path, listing| {
+                for (word, mask) in &patterns {
+                    let files = match mask {
+                        Some(mask) => listing.matches(mask)?,
+                        None => vec![path.join(word)],
                     };
-                    let mask = filesystem::Wildcard::new(&word, WildcardMode::Dos);
-                    let patterned = filesystem::has_wildcards(&word);
-                    filesystem::walk(&directory, &mut |path, listing| {
-                        // A literal FOR /R set produces a path in each visited directory even
-                        // when that file does not exist. Wildcards enumerate existing files.
-                        if patterned {
-                            values.extend(
-                                listing
-                                    .matches(&mask)?
-                                    .into_iter()
-                                    .filter(|path| path.is_file())
-                                    .map(|path| shell.paths.display_path(&path)),
-                            );
-                        } else {
-                            values.push(shell.paths.display_path(&path.join(&word)));
+                    for file in files {
+                        if mask.is_some() && !file.is_file() {
+                            continue;
                         }
-                        Ok(())
-                    })?;
-                } else if filesystem::has_wildcards(&word) {
+                        let value = shell.paths.display_path(&file);
+                        let flow = shell.execute_with_for_variable(key, value, body, streams)?;
+                        if !matches!(flow, ControlFlow::Continue) {
+                            return Ok(Some(flow));
+                        }
+                    }
+                }
+                Ok(None)
+            })?;
+            return Ok(flow.unwrap_or(ControlFlow::Continue));
+        }
+        ForKind::Files | ForKind::Directories => {
+            let mut values = Vec::new();
+            for raw in syntax::raw_argument_words(&set) {
+                let word = syntax::decode_operand(raw);
+                if filesystem::has_wildcards(&word) {
                     let (prefix, _) = filesystem::parent_pattern(&word);
                     for path in filesystem::expand_operand(&shell.paths, &word, WildcardMode::Dos)?
                     {
@@ -178,7 +193,8 @@ pub(crate) fn loop_command(
                         }
                     }
                 } else {
-                    values.push(word);
+                    // Plain FOR preserves quotes until the ~ modifier removes them.
+                    values.push(syntax::unescape_carets(raw).into_owned());
                 }
             }
             for value in values {

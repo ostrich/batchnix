@@ -116,21 +116,6 @@ impl Shell {
         self.complete_with_status(status.code().unwrap_or(130))
     }
 
-    fn invoke_batch(
-        &mut self,
-        path: &std::path::Path,
-        name: &str,
-        argument_tail: &str,
-        streams: &mut Streams,
-    ) -> ExecutionResult {
-        let caller = self.in_batch();
-        match self.execute_batch_script(path, name, argument_tail, streams)? {
-            ControlFlow::ExitShell => Ok(ControlFlow::ExitShell),
-            _ if caller => Ok(ControlFlow::ReturnFromBatch),
-            _ => Ok(ControlFlow::Continue),
-        }
-    }
-
     pub(crate) fn apply_cmd_switch(&mut self, switch: CmdSwitch, streams: &mut Streams) {
         match switch {
             CmdSwitch::Extensions(enabled) => self.extensions = enabled,

@@ -157,6 +157,19 @@ pub(crate) fn walk_filtered(
     mut include: impl FnMut(&Path) -> bool,
     visit: &mut impl FnMut(&Path, &Directory) -> io::Result<()>,
 ) -> io::Result<()> {
+    walk_until(path, &mut include, &mut |path, listing| {
+        visit(path, listing)?;
+        Ok(None::<()>)
+    })
+    .map(|_| ())
+}
+
+/// Visit one snapshot at a time and let a loop body exit traversal early.
+pub(crate) fn walk_until<T>(
+    path: &Path,
+    mut include: impl FnMut(&Path) -> bool,
+    visit: &mut impl FnMut(&Path, &Directory) -> io::Result<Option<T>>,
+) -> io::Result<Option<T>> {
     let mut pending = vec![path.to_owned()];
     while let Some(directory) = pending.pop() {
         if !include(&directory) {
@@ -164,7 +177,9 @@ pub(crate) fn walk_filtered(
         }
         let listing = Directory::new(&directory);
         let entries = listing.load(false)?;
-        visit(&directory, &listing)?;
+        if let Some(value) = visit(&directory, &listing)? {
+            return Ok(Some(value));
+        }
         let mut children = Vec::new();
         for Entry { entry, .. } in entries {
             if entry.file_type()?.is_dir() {
@@ -174,5 +189,5 @@ pub(crate) fn walk_filtered(
         children.sort_unstable();
         pending.extend(children.into_iter().rev());
     }
-    Ok(())
+    Ok(None)
 }

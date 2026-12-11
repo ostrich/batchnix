@@ -144,6 +144,57 @@ impl ShellPaths {
         ))
     }
 
+    /// PATH and PATHEXT add a final component after resolving the directory.
+    /// Apply the same case and ambiguity rules as for explicit mapped operands.
+    pub(crate) fn lookup_candidate(&self, path: PathBuf) -> io::Result<PathBuf> {
+        if self
+            .drives
+            .values()
+            .any(|drive| path.starts_with(&drive.root))
+            && let (Some(parent), Some(name)) = (path.parent(), path.file_name())
+        {
+            return Ok(parent.join(match_entry_case(parent, name)?));
+        }
+        Ok(path)
+    }
+
+    /// Share one directory read across PATHEXT probes. Keep only matching
+    /// stems and discard the snapshot before the next command can change PATH.
+    pub(crate) fn extension_candidates<'a>(
+        &self,
+        path: &'a Path,
+        extensions: &'a [String],
+    ) -> impl Iterator<Item = PathBuf> + 'a {
+        let names = if self
+            .drives
+            .values()
+            .any(|drive| path.starts_with(&drive.root))
+            && let (Some(parent), Some(stem)) = (path.parent(), path.file_name())
+            && let Ok(entries) = parent.read_dir()
+        {
+            let stem = stem.to_string_lossy().to_lowercase();
+            Some(
+                entries
+                    .filter_map(Result::ok)
+                    .map(|entry| entry.file_name())
+                    .filter(|name| name.to_string_lossy().to_lowercase().starts_with(&stem))
+                    .collect::<Vec<_>>(),
+            )
+        } else {
+            None
+        };
+        extensions.iter().filter_map(move |suffix| {
+            let candidate = path.with_extension(suffix);
+            if let Some(entries) = &names {
+                let name =
+                    preferred_spelling(candidate.file_name()?, entries.iter().cloned().map(Ok))
+                        .ok()?;
+                return Some(candidate.with_file_name(name));
+            }
+            Some(candidate)
+        })
+    }
+
     pub fn resolve_path(&self, text: &str) -> io::Result<PathBuf> {
         if let Some((id, relative)) = self.mapped_path(text)? {
             return Ok(self.drives[&id].root.join(relative));
@@ -309,11 +360,21 @@ fn match_entry_case(directory: &Path, name: &std::ffi::OsStr) -> io::Result<std:
         }
         Err(error) => return Err(error),
     };
+    preferred_spelling(
+        name,
+        entries.map(|item| item.map(|entry| entry.file_name())),
+    )
+}
+
+fn preferred_spelling(
+    name: &std::ffi::OsStr,
+    entries: impl Iterator<Item = io::Result<std::ffi::OsString>>,
+) -> io::Result<std::ffi::OsString> {
     let folded = name.to_str().map(str::to_lowercase);
     let mut found = None;
     let mut ambiguous = false;
     for entry in entries {
-        let entry = entry?.file_name();
+        let entry = entry?;
         if entry == name {
             return Ok(entry);
         }
