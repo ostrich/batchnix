@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 fn run(root: &Path, line: &str) -> io::Result<Output> {
-    Command::new(env!("CARGO_BIN_EXE_batchnix"))
+    Command::new(super::support::binary())
         .current_dir(root)
         .args(["/C", line])
         .output()
