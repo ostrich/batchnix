@@ -2,7 +2,7 @@
 
 use chrono::{Days, Local, NaiveDate};
 
-use crate::filesystem::{ShellPaths, Wildcard, WildcardMode};
+use crate::filesystem::{PathPattern, ShellPaths};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Recursion {
@@ -50,9 +50,9 @@ pub(super) struct Log {
 pub(super) struct Request {
     pub(super) source: String,
     pub(super) destination: String,
-    pub(super) masks: Vec<Mask>,
-    pub(super) exclude_files: Vec<Mask>,
-    pub(super) exclude_dirs: Vec<Mask>,
+    pub(super) masks: Vec<PathPattern>,
+    pub(super) exclude_files: Vec<PathPattern>,
+    pub(super) exclude_dirs: Vec<PathPattern>,
     pub(super) recursion: Recursion,
     pub(super) levels: usize,
     pub(super) purge: bool,
@@ -86,57 +86,12 @@ pub(super) struct Request {
     pub(super) reset_archive: bool,
 }
 
-pub(super) struct Mask {
-    pub(super) text: String,
-    wildcard: Wildcard,
-    path: bool,
-}
-
-impl Mask {
-    fn new(text: String) -> Self {
-        let normalized = text.replace('\\', "/");
-        Self {
-            wildcard: Wildcard::new(&normalized, WildcardMode::Dos),
-            path: normalized.contains(['/', ':']),
-            text,
-        }
-    }
-
-    pub(super) fn matches(&self, name: &str, relative: &str, absolute: &str) -> bool {
-        if self.path {
-            self.wildcard.matches(relative) || self.wildcard.matches(absolute)
-        } else {
-            self.wildcard.matches(name)
-        }
-    }
-}
-
 impl Request {
-    pub(super) fn resolve_masks(&mut self, paths: &ShellPaths) -> std::io::Result<()> {
-        // Keep the original spelling for reports and job files. The planner
-        // compares paths in host coordinates, including wildcard components.
-        for mask in self
-            .masks
-            .iter_mut()
-            .chain(&mut self.exclude_files)
-            .chain(&mut self.exclude_dirs)
-        {
-            if ShellPaths::drive_prefix(&mask.text).is_some() || mask.text.starts_with('\\') {
-                let path = paths.resolve_path(&mask.text)?;
-                mask.wildcard = Wildcard::new(
-                    &path.to_string_lossy().replace('\\', "/"),
-                    WildcardMode::Dos,
-                );
-            }
-        }
-        Ok(())
-    }
-
     pub(super) fn flag(&self, value: &str) -> bool {
         self.flags.iter().any(|flag| flag == value)
     }
 
-    pub(super) fn parse(layers: Vec<Vec<String>>) -> Result<Self, String> {
+    pub(super) fn parse(paths: &ShellPaths, layers: Vec<Vec<String>>) -> Result<Self, String> {
         let mut request = Self {
             source: String::new(),
             destination: String::new(),
@@ -176,7 +131,7 @@ impl Request {
             reset_archive: false,
         };
         for arguments in layers {
-            request.parse_layer(arguments)?;
+            request.parse_layer(paths, arguments)?;
         }
         let save_only = request.save.is_some() && request.flag("/QUIT");
         if (request.source.is_empty() || request.destination.is_empty()) && !save_only {
@@ -190,12 +145,14 @@ impl Request {
             return Err("/SECFIX requires a security copy mask".into());
         }
         if request.masks.is_empty() {
-            request.masks.push(Mask::new("*.*".into()));
+            request
+                .masks
+                .push(PathPattern::new(paths, "*.*".into()).map_err(|e| e.to_string())?);
         }
         Ok(request)
     }
 
-    fn parse_layer(&mut self, arguments: Vec<String>) -> Result<(), String> {
+    fn parse_layer(&mut self, paths: &ShellPaths, arguments: Vec<String>) -> Result<(), String> {
         let request = self;
         let mut args = arguments.into_iter().peekable();
         // Each job or command-line layer can supply its own source and destination.
@@ -211,7 +168,9 @@ impl Request {
                     request.destination = arg;
                     destination_set = true;
                 } else {
-                    request.masks.push(Mask::new(arg));
+                    request
+                        .masks
+                        .push(PathPattern::new(paths, arg).map_err(|e| e.to_string())?);
                 }
                 continue;
             }
@@ -356,7 +315,10 @@ impl Request {
                         _ => &mut request.masks,
                     };
                     while args.peek().is_some_and(|next| !switch(next)) {
-                        target.push(Mask::new(args.next().unwrap()));
+                        target.push(
+                            PathPattern::new(paths, args.next().unwrap())
+                                .map_err(|e| e.to_string())?,
+                        );
                     }
                 }
                 "/LOG" | "/LOG+" | "/UNILOG" | "/UNILOG+" if !value.is_empty() => {

@@ -6,7 +6,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use super::options::{Move, Recursion, Request};
-use super::selection::{file, matches};
+use super::selection::file;
+use crate::filesystem::matches_path;
 use crate::platform::interrupt::InterruptAccess;
 use crate::platform::metadata::{is_link, same_file};
 
@@ -250,7 +251,7 @@ fn pair(
             continue;
         }
         if source_is_dir {
-            if matches(&request.exclude_dirs, &source.path, &child) {
+            if matches_path(&request.exclude_dirs, &source.path, &child) {
                 continue;
             }
             let mut previous = previous;
@@ -258,8 +259,8 @@ fn pair(
             if let Some(entry) = previous.as_ref()
                 && (!entry.metadata.is_dir() || entry.is_link())
             {
-                let selected = matches(&request.masks, &entry.path, &child)
-                    && !matches(&request.exclude_files, &entry.path, &child);
+                let selected = matches_path(&request.masks, &entry.path, &child)
+                    && !matches_path(&request.exclude_files, &entry.path, &child);
                 if level >= request.levels && entry.metadata.is_file() && !entry.is_link() {
                     if selected {
                         directory.extras.push(previous.take().unwrap());
@@ -330,7 +331,7 @@ fn pair(
                 && entry.metadata.is_dir()
                 && !entry.is_link()
             {
-                let excluded = matches(&request.exclude_dirs, &entry.path, &child);
+                let excluded = matches_path(&request.exclude_dirs, &entry.path, &child);
                 if level >= request.levels && !planned.source.is_link() {
                     planned.previous = None;
                     planned.class = Class::New;
@@ -340,7 +341,7 @@ fn pair(
                     && level < request.levels
                     && (request.recursion != Recursion::Root
                         || request.flag("/X")
-                        || matches(&request.masks, &entry.path, &child))
+                        || matches_path(&request.masks, &entry.path, &child))
                 {
                     directory.extras.push(planned.previous.take().unwrap());
                 } else if !excluded
@@ -380,20 +381,20 @@ fn pair(
             if level >= request.levels
                 || (request.recursion == Recursion::Root
                     && !request.flag("/X")
-                    && !matches(&request.masks, &entry.path, &child))
+                    && !matches_path(&request.masks, &entry.path, &child))
             {
                 continue;
             }
-            if matches(&request.exclude_dirs, &entry.path, &child) {
+            if matches_path(&request.exclude_dirs, &entry.path, &child) {
                 directory.excluded_extra_dirs.push(entry);
                 continue;
             }
         } else {
-            if !request.flag("/X") && !matches(&request.masks, &entry.path, &child) {
+            if !request.flag("/X") && !matches_path(&request.masks, &entry.path, &child) {
                 continue;
             }
             // /X widens the file mask, but /XF still protects paired extras.
-            if matches(&request.exclude_files, &entry.path, &child) {
+            if matches_path(&request.exclude_files, &entry.path, &child) {
                 directory.excluded_extra_files.push(entry);
                 continue;
             }

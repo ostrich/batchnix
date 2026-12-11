@@ -3,6 +3,8 @@
 mod attributes;
 mod directory;
 mod paths;
+mod pattern;
+pub(crate) use pattern::{PathPattern, matches_path};
 mod wildcard;
 
 pub(crate) use attributes::{

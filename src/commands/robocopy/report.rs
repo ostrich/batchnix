@@ -181,7 +181,7 @@ impl<'a> Report<'a> {
         self.line("")?;
         for (index, mask) in request.masks.iter().enumerate() {
             let label = if index == 0 { "    Files : " } else { "\t    " };
-            self.line(&format!("{label}{}", mask.text))?;
+            self.line(&format!("{label}{}", mask.text()))?;
         }
         self.line("\t    ")?;
         self.masks("Exc Dirs", &request.exclude_dirs)?;
@@ -192,12 +192,12 @@ impl<'a> Report<'a> {
         self.line("")
     }
 
-    fn masks(&mut self, label: &str, masks: &[super::options::Mask]) -> io::Result<()> {
+    fn masks(&mut self, label: &str, masks: &[crate::filesystem::PathPattern]) -> io::Result<()> {
         for (index, mask) in masks.iter().enumerate() {
             if index == 0 {
-                self.line(&format!("{label:>9} : {}", mask.text))?;
+                self.line(&format!("{label:>9} : {}", mask.text()))?;
             } else {
-                self.line(&format!("\t    {}", mask.text))?;
+                self.line(&format!("\t    {}", mask.text()))?;
             }
         }
         if !masks.is_empty() {
@@ -415,7 +415,7 @@ impl<'a> Report<'a> {
 
 fn option_line(request: &Request) -> String {
     let mut values = Vec::new();
-    if request.masks.len() == 1 && request.masks[0].text == "*.*" {
+    if request.masks.len() == 1 && request.masks[0].text() == "*.*" {
         values.push("*.*".to_owned());
     }
     for flag in [

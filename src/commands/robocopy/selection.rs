@@ -6,10 +6,11 @@ use std::{
     time::SystemTime,
 };
 
+use crate::filesystem::matches_path;
 use chrono::{DateTime, Local};
 
 use super::{
-    options::{Mask, Request},
+    options::Request,
     plan::{Class, Entry, File},
 };
 
@@ -20,8 +21,8 @@ pub(super) fn file(
     relative: &Path,
     request: &Request,
 ) -> io::Result<File> {
-    let selected = matches(&request.masks, &source.path, relative)
-        && !matches(&request.exclude_files, &source.path, relative)
+    let selected = matches_path(&request.masks, &source.path, relative)
+        && !matches_path(&request.exclude_files, &source.path, relative)
         && !request.min_size.is_some_and(|size| source.len() < size)
         && !request.max_size.is_some_and(|size| source.len() > size)
         && date_in_range(source.metadata.modified(), request.max_age, request.min_age)?
@@ -106,16 +107,4 @@ fn date_in_range(
     }
     let date = DateTime::<Local>::from(time?).date_naive();
     Ok(oldest.is_none_or(|limit| date >= limit) && newest.is_none_or(|limit| date <= limit))
-}
-
-pub(super) fn matches(masks: &[Mask], path: &Path, relative: &Path) -> bool {
-    if masks.is_empty() {
-        return false;
-    }
-    let filename = path.file_name().unwrap().to_string_lossy().to_lowercase();
-    let relative = relative.to_string_lossy().replace('\\', "/").to_lowercase();
-    let absolute = path.to_string_lossy().replace('\\', "/").to_lowercase();
-    masks
-        .iter()
-        .any(|mask| mask.matches(&filename, &relative, &absolute))
 }

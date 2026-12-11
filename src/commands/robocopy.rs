@@ -33,8 +33,10 @@ pub(super) fn run(
 ) -> ExecutionResult {
     let parsed = job::expand(shell, decode_argument_words(argument_tail))
         .map_err(|error| error.to_string())
-        .and_then(|(arguments, jobs)| Request::parse(arguments).map(|request| (request, jobs)));
-    let (mut request, jobs) = match parsed {
+        .and_then(|(arguments, jobs)| {
+            Request::parse(&shell.paths, arguments).map(|request| (request, jobs))
+        });
+    let (request, jobs) = match parsed {
         Ok(request) => request,
         Err(message) => {
             streams.write_stdout_line(&format!("ERROR : {message}"))?;
@@ -51,7 +53,6 @@ pub(super) fn run(
                 .then(|| shell.paths.resolve_path(path))
                 .transpose()
         };
-        request.resolve_masks(&shell.paths)?;
         let source = resolve(&request.source)?;
         let destination = resolve(&request.destination)?;
         // Save the resolved request before discovery so /SAVE with /QUIT can write

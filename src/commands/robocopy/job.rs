@@ -108,7 +108,7 @@ pub(super) fn save(
     }
     line("\t/IF")?;
     for mask in &request.masks {
-        line(&format!("\t\t{}", mask.text))?;
+        line(&format!("\t\t{}", mask.text()))?;
     }
     for (name, masks) in [
         ("/XD", &request.exclude_dirs),
@@ -116,7 +116,7 @@ pub(super) fn save(
     ] {
         line(&format!("\t{name}"))?;
         for mask in masks {
-            line(&format!("\t\t{}", mask.text))?;
+            line(&format!("\t\t{}", mask.text()))?;
         }
     }
     for option in &request.job_options {
