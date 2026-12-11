@@ -55,6 +55,14 @@ Observations contain exit status, stdout, stderr, and declared filesystem effect
 
 When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure.
 
+## Filesystem interactions and cancellation
+
+On Linux or macOS, build with `cargo build --locked` and run `python3 tests/filesystem_stress.py`. The default seeds are 1729, 31415 and 65537. Repeat `--seed` to choose seeds and use `--count` to set the number of generated files per seed. Pass `--binary target/release/batchnix` for an optimized build.
+
+The harness checks mapped names, binary data, hard and symbolic links, read-only flags, declined overwrites, dry runs and purge effects in temporary trees. A pseudo-terminal checks Ctrl+C during serial and parallel moves, purge and retry waits. The retry case needs a non-root user to enforce mode 000. Linux integration tests also exercise a cross-device move when `/dev/shm` is writable and on a different filesystem.
+
+CI checks Rust 1.88 and release tests on Linux. Each host replays the utility suites even if the standard suite fails. Manual and weekly runs include the extended stress profile.
+
 ## ROBOCOPY
 
 The [compatibility guide](../docs/compatibility.md#robocopy) describes the supported feature sets and reference host. Replay the suite against a local Batchnix build.

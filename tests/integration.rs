@@ -18,3 +18,6 @@ mod robocopy;
 
 #[path = "integration/links_and_attributes.rs"]
 mod links_and_attributes;
+
+#[path = "integration/reliability.rs"]
+mod reliability;

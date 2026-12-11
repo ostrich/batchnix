@@ -1,0 +1,166 @@
+//! Cross-command invariants outside the stock command-specific corpora.
+use super::support::Fixture;
+#[cfg(unix)]
+use std::fs;
+
+#[cfg(unix)]
+#[test]
+fn rename_and_declined_move_preserve_link_targets() {
+    use std::os::unix::fs::symlink;
+    for command in ["ren link real", "move /-y link real", "move /y link real"] {
+        let f = Fixture::new();
+        f.write("real", "original");
+        symlink("real", f.0.join("link")).unwrap();
+        f.run_with_input(&["/c", command], b"N\r\n");
+        assert_eq!(fs::read_to_string(f.0.join("real")).unwrap(), "original");
+        assert_eq!(
+            fs::read_link(f.0.join("link")).unwrap(),
+            std::path::Path::new("real")
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn mapped_operands_use_drive_semantics() {
+    let f = Fixture::new();
+    for dir in ["root/src", "root/dst/keep", "root/bin"] {
+        fs::create_dir_all(f.0.join(dir)).unwrap();
+    }
+    f.write("root/src/private.txt", "private");
+    f.write("root/dst/local.txt", "local");
+    f.write("root/dst/keep/a", "keep");
+    f.write("root/bin/Example.CmD", "@echo found");
+    let mapping = format!("C={}", f.0.join("root").display());
+    let run = |cmd| f.run(&["--drive", &mapping, "/c", cmd]);
+    let result = run(
+        r"robocopy C:\src C:\dst /mir /xf C:\src\private.* C:\dst\local.txt /xd C:\dst\keep /r:0",
+    );
+    assert!(result.status.code().unwrap() < 8);
+    assert!(!f.0.join("root/dst/private.txt").exists());
+    assert!(f.0.join("root/dst/local.txt").exists());
+    assert!(f.0.join("root/dst/keep/a").exists());
+    let result = run(r#"C: & set "PATH=C:\bin"&example"#);
+    assert_eq!(result.stdout, b"found\n");
+    let result = run(r"attrib C:\..");
+    assert!(
+        String::from_utf8_lossy(&result.stdout)
+            .trim()
+            .ends_with(r"C:\")
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn owner_readonly_is_consistent_with_group_write() {
+    use std::os::unix::fs::PermissionsExt;
+    let f = Fixture::new();
+    f.write("old", "old");
+    f.write("new", "new");
+    fs::set_permissions(f.0.join("old"), fs::Permissions::from_mode(0o664)).unwrap();
+    let result = f.run(&["/c", "attrib +r old & move /y new old"]);
+    assert!(!result.status.success());
+    assert_eq!(fs::read_to_string(f.0.join("old")).unwrap(), "old");
+    assert!(f.run(&["/c", "xcopy new old /y /r"]).status.success());
+    assert_eq!(fs::read_to_string(f.0.join("old")).unwrap(), "new");
+}
+
+#[test]
+fn chaining_replaces_only_the_current_batch_frame() {
+    let f = Fixture::new();
+    f.write(
+        "outer.cmd",
+        "@echo off\nset n=0\ncall inner.cmd one\necho returned %n%\n",
+    );
+    f.write(
+        "inner.cmd",
+        "@echo off\nset /a n+=1\nif %n% lss 100 inner.cmd two\necho %1 %n%\n",
+    );
+    let out = f.run(&["outer.cmd"]);
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).replace('\r', ""),
+        "two 100\nreturned 100\n"
+    );
+    assert!(out.stderr.is_empty());
+}
+
+#[test]
+fn recursive_for_sees_changes_to_later_directories() {
+    let f = Fixture::new();
+    f.write("test.cmd", "@echo off\nmd sub\necho first>first.txt\nfor /r %%i in (*.txt) do (\necho %%~nxi\necho next>sub\\next.txt\n)\n");
+    let result = f.run(&["test.cmd"]);
+    assert_eq!(
+        String::from_utf8_lossy(&result.stdout).replace('\r', ""),
+        "first.txt\nnext.txt\n"
+    );
+}
+
+#[test]
+fn chain_keeps_redirects_and_unwinds_at_call_return() {
+    let f = Fixture::new();
+    f.write(
+        "a.cmd",
+        "@echo off\nset v=outer\ncall b.cmd\necho %v%\ntype result\n",
+    );
+    f.write(
+        "b.cmd",
+        "setlocal\nset v=inner\nc.cmd >result\necho unreachable\n",
+    );
+    f.write("c.cmd", "echo %v%\n");
+    let result = f.run(&["a.cmd"]);
+    assert_eq!(
+        String::from_utf8_lossy(&result.stdout).replace('\r', ""),
+        "outer\ninner\n"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn dangling_entries_are_renamed_and_never_silently_overwritten() {
+    let f = Fixture::new();
+    std::os::unix::fs::symlink("missing", f.0.join("broken")).unwrap();
+    f.write("data", "original");
+    assert!(!f.run(&["/c", "ren data broken"]).status.success());
+    assert!(f.run(&["/c", "ren broken saved"]).status.success());
+    assert_eq!(
+        fs::read_link(f.0.join("saved")).unwrap(),
+        std::path::Path::new("missing")
+    );
+    assert_eq!(fs::read_to_string(f.0.join("data")).unwrap(), "original");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn cross_device_move_stages_data_and_preserves_link_text() {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+    let f = Fixture::new();
+    let Ok(other) = tempfile::tempdir_in("/dev/shm") else {
+        return;
+    };
+    if f.0.metadata().unwrap().dev() == other.path().metadata().unwrap().dev() {
+        return;
+    }
+    let target = other.path().join("target");
+    fs::write(&target, "old").unwrap();
+    let command = format!("move /y source \"{}\"", target.display());
+    f.write("source", "new");
+    let source = f.0.join("source");
+    fs::set_permissions(&source, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::File::open(&source).is_err() {
+        assert!(!f.run(&["/c", &command]).status.success());
+        assert_eq!(fs::read_to_string(&target).unwrap(), "old");
+        assert!(source.exists());
+    }
+    fs::set_permissions(&source, fs::Permissions::from_mode(0o640)).unwrap();
+    assert!(f.run(&["/c", &command]).status.success());
+    assert_eq!(fs::read_to_string(&target).unwrap(), "new");
+    assert!(!source.exists());
+    symlink("relative", &source).unwrap();
+    assert!(f.run(&["/c", &command]).status.success());
+    assert_eq!(
+        fs::read_link(&target).unwrap(),
+        std::path::Path::new("relative")
+    );
+    assert!(source.symlink_metadata().is_err());
+    assert_eq!(fs::read_dir(other.path()).unwrap().count(), 1);
+}

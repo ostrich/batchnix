@@ -1,11 +1,32 @@
 name: CI
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 0'
 
 permissions:
   contents: read
 
 jobs:
+  minimum-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.88.0'
+      - run: cargo check --locked --all-targets
+
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked --release
+
   test:
     strategy:
       fail-fast: false
@@ -27,25 +48,33 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py reference --output target/test-results/reference
       - name: Replay the ROBOCOPY corpus
+        if: ${{ !cancelled() && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py candidate --suite robocopy --output target/test-results/robocopy
       - name: Validate ROBOCOPY observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: python tools/test_runner.py reference --suite robocopy --output target/test-results/robocopy-reference
       - name: Replay the COMP corpus
+        if: ${{ !cancelled() && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py candidate --suite comp --output target/test-results/comp
       - name: Validate COMP observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: python tools/test_runner.py reference --suite comp --output target/test-results/comp-reference
       - name: Replay the ATTRIB corpus
+        if: ${{ !cancelled() && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py candidate --suite attrib --output target/test-results/attrib
       - name: Validate ATTRIB observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: python tools/test_runner.py reference --suite attrib --output target/test-results/attrib-reference
+      - name: Exercise Unix filesystem interactions and cancellation
+        if: ${{ !cancelled() && runner.os != 'Windows' && steps.candidate.outcome != 'skipped' }}
+        run: |
+          cargo build --locked
+          python tests/filesystem_stress.py
       - name: Run the full Batchnix stress profile
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         run: python tools/test_runner.py candidate --only stress --stress-profile full --output target/test-results/stress
       - name: Run the full stock Windows stress profile
-        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && runner.os == 'Windows' }}
         run: python tools/test_runner.py reference --only stress --stress-profile full --output target/test-results/reference-stress
       - if: failure()
         uses: actions/upload-artifact@v4
