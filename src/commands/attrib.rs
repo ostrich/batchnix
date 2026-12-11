@@ -13,7 +13,6 @@ use crate::{
         READONLY, SYSTEM, UNPINNED, dos_attributes,
     },
     shell::{ExecutionResult, Shell},
-    syntax::decode_argument_words,
 };
 
 const EDITABLE: [(char, u32); 9] = [
@@ -30,10 +29,10 @@ const EDITABLE: [(char, u32); 9] = [
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    match Request::parse(argument_tail) {
+    match Request::parse(arguments) {
         Ok(request) => request.run(shell, streams)?,
         Err(error) => streams.write_stdout_line(&error)?,
     }
@@ -51,9 +50,9 @@ struct Request {
 }
 
 impl Request {
-    fn parse(argument_tail: &str) -> Result<Self, String> {
+    fn parse(arguments: Vec<String>) -> Result<Self, String> {
         let mut request = Self::default();
-        for arg in decode_argument_words(argument_tail) {
+        for arg in arguments {
             let upper = arg.to_ascii_uppercase();
             match upper.as_str() {
                 "/S" if !request.recurse => request.recurse = true,

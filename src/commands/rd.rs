@@ -12,11 +12,11 @@ use crate::shell::{ExecutionResult, Shell};
 pub(super) fn run(
     shell: &mut Shell,
     invoked_name: &str,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let result =
-        parse(invoked_name, argument_tail).and_then(|request| remove(shell, streams, &request));
+        parse(invoked_name, arguments).and_then(|request| remove(shell, streams, &request));
     match result {
         Ok(failed) => {
             shell.set_command_status(i32::from(failed));
@@ -41,11 +41,11 @@ struct Request {
     paths: Vec<String>,
 }
 
-fn parse(invoked_name: &str, argument_tail: &str) -> io::Result<Request> {
+fn parse(invoked_name: &str, arguments: Vec<String>) -> io::Result<Request> {
     let mut tree = false;
     let mut quiet = false;
     let mut paths = Vec::new();
-    for arg in operands(argument_tail)? {
+    for arg in operands(arguments)? {
         match arg.to_ascii_uppercase().as_str() {
             "/S" => tree = true,
             "/Q" => quiet = true,

@@ -4,9 +4,12 @@ use std::io;
 
 use crate::io::Streams;
 use crate::shell::{ExecutionResult, ExpansionModes, Shell};
-use crate::syntax::decode_argument_words;
 
-pub(super) fn setlocal(shell: &mut Shell, argument_tail: &str, _: &mut Streams) -> ExecutionResult {
+pub(super) fn setlocal(
+    shell: &mut Shell,
+    arguments: Vec<String>,
+    _: &mut Streams,
+) -> ExecutionResult {
     if !shell.in_batch() {
         return shell.succeed_preserving_errorlevel();
     }
@@ -14,22 +17,21 @@ pub(super) fn setlocal(shell: &mut Shell, argument_tail: &str, _: &mut Streams) 
         extensions: shell.extensions,
         delayed: shell.delayed,
     };
-    if argument_tail.is_empty() {
+    if arguments.is_empty() {
         return if options.extensions {
             shell.begin_scope(options)
         } else {
             shell.succeed_preserving_errorlevel()
         };
     }
-    let args = decode_argument_words(argument_tail);
     if !shell.extensions
-        && !args
+        && !arguments
             .iter()
             .any(|arg| arg.eq_ignore_ascii_case("enableextensions"))
     {
         return shell.succeed_preserving_errorlevel();
     }
-    for arg in args {
+    for arg in arguments {
         match arg.to_ascii_lowercase().as_str() {
             "enableextensions" => options.extensions = true,
             "disableextensions" => options.extensions = false,

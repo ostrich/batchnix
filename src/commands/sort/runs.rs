@@ -188,7 +188,7 @@ mod tests {
     fn unique_merge_keeps_distinct_records_with_equal_column_keys() -> io::Result<()> {
         let temporary = tempfile::tempdir()?;
         let mut runs = RunFiles::new(temporary.path())?;
-        let request = Request::parse(&Shell::new()?, "/+3 /UNIQUE")
+        let request = Request::parse(&Shell::new()?, vec!["/+3".into(), "/UNIQUE".into()])
             .unwrap_or_else(|_| panic!("expected valid SORT request"));
         for index in 0..=MERGE_FAN_IN {
             let path = runs.scratch.path().join(index.to_string());

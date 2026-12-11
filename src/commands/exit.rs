@@ -4,14 +4,13 @@ use std::io;
 
 use crate::io::Streams;
 use crate::shell::{ControlFlow, ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     _streams: &mut Streams,
 ) -> ExecutionResult {
-    let mut args = decode_argument_words(argument_tail).into_iter();
+    let mut args = arguments.into_iter();
     let first = args.next();
     let batch = first
         .as_deref()

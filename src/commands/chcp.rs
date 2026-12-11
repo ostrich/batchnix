@@ -6,11 +6,11 @@ use std::sync::atomic::Ordering;
 
 use crate::io::Streams;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
+use crate::syntax::ArgumentTail;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    argument_tail: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     #[cfg(windows)]
@@ -18,12 +18,16 @@ pub(super) fn run(
         let command = Path::new(root).join("System32").join("chcp.com");
         if command.is_file() {
             return shell.dispatch(
-                &format!("\"{}\" {argument_tail}", command.display()),
+                crate::shell::ExpandedCommand::forwarded(format!(
+                    "\"{}\" {}",
+                    command.display(),
+                    argument_tail.source()
+                )),
                 streams,
             );
         }
     }
-    let args = decode_argument_words(argument_tail);
+    let args = argument_tail.decoded();
     if !args.is_empty() {
         // Unix terminals retain their native encoding. This state provides
         // query/set behavior for batch scripts that save and restore a page.

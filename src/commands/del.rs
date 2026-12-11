@@ -15,10 +15,10 @@ use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let request = parse(argument_tail)?;
+    let request = parse(arguments)?;
     match remove(shell, streams, &request)? {
         DeleteOutcome::Finished => shell.succeed_preserving_errorlevel(),
         DeleteOutcome::ReadOnly => shell.complete_with_status(0),
@@ -35,14 +35,14 @@ struct Request {
     paths: Vec<String>,
 }
 
-fn parse(argument_tail: &str) -> io::Result<Request> {
+fn parse(arguments: Vec<String>) -> io::Result<Request> {
     let mut tree = false;
     let mut quiet = false;
     let mut prompt = false;
     let mut force = false;
     let mut attributes = None;
     let mut paths = Vec::new();
-    for arg in operands(argument_tail)? {
+    for arg in operands(arguments)? {
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/S" => tree = true,

@@ -6,14 +6,13 @@ use super::options::{ParseError, is_switch_unless_existing_path, require_operand
 use crate::filesystem::{self, Directory, Wildcard, WildcardMode};
 use crate::io::Streams;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let request = match parse(shell, argument_tail) {
+    let request = match parse(shell, arguments) {
         Ok(request) => request,
         Err(ParseError::Io(error)) => return Err(error),
         Err(ParseError::Usage(message)) => {
@@ -36,13 +35,13 @@ struct Request {
     operands: Vec<String>,
 }
 
-fn parse(shell: &Shell, argument_tail: &str) -> Result<Request, ParseError> {
+fn parse(shell: &Shell, arguments: Vec<String>) -> Result<Request, ParseError> {
     let mut quiet = false;
     let mut quote_paths = false;
     let mut show_metadata = false;
     let mut recursive_root = None;
     let mut operands = Vec::new();
-    let mut args = decode_argument_words(argument_tail).into_iter();
+    let mut args = arguments.into_iter();
     while let Some(arg) = args.next() {
         match arg.to_ascii_uppercase().as_str() {
             "/Q" => quiet = true,

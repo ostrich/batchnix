@@ -18,11 +18,11 @@ use render::render;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let defaults = shell.env.get("DIRCMD").map(String::as_str).unwrap_or("");
-    let Request { options, operands } = parse(defaults, argument_tail)?;
+    let Request { options, operands } = parse(defaults, arguments)?;
     if list(shell, streams, &options, operands)? {
         shell.complete_with_status(0)
     } else {
@@ -53,17 +53,13 @@ struct Options {
     short_names: bool,
 }
 
-fn parse(defaults: &str, argument_tail: &str) -> io::Result<Request> {
+fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
     let mut options = Options::default();
     let mut operands = Vec::new();
     let defaults = decode_argument_words(defaults);
     let default_count = defaults.len();
     let mut default_order = String::new();
-    for (index, arg) in defaults
-        .into_iter()
-        .chain(decode_argument_words(argument_tail))
-        .enumerate()
-    {
+    for (index, arg) in defaults.into_iter().chain(arguments).enumerate() {
         // Track DIRCMD's ordering separately so explicit /O keys can replace it
         // instead of being appended to the inherited keys.
         if index == default_count {

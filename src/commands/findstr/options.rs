@@ -3,7 +3,6 @@
 use std::io::{self, Write};
 
 use super::{is_switch_unless_existing_path, write_line};
-use crate::syntax::decode_argument_words;
 
 #[derive(Default)]
 pub(super) struct Request {
@@ -40,10 +39,13 @@ impl From<io::Error> for Error {
 }
 
 impl Request {
-    pub(super) fn parse(argument_tail: &str, diagnostic: &mut impl Write) -> Result<Self, Error> {
+    pub(super) fn parse(
+        arguments: Vec<String>,
+        diagnostic: &mut impl Write,
+    ) -> Result<Self, Error> {
         let mut request = Self::default();
         let mut positional = false;
-        for arg in decode_argument_words(argument_tail) {
+        for arg in arguments {
             let has_switch_operand = arg
                 .strip_prefix('/')
                 .and_then(|tail| tail.split_once(':'))

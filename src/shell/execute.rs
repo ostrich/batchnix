@@ -8,6 +8,7 @@ use std::{
     sync::Arc,
 };
 
+use super::dispatch::ExpandedCommand;
 use super::{ControlFlow, ExecutionResult, Shell, control};
 #[cfg(test)]
 use crate::shell::trace::{self, Event};
@@ -256,11 +257,11 @@ impl Shell {
         match atom {
             Atom::Empty => self.succeed_preserving_errorlevel(),
             Atom::Error(error) => Err(io::Error::other(*error)),
-            Atom::Command(command) => self.dispatch(&self.expand_for_dispatch(command), streams),
+            Atom::Command(command) => self.dispatch(self.expand_for_dispatch(command), streams),
             Atom::Redirected(node) => {
                 let command = self.expand_for_dispatch(&node.command);
                 let mut redirected = self.apply_redirections(streams, &node.redirects)?;
-                let result = self.dispatch(&command, &mut redirected);
+                let result = self.dispatch(command, &mut redirected);
                 self.finish_atom(result, &mut redirected)
             }
             Atom::Group(group) => {
@@ -276,16 +277,16 @@ impl Shell {
         }
     }
 
-    fn expand_for_dispatch<'a>(&self, command: &'a str) -> Cow<'a, str> {
+    fn expand_for_dispatch<'a>(&self, command: &'a str) -> ExpandedCommand<'a> {
         #[cfg(test)]
         trace::record(Event::ForVariables);
         let variables = self.expand_for_variables(command);
         #[cfg(test)]
         trace::record(Event::Delayed);
-        match self.expand_delayed_for_dispatch(&variables) {
+        ExpandedCommand(match self.expand_delayed_for_dispatch(&variables) {
             Cow::Borrowed(_) => variables,
             Cow::Owned(expanded) => Cow::Owned(expanded),
-        }
+        })
     }
 
     fn apply_redirections(

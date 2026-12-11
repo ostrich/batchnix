@@ -8,9 +8,9 @@ mod statement;
 mod statement_scan;
 
 pub(crate) use args::{
-    QuoteState, decode_argument_words, decode_command_name, decode_operand, is_batch_delimiter,
-    raw_argument_words, split_batch_word, split_first_raw_word, strip_outer_quotes,
-    unescape_carets,
+    ArgumentTail, QuoteState, decode_argument_words, decode_command_name, decode_operand,
+    is_batch_delimiter, raw_argument_words, split_batch_word, split_first_raw_word,
+    strip_outer_quotes, unescape_carets,
 };
 pub(crate) use cmd::{CmdSwitch, CommandMode, strip_command_quotes};
 pub(crate) use control::{Condition, ForKind, PreparedFor, PreparedIf};

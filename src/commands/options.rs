@@ -2,8 +2,6 @@
 
 use std::{io, path::Path};
 
-use crate::syntax::decode_argument_words;
-
 pub(super) fn require_operand(
     arguments: &mut impl Iterator<Item = String>,
     switch: &str,
@@ -26,8 +24,7 @@ fn has_switch_shape(argument: &str) -> bool {
     argument.starts_with('/') && !argument[1..].contains('/')
 }
 
-pub(super) fn operands(text: &str) -> io::Result<Vec<String>> {
-    let values = decode_argument_words(text);
+pub(super) fn operands(values: Vec<String>) -> io::Result<Vec<String>> {
     if values.is_empty() {
         return Err(io::Error::other("The syntax of the command is incorrect."));
     }

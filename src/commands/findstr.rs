@@ -23,10 +23,10 @@ const ACCESS_VIOLATION_STATUS: i32 = 0xC000_0005_u32 as i32;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    match search(shell, argument_tail, streams) {
+    match search(shell, arguments, streams) {
         Ok(status) => shell.complete_with_status(status),
         Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Err(error),
         Err(error) => {
@@ -95,8 +95,8 @@ fn unicode_input(
     Ok(unicode)
 }
 
-fn search(shell: &Shell, argument_tail: &str, streams: &mut Streams) -> io::Result<i32> {
-    let request = match Request::parse(argument_tail, &mut streams.stderr().clone()) {
+fn search(shell: &Shell, arguments: Vec<String>, streams: &mut Streams) -> io::Result<i32> {
+    let request = match Request::parse(arguments, &mut streams.stderr().clone()) {
         Ok(request) => request,
         Err(options::Error::InvalidColor) => return Ok(1),
         Err(options::Error::Io(error)) => return Err(error),

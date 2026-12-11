@@ -9,11 +9,10 @@ use super::options::require_operand;
 use crate::io::Streams;
 use crate::io::terminal::key;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let Options {
@@ -23,7 +22,7 @@ pub(super) fn run(
         case_sensitive,
         default_choice,
         timeout_seconds,
-    } = match parse(argument_tail) {
+    } = match parse(arguments) {
         Ok(options) => options,
         Err(error) => {
             for line in error.to_string().split('\n') {
@@ -116,14 +115,14 @@ struct Options {
     timeout_seconds: Option<u64>,
 }
 
-fn parse(argument_tail: &str) -> io::Result<Options> {
+fn parse(arguments: Vec<String>) -> io::Result<Options> {
     let mut keys = "YN".to_owned();
     let mut prompt = String::new();
     let mut hide_choices = false;
     let mut case_sensitive = false;
     let mut default_choice = None;
     let mut timeout_seconds = None;
-    let mut args = decode_argument_words(argument_tail).into_iter();
+    let mut args = arguments.into_iter();
     while let Some(arg) = args.next() {
         match arg.to_ascii_uppercase().as_str() {
             "/C" => keys = require_operand(&mut args, "/C")?,

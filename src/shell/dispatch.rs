@@ -1,6 +1,6 @@
 //! Dispatch to shell commands, batch files, and native programs.
 
-use std::io;
+use std::{borrow::Cow, io};
 
 use super::{ControlFlow, ExecutionResult, Shell, is_batch, launch};
 use crate::syntax::{CmdSwitch, CommandMode};
@@ -11,13 +11,25 @@ use crate::{
     syntax,
 };
 
+/// A complete command after FOR and delayed expansion, before argument decoding.
+pub(crate) struct ExpandedCommand<'a>(pub(super) Cow<'a, str>);
+
+#[cfg(windows)]
+impl ExpandedCommand<'static> {
+    pub(crate) fn forwarded(command: String) -> Self {
+        Self(Cow::Owned(command))
+    }
+}
+
 impl Shell {
     pub(crate) fn dispatch(
         &mut self,
-        command_text: &str,
+        command: ExpandedCommand<'_>,
         streams: &mut Streams,
     ) -> ExecutionResult {
-        let (raw_command_word, argument_tail) = syntax::split_first_raw_word(command_text);
+        let command_text = command.0.as_ref();
+        let (raw_command_word, tail) = syntax::split_first_raw_word(command_text);
+        let argument_tail = syntax::ArgumentTail::new(tail);
         let name = syntax::decode_command_name(raw_command_word);
         let embedded_quotes = !raw_command_word.starts_with('"') && raw_command_word.contains('"');
         let name = if embedded_quotes {
@@ -61,7 +73,8 @@ impl Shell {
         if local_program.is_none()
             && !has_explicit_path
             && matches!(name.to_ascii_lowercase().as_str(), "cmd" | "cmd.exe")
-            && let Some(code) = self.execute_nested_cmd(command_text, argument_tail, streams)?
+            && let Some(code) =
+                self.execute_nested_cmd(command_text, argument_tail.source(), streams)?
         {
             return self.complete_with_status(code);
         }
@@ -96,7 +109,7 @@ impl Shell {
         };
         if is_batch(&path) {
             let arg0 = syntax::unescape_carets(raw_command_word);
-            return self.invoke_batch(&path, &arg0, argument_tail, streams);
+            return self.invoke_batch(&path, &arg0, argument_tail.source(), streams);
         }
         if self.executable.as_ref().is_some_and(|exe| {
             exe.file_name() == path.file_name()
@@ -106,7 +119,8 @@ impl Shell {
                         .ok()
                         .zip(path.canonicalize().ok())
                         .is_some_and(|(a, b)| a == b))
-        }) && let Some(code) = self.execute_nested_cmd(command_text, argument_tail, streams)?
+        }) && let Some(code) =
+            self.execute_nested_cmd(command_text, argument_tail.source(), streams)?
         {
             return self.complete_with_status(code);
         }

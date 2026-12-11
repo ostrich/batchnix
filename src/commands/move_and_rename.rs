@@ -20,10 +20,10 @@ const DUPLICATE_OR_MISSING: &str = "A duplicate file name exists, or the file\nc
 pub(super) fn rename_files(
     shell: &mut Shell,
     invoked_name: &str,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let (source, destination, _) = transfer_operands(shell, invoked_name, argument_tail)?;
+    let (source, destination, _) = transfer_operands(shell, invoked_name, arguments)?;
     if destination.contains(['/', '\\', ':']) {
         return Err(io::Error::other(
             "REN requires a simple destination filename",
@@ -60,10 +60,10 @@ pub(super) fn rename_files(
 pub(super) fn move_files(
     shell: &mut Shell,
     invoked_name: &str,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let (source, destination, overwrite) = transfer_operands(shell, invoked_name, argument_tail)?;
+    let (source, destination, overwrite) = transfer_operands(shell, invoked_name, arguments)?;
     let wildcard = filesystem::has_wildcards(&source);
     if filesystem::has_wildcards(&destination) {
         streams.write_stderr_line(
@@ -172,7 +172,7 @@ fn source_entries(shell: &Shell, source: &str) -> io::Result<Vec<PathBuf>> {
 fn transfer_operands(
     shell: &Shell,
     invoked_name: &str,
-    argument_tail: &str,
+    arguments: Vec<String>,
 ) -> io::Result<(String, String, bool)> {
     let mut overwrite = shell.in_batch();
     let mut paths = Vec::new();
@@ -180,7 +180,7 @@ fn transfer_operands(
         .env
         .get("COPYCMD")
         .map_or_else(Vec::new, |text| decode_argument_words(text));
-    mode.extend(operands(argument_tail)?);
+    mode.extend(operands(arguments)?);
     for arg in mode {
         match arg.to_ascii_uppercase().as_str() {
             "/Y" => overwrite = true,

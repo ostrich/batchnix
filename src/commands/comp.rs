@@ -13,12 +13,12 @@ use crate::{
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let mut options = Options::default();
     let mut operands = Vec::new();
-    for arg in decode_argument_words(argument_tail) {
+    for arg in arguments {
         if is_switch(&arg) {
             if let Err(error) = options.switch(&arg) {
                 return shell.complete_with_status(diagnostic(streams, &error)?);

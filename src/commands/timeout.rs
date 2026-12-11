@@ -9,20 +9,19 @@ use super::options::require_operand;
 use crate::io::Streams;
 use crate::io::terminal::key;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 const INVALID_TIMEOUT: &str =
     "ERROR: Invalid value for timeout (/T) specified. Valid range is -1 to 99999.";
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let Options {
         timeout_seconds,
         ignore_regular_keys,
-    } = parse(argument_tail)?;
+    } = parse(arguments)?;
     if !streams.stdin().is_terminal() {
         streams.write_stderr_line(
             "ERROR: Input redirection is not supported, exiting the process immediately.",
@@ -82,8 +81,8 @@ struct Options {
     ignore_regular_keys: bool,
 }
 
-fn parse(argument_tail: &str) -> io::Result<Options> {
-    let mut args = decode_argument_words(argument_tail).into_iter();
+fn parse(arguments: Vec<String>) -> io::Result<Options> {
+    let mut args = arguments.into_iter();
     let mut timeout_seconds = None;
     let mut ignore_regular_keys = false;
     while let Some(arg) = args.next() {

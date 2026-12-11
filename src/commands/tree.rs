@@ -5,17 +5,16 @@ use std::path::Path;
 
 use crate::io::Streams;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let mut ascii = false;
     let mut files = false;
     let mut root = None;
-    for arg in decode_argument_words(argument_tail) {
+    for arg in arguments {
         match arg.to_ascii_uppercase().as_str() {
             "/A" => ascii = true,
             "/F" => files = true,

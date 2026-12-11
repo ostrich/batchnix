@@ -26,38 +26,40 @@ pub(super) fn command_text(source: &str) -> &str {
     source.trim_start().trim_start_matches('@').trim_start()
 }
 
+/// Late expansion has run, but quotes and caret escapes still belong to
+/// the command's grammar. Decoding is an explicit, one-way choice.
+#[derive(Clone, Copy)]
+pub(crate) struct ArgumentTail<'a>(&'a str);
+
+impl<'a> ArgumentTail<'a> {
+    pub(crate) fn new(source: &'a str) -> Self {
+        Self(source)
+    }
+    pub(crate) fn source(self) -> &'a str {
+        self.0
+    }
+    pub(crate) fn words(self) -> impl Iterator<Item = RawWord<'a>> {
+        raw_argument_words(self.0)
+    }
+    pub(crate) fn decoded(self) -> Vec<String> {
+        decode_argument_words(self.0)
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct RawWord<'a>(&'a str);
+
+impl<'a> RawWord<'a> {
+    pub(crate) fn source(self) -> &'a str {
+        self.0
+    }
+    pub(crate) fn decode(self) -> String {
+        decode_operand(self.0)
+    }
+}
+
 pub fn decode_argument_words(input: &str) -> Vec<String> {
-    let mut decoded_words = Vec::new();
-    let mut quotes = QuoteState::default();
-    let mut word = String::new();
-    let mut present = false;
-    let mut chars = input.chars().peekable();
-    while let Some(ch) = chars.next() {
-        match ch {
-            '^' if quotes.is_unquoted() => {
-                word.push(chars.next().unwrap_or('^'));
-                present = true;
-            }
-            '"' => {
-                quotes.toggle();
-                present = true;
-            }
-            c if c.is_whitespace() && quotes.is_unquoted() => {
-                if present {
-                    decoded_words.push(std::mem::take(&mut word));
-                    present = false;
-                }
-            }
-            _ => {
-                word.push(ch);
-                present = true;
-            }
-        }
-    }
-    if present {
-        decoded_words.push(word);
-    }
-    decoded_words
+    raw_argument_words(input).map(RawWord::decode).collect()
 }
 
 pub fn decode_command_name(head: &str) -> Cow<'_, str> {
@@ -80,7 +82,7 @@ pub fn split_first_raw_word(input: &str) -> (&str, &str) {
 }
 
 /// Iterate over the source of each decoded argument, including quotes and carets.
-pub(crate) fn raw_argument_words(mut input: &str) -> impl Iterator<Item = &str> {
+pub(crate) fn raw_argument_words(mut input: &str) -> impl Iterator<Item = RawWord<'_>> {
     std::iter::from_fn(move || {
         input = input.trim_start();
         if input.is_empty() {
@@ -88,7 +90,7 @@ pub(crate) fn raw_argument_words(mut input: &str) -> impl Iterator<Item = &str> 
         }
         let (head, tail) = split_raw(input, char::is_whitespace, true);
         input = tail;
-        Some(head)
+        Some(RawWord(head))
     })
 }
 
@@ -191,6 +193,12 @@ mod tests {
 
     #[test]
     fn argument_views_keep_their_quoting_contracts() {
+        let tail = ArgumentTail::new(r#"a^ b "" "x^ y" z^"#);
+        assert_eq!(
+            tail.words().map(RawWord::source).collect::<Vec<_>>(),
+            ["a^ b", r#""""#, r#""x^ y""#, "z^"]
+        );
+        assert_eq!(tail.decoded(), ["a b", "", "x^ y", "z^"]);
         assert_eq!(split_first_raw_word(" a^ b c"), ("a^", "b c"));
         assert_eq!(
             decode_argument_words(" a^ b \"c d\" \"\""),

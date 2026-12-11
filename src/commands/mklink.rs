@@ -10,17 +10,16 @@ use crate::{
     io::Streams,
     platform::links,
     shell::{ExecutionResult, Shell},
-    syntax::decode_argument_words,
 };
 
 const USAGE: &str = include_str!("help/mklink.txt");
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let request = match Request::parse(argument_tail) {
+    let request = match Request::parse(arguments) {
         Ok(request) => request,
         Err(Some(error)) => {
             streams.write_stderr_line(&error)?;
@@ -69,12 +68,12 @@ struct Request {
 }
 
 impl Request {
-    fn parse(argument_tail: &str) -> Result<Self, Option<String>> {
+    fn parse(arguments: Vec<String>) -> Result<Self, Option<String>> {
         let mut directory = false;
         let mut hard = false;
         let mut junction = false;
         let mut operands = Vec::new();
-        for arg in decode_argument_words(argument_tail) {
+        for arg in arguments {
             match arg.to_ascii_uppercase().as_str() {
                 "/D" => directory = true,
                 "/H" => hard = true,

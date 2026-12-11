@@ -8,14 +8,13 @@ use super::options::require_operand;
 use crate::filesystem::{self, WildcardMode};
 use crate::io::Streams;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let request = match parse(shell, argument_tail) {
+    let request = match parse(shell, arguments) {
         Ok(request) => request,
         Err(error) => {
             for line in error.to_string().split('\n') {
@@ -56,13 +55,13 @@ struct Request {
     command: String,
 }
 
-fn parse(shell: &Shell, argument_tail: &str) -> io::Result<Request> {
+fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
     let mut root = shell.paths.host_working_dir();
     let mut mask = "*".to_owned();
     let mut recursive = false;
     let mut date_filter = None;
     let mut command = "cmd /c echo @file".to_owned();
-    let mut args = decode_argument_words(argument_tail).into_iter();
+    let mut args = arguments.into_iter();
     while let Some(arg) = args.next() {
         match arg.to_ascii_uppercase().as_str() {
             "/P" => {

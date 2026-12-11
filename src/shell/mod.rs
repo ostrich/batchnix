@@ -13,6 +13,8 @@ mod replace;
 #[cfg(test)]
 pub(crate) mod trace;
 
+#[cfg(windows)]
+pub(crate) use dispatch::ExpandedCommand;
 pub(crate) use environment::{Environment, ExpansionModes};
 pub(crate) use launch::StartRequest;
 

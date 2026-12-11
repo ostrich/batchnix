@@ -12,10 +12,10 @@ use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let request = parse(shell, argument_tail)?;
+    let request = parse(shell, arguments)?;
     page(shell, request, streams)?;
     shell.complete_with_status(0)
 }
@@ -29,7 +29,7 @@ struct Request {
     tab_width: usize,
 }
 
-fn parse(shell: &Shell, argument_tail: &str) -> io::Result<Request> {
+fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
     let mut files = Vec::new();
     let mut skip_first_lines = 0usize;
     let mut squeeze_blank_lines = false;
@@ -37,10 +37,7 @@ fn parse(shell: &Shell, argument_tail: &str) -> io::Result<Request> {
     let mut expand_form_feeds = false;
     let mut tab_width = 8;
     let defaults = shell.env.get("MORE").map(String::as_str).unwrap_or("");
-    for arg in decode_argument_words(defaults)
-        .into_iter()
-        .chain(decode_argument_words(argument_tail))
-    {
+    for arg in decode_argument_words(defaults).into_iter().chain(arguments) {
         if arg.eq_ignore_ascii_case("/e") {
             continue;
         } else if arg.eq_ignore_ascii_case("/s") {

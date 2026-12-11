@@ -180,7 +180,7 @@ pub(crate) fn loop_command(
         ForKind::Files | ForKind::Directories => {
             let mut values = Vec::new();
             for raw in syntax::raw_argument_words(&set) {
-                let word = syntax::decode_operand(raw);
+                let word = raw.decode();
                 if filesystem::has_wildcards(&word) {
                     let (prefix, _) = filesystem::parent_pattern(&word);
                     for path in filesystem::expand_operand(&shell.paths, &word, WildcardMode::Dos)?
@@ -194,7 +194,7 @@ pub(crate) fn loop_command(
                     }
                 } else {
                     // Plain FOR preserves quotes until the ~ modifier removes them.
-                    values.push(syntax::unescape_carets(raw).into_owned());
+                    values.push(syntax::unescape_carets(raw.source()).into_owned());
                 }
             }
             for value in values {

@@ -18,7 +18,6 @@ use crate::io::Streams;
 use crate::platform::interrupt::Cancellation;
 use crate::platform::metadata::copy_times;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 const COPIED: i32 = 1;
 const EXTRA: i32 = 2;
@@ -28,10 +27,10 @@ const INVALID: i32 = 16;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let parsed = job::expand(shell, decode_argument_words(argument_tail))
+    let parsed = job::expand(shell, arguments)
         .map_err(|error| error.to_string())
         .and_then(|(arguments, jobs)| {
             Request::parse(&shell.paths, arguments).map(|request| (request, jobs))

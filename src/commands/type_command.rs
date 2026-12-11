@@ -10,10 +10,10 @@ use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let operands = operands(argument_tail)?;
+    let operands = operands(arguments)?;
     let mut inputs = Vec::with_capacity(operands.len());
     let mut multiple = operands.len() > 1;
     for operand in operands {

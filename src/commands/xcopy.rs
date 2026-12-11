@@ -17,7 +17,7 @@ use crate::io::terminal::{OverwritePolicy, confirm, key};
 use crate::platform::metadata::readonly;
 use crate::platform::transfer::clear_readonly;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::{decode_operand, raw_argument_words, strip_outer_quotes, unescape_carets};
+use crate::syntax::{ArgumentTail, strip_outer_quotes, unescape_carets};
 use destination::{
     DestinationDirectories, blocking_file, remove_unused_blockers, source_tree_contains_file,
 };
@@ -25,7 +25,7 @@ use plan::{CopyStep, Plan};
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    argument_tail: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let Request {
@@ -154,14 +154,14 @@ impl Options {
     }
 }
 
-fn parse(shell: &Shell, argument_tail: &str) -> Result<Request, ParseError> {
+fn parse(shell: &Shell, argument_tail: ArgumentTail<'_>) -> Result<Request, ParseError> {
     let mut options = Options {
         overwrite: shell.in_batch(),
         ..Options::default()
     };
     let mut names = Vec::new();
-    for raw in raw_argument_words(argument_tail) {
-        let arg = decode_operand(raw);
+    for raw in argument_tail.words() {
+        let arg = raw.decode();
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/S" => options.recursive = true,
@@ -208,7 +208,7 @@ fn parse(shell: &Shell, argument_tail: &str) -> Result<Request, ParseError> {
                 options.audit = true;
             }
             _ if upper.starts_with("/EXCLUDE:") => {
-                let raw = unescape_carets(strip_outer_quotes(raw));
+                let raw = unescape_carets(strip_outer_quotes(raw.source()));
                 let payload = raw.split_once(':').map_or("", |(_, payload)| payload);
                 options.exclusion_files.extend(
                     payload

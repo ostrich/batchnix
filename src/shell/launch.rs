@@ -84,7 +84,10 @@ impl Shell {
             {
                 let mut process = child_shell
                     .build_child_command(&child_shell.paths.resolve_path(path)?, streams)?;
-                append_native_arguments(&mut process, argument_tail);
+                append_native_arguments(
+                    &mut process,
+                    crate::syntax::ArgumentTail::new(argument_tail),
+                );
                 process
             } else {
                 let mut process = child_shell.build_shell_child_command(streams)?;
@@ -107,7 +110,10 @@ impl Shell {
             process
         } else if let Some(path) = found {
             let mut process = child_shell.build_child_command(&path, streams)?;
-            append_native_arguments(&mut process, argument_tail);
+            append_native_arguments(
+                &mut process,
+                crate::syntax::ArgumentTail::new(argument_tail),
+            );
             process
         } else {
             streams.write_stderr_line(&format!("The system cannot find the file {name}."))?;
@@ -177,18 +183,21 @@ fn reparse_start_batch(command: &str) -> Cow<'_, str> {
 
 // Windows hands a raw tail to the child's command-line parser. Unix exec
 // needs a vector of arguments, so decode the shell's quoting here.
-pub(super) fn append_native_arguments(process: &mut Command, argument_tail: &str) {
+pub(super) fn append_native_arguments(
+    process: &mut Command,
+    argument_tail: crate::syntax::ArgumentTail<'_>,
+) {
     #[cfg(windows)]
     {
-        if !argument_tail.is_empty() {
+        if !argument_tail.source().is_empty() {
             crate::platform::process::raw_arguments(
                 process,
-                &crate::syntax::unescape_carets(argument_tail),
+                &crate::syntax::unescape_carets(argument_tail.source()),
             );
         }
     }
     #[cfg(unix)]
-    process.args(crate::syntax::decode_argument_words(argument_tail));
+    process.args(argument_tail.decoded());
 }
 
 fn append_cmd_arguments(process: &mut Command, mut argument_tail: &str) {

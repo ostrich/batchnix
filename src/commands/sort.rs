@@ -16,7 +16,6 @@ use super::options::{is_switch_unless_existing_path, require_operand};
 use crate::io::file::input;
 use crate::io::{Stream, Streams};
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 use memory::{RecordAdmission, WindowsRunBudget};
 use records::Records;
 use runs::RunFiles;
@@ -30,10 +29,10 @@ const MEMORY_EXHAUSTED: &[u8] = b"Not enough main memory to complete the sort.\r
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let request = match Request::parse(shell, argument_tail) {
+    let request = match Request::parse(shell, arguments) {
         Ok(request) => request,
         Err(ParseError::Usage(message)) => {
             streams.stderr().clone().write_all(message)?;
@@ -178,7 +177,7 @@ struct Request {
 }
 
 impl Request {
-    fn parse(shell: &Shell, argument_tail: &str) -> Result<Self, ParseError> {
+    fn parse(shell: &Shell, arguments: Vec<String>) -> Result<Self, ParseError> {
         let mut request = Self {
             reverse: false,
             unique: false,
@@ -190,7 +189,7 @@ impl Request {
             input_path: None,
             output_path: None,
         };
-        let mut args = decode_argument_words(argument_tail).into_iter();
+        let mut args = arguments.into_iter();
         while let Some(arg) = args.next() {
             let upper = arg.to_ascii_uppercase();
             match upper.as_str() {

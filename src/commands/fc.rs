@@ -12,19 +12,18 @@ use crate::filesystem::{self, WildcardMode, counterpart_name, is_offline};
 use crate::io::Streams;
 use crate::io::file::{ByteComparison, CompareError, CompareFlow, compare_bytes};
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    if argument_tail.trim().is_empty() {
+    if arguments.is_empty() {
         streams.write_stderr_line("FC: Insufficient number of file specifications")?;
         streams.write_stderr_line("")?;
         return shell.complete_with_status(-1);
     }
-    let request = match parse(argument_tail) {
+    let request = match parse(arguments) {
         Ok(request) => request,
         Err(ParseError::Io(error)) => return Err(error),
         Err(ParseError::Usage(message)) => {
@@ -44,7 +43,7 @@ struct Request {
     text: text::Options,
 }
 
-fn parse(argument_tail: &str) -> Result<Request, ParseError> {
+fn parse(arguments: Vec<String>) -> Result<Request, ParseError> {
     let mut binary_mode_override = None;
     let mut ignore_case = false;
     let mut number_lines = false;
@@ -56,7 +55,7 @@ fn parse(argument_tail: &str) -> Result<Request, ParseError> {
     let mut resync_window_lines = 100;
     let mut required_matching_lines = 2;
     let mut paths = Vec::new();
-    for arg in decode_argument_words(argument_tail) {
+    for arg in arguments {
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/B" => binary_mode_override = Some(true),

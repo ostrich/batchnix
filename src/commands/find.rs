@@ -11,11 +11,11 @@ use super::options::is_switch_unless_existing_path;
 use crate::filesystem::{self, WildcardMode, is_offline};
 use crate::io::{Streams, records};
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::{decode_operand, raw_argument_words};
+use crate::syntax::ArgumentTail;
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    argument_tail: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     match search(shell, argument_tail, streams) {
@@ -40,10 +40,10 @@ struct Request {
 }
 
 impl Request {
-    fn parse(argument_tail: &str) -> io::Result<Self> {
+    fn parse(argument_tail: ArgumentTail<'_>) -> io::Result<Self> {
         let mut request = Self::default();
-        for raw in raw_argument_words(argument_tail) {
-            let arg = decode_operand(raw);
+        for raw in argument_tail.words() {
+            let arg = raw.decode();
             match arg.to_ascii_uppercase().as_str() {
                 "/I" => request.ignore_case = true,
                 "/V" => request.invert_match = true,
@@ -56,14 +56,18 @@ impl Request {
                         "Unsupported search option: {arg}"
                     )));
                 }
-                _ => request.files.push((arg, raw.to_owned())),
+                _ => request.files.push((arg, raw.source().to_owned())),
             }
         }
         Ok(request)
     }
 }
 
-fn search(shell: &Shell, argument_tail: &str, streams: &mut Streams) -> io::Result<i32> {
+fn search(
+    shell: &Shell,
+    argument_tail: ArgumentTail<'_>,
+    streams: &mut Streams,
+) -> io::Result<i32> {
     let request = Request::parse(argument_tail)?;
     let pattern = request
         .pattern

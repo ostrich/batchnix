@@ -8,10 +8,10 @@ use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
     shell: &mut Shell,
-    argument_tail: &str,
+    arguments: Vec<String>,
     _streams: &mut Streams,
 ) -> ExecutionResult {
-    for arg in operands(argument_tail)? {
+    for arg in operands(arguments)? {
         let path = shell.paths.resolve_path(&arg)?;
         if path.exists() {
             return Err(io::Error::new(
