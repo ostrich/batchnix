@@ -1,0 +1,104 @@
+{
+  "/c \"echo hello\"": [
+    0,
+    "hello\n",
+    "",
+    null
+  ],
+  "/s /c \"echo hello\"": [
+    0,
+    "hello\n",
+    "",
+    null
+  ],
+  "/c cmd /d /c \"echo hello\"": [
+    0,
+    "hello\n",
+    "",
+    null
+  ],
+  "/c cmd /s /c \"echo hello\"": [
+    0,
+    "hello\n",
+    "",
+    null
+  ],
+  "/c cmd /c echo \"hello world\"": [
+    0,
+    "\"hello world\"\n",
+    "",
+    null
+  ],
+  "/c \"\"two words.cmd\" \"one two\"\"": [
+    0,
+    "[\"one two\"] [one two]\n",
+    "",
+    null
+  ],
+  "/c cmd /c \"\"two words.cmd\" \"one two\"\"": [
+    0,
+    "[\"one two\"] [one two]\n",
+    "",
+    null
+  ],
+  "/c call \"two words.cmd\" \"a b\"": [
+    0,
+    "[\"a b\"] [a b]\n",
+    "",
+    null
+  ],
+  "/c call echo \"a^b\"": [
+    0,
+    "\"a^^b\"\n",
+    "",
+    null
+  ],
+  "/c call echo \"a^^b\"": [
+    0,
+    "\"a^^^^b\"\n",
+    "",
+    null
+  ],
+  "/c call echo a^^b": [
+    0,
+    "a^b\n",
+    "",
+    null
+  ],
+  "/c call echo a^^^^b": [
+    0,
+    "a^^b\n",
+    "",
+    null
+  ],
+  "/c call echo ^\"ab cd^\"": [
+    0,
+    "\"ab cd\"\n",
+    "",
+    null
+  ],
+  "/c call echo ok>out.txt": [
+    0,
+    "",
+    "",
+    "ok\n"
+  ],
+  "/c echo \"a&b\"": [
+    0,
+    "\"a&b\"\n",
+    "",
+    null
+  ],
+  "/c start \"\" /b /wait cmd /d /c \"echo child\"": [
+    0,
+    "child\n",
+    "",
+    null
+  ],
+  "/c test.cmd": [
+    0,
+    "abc\n[\"x y\"] [x y]\n",
+    "",
+    null
+  ]
+}

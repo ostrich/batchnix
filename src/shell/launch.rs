@@ -201,21 +201,13 @@ pub(super) fn append_native_arguments(
 }
 
 fn append_cmd_arguments(process: &mut Command, mut argument_tail: &str) {
-    let mut strip_quotes = false;
     while !argument_tail.is_empty() {
         let (option, rest) = split_first_raw_word(argument_tail);
         process.arg(option);
-        match CmdSwitch::parse(option) {
-            Some(CmdSwitch::Command(_)) => {
-                process.arg(if strip_quotes {
-                    rest
-                } else {
-                    strip_outer_quotes(rest)
-                });
-                return;
-            }
-            Some(CmdSwitch::StripCommandQuotes) => strip_quotes = true,
-            _ => {}
+        if matches!(CmdSwitch::parse(option), Some(CmdSwitch::Command(_))) {
+            // The child applies /S and the executable-name exception exactly once.
+            process.arg(rest);
+            return;
         }
         argument_tail = rest;
     }

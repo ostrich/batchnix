@@ -13,6 +13,33 @@ impl Shell {
         trace::record(Event::CallReparse);
         // CMD expands %variables% once when it reads the line and again for
         // CALL. Run the result directly so we don't expand it a third time.
+        // CALL doubles literal carets before parsing again. Inside quotes
+        // both copies survive. Outside quotes the second pass consumes one.
+        let mut quoted = false;
+        let mut escaped = false;
+        let mut doubled = String::new();
+        let mut start = 0;
+        for (index, ch) in argument_tail.char_indices() {
+            if escaped {
+                escaped = false;
+            } else if ch == '"' {
+                quoted = !quoted;
+            } else if ch == '^' {
+                if quoted {
+                    doubled.push_str(&argument_tail[start..=index]);
+                    doubled.push('^');
+                    start = index + 1;
+                } else {
+                    escaped = true;
+                }
+            }
+        }
+        let argument_tail = if start == 0 {
+            argument_tail
+        } else {
+            doubled.push_str(&argument_tail[start..]);
+            &doubled
+        };
         let reparsed = match self.expand_percent(argument_tail) {
             Ok(expanded) => expanded,
             Err(unexpected) => {

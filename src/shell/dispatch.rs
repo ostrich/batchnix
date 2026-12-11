@@ -147,9 +147,29 @@ impl Shell {
         &mut self,
         mode: CommandMode,
         command: &str,
+        strip_quotes: bool,
         streams: &mut Streams,
     ) -> io::Result<i32> {
-        let flow = self.execute_source(command, streams)?;
+        // Without /S, CMD can keep a single pair of quotes around a
+        // program path with spaces. In every other case the first and
+        // last quotes wrap the command string itself.
+        let program = command
+            .trim_start()
+            .strip_prefix('"')
+            .and_then(|s| s.split_once('"'));
+        let preserve = !strip_quotes
+            && program.is_some_and(|(name, rest)| {
+                !rest.contains('"')
+                    && name.contains(char::is_whitespace)
+                    && !name.contains(['&', '<', '>', '(', ')', '@', '^', '|'])
+                    && self.find_program(name).is_some()
+            });
+        let command = if preserve {
+            Cow::Borrowed(command)
+        } else {
+            syntax::strip_command_quotes(command.trim_end())
+        };
+        let flow = self.execute_source(&command, streams)?;
         if mode == CommandMode::KeepOpen
             && !matches!(flow, ControlFlow::ExitShell)
             && !crate::cli::repl(self, streams, true)?
@@ -174,13 +194,8 @@ impl Shell {
             let (option, rest) = syntax::split_first_raw_word(argument_tail);
             match CmdSwitch::parse(option) {
                 Some(CmdSwitch::Command(mode)) => {
-                    let command = if strip_quotes {
-                        syntax::strip_command_quotes(rest)
-                    } else {
-                        syntax::strip_outer_quotes(rest).into()
-                    };
                     return child
-                        .execute_cmd_command(mode, &command, &mut streams)
+                        .execute_cmd_command(mode, rest, strip_quotes, &mut streams)
                         .map(Some);
                 }
                 Some(CmdSwitch::StripCommandQuotes) => strip_quotes = true,

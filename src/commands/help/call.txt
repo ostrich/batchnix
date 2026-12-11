@@ -14,8 +14,8 @@ Use %0 through %9 for positional parameters and %* for the argument tail.
 SHIFT changes the numbered arguments without changing %*. Common modifiers
 include %~1 to remove enclosing quotes, %~f1 for a full path, %~dp1 for its
 drive and directory, %~nx1 for its name and extension, and %~z1 for its size.
-Use %~$PATH:1 to look up the first argument in PATH. Windows metadata
-modifiers such as %~a1 and %~t1 are not implemented.
+Use %~$PATH:1 to look up the first argument in PATH. Use %~a1 for file
+attributes and %~t1 for the last modification date and time.
 
   CALL "build tools\compile.cmd" release
   CALL :build "input file"

@@ -75,12 +75,7 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
         if let Some(switch) = CmdSwitch::parse(arg) {
             if let CmdSwitch::Command(mode) = switch {
                 let command = args[index + 1..].join(" ");
-                let command = if strip_quotes {
-                    syntax::strip_command_quotes(&command)
-                } else {
-                    std::borrow::Cow::Borrowed(&*command)
-                };
-                return shell.execute_cmd_command(mode, &command, &mut streams);
+                return shell.execute_cmd_command(mode, &command, strip_quotes, &mut streams);
             }
             if matches!(switch, CmdSwitch::StripCommandQuotes) {
                 strip_quotes = true;
