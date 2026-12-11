@@ -51,6 +51,8 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 
 Mapped drive components use case-insensitive lookup. An exact spelling wins when two host entries differ only by case. An ambiguous spelling produces a resolution error. Ordinary Unix paths follow host rules, although individual commands can use DOS wildcard and case matching. Parent components stop at the mapped root. Mappings provide path translation only. Host absolute paths, links and native programs can access locations outside the mapping.
 
+`COPY /B first+second first` stages the combined data before replacing `first`. Batchnix rejects concatenation when the destination is a different hard link or symbolic link to an input, or when the same symbolic link names both input and output.
+
 `MOVE` uses a native rename when possible. Across filesystems it stages regular files and links beside the destination, installs them, then verifies the source identity before removal. Cross-filesystem directory moves are unsupported. Unix permissions are copied for regular files. Extended attributes and other filesystem-specific metadata may be lost. If source cleanup fails, both entries may remain.
 
 ### COMP
