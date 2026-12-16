@@ -132,7 +132,7 @@ pub(super) fn run(
         None => streams.stdout().clone(),
     };
     let ending = output.line_ending_bytes();
-    let mut output = BufWriter::new(output);
+    let mut output = BufWriter::with_capacity(64 * 1024, output);
     let mut emit = |line: &[u8]| {
         output.write_all(line)?;
         output.write_all(ending)

@@ -3,6 +3,21 @@
 use std::cmp::Ordering;
 
 pub(super) fn sort<T>(records: &mut [T], compare: impl Fn(&T, &T) -> Ordering) {
+    // The CRT can reorder equal keys. Take the linear shortcut only
+    // when every adjacent comparison has the same strict ordering.
+    if let [first, second, ..] = records {
+        let direction = compare(first, second);
+        if !direction.is_eq()
+            && records[1..]
+                .windows(2)
+                .all(|pair| compare(&pair[0], &pair[1]) == direction)
+        {
+            if direction.is_gt() {
+                records.reverse();
+            }
+            return;
+        }
+    }
     let depth = 2 * records.len().checked_ilog2().unwrap_or(0);
     quicksort(records, &compare, depth);
 }
@@ -60,4 +75,28 @@ fn quicksort<T>(records: &mut [T], compare: &impl Fn(&T, &T) -> Ordering, depth:
     }
     quicksort(&mut records[..=right], compare, depth - 1);
     quicksort(&mut records[left..], compare, depth - 1);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn monotone_runs_with_ties_keep_crt_order() {
+        for reverse in [false, true] {
+            for tied_at in 0..16 {
+                let mut records: Vec<_> = (0..17)
+                    .map(|id| (if id == tied_at + 1 { tied_at } else { id }, id))
+                    .collect();
+                if reverse {
+                    records.reverse();
+                }
+                let mut expected = records.clone();
+                let compare = |a: &(i32, i32), b: &(i32, i32)| a.0.cmp(&b.0);
+                quicksort(&mut expected, &compare, 8);
+                sort(&mut records, compare);
+                assert_eq!(records, expected);
+            }
+        }
+    }
 }
