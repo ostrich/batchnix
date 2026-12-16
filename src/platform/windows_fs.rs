@@ -122,6 +122,36 @@ impl Drop for FileSearch {
     }
 }
 
+/// Only a definite miss eliminates the directory. Preserve normal PATHEXT
+/// order on hits and fall back to individual opens if listing is forbidden.
+pub(crate) fn missing_program_stem(path: &Path) -> bool {
+    use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, GetLastError};
+    let Some(stem) = path.file_name().and_then(|s| s.to_str()) else {
+        return false;
+    };
+    if !stem
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+    {
+        return false;
+    }
+    let mut query = wide_path(path);
+    if query.len() >= 258 || query[..query.len() - 1].contains(&0) {
+        return false;
+    }
+    query.pop();
+    query.extend([b'.' as u16, b'*' as u16, 0]);
+    let mut entry = WIN32_FIND_DATAW::default();
+    // SAFETY: the query is NUL terminated and the output buffer lives through the call.
+    let handle = unsafe { FindFirstFileW(query.as_ptr(), &mut entry) };
+    if handle == INVALID_HANDLE_VALUE {
+        // SAFETY: no intervening Windows call has changed the last error.
+        return unsafe { GetLastError() } == ERROR_FILE_NOT_FOUND;
+    }
+    drop(FileSearch(handle));
+    false
+}
+
 /// Return long filenames in Windows search order, even when a pattern
 /// matched a short name. Callers add `.` and `..` if needed.
 pub(crate) fn matching_files(directory: &Path, pattern: &str) -> io::Result<Vec<PathBuf>> {

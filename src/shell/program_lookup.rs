@@ -49,6 +49,12 @@ impl ProgramSearchSpec {
     }
 
     fn find_at_path(&self, paths: &ShellPaths, path: PathBuf) -> Option<PathBuf> {
+        // An extensionless file can be executable on Unix. On Windows
+        // we can go straight to the PATHEXT search without a metadata call.
+        #[cfg(windows)]
+        if path.extension().is_none() {
+            return self.find_with_pathext(paths, &path);
+        }
         if executable(&path) {
             Some(path)
         } else if path.extension().is_none() {
@@ -165,6 +171,29 @@ pub(super) fn is_batch(path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lookup_observes_new_files_and_extension_priority() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let mut shell = Shell::new()?;
+        shell
+            .env
+            .insert("PATH".into(), dir.path().display().to_string());
+        shell
+            .env
+            .insert("PATHEXT".into(), ".COM;.EXE;.BAT;.CMD".into());
+        let lookup = || shell.find_program_on_path("test-probe");
+        assert!(lookup().is_none());
+        let cmd = dir.path().join("test-probe.CMD");
+        let bat = dir.path().join("test-probe.BAT");
+        std::fs::write(&cmd, "")?;
+        assert_eq!(lookup().as_ref(), Some(&cmd));
+        std::fs::write(&bat, "")?;
+        assert_eq!(lookup(), Some(bat.clone()));
+        std::fs::remove_file(bat)?;
+        assert_eq!(lookup(), Some(cmd));
+        Ok(())
+    }
 
     #[test]
     fn lookup_refreshes_after_path_and_pathext_changes_and_scope_unwind() -> std::io::Result<()> {

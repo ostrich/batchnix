@@ -220,6 +220,21 @@ impl ShellPaths {
         } else {
             None
         };
+        // One wildcard search costs more than a single metadata query,
+        // but avoids a series of misses for long PATHEXT lists. Mapped
+        // drives already have a listing with their own case matching rules.
+        #[cfg(windows)]
+        let extensions = if names.is_none()
+            && extensions.len() >= 6
+            && extensions
+                .iter()
+                .all(|ext| !ext.is_empty() && ext.bytes().all(|b| b.is_ascii_alphanumeric()))
+            && crate::platform::windows_fs::missing_program_stem(path)
+        {
+            &[]
+        } else {
+            extensions
+        };
         extensions.iter().filter_map(move |suffix| {
             let candidate = path.with_extension(suffix);
             if let Some(entries) = &names {
