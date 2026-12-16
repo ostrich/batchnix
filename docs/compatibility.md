@@ -1,6 +1,6 @@
 # Windows compatibility
 
-Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. The primary stock reference is `cmd.exe` and the bundled utilities on Windows 11 26H2, build 26300.9974. Use `HELP` to list commands and `command /?` for switches and platform restrictions. [Microsoft CMD reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)
+Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. Use `HELP` to list commands and `command /?` for switches and platform restrictions. [Microsoft CMD reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd)
 
 ## Built-in commands
 
@@ -98,12 +98,9 @@ START can launch native programs, Batchnix commands, and batch files. `/D` sets 
 
 On Windows, START can open a new console and set the child’s process priority class. On Linux and macOS, START reuses the terminal or redirected streams and host scheduling defaults. START uses the default window title and presentation. Processor affinity, processor selection, and document, directory, and URL associations are unavailable. For a persistent child shell, use `START "" cmd /K command`. When a child from `START /B /WAIT` stays open after running a batch file, use `EXIT` to return a status or send EOF to return 0.
 
-
 ## ROBOCOPY
 
 Bare `ROBOCOPY` and `ROBOCOPY.EXE` use the bundled command under the normal companion lookup rules. On Windows, use an explicit path such as `"%SystemRoot%\System32\robocopy.exe"` to select the stock utility.
-
-The primary reference is Windows 11 build 26300.9974, en-US, with code page 437 and System32 ROBOCOPY file version 10.0.26100.1.
 
 | Area | Supported behavior and limits |
 | --- | --- |
@@ -121,7 +118,9 @@ When ROBOCOPY scans a directory present in both trees, a destination-only subdir
 
 **Purge scope matters.** In a directory present on both sides, `/XF` protects matching destination-only files even with `/X`. They can still count as extras. Once `/MIR` or `/PURGE` selects an entire destination-only directory, it removes the subtree, including descendants matching `/XF` or `/XD`. Exclude the destination-only directory itself with `/XD` to preserve it. Preview with `/L` before purging.
 
-**Move can remove data without copying it.** On Windows build 26300.10248, `/MOV /NOCOPY` and `/MOV /COPY:X` removed a selected source when the destination already existed with different contents. Batchnix preserves this behavior. Use a data copy mask such as `/COPY:DAT` for a normal move.
+**Move can remove data without copying it.** `/MOV /NOCOPY` and `/MOV /COPY:X` can delete a selected source file even when the existing destination has different contents. Use a data copy mask such as `/COPY:DAT` for a normal move.
+
+During a direct copy to a new file on Windows, the name can appear in a directory listing before the data is ready. Both Batchnix and stock ROBOCOPY return a sharing violation (Windows error 32) if a reader tries to open the file while it is being written. Batchnix uses delete-on-close to discard incomplete direct copies. For replacements, it writes a temporary file first so the old contents survive a failed transfer.
 
 An interactive Ctrl+C stops scheduling new transfers, interrupts retry waits and cancels remaining purge work. Workers finish unwinding before the prompt returns with status 130. Previously completed transfers and removals remain in effect.
 

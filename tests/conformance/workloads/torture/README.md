@@ -36,7 +36,7 @@ if set, or a temporary directory otherwise. Each retained run includes the
 case, invocation, and observation. Terminal failures also save the captured
 console bytes.
 
-On the Windows reference machine, run `py -3 tests/conformance/run.py record
+On Windows, run `py -3 tests/conformance/run.py record
 --suite torture`, followed by `py -3 tests/conformance/run.py reference --suite
 torture` and `py -3 tests/conformance/terminal.py --reference --suite torture`.
 Recording requires two matching observations per command case. The compound

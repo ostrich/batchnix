@@ -27,7 +27,7 @@ python3 tests/conformance/run.py run --binary target/release/batchnix --only str
 The second command also selects the smaller cases under `stress-min.*`.
 On Windows, use `target/release/batchnix.exe`. To compare stock Windows against
 the same captures, run `py -3 tests/conformance/run.py reference --only stress
---stress-profile full` on the reference host.
+--stress-profile full`.
 
 A failed workload retains its input files, output tree, case specification, and
 observation in a temporary directory. Reproduce it with the case ID passed to

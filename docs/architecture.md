@@ -66,7 +66,11 @@ Add comments wherever a maintainer would otherwise need to reconstruct a decisio
 
 Use one to three lines for a local explanation. Give a longer explanation when an algorithm needs an example or proof of an invariant. Use a nearby `SAFETY` comment for every unsafe block and identify what makes its handles, pointers, lifetimes, or other preconditions valid at that call site.
 
-When a Windows behavior is surprising, point to the conformance case or probe that establishes it. Name the reference build if the observation is build-specific. In fixtures, explain what the setup isolates. Put commentary beside fingerprinted fixture sources or hooks, outside the hashed text.
+When a Windows behavior is surprising, point to the conformance case or probe that establishes it. Keep build-specific evidence in the test data. In fixtures, explain what the setup isolates. Put commentary beside fingerprinted fixture sources or hooks, outside the hashed text.
+
+## Public documentation
+
+Describe current behavior, limitations and reproducible examples. Keep development history, internal performance targets and details of individual test systems out of the guides. Use example paths and hostnames that readers can replace with their own.
 
 ## Test layout
 

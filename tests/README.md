@@ -20,10 +20,10 @@ To refresh the observations, run `py -3 tests/quoting.py` without arguments in W
 
 ## Run on another host
 
-Use `--ssh` with an OpenSSH destination for the execution host. For example, run stock Windows tests from Linux or macOS.
+Use `--ssh` with an OpenSSH destination for the execution host. To run stock Windows tests from Linux or macOS, replace `windows.example.com` with your SSH destination.
 
 ```sh
-python3 tools/test_runner.py reference --ssh windows-reference --remote-python 'py -3' --output target/test-results/reference
+python3 tools/test_runner.py reference --ssh windows.example.com --remote-python 'py -3' --output target/test-results/reference
 ```
 
 Use the same option with `candidate` to test Batchnix on a remote Linux, macOS, or Windows host. Set up noninteractive SSH before running the job. The remote Python launcher defaults to `python3`. The runner stages the checkout, uses the execution host's toolchain and programs, retrieves results, and cleans up the remote workspace. With manual transfer, copy the checkout, run the job locally on the target, and copy back the results.
@@ -71,7 +71,7 @@ CI checks Rust 1.88 and release tests on Linux. Each host replays the utility su
 
 ## ROBOCOPY
 
-The [compatibility guide](../docs/compatibility.md#robocopy) describes the supported feature sets and reference host. Replay the suite against a local Batchnix build.
+The [compatibility guide](../docs/compatibility.md#robocopy) describes supported options and limitations. Replay the suite against a local Batchnix build.
 
 ```sh
 python3 tools/test_runner.py candidate --suite robocopy --output target/test-results/robocopy
@@ -90,8 +90,8 @@ under both Batchnix and stock CMD. It checks parallel copying, an unchanged reru
 log append, dry-run and real mirrors with exclusions, and a filtered move. You can
 also run the script directly from an empty directory. It leaves its files in `robo-work`.
 
-On the Windows NTFS reference host, run the separate ROBOCOPY failure and scale
-checks from the repository root with a target-native candidate binary.
+Run the ROBOCOPY failure and scale checks from the repository root on Windows.
+Use an NTFS volume and a Windows build of Batchnix.
 
 ```powershell
 py -3 tests/conformance/robocopy_stress.py --binary target/debug/batchnix.exe --output target/robocopy-stress.json
