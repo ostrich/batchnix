@@ -2,7 +2,7 @@
 
 use std::{
     fs::File,
-    io::{self, BufReader, Write},
+    io::{self, Write},
     path::PathBuf,
 };
 
@@ -11,7 +11,7 @@ use crate::{
     filesystem::{self, Wildcard, WildcardMode, counterpart_name, has_wildcards, is_offline},
     io::{
         Streams,
-        file::{ByteComparison, CompareError, CompareFlow, compare_chunks},
+        file::{ByteComparison, CompareError, CompareFlow, compare_chunks, comparison_reader},
     },
     shell::Shell,
 };
@@ -132,8 +132,8 @@ fn compare(
     let mut lines = 0;
     let mut mismatches = 0;
     let result = compare_chunks(
-        BufReader::new(left),
-        BufReader::new(right),
+        comparison_reader(left),
+        comparison_reader(right),
         options.lines,
         |offset, left, right| {
             for (index, (&a, &b)) in left.iter().zip(right).enumerate() {

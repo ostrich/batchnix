@@ -14,9 +14,16 @@ pub(crate) fn input(path: Option<PathBuf>, streams: &Streams) -> io::Result<Stre
         None => Ok(streams.stdin().clone()),
     }
 }
+
+// Binary comparisons read both files sequentially. Larger reads amortize
+// filesystem calls while keeping memory bounded independently of file size.
+pub(crate) fn comparison_reader(file: File) -> BufReader<File> {
+    BufReader::with_capacity(128 * 1024, file)
+}
+
 pub(crate) fn same_file_contents(left: &Path, right: &Path) -> io::Result<bool> {
-    let left = BufReader::new(fs::File::open(left)?);
-    let right = BufReader::new(fs::File::open(right)?);
+    let left = comparison_reader(fs::File::open(left)?);
+    let right = comparison_reader(fs::File::open(right)?);
     match compare_bytes(left, right, |_, _, _| Ok(CompareFlow::Stop)) {
         Ok(ByteComparison::Equal) => Ok(true),
         Ok(_) => Ok(false),

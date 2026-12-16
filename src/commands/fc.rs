@@ -4,13 +4,15 @@ mod text;
 
 use std::{
     fs::File,
-    io::{self, BufRead, BufReader},
+    io::{self, BufRead},
 };
 
 use super::options::{ParseError, is_switch_unless_existing_path};
 use crate::filesystem::{self, WildcardMode, counterpart_name, is_offline};
 use crate::io::Streams;
-use crate::io::file::{ByteComparison, CompareError, CompareFlow, compare_bytes};
+use crate::io::file::{
+    ByteComparison, CompareError, CompareFlow, compare_bytes, comparison_reader,
+};
 use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn run(
@@ -214,8 +216,8 @@ fn compare(
     });
     if use_binary_mode {
         compare_binary(
-            BufReader::new(left),
-            BufReader::new(right),
+            comparison_reader(left),
+            comparison_reader(right),
             left_name,
             right_name,
             streams,
