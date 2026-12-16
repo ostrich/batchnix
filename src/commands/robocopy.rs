@@ -91,7 +91,11 @@ pub(super) fn run(
             interrupt,
             status: 0,
         };
-        executor.directory(&tree)?;
+        std::thread::scope(|scope| {
+            let mut pool =
+                workers::Pool::new(scope, &request, interrupt, executor.report.log_path());
+            executor.directory(&tree, &mut pool)
+        })?;
         executor.report.summary(&request)?;
         Ok(executor.status)
     })();
@@ -119,7 +123,11 @@ impl Executor<'_, '_> {
         self.request.flag("/L")
     }
 
-    fn directory(&mut self, directory: &Directory) -> io::Result<()> {
+    fn directory<'scope>(
+        &mut self,
+        directory: &'scope Directory,
+        pool: &mut workers::Pool<'scope, '_>,
+    ) -> io::Result<()> {
         if self.interrupt.requested() {
             self.status |= FAILED;
             return Ok(());
@@ -138,7 +146,7 @@ impl Executor<'_, '_> {
             self.report.directories.skipped += 1;
             if self.request.moving == Move::Tree && !self.listing() {
                 for child in &directory.children {
-                    self.directory(child)?;
+                    self.directory(child, pool)?;
                 }
                 self.remove_source_directory(directory)?;
             }
@@ -195,9 +203,9 @@ impl Executor<'_, '_> {
                 return Ok(());
             }
         }
-        self.files(&directory.files)?;
+        self.files(&directory.files, pool)?;
         for child in &directory.children {
-            self.directory(child)?;
+            self.directory(child, pool)?;
         }
         if self.listing() || self.interrupt.requested() {
             return Ok(());

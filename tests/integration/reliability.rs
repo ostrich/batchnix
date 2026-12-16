@@ -214,3 +214,29 @@ fn following_a_source_link_copies_the_target_flags() {
         .unwrap();
     assert_eq!(u32::from_le_bytes(flags.try_into().unwrap()) & 0x24, 0x24);
 }
+
+#[test]
+fn robocopy_reuses_workers_across_different_directory_sizes() {
+    let f = Fixture::new();
+    let groups = [("a", 2), ("b", 1), ("c", 9), ("d", 3)];
+    for (name, count) in groups {
+        std::fs::create_dir_all(f.0.join("src").join(name)).unwrap();
+        for i in 0..count {
+            let file = format!("{name}/{i}.txt");
+            f.write(&format!("src/{file}"), &file);
+        }
+    }
+    for status in [1, 0] {
+        let result = f.run(&["/c", "robocopy src dst /e /mt:4 /r:0 /w:0"]);
+        assert_eq!(result.status.code(), Some(status), "{result:?}");
+        for (name, count) in groups {
+            for i in 0..count {
+                let file = format!("{name}/{i}.txt");
+                assert_eq!(
+                    std::fs::read_to_string(f.0.join("dst").join(&file)).unwrap(),
+                    file
+                );
+            }
+        }
+    }
+}
