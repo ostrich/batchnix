@@ -249,7 +249,7 @@ impl Listing<'_> {
             entry,
             current,
             desired,
-            (self.request.set | self.request.clear) & HIDDEN != 0,
+            self.request.set | self.request.clear,
         ) {
             let message = match error.kind() {
                 io::ErrorKind::PermissionDenied => "Access denied".to_owned(),

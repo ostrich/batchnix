@@ -200,3 +200,95 @@ fn attrib_recursive_updates_writable_siblings_of_an_unreadable_directory() {
         );
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn attrib_shares_samba_flags_without_replacing_file_times() -> std::io::Result<()> {
+    let root = Fixture::new();
+    root.write("file", "payload");
+    let path = root.0.join("file");
+    // Samba v5 with a valid creation time and an R bit on a writable file.
+    let mut record = [
+        0, 0, 5, 0, 5, 0, 0, 0, 0x11, 0, 0, 0, 1, 0, 0, 0, 0xa2, 0x41, 0xaa, 0x25, 0x9b, 0x8d,
+        0xdd, 1,
+    ];
+    xattr::set(&path, "user.DOSATTRIB", &record)?;
+    assert!(text(&root.run(&["/C", "attrib file"]).stdout).starts_with("     R"));
+    expect(&root.run(&["/C", "attrib -r +h +a file"]), 0, "");
+    record[12] = 0x22;
+    assert_eq!(xattr::get(&path, "user.DOSATTRIB")?.unwrap(), record);
+    assert_eq!(xattr::get(&path, "user.batchnix.extra")?, None);
+    expect(&root.run(&["/C", "attrib +h +i file"]), 0, "");
+    assert_eq!(xattr::get(&path, "user.DOSATTRIB")?.unwrap(), record);
+    assert_eq!(
+        xattr::get(&path, "user.batchnix.extra")?.unwrap(),
+        0x2000u32.to_le_bytes()
+    );
+    // An SMB client clears H while Batchnix's indexing preference remains.
+    record[12] = 0x20;
+    xattr::set(&path, "user.DOSATTRIB", &record)?;
+    let output = root.run(&["/C", "attrib file"]);
+    let flags = &text(&output.stdout)[..20];
+    assert!(flags.contains('I') && !flags.contains('H'));
+    expect(&root.run(&["/C", "attrib -i file"]), 0, "");
+    assert_eq!(xattr::get(&path, "user.batchnix.extra")?, None);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn attrib_writes_samba_v5_and_preserves_unknown_formats() -> std::io::Result<()> {
+    let root = Fixture::new();
+    root.write("file", "payload");
+    let path = root.0.join("file");
+    expect(&root.run(&["/C", "attrib +a +s +h file"]), 0, "");
+    let expected = [
+        0, 0, 5, 0, 5, 0, 0, 0, 1, 0, 0, 0, 0x26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ];
+    assert_eq!(xattr::get(&path, "user.DOSATTRIB")?.unwrap(), expected);
+    assert_eq!(xattr::get(&path, "user.batchnix.extra")?, None);
+
+    for unknown in [&expected[..15], &[0, 0, 6, 0, 6, 0, 0, 0], &[0; 24]] {
+        xattr::set(&path, "user.DOSATTRIB", unknown)?;
+        let result = root.run(&["/C", "attrib +a file"]);
+        assert!(text(&result.stdout).contains("malformed Samba"));
+        assert_eq!(xattr::get(&path, "user.DOSATTRIB")?.unwrap(), unknown);
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn samba_readonly_protects_writable_files_and_xcopy_honors_k() -> std::io::Result<()> {
+    let root = Fixture::new();
+    root.write("target", "old");
+    root.write("source", "new");
+    let path = root.0.join("target");
+    // A v4 record with valid attributes, itime and creation time.
+    let mut record = [
+        0, 0, 4, 0, 4, 0, 0, 0, 0x51, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1, 8, 9, 10, 11,
+        12, 13, 14, 1,
+    ];
+    xattr::set(&path, "user.DOSATTRIB", &record)?;
+    for command in [
+        "copy /y source target",
+        "copy /y source+source target",
+        "move /y source target",
+        "xcopy source target /y",
+    ] {
+        let result = root.run(&["/C", command]);
+        assert!(!result.status.success(), "{command}: {result:?}");
+        assert_eq!(fs::read(&path)?, b"old");
+    }
+    for (switch, name, expected) in [("/k", "preserved", 1), ("", "normal", 0)] {
+        root.write(name, "");
+        let result = root.run(&["/C", &format!("xcopy target {name} /y {switch}")]);
+        assert!(result.status.success(), "{result:?}");
+        let data = xattr::get(root.0.join(name), "user.DOSATTRIB")?.unwrap();
+        assert_eq!(data[12] & 1, expected);
+    }
+    expect(&root.run(&["/C", "attrib -r +a target"]), 0, "");
+    record[12] = 0x20;
+    assert_eq!(xattr::get(&path, "user.DOSATTRIB")?.unwrap(), record);
+    Ok(())
+}

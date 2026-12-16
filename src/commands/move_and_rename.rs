@@ -125,7 +125,11 @@ pub(super) fn move_files(
         if wildcard {
             streams.write_stdout_line(&shell.paths.display_path(&source))?;
         }
-        let transfer = if !in_place && previous.as_ref().is_some_and(readonly) {
+        let transfer = if !in_place
+            && previous
+                .as_ref()
+                .is_some_and(|info| readonly(&destination, info))
+        {
             Err(io::Error::from(io::ErrorKind::PermissionDenied))
         } else {
             move_entry(&source, &destination)

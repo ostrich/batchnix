@@ -346,12 +346,26 @@ fn copy_files(
     shell.complete_with_status(0)
 }
 
+// A Samba client can set R without removing Unix write permission.
+// Check it before either truncating a destination or replacing it by rename.
+#[cfg(unix)]
+fn check_writable(path: &Path, info: &std::fs::Metadata) -> io::Result<()> {
+    if info.is_file() && crate::platform::metadata::readonly(path, info) {
+        return Err(io::ErrorKind::PermissionDenied.into());
+    }
+    Ok(())
+}
+
 fn copy_file(
     source: &Source,
     destination: &Path,
     mode: Option<TransferMode>,
     options: &Options,
 ) -> io::Result<()> {
+    #[cfg(unix)]
+    if let Ok(info) = destination.metadata() {
+        check_writable(destination, &info)?;
+    }
     if !source.null_device && options.preserve_link && source.path.symlink_metadata()?.is_symlink()
     {
         crate::platform::transfer::copy_link(&source.path, destination)?;

@@ -2,6 +2,9 @@
 
 use std::{fs, io, path::Path};
 
+#[cfg(unix)]
+use super::dos_attributes::{Stored, VISIBLE_DOTFILE};
+
 #[cfg(windows)]
 pub(crate) use super::windows_fs::{short_name, streams as alternate_streams, volume};
 
@@ -85,17 +88,16 @@ pub(crate) fn same_entry(left: &Path, right: &Path) -> io::Result<bool> {
     Ok(true)
 }
 
+pub(crate) fn readonly(path: &Path, metadata: &fs::Metadata) -> bool {
+    dos_attributes(path, metadata) & READONLY != 0
+}
+
+#[cfg(unix)]
 /// ATTRIB uses the owner's write bit on Unix. Group and other users
 /// may still have write access when the DOS read-only flag is set.
-pub(crate) fn readonly(metadata: &fs::Metadata) -> bool {
-    let permissions = metadata.permissions();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        permissions.mode() & 0o200 == 0
-    }
-    #[cfg(windows)]
-    permissions.readonly()
+fn mode_readonly(metadata: &fs::Metadata) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    metadata.permissions().mode() & 0o200 == 0
 }
 
 pub(crate) fn same_file(left: &Path, right: &Path) -> io::Result<bool> {
@@ -212,9 +214,12 @@ pub(crate) fn archived(path: &Path) -> io::Result<bool> {
 }
 
 pub(crate) fn clear_archive(path: &Path) -> io::Result<()> {
-    let info = path.symlink_metadata()?;
-    let flags = dos_attributes(path, &info);
-    update_dos_attributes(path, &info, flags, flags & !ARCHIVE, false)
+    clear_dos_flag(path, &path.symlink_metadata()?, ARCHIVE)
+}
+
+pub(crate) fn clear_dos_flag(path: &Path, info: &fs::Metadata, flag: u32) -> io::Result<()> {
+    let flags = dos_attributes(path, info);
+    update_dos_attributes(path, info, flags, flags & !flag, 0)
 }
 
 #[cfg(unix)]
@@ -225,7 +230,7 @@ pub(crate) fn mark_written(path: &Path) {
         && info.is_file()
     {
         let old = dos_attributes(path, &info);
-        let _ = update_dos_attributes(path, &info, old, old | ARCHIVE, false);
+        let _ = update_dos_attributes(path, &info, old, old | ARCHIVE, 0);
     }
 }
 
@@ -246,7 +251,7 @@ pub(crate) fn copied_file(source: &Path, destination: &Path) -> io::Result<()> {
     copy_stored(source, destination, ARCHIVE, 0)
 }
 
-/// Copy only Batchnix's stored flags. A leading dot is a property of the
+/// Copy only stored flags. A leading dot is a property of the
 /// destination name and must not become a permanent hidden flag on a copy.
 #[cfg(unix)]
 pub(crate) fn copy_stored(source: &Path, path: &Path, add: u32, remove: u32) -> io::Result<()> {
@@ -254,21 +259,23 @@ pub(crate) fn copy_stored(source: &Path, path: &Path, add: u32, remove: u32) -> 
     if is_link(&info) {
         return Err(io::Error::other("Cannot set metadata through a link"));
     }
-    let stored = super::dos_attributes::read(source)?.unwrap_or(0);
-    let previous = super::dos_attributes::read(path)?.unwrap_or(0);
+    let stored = Stored::read(source)?.flags();
+    let previous = Stored::read(path)?;
     let mut flags = (stored | add) & !remove;
-    if (add | remove) & HIDDEN != 0 {
-        flags |= HIDDEN_OVERRIDE;
+    if remove & HIDDEN != 0 {
+        flags |= VISIBLE_DOTFILE;
     }
-    if !info.is_dir() {
-        flags &= !READONLY;
+    if flags & HIDDEN != 0 {
+        flags &= !VISIBLE_DOTFILE;
     }
-    if flags != previous {
-        let protected = readonly(&info);
+    if flags != previous.flags() {
+        let protected = mode_readonly(&info);
         if protected {
             super::transfer::clear_readonly(path)?;
         }
-        let result = super::dos_attributes::write(path, flags);
+        let result = previous
+            .with_flags(flags, info.is_dir())
+            .replace(path, &previous);
         if protected {
             fs::set_permissions(path, info.permissions())?;
         }
@@ -331,11 +338,14 @@ pub(crate) const NO_SCRUB: u32 = 0x0002_0000;
 pub(crate) const PINNED: u32 = 0x0008_0000;
 pub(crate) const UNPINNED: u32 = 0x0010_0000;
 
-#[cfg(unix)]
-const HIDDEN_OVERRIDE: u32 = 1 << 31;
-
 pub(crate) fn dos_attributes(path: &Path, metadata: &fs::Metadata) -> u32 {
     file_attributes(path, metadata, true)
+}
+
+#[cfg(unix)]
+fn is_dotfile(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|name| name.as_encoded_bytes().starts_with(b"."))
 }
 
 pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfiles: bool) -> u32 {
@@ -347,24 +357,16 @@ pub(crate) fn file_attributes(path: &Path, metadata: &fs::Metadata, hide_dotfile
     }
     #[cfg(unix)]
     {
-        let stored = super::dos_attributes::read(path)
-            .ok()
-            .flatten()
-            .unwrap_or(0);
-        let mut flags = stored & !HIDDEN_OVERRIDE;
-        if hide_dotfiles
-            && stored & HIDDEN_OVERRIDE == 0
-            && path
-                .file_name()
-                .is_some_and(|name| name.as_encoded_bytes().starts_with(b"."))
-        {
+        let stored = Stored::read(path).unwrap_or_default().flags();
+        let mut flags = stored & !VISIBLE_DOTFILE;
+        if hide_dotfiles && stored & VISIBLE_DOTFILE == 0 && is_dotfile(path) {
             flags |= HIDDEN;
         }
         if metadata.is_dir() {
             flags |= DIRECTORY;
         } else if metadata.is_symlink() {
             flags |= REPARSE;
-        } else if readonly(metadata) {
+        } else if mode_readonly(metadata) {
             flags |= READONLY;
         }
         flags
@@ -378,12 +380,12 @@ pub(crate) fn update_dos_attributes(
     metadata: &fs::Metadata,
     old: u32,
     new: u32,
-    explicit_hidden: bool,
+    explicit: u32,
 ) -> io::Result<()> {
     #[cfg(windows)]
     {
         use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_NORMAL;
-        let _ = (metadata, explicit_hidden);
+        let _ = (metadata, explicit);
         if old == new {
             return Ok(());
         }
@@ -393,10 +395,11 @@ pub(crate) fn update_dos_attributes(
     {
         use std::os::unix::fs::PermissionsExt;
 
-        if old == new && !explicit_hidden {
+        let changed = (old ^ new) | (explicit & (READONLY | HIDDEN));
+        if changed == 0 {
             return Ok(());
         }
-        let chmod = !metadata.is_dir() && (old ^ new) & READONLY != 0;
+        let chmod = !metadata.is_dir() && changed & READONLY != 0;
         if chmod && metadata.is_symlink() {
             return Err(io::Error::new(
                 io::ErrorKind::Unsupported,
@@ -411,28 +414,20 @@ pub(crate) fn update_dos_attributes(
         } else {
             original_mode & !0o200
         };
-        // Store a directory's read-only flag separately. Removing write
-        // permission on Unix would prevent creating or deleting children.
-        let mutable_flags = !(DIRECTORY | REPARSE | if metadata.is_dir() { 0 } else { READONLY });
-        let changed = ((old ^ new) & mutable_flags) | if explicit_hidden { HIDDEN } else { 0 };
         let set_mode = |mode| fs::set_permissions(path, fs::Permissions::from_mode(mode));
-        if changed == 0 {
-            return set_mode(desired_mode);
+        let stored = Stored::read(path)?;
+        let mut flags = (stored.flags() & !changed) | (new & changed);
+        // Only a visible dotfile needs extra state. An ordinary hidden
+        // file is fully described by Samba's H bit.
+        if explicit & HIDDEN != 0 {
+            flags &= !VISIBLE_DOTFILE;
+            if new & HIDDEN == 0 && is_dotfile(path) {
+                flags |= VISIBLE_DOTFILE;
+            }
         }
-
-        let stored = super::dos_attributes::read(path)?.unwrap_or(0);
-        // Keep an explicit -H on dotfiles without changing the pathname.
-        let hidden_override = if explicit_hidden {
-            HIDDEN_OVERRIDE
-        } else {
-            stored & HIDDEN_OVERRIDE
-        };
-        let flags = (stored & !(changed | HIDDEN_OVERRIDE)) | (new & changed) | hidden_override;
-        if flags == stored && !chmod {
-            return Ok(());
-        }
+        let updated = stored.with_flags(flags, metadata.is_dir());
         let mut current_mode = original_mode;
-        let mut write = super::dos_attributes::write(path, flags);
+        let mut write = updated.replace(path, &stored);
         if write
             .as_ref()
             .is_err_and(|error| error.kind() == io::ErrorKind::PermissionDenied)
@@ -444,9 +439,13 @@ pub(crate) fn update_dos_attributes(
             // failure or when the file should remain read-only.
             current_mode = original_mode | 0o200;
             set_mode(current_mode)?;
-            write = super::dos_attributes::write(path, flags);
+            write = updated.replace(path, &stored);
         }
         if let Err(error) = write {
+            // File R can still be represented by permissions alone.
+            if error.kind() == io::ErrorKind::Unsupported && chmod && changed == READONLY {
+                return set_mode(desired_mode);
+            }
             if current_mode != original_mode {
                 set_mode(original_mode)?;
             }
@@ -455,7 +454,7 @@ pub(crate) fn update_dos_attributes(
         if current_mode != desired_mode
             && let Err(error) = set_mode(desired_mode)
         {
-            let _ = super::dos_attributes::write(path, stored);
+            let _ = stored.replace(path, &updated);
             if current_mode != original_mode {
                 set_mode(original_mode)?;
             }
@@ -474,7 +473,8 @@ pub(crate) fn copy_directory_eas(source: &Path, target: &Path) {
     if let Ok(names) = xattr::list(source) {
         for name in names {
             if name.as_encoded_bytes().starts_with(b"user.")
-                && name != super::dos_attributes::NAME
+                && name != super::dos_attributes::SAMBA
+                && name != super::dos_attributes::PRIVATE
                 && let Ok(Some(value)) = xattr::get(source, &name)
             {
                 let _ = xattr::set(target, &name, &value);

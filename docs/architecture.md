@@ -32,7 +32,7 @@ Pipeline stages and FORFILES copy batch frames and scope journals so they can us
 
 Use [logical paths](../src/filesystem/paths.rs) for drive translation. For masks evaluated during a traversal, [PathPattern](../src/filesystem/pattern.rs) selects the leaf name, traversal-relative path or absolute host path. Compile masks against the shell's drive mappings and retain their original spelling for reports and saved jobs.
 
-Use [metadata](../src/platform/metadata.rs) for host identity and DOS attributes. `same_entry` compares names in resolved parent directories. `same_file` follows links and recognizes hard links. For regular files on Unix, `readonly` checks the owner write bit. Use the [attribute filters](../src/filesystem/attributes.rs) for listing and selection, including DIR's distinct handling of dotfiles.
+Use [metadata](../src/platform/metadata.rs) for host identity and DOS attributes. `same_entry` compares names in resolved parent directories. `same_file` follows links and recognizes hard links. For regular files on Unix, `readonly` checks both the owner write bit and Samba’s DOS flags. The [Unix attribute store](../src/platform/dos_attributes.rs) owns the Samba record layout and the private flags that Samba does not preserve. Use the [attribute filters](../src/filesystem/attributes.rs) for listing and selection, including DIR's distinct handling of dotfiles.
 
 The [transfer module](../src/platform/transfer.rs) owns link replacement, cross-filesystem moves and identity checks before source removal. [StagedFile](../src/platform/transfer/staged.rs) binds temporary output to its destination. Use `install` for ordinary output and `install_with_attributes` when the staged file already carries the intended Windows attributes.
 

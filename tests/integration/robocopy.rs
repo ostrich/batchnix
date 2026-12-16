@@ -278,12 +278,18 @@ fn directory_eas_are_independent_of_dos_flags() -> io::Result<()> {
     let source = root.path().join("src");
     fs::create_dir(&source)?;
     xattr::set(&source, "user.test", b"payload")?;
-    xattr::set(&source, "user.batchnix.dosattr", &4u32.to_le_bytes())?;
+    let result = run(root.path(), "attrib +s +i src")?;
+    assert!(result.stdout.is_empty());
+    for name in ["user.DOSATTRIB", "user.batchnix.extra"] {
+        assert!(xattr::get(&source, name)?.is_some());
+    }
     let output = run(root.path(), "robocopy src dst /e /dcopy:e")?;
     assert!(output.status.code().unwrap() < 8, "{output:?}");
     let target = root.path().join("dst");
     assert_eq!(xattr::get(&target, "user.test")?, Some(b"payload".to_vec()));
-    assert_eq!(xattr::get(&target, "user.batchnix.dosattr")?, None);
+    for name in ["user.DOSATTRIB", "user.batchnix.extra"] {
+        assert_eq!(xattr::get(&target, name)?, None);
+    }
     Ok(())
 }
 

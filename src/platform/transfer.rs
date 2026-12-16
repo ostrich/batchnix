@@ -196,8 +196,8 @@ pub(crate) fn with_writable_entry(
     #[cfg(unix)]
     let _ = (path, entry);
     #[cfg(windows)]
-    if let Some(info) =
-        entry.filter(|info| !super::metadata::is_link(info) && super::metadata::readonly(info))
+    if let Some(info) = entry
+        .filter(|info| !super::metadata::is_link(info) && super::metadata::readonly(path, info))
     {
         clear_readonly(path)?;
         if let Err(error) = operation() {

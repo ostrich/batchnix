@@ -34,11 +34,14 @@ def archived(path):
     if NATIVE:
         return bool(path.stat().st_file_attributes & stat.FILE_ATTRIBUTE_ARCHIVE)
     if hasattr(os, "getxattr"):
-        flags = os.getxattr(path, "user.batchnix.dosattr")
+        flags = os.getxattr(path, "user.DOSATTRIB")
     else:
         flags = bytes.fromhex(subprocess.check_output(
-            ["xattr", "-px", "user.batchnix.dosattr", path], text=True))
-    return bool(int.from_bytes(flags, "little") & 32)
+            ["xattr", "-px", "user.DOSATTRIB", path], text=True))
+    # The archive fixtures use Samba v5, with the DOS mask at byte 12.
+    if len(flags) != 24 or flags[:8] != bytes.fromhex("0000050005000000") or not flags[8] & 1:
+        raise ValueError(f"Invalid Samba DOS attributes on {path}")
+    return bool(flags[12] & 32)
 
 
 def artifacts(workspace_root, names, archive_flags=(), *, hash_large=False, text_paths=()):

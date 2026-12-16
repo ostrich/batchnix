@@ -52,12 +52,13 @@ def prepare(root, case, programs):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(body.encode("utf-8"))
         # Windows sets archive on creation. Seed only the files whose archive
-        # state the case explicitly checks, using Batchnix's Unix storage.
+        # state the case explicitly checks. Samba v5 with valid_flags=1, A=0x20.
         if not NATIVE and name in case.get("archive_flags", ()):
+            record = bytes.fromhex("0000050005000000 01000000 20000000 0000000000000000")
             if hasattr(os, "setxattr"):
-                os.setxattr(path, "user.batchnix.dosattr", (32).to_bytes(4, "little"))
+                os.setxattr(path, "user.DOSATTRIB", record)
             else:
-                subprocess.run(["xattr", "-wx", "user.batchnix.dosattr", "20000000", path], check=True)
+                subprocess.run(["xattr", "-wx", "user.DOSATTRIB", record.hex(), path], check=True)
         calendar = datetime.datetime.fromtimestamp(FIXTURE_TIME, datetime.timezone.utc).replace(tzinfo=None)
         stamp = calendar.timestamp()
         os.utime(path, (stamp, stamp))

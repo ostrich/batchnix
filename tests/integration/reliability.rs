@@ -209,10 +209,10 @@ fn following_a_source_link_copies_the_target_flags() {
             .status
             .success()
     );
-    let flags = xattr::get(f.0.join("target"), "user.batchnix.dosattr")
+    let flags = xattr::get(f.0.join("target"), "user.DOSATTRIB")
         .unwrap()
         .unwrap();
-    assert_eq!(u32::from_le_bytes(flags.try_into().unwrap()) & 0x24, 0x24);
+    assert_eq!(flags[12] & 0x24, 0x24);
 }
 
 #[test]

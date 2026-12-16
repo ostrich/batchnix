@@ -80,7 +80,7 @@ pub(super) fn discover(
                 } else if inspect_blockers {
                     let target = destination_root.join(relative);
                     if let Some(info) = blocking_file(&target) {
-                        if readonly(&info) {
+                        if readonly(&target, &info) {
                             steps.push(CopyStep::CheckDirectoryBlocker {
                                 source: directory.to_owned(),
                                 relative: relative.to_owned(),

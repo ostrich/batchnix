@@ -14,7 +14,7 @@ pub(super) fn blocking_file(path: &Path) -> Option<fs::Metadata> {
 }
 
 fn is_writable_blocker(path: &Path) -> bool {
-    blocking_file(path).is_some_and(|info| !readonly(&info))
+    blocking_file(path).is_some_and(|info| !readonly(path, &info))
 }
 
 pub(super) fn remove_unused_blockers(

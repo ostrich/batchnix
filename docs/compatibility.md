@@ -67,16 +67,21 @@ COMP compares bytes and reports up to ten differences per pair. With `/M`, it fi
 
 ### ATTRIB
 
-On Windows, ATTRIB reads and writes native attributes. On Linux and macOS, it uses the following mappings.
+On Windows, ATTRIB uses native file attributes. On Linux and macOS, Batchnix shares read-only, hidden, system and archive flags with Samba through the `user.DOSATTRIB` extended attribute. This works on files accessed locally and shared by a Samba server with [`store dos attributes`](https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html#STOREDOSATTRIBUTES) enabled. An SMB client mount may not expose the server’s extended attributes.
 
-| Attribute | Unix mapping |
+| Attribute | Unix behavior |
 | --- | --- |
-| File `R` | `+R` removes owner write permission and `-R` restores it. Group and other permissions are preserved. |
-| Directory `R` | Stored as metadata, so setting it leaves directory permissions and child access unchanged. |
-| `H` | A leading dot supplies the default. `+H` and `-H` can override it without renaming the file. DIR applies explicitly stored hidden flags and treats other dot-prefixed names as ordinary names. |
-| `A`, `S`, `O`, `I`, `X`, `P`, `U` | Stored in the private `user.batchnix.dosattr` extended attribute. COPY, XCOPY, REPLACE and shell output redirection can mark files for archiving. Writes by other Unix programs do not automatically set the flag. Use `ATTRIB +A` to mark existing inputs. Offline and pinning flags carry metadata without moving file data. |
+| File `R` | Batchnix treats a file as read-only if Samba’s flag is set or the owner write bit is clear. `+R` also removes owner write permission and `-R` restores it. Group and other permissions are preserved. |
+| Directory `R` | Stored in Samba’s record. Directory permissions and child access stay unchanged. |
+| `H` | ATTRIB treats a leading dot as hidden by default. `+H` and `-H` change visibility without renaming the file. DIR uses the stored hidden flag. Samba’s own dotfile settings can affect what SMB clients see. |
+| `A`, `S` | Stored in Samba’s record. COPY, XCOPY, REPLACE and shell output redirection can set the archive flag. Other Unix programs may leave it unchanged. Use `ATTRIB +A` to mark existing inputs. |
+| `O`, `I`, `X`, `P`, `U` | Stored locally in `user.batchnix.extra`, along with the temporary flag and explicit visibility of dotfiles. Offline and pinning flags do not move file data. |
 
-The private attribute follows Samba’s practice of storing DOS metadata in extended attributes. Batchnix uses its own format. NTFS copies, Samba, and filesystems without writable extended attributes may drop or reject these flags. `/L` selects the link itself. Linux generally rejects user extended attributes on symbolic links, and Unix cannot change symlink permissions. Integrity (`V`) and SMR blob (`B`) changes are unavailable on the stock reference used for testing. [Microsoft ATTRIB reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib) · [Samba DOS attribute storage](https://devel.samba.org/samba/docs/current/man-html/smb.conf.5.html#STOREDOSATTRIBUTES) · [WSL file permissions](https://learn.microsoft.com/en-us/windows/wsl/file-permissions)
+Clearing `R` over SMB cannot guarantee that the Unix owner can write the file. If the server denies the change or the owner write bit remains clear, run `ATTRIB -R` locally as the owner.
+
+Batchnix creates Samba version 5 records and updates versions 4 and 5 without replacing stored timestamps. It refuses to rewrite unknown or malformed records. Filesystems without writable extended attributes cannot store these flags, though file read-only permissions can still work.
+
+`/L` selects the link itself. Linux generally rejects user extended attributes on symbolic links, and Unix cannot change symlink permissions. Integrity (`V`) and SMR blob (`B`) changes are unavailable. [Microsoft ATTRIB reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib) · [WSL file permissions](https://learn.microsoft.com/en-us/windows/wsl/file-permissions)
 
 ### MKLINK
 
@@ -106,7 +111,7 @@ Bare `ROBOCOPY` and `ROBOCOPY.EXE` use the bundled command under the normal comp
 | --- | --- |
 | Directory copying | Top-level, recursive, empty-directory, depth-limited, incremental, create-only, and list-only transfers. Selection includes file masks, exclusions, size and date filters, and selected source/destination classes. |
 | Mirror and move | `/MIR`, `/PURGE`, `/MOV`, and `/MOVE` use file identity and path checks. Overlapping roots are rejected. Purge can remove destination-only links without following them. Type conflicts normally leave the blocker in place. With `/MIR` or `/PURGE`, a selected blocker is reported and removed before a replacement is copied. `/L` skips replication, metadata updates, source removal, and purge. Explicit log and job outputs can still write inside either tree. `/SL` copies symbolic links as links. `/XJ`, `/XJD`, and `/XJF` filter source links. Following links and replicating junctions are limited. |
-| Metadata | Data, modification and access times, and host attributes. Windows additionally copies creation time and file alternate data streams, and accepts `/COPY:DATX` to omit those streams. Archive and attribute filters and updates use the host DOS flags or their Unix equivalents. `/SEC` and `/COPY:S` request discretionary ACLs. `/DCOPY:E` copies directory extended attributes on a best-effort basis. On Unix it copies `user.*` except the private DOS mask, which follows `/DCOPY:A`. NTFS owner and audit data and Windows change-time classification are unavailable. |
+| Metadata | Data, modification and access times, and host attributes. Windows additionally copies creation time and file alternate data streams, and accepts `/COPY:DATX` to omit those streams. Archive and attribute filters and updates use the host DOS flags or their Unix equivalents. `/SEC` and `/COPY:S` request discretionary ACLs. `/DCOPY:E` copies directory extended attributes on a best-effort basis. On Unix it copies `user.*` except `user.DOSATTRIB` and `user.batchnix.extra`. Use `/DCOPY:A` for DOS attributes. NTFS owner and audit data and Windows change-time classification are unavailable. |
 | Reporting | Header, file classes, totals and exit bits, plain and Unicode logs, append and tee. Sizes already appear in bytes by default, and `/BYTES` keeps that format. Redirected console text uses code page 437 by default. `/UNICODE` adds an `FF FE` marker and uses LF line endings. It uses the active console output code page on Windows and the shell page on Unix. Use `/UNILOG` for UTF-16LE logs. Detailed progress and ETA, localized formatting, and some diagnostic and size formatting differ from stock. |
 | Retry and parallel copy | `/R` and `/W` govern retries for transient failures. `/MT` bounds concurrent transfers within a directory. Each worker retries its own file. Errors and cancellation preserve the source of an incomplete move. |
 | Jobs | `/JOB` and `/SAVE` read and write `.RCJ` files for supported options, and `/QUIT` processes arguments without running the copy. Command-line operands override job defaults. Legacy job text uses the native console code page on Windows and the shell page on Unix, with 1252 used for legacy jobs under UTF-8. |

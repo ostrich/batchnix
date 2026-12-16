@@ -198,7 +198,10 @@ fn finish_concatenation(
     }
     if let Ok(metadata) = target.metadata() {
         #[cfg(unix)]
-        crate::platform::metadata::copy_stored(target, staged.path(), 0, 0)?;
+        {
+            super::check_writable(target, &metadata)?;
+            crate::platform::metadata::copy_stored(target, staged.path(), 0, 0)?;
+        }
         staged.as_file().set_permissions(metadata.permissions())?;
     }
     #[cfg(unix)]
