@@ -68,13 +68,9 @@ pub(super) fn open_for_delete(path: &Path) -> io::Result<std::fs::File> {
         .open(path)
 }
 
-pub(super) fn delete_open_file(file: &std::fs::File) -> io::Result<()> {
-    let disposition = FILE_DISPOSITION_INFO_EX {
-        Flags: FILE_DISPOSITION_FLAG_DELETE
-            | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS
-            | FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE,
-    };
-    // SAFETY: file owns the live delete handle; the initialized buffer matches the info class.
+fn set_disposition(file: &std::fs::File, flags: u32) -> io::Result<()> {
+    let disposition = FILE_DISPOSITION_INFO_EX { Flags: flags };
+    // SAFETY: file owns the live delete handle. The buffer matches FileDispositionInfoEx.
     if unsafe {
         SetFileInformationByHandle(
             file.as_raw_handle(),
@@ -82,19 +78,27 @@ pub(super) fn delete_open_file(file: &std::fs::File) -> io::Result<()> {
             (&raw const disposition).cast(),
             size_of::<FILE_DISPOSITION_INFO_EX>() as u32,
         )
-    } != 0
+    } == 0
     {
-        return Ok(());
+        return Err(io::Error::last_os_error());
     }
-    let error = io::Error::last_os_error();
-    if !matches!(
-        error.kind(),
-        io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
-    ) {
-        return Err(error);
+    Ok(())
+}
+
+pub(super) fn delete_open_file(file: &std::fs::File) -> io::Result<()> {
+    let flags = FILE_DISPOSITION_FLAG_DELETE
+        | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS
+        | FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE;
+    match set_disposition(file, flags) {
+        Err(error)
+            if matches!(
+                error.kind(),
+                io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+            ) => {}
+        result => return result,
     }
     let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
-    // SAFETY: the same handle remains live and the legacy info class uses this initialized buffer.
+    // SAFETY: the file owns a live handle and the buffer matches FileDispositionInfo.
     if unsafe {
         SetFileInformationByHandle(
             file.as_raw_handle(),
@@ -531,4 +535,132 @@ pub(super) fn copy_directory_eas(source: &Path, target: &Path) -> io::Result<()>
         )));
     }
     Ok(())
+}
+
+/// An exclusive CREATE_NEW handle. Windows removes the file on close
+/// unless commit clears the delete disposition. This also covers early
+/// returns after an I/O error or cancellation.
+pub(crate) struct NewFile(std::fs::File);
+
+impl NewFile {
+    pub(crate) fn reserve(path: &Path) -> io::Result<Option<Self>> {
+        use windows_sys::Win32::Foundation::GENERIC_WRITE;
+        use windows_sys::Win32::Storage::FileSystem::{
+            FILE_ATTRIBUTE_ARCHIVE, FILE_FLAG_DELETE_ON_CLOSE,
+        };
+        // Request deletion at open time. Setting DeleteFile later makes
+        // readers see ACCESS_DENIED instead of ROBOCOPY's SHARING_VIOLATION.
+        let file = match std::fs::File::options()
+            .create_new(true)
+            .write(true)
+            .access_mode(GENERIC_WRITE | DELETE)
+            .attributes(FILE_ATTRIBUTE_ARCHIVE)
+            .custom_flags(FILE_FLAG_DELETE_ON_CLOSE)
+            .share_mode(0)
+            .open(path)
+        {
+            Ok(file) => file,
+            // A file appeared since discovery. Never replace it on fallback.
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => return Err(error),
+            // The directory may allow creation without granting DELETE.
+            Err(_) => return Ok(None),
+        };
+        Ok(Some(Self(file)))
+    }
+
+    pub(crate) fn file(&mut self) -> &mut std::fs::File {
+        &mut self.0
+    }
+
+    pub(crate) fn commit(self) -> io::Result<()> {
+        use windows_sys::Win32::Storage::FileSystem::FILE_DISPOSITION_FLAG_ON_CLOSE;
+        // ON_CLOSE without DELETE clears the flag on this handle.
+        set_disposition(&self.0, FILE_DISPOSITION_FLAG_ON_CLOSE)
+    }
+}
+
+/// Query one component without opening a handle or following its final
+/// reparse point. Older Windows releases lack this API. Leave failures
+/// (including missing components) to the ordinary metadata path.
+pub(super) fn reparse_point(path: &Path) -> Option<bool> {
+    use std::sync::OnceLock;
+    use windows_sys::Wdk::Storage::FileSystem::FILE_STAT_INFORMATION;
+    use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+    use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+
+    type Query = unsafe extern "system" fn(*const u16, i32, *mut std::ffi::c_void, u32) -> i32;
+    static QUERY: OnceLock<Option<Query>> = OnceLock::new();
+    let query = (*QUERY.get_or_init(|| {
+        // SAFETY: kernel32 stays loaded for the lifetime of the process.
+        // Query matches the GetFileInformationByName ABI.
+        unsafe {
+            let module = GetModuleHandleW(windows_sys::w!("kernel32.dll"));
+            if module.is_null() {
+                return None;
+            }
+            let proc = GetProcAddress(module, c"GetFileInformationByName".as_ptr().cast())?;
+            Some(std::mem::transmute::<
+                unsafe extern "system" fn() -> isize,
+                Query,
+            >(proc))
+        }
+    }))?;
+    let name = wide_path(path);
+    if name.len() >= 260 || name[..name.len() - 1].contains(&0) {
+        return None;
+    }
+    let mut info = FILE_STAT_INFORMATION::default();
+    // SAFETY: FileStatByNameInfo (0) writes one FILE_STAT_INFORMATION
+    // and the NUL-terminated name outlives the synchronous call.
+    let ok = unsafe {
+        query(
+            name.as_ptr(),
+            0,
+            (&raw mut info).cast(),
+            size_of::<FILE_STAT_INFORMATION>() as u32,
+        )
+    };
+    (ok != 0).then_some(info.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    #[test]
+    fn new_file_is_exclusive_and_rolls_back_until_committed() -> io::Result<()> {
+        let root = tempfile::tempdir()?;
+        let path = root.path().join("result");
+        let mut pending = NewFile::reserve(&path)?.unwrap();
+        pending.file().write_all(b"partial")?;
+        let error = std::fs::read(&path).unwrap_err();
+        assert_eq!(
+            error.raw_os_error(),
+            Some(windows_sys::Win32::Foundation::ERROR_SHARING_VIOLATION as i32)
+        );
+        drop(pending);
+        assert!(!path.try_exists()?);
+
+        let mut pending = NewFile::reserve(&path)?.unwrap();
+        pending.file().write_all(b"complete")?;
+        pending.commit()?;
+        assert!(
+            matches!(NewFile::reserve(&path), Err(e) if e.kind() == io::ErrorKind::AlreadyExists)
+        );
+        assert_eq!(std::fs::read(&path)?, b"complete");
+        Ok(())
+    }
+
+    #[test]
+    fn link_check_distinguishes_junctions_from_their_targets() -> io::Result<()> {
+        let root = tempfile::tempdir()?;
+        let target = root.path().join("target");
+        let junction = root.path().join("junction");
+        std::fs::create_dir(&target)?;
+        create_junction(&junction, &target)?;
+        assert!(crate::platform::metadata::path_is_link(&junction)?);
+        assert!(!crate::platform::metadata::path_is_link(&target)?);
+        std::fs::remove_dir(junction)
+    }
 }

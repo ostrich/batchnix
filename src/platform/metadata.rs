@@ -149,6 +149,14 @@ impl FileIdentity {
     }
 }
 
+pub(crate) fn path_is_link(path: &Path) -> io::Result<bool> {
+    #[cfg(windows)]
+    if let Some(link) = super::windows_fs::reparse_point(path) {
+        return Ok(link);
+    }
+    Ok(existing_entry(path)?.as_ref().is_some_and(is_link))
+}
+
 pub(crate) fn is_link(metadata: &fs::Metadata) -> bool {
     #[cfg(windows)]
     {
@@ -171,24 +179,32 @@ pub(crate) fn is_directory_entry(metadata: &fs::Metadata) -> bool {
     metadata.is_dir()
 }
 
-pub(crate) fn copy_times(path: &Path, metadata: &fs::Metadata) -> io::Result<()> {
+pub(crate) fn set_times(file: &fs::File, metadata: &fs::Metadata) -> io::Result<()> {
     let times = fs::FileTimes::new()
         .set_modified(metadata.modified()?)
         .set_accessed(metadata.accessed()?);
+    #[cfg(windows)]
+    let times = {
+        use std::os::windows::fs::FileTimesExt;
+        times.set_created(metadata.created()?)
+    };
+    file.set_times(times)
+}
+
+pub(crate) fn copy_times(path: &Path, metadata: &fs::Metadata) -> io::Result<()> {
     let mut open = fs::OpenOptions::new();
     #[cfg(windows)]
     {
-        use std::os::windows::fs::{FileTimesExt, OpenOptionsExt};
+        use std::os::windows::fs::OpenOptionsExt;
         use windows_sys::Win32::Storage::FileSystem::{
             FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_ATTRIBUTES,
         };
         open.access_mode(FILE_WRITE_ATTRIBUTES)
             .custom_flags(FILE_FLAG_BACKUP_SEMANTICS);
-        open.open(path)?
-            .set_times(times.set_created(metadata.created()?))
     }
     #[cfg(unix)]
-    open.read(true).open(path)?.set_times(times)
+    open.read(true);
+    set_times(&open.open(path)?, metadata)
 }
 
 pub(crate) fn archived(path: &Path) -> io::Result<bool> {

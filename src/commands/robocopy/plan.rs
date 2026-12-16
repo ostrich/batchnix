@@ -489,7 +489,7 @@ fn optional_entry(path: &Path) -> io::Result<Option<Entry>> {
 
 pub(super) fn check_path(path: &Path) -> io::Result<()> {
     for ancestor in path.ancestors() {
-        if optional_entry(ancestor)?.is_some_and(|entry| entry.is_link()) {
+        if crate::platform::metadata::path_is_link(ancestor)? {
             return Err(io::Error::other(format!(
                 "Refusing to modify through a link: {}",
                 ancestor.display()

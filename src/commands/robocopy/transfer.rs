@@ -98,7 +98,7 @@ fn attempt(
         FileAction::Data => {
             let input = input.as_mut().unwrap();
             let current = input.metadata()?;
-            stage_data(file, input, &current, request, interrupt)?;
+            copy_data(file, input, &current, request, interrupt)?;
         }
         FileAction::EmptyFile => {
             if file.previous.is_none() {
@@ -144,7 +144,7 @@ fn attempt(
     })
 }
 
-fn stage_data(
+fn copy_data(
     file: &plan::File,
     input: &mut File,
     current: &Metadata,
@@ -152,6 +152,52 @@ fn stage_data(
     interrupt: Cancellation<'_>,
 ) -> io::Result<()> {
     let destination = &file.destination;
+    #[cfg(windows)]
+    let streams = if request.file_metadata.skip_streams {
+        Vec::new()
+    } else {
+        metadata::alternate_streams(&file.source.path)?
+    };
+    // A new, ordinary Windows file can be written under an exclusive
+    // handle. Extra streams and ACLs need additional opens by name, so
+    // those copies and all replacements still use a temporary file.
+    #[cfg(windows)]
+    if file.previous.is_none()
+        && streams.is_empty()
+        && !request.file_metadata.security
+        && request.add_attributes == 0
+        && request.remove_attributes == 0
+        && request.file_metadata.attributes
+        && metadata::dos_attributes(&file.source.path, current) == metadata::ARCHIVE
+        && let Some(mut output) = crate::platform::windows_fs::NewFile::reserve(destination)?
+    {
+        copy_interruptible(input, output.file(), interrupt, request.gap_ms.unwrap_or(0))?;
+        if request.file_metadata.times {
+            metadata::set_times(output.file(), current)?;
+        }
+        // The open handle pins the leaf. Recheck its ancestors before
+        // making the completed copy available to readers.
+        check_path(destination.parent().unwrap())?;
+        if interrupt.requested() {
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        match output.commit() {
+            // Older filesystems may not support clearing delete-on-close.
+            // The handle has closed and discarded the copy. Retry through
+            // the normal staging path using the same open source.
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::Unsupported | io::ErrorKind::InvalidInput
+                ) =>
+            {
+                use std::io::Seek;
+                input.rewind()?;
+            }
+            result => return result,
+        }
+    }
+
     // Stage output beside the destination so a failed data transfer preserves the old file.
     let mut staged = StagedFile::ordinary(destination)?;
     copy_interruptible(
@@ -161,28 +207,26 @@ fn stage_data(
         request.gap_ms.unwrap_or(0),
     )?;
     #[cfg(windows)]
-    if !request.file_metadata.skip_streams {
-        for (name, _) in metadata::alternate_streams(&file.source.path)? {
-            let mut source_name = file.source.path.as_os_str().to_os_string();
-            source_name.push(&name);
-            let mut destination_name = staged.path().as_os_str().to_os_string();
-            destination_name.push(&name);
-            copy_interruptible(
-                &mut File::open(source_name)?,
-                &mut File::create(destination_name)?,
-                interrupt,
-                request.gap_ms.unwrap_or(0),
-            )?;
-        }
+    for (name, _) in streams {
+        let mut source_name = file.source.path.as_os_str().to_os_string();
+        source_name.push(&name);
+        let mut destination_name = staged.path().as_os_str().to_os_string();
+        destination_name.push(&name);
+        copy_interruptible(
+            &mut File::open(source_name)?,
+            &mut File::create(destination_name)?,
+            interrupt,
+            request.gap_ms.unwrap_or(0),
+        )?;
     }
 
     // We replace the destination with a temporary file. If /COPY omits
     // attributes, give that file the old destination's attributes before
     // renaming it into place.
     if request.file_metadata.times {
-        copy_times(staged.path(), current)?;
+        metadata::set_times(staged.as_file(), current)?;
     } else if let Some(previous) = &file.previous {
-        copy_times(staged.path(), &previous.metadata)?;
+        metadata::set_times(staged.as_file(), &previous.metadata)?;
     }
     #[cfg(windows)]
     {
