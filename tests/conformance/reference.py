@@ -66,6 +66,18 @@ def write_snapshot(path, snapshot, cases):
             temporary.unlink(missing_ok=True)
 
 
+def windows_user_locale():
+    # Query the current user's locale directly. Starting PowerShell just to
+    # run Get-Culture can exceed the setup timeout on a busy runner.
+    import ctypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    name = ctypes.create_unicode_buffer(85)  # LOCALE_NAME_MAX_LENGTH
+    if not kernel.GetUserDefaultLocaleName(name, len(name)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return name.value
+
+
 def windows_metadata():
     system = Path(os.environ["SystemRoot"]) / "System32"
     cmd = system / "cmd.exe"
@@ -73,10 +85,5 @@ def windows_metadata():
     def query(value):
         return subprocess.check_output([str(cmd), "/D", "/C", value], timeout=8).decode("ascii", "backslashreplace").strip()
 
-    locale = os.environ.get("BATCHNIX_REFERENCE_LOCALE")
-    if not locale:
-        locale = subprocess.check_output(
-            [str(system / "WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile",
-             "-NonInteractive", "-Command", "(Get-Culture).Name"], timeout=8,
-        ).decode("ascii").strip()
+    locale = os.environ.get("BATCHNIX_REFERENCE_LOCALE") or windows_user_locale()
     return {"build": query("ver"), "code_page": query("chcp"), "locale": locale}
