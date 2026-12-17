@@ -97,7 +97,17 @@ Batchnix loads `/etc/batchnix.toml` first, then `$XDG_CONFIG_HOME/batchnix.toml`
 "git.exe" = false
 ```
 
-The Arch package installs [batchnix.toml](../batchnix.toml) with mappings for curl, bsdtar, and git. Install the native tools you need separately. For ZIP and 7z archives, use bsdtar because GNU tar cannot extract those formats. A Cargo build has no built-in mappings. To use the supplied file directly, run
+The Arch package installs [batchnix.toml](../batchnix.toml) at `/etc/batchnix.toml`. Install the native tools you need separately. The file enables these fallbacks and includes commented examples you can copy into your own `[executables]` table.
+
+| Windows names | Native programs | Arch packages |
+| --- | --- | --- |
+| `curl.exe`, `wget.exe`, `yt-dlp.exe` | `curl`, `wget`, `yt-dlp` | `curl`, `wget`, `yt-dlp` |
+| `tar.exe`, `7z.exe` | `bsdtar`, `7z` | `libarchive`, `7zip` |
+| `git.exe`, `jq.exe` | `git`, `jq` | `git`, `jq` |
+| `ffmpeg.exe`, `ffprobe.exe` | `ffmpeg`, `ffprobe` | `ffmpeg` |
+| `ssh.exe`, `scp.exe`, `sftp.exe` | `ssh`, `scp`, `sftp` | `openssh` |
+
+The `tar.exe` mapping uses bsdtar because it can extract ZIP and 7z archives. A Cargo build has no built-in mappings. To use the supplied file directly, run
 
 ```sh
 ./target/release/batchnix --config batchnix.toml script.cmd

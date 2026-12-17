@@ -4,3 +4,38 @@
 "curl.exe" = "curl"
 "tar.exe" = "bsdtar"
 "git.exe" = "git"
+"7z.exe" = "7z"
+"wget.exe" = "wget"
+"jq.exe" = "jq"
+"ffmpeg.exe" = "ffmpeg"
+"ffprobe.exe" = "ffprobe"
+"yt-dlp.exe" = "yt-dlp"
+"ssh.exe" = "ssh"
+"scp.exe" = "scp"
+"sftp.exe" = "sftp"
+
+# Optional examples. Uncomment individual entries under [executables].
+# Compression
+# "zip.exe" = "zip"
+# "unzip.exe" = "unzip"
+# "gzip.exe" = "gzip"
+# "bzip2.exe" = "bzip2"
+# "xz.exe" = "xz"
+# "zstd.exe" = "zstd"
+
+# Development tools use the host toolchain and its default target.
+# "cmake.exe" = "cmake"
+# "ninja.exe" = "ninja"
+# "cargo.exe" = "cargo"
+# "rustc.exe" = "rustc"
+# "go.exe" = "go"
+
+# Version control
+# "svn.exe" = "svn"
+# "hg.exe" = "hg"
+# "git-lfs.exe" = "git-lfs"
+
+# Other tools
+# "openssl.exe" = "openssl"
+# "magick.exe" = "magick"
+# "ffplay.exe" = "ffplay"

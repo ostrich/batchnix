@@ -13,6 +13,12 @@ optdepends=(
     'curl: native curl.exe fallback'
     'libarchive: native tar.exe fallback via bsdtar'
     'git: native git.exe fallback'
+    '7zip: native 7z.exe fallback'
+    'wget: native wget.exe fallback'
+    'jq: native jq.exe fallback'
+    'ffmpeg: native ffmpeg.exe and ffprobe.exe fallbacks'
+    'yt-dlp: native yt-dlp.exe fallback'
+    'openssh: native ssh.exe, scp.exe and sftp.exe fallbacks'
 )
 backup=('etc/batchnix.toml')
 provides=("$_pkgname")
