@@ -4,22 +4,23 @@ mod compare;
 
 use std::io::{self, Write};
 
-use super::options::is_switch;
+use super::compact::{self, Argument};
 use crate::{
     io::Streams,
     shell::{ExecutionResult, Shell},
-    syntax::decode_argument_words,
+    syntax::{ArgumentTail, decode_argument_words},
 };
 
 pub(super) fn run(
     shell: &mut Shell,
-    arguments: Vec<String>,
+    arguments: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let mut options = Options::default();
     let mut operands = Vec::new();
-    for arg in arguments {
-        if is_switch(&arg) {
+    for part in compact::scan(arguments) {
+        let arg = part.decode();
+        if let Argument::Switch(_) = part {
             if let Err(error) = options.switch(&arg) {
                 return shell.complete_with_status(diagnostic(streams, &error)?);
             }

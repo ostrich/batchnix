@@ -32,7 +32,13 @@ Other programs, such as `REG`, must be installed on the host and available throu
 
 A switch can follow a command name directly, as in `dir/w`, `set/a n=12/3`, and `findstr/i "word" file.txt`. A second slash depends on the command. For example, `dir/b/a-d/o:n` and `xcopy/l/y` accept adjacent switches. Use separate switches for commands such as `find /i /n` and `robocopy /l /njh /njs`. Keep the space after `IF` and `FOR`.
 
-On Unix, an existing program or batch file at a relative path such as `dir/w` takes precedence. Use `dir /w` to request the built-in command unambiguously, or `./dir/w` to request the program. Slashes inside operands such as `src/a` and `/tmp/files` stay in the path. Separate switches from filenames to avoid ambiguity with Unix path separators.
+On Unix, an existing program or batch file at a relative path such as `dir/w` takes precedence. Use `dir /w` to request the built-in command, or `./dir/w` to request the program. Keep spaces between switches and filenames. For example, `del /q/tmp` does not name `/tmp`. Once a switch group starts, a slash introduces the next switch.
+
+Relative paths such as `src/a` stay intact. For absolute Unix paths, Batchnix checks the first component so that `/tmp/new/file` can be a destination even before `new` exists. If a group such as `/s/q` could name a path under an existing `/s` directory, use `/s /q` to request both switches. A bare letter such as `/q` still denotes a switch. Use `/./q` for a file named `q` in the root directory. The same `/./` prefix disambiguates paths whose first component does not exist.
+
+**ROBOCOPY** requires a space between switches. Use `/L /R:0` for a dry run. Batchnix rejects `/L/R:0` with exit code 16 before copying, moving, or deleting files, even after `/XF` or `/XD`. Windows can treat the joined text as an exclusion and proceed with a live operation. Use `/./l/` for a Unix directory that would conflict with `/L/`. Slashes in a value such as `/LOG:/tmp/copy.log` belong to the path.
+
+**COPY** rejects unknown switches in a group such as `/Y/nope`. Windows can still copy files in this case. For malformed **XCOPY** groups, Batchnix can report the entire invalid switch where Windows reports one letter or a parameter count error.
 
 ## Batch language
 

@@ -18,7 +18,7 @@ pub(super) fn run(
         match arg.to_ascii_uppercase().as_str() {
             "/A" => ascii = true,
             "/F" => files = true,
-            _ if super::compact::group(&arg, |p| matches!(p, "A" | "F")) => {
+            _ if super::compact::joined(&arg) => {
                 streams.write_stdout_line(&format!("Parameter format not correct - {arg}"))?;
                 return shell.complete_with_status(0);
             }

@@ -175,6 +175,234 @@
       },
       "reference": "e23e8e6af7080cdf"
     },
+    "compact.rejected.delete": {
+      "fingerprint": "0228f7b5303dcbc16b5dd63d621455069dbc3cd5542d805951d2c6503a131669",
+      "observation": {
+        "artifacts": {
+          "keep.txt": {
+            "bytes": "a2VlcA=="
+          },
+          "out.txt": null,
+          "sub": {
+            "tree": {
+              "child.txt": {
+                "bytes": "Y2hpbGQ="
+              }
+            }
+          }
+        },
+        "exit": 1,
+        "stderr": "Invalid switch - \"nope\".\nInvalid switch - \"zz\".\nInvalid switch - \"/\".\nInvalid switch - \"/\".\nThe syntax of the command is incorrect.\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.dir": {
+      "fingerprint": "a43cfd89188178d55e3b0552bbcd9909fb16f2ebad724c403e571cb99e186c5a",
+      "observation": {
+        "artifacts": {},
+        "exit": 1,
+        "stderr": "Parameter format not correct - \"zz\".\nParameter format not correct - \"zz\".\nParameter format not correct - \"x\".\nParameter format not correct - \"zz\".\nInvalid switch - \"zz\".\nParameter format not correct - \"xyz\".\nInvalid switch - \"unknown\".\nInvalid switch - \"/\".\nInvalid switch - \"\".\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-attached": {
+      "fingerprint": "25b7408c15150b25048ce980377393e34cb67041dc2698528971d409bbd4886c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=16\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-empty": {
+      "fingerprint": "99ff0c3bfdfc781b87068d01aa30d1f8cce48266ce13571a7217b018cb660119",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=16\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-move": {
+      "fingerprint": "313ecea596c72a298798c7e805fa7c6ed6bfa025a03bad2a5a34201b97c215a1",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=16\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-quoted": {
+      "fingerprint": "820aad156f9363c89e2154b387cd1a18777e4f483d114ffdaa8c8fd9cb3fa26e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=16\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-retry": {
+      "fingerprint": "6288b79a1185a25e013ca7d52b411a9d578e7f5cfed9c0d1a701de03ff5f8bf4",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=16\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-unknown": {
+      "fingerprint": "5f6ba2b0da6168b2e85e278a8c7203eed35780a5e6db5cf58802812a590c209e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=16\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.rejected.robo-valid": {
+      "fingerprint": "37389e98a46f5d8b425e870924dcfa6c89be09b27910524f2f99d4cd3e495604",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "extra": {
+                "directory": true
+              },
+              "extra/keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "new.txt": {
+                "bytes": "bmV3"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=3\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
     "compact.search": {
       "fingerprint": "2f18a28b83b7fcd6cdff87d9f79d074e3097263d6946f24a1d01d4594138ebfa",
       "observation": {

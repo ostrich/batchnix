@@ -3,6 +3,8 @@
 use std::io::{self, Write};
 
 use super::{is_switch_unless_existing_path, write_line};
+use crate::commands::compact::next_slash;
+use crate::syntax::decode_operand;
 
 #[derive(Default)]
 pub(super) struct Request {
@@ -47,29 +49,27 @@ impl Request {
         let mut positional = false;
         for raw in arguments.words() {
             let arg = raw.decode();
-            // FINDSTR scans joined flags character by character. A second
-            // slash produces a warning, but flags after it still apply.
-            // A colon starts a payload which may itself contain slashes.
-            let key = arg.split_once(':').map_or(arg.as_str(), |(key, _)| key);
-            if !positional
-                && raw.source().starts_with('/')
-                && let Some((prefix, _)) = key.rsplit_once('/')
-                && !prefix.is_empty()
-                && crate::commands::compact::group(key, |part| {
-                    part.chars().all(|c| "IVNORLXBEMSPCAFDGQ".contains(c))
-                })
-            {
-                request.parse_flags(&prefix[1..], diagnostic)?;
-                ignored(diagnostic, "//")?;
-                request.parse_switch(&arg[prefix.len()..], diagnostic)?;
-                continue;
-            }
             let has_switch_operand = arg
                 .strip_prefix('/')
                 .and_then(|tail| tail.split_once(':'))
                 .is_some_and(|(name, _)| !name.contains(['/', '\\']));
             if !positional && (has_switch_operand || is_switch_unless_existing_path(&arg)) {
-                request.parse_switch(&arg, diagnostic)?;
+                // FINDSTR warns at each extra slash, then keeps reading
+                // flags. A colon starts a value which may contain slashes.
+                let mut rest = raw.source();
+                while let Some(end) = next_slash(rest) {
+                    if rest[..end].contains(':') {
+                        break;
+                    }
+                    request.parse_flags(&decode_operand(&rest[1..end]), diagnostic)?;
+                    ignored(diagnostic, "//")?;
+                    rest = &rest[end..];
+                }
+                if rest == raw.source() {
+                    request.parse_switch(&arg, diagnostic)?;
+                } else {
+                    request.parse_switch(&decode_operand(rest), diagnostic)?;
+                }
                 continue;
             }
             let first = !positional;

@@ -3,20 +3,19 @@
 use std::path::Path;
 use std::{fs, io};
 
-use super::options::{is_switch, operands};
+use super::compact::{self, Argument};
 use crate::filesystem::{self, WildcardMode};
 use crate::io::{Streams, terminal::confirm};
 use crate::platform::{links, metadata};
 use crate::shell::{ExecutionResult, Shell};
+use crate::syntax::ArgumentTail;
 
 pub(super) fn run(
     shell: &mut Shell,
-    invoked_name: &str,
-    arguments: Vec<String>,
+    arguments: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let result =
-        parse(invoked_name, arguments).and_then(|request| remove(shell, streams, &request));
+    let result = parse(arguments).and_then(|request| remove(shell, streams, &request));
     match result {
         Ok(failed) => {
             shell.set_command_status(i32::from(failed));
@@ -41,20 +40,25 @@ struct Request {
     paths: Vec<String>,
 }
 
-fn parse(invoked_name: &str, arguments: Vec<String>) -> io::Result<Request> {
+fn parse(arguments: ArgumentTail<'_>) -> io::Result<Request> {
     let mut tree = false;
     let mut quiet = false;
     let mut paths = Vec::new();
-    for arg in operands(arguments)? {
+    for part in compact::required(arguments)? {
+        let arg = part.decode();
+        if let Argument::Operand(_) = part {
+            paths.push(arg);
+            continue;
+        }
         match arg.to_ascii_uppercase().as_str() {
             "/S" => tree = true,
             "/Q" => quiet = true,
-            _ if is_switch(&arg) => {
+            _ => {
                 return Err(io::Error::other(format!(
-                    "Unsupported {invoked_name} option: {arg}"
+                    "Invalid switch - \"{}\".",
+                    &arg[1..]
                 )));
             }
-            _ => paths.push(arg),
         }
     }
     if paths.is_empty() {

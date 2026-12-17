@@ -50,10 +50,7 @@ impl Request {
                 "/N" => request.number_lines = true,
                 "/C" => request.count_only = true,
                 "/OFF" | "/OFFLINE" => request.include_offline = true,
-                _ if super::compact::group(raw.source(), |p| {
-                    matches!(p, "I" | "V" | "N" | "C" | "OFF" | "OFFLINE")
-                }) =>
-                {
+                _ if super::compact::joined(raw.source()) => {
                     return Err(io::Error::other("FIND: Invalid switch"));
                 }
                 _ if request.pattern.is_none() => request.pattern = Some(arg),

@@ -2,6 +2,8 @@
 
 use std::{fs, io, path::Path};
 
+use super::compact::{self, Argument};
+use crate::syntax::ArgumentTail;
 use crate::{
     filesystem::{self, WildcardMode},
     io::{Streams, terminal},
@@ -11,12 +13,17 @@ use crate::{
 
 pub(super) fn run(
     shell: &mut Shell,
-    arguments: Vec<String>,
+    arguments: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let mut options = Options::default();
     let mut operands = Vec::new();
-    for word in &arguments {
+    for part in compact::scan(arguments) {
+        let word = part.decode();
+        if let Argument::Operand(_) = part {
+            operands.push(word);
+            continue;
+        }
         match word.to_ascii_uppercase().as_str() {
             "/A" => options.add = true,
             "/P" => options.prompt = true,
@@ -24,11 +31,10 @@ pub(super) fn run(
             "/S" => options.recursive = true,
             "/W" => options.wait = true,
             "/U" => options.update = true,
-            _ if super::options::is_switch(word) => {
+            _ => {
                 streams.write_stderr_line(&format!("Invalid switch - {word}"))?;
                 return shell.complete_with_status(11);
             }
-            _ => operands.push(word.as_str()),
         }
     }
     let (status, message) = if options.add && (options.recursive || options.update) {
@@ -36,7 +42,9 @@ pub(super) fn run(
     } else if !(1..=2).contains(&operands.len()) {
         (11, "Invalid number of parameters".to_owned())
     } else {
-        let destination = shell.paths.resolve_path(operands.get(1).unwrap_or(&"."))?;
+        let destination = shell
+            .paths
+            .resolve_path(operands.get(1).map_or(".", String::as_str))?;
         if !destination.is_dir() {
             (
                 3,
@@ -46,7 +54,7 @@ pub(super) fn run(
                 ),
             )
         } else {
-            match options.execute(shell, streams, operands[0], &destination) {
+            match options.execute(shell, streams, &operands[0], &destination) {
                 Ok(()) => return shell.complete_with_status(0),
                 Err(error) => (5, error.to_string()),
             }

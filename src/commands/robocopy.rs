@@ -3,7 +3,6 @@
 mod job;
 mod names;
 mod options;
-pub(super) use options::switch;
 mod plan;
 mod purge;
 mod report;

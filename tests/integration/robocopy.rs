@@ -372,3 +372,59 @@ fn short_path_mode_rejects_long_sources_before_mirroring() -> io::Result<()> {
     assert!(root.path().join("dst/keep").exists());
     Ok(())
 }
+
+#[test]
+fn malformed_dry_runs_never_mutate_either_tree() -> io::Result<()> {
+    let temp = tempfile::tempdir()?;
+    let root = temp.path();
+    fs::create_dir(root.join("src"))?;
+    fs::create_dir_all(root.join("dst/extra"))?;
+    fs::write(root.join("src/new.txt"), b"source")?;
+    fs::write(root.join("dst/extra/keep.txt"), b"keep")?;
+    fs::write(root.join("bad.rcj"), b"/L/R:0\r\n")?;
+    for command in [
+        "robocopy src dst *.* /L/R:0 /MIR",
+        "robocopy src dst /l/unknown /mir",
+        "robocopy src dst *.txt /L/W:1 /MOVE",
+        "robocopy src dst /XD ignored /L/R:0 /PURGE",
+        "robocopy src dst /XF skip.txt /L//NJH /MIR",
+        "robocopy src dst /JOB:bad.rcj /MIR",
+        "robocopy/L/R:0 src dst /MIR",
+        "robocopy src dst /MIR /L/R:0 /LOG:out.log /SAVE:out",
+    ] {
+        let result = run(root, command)?;
+        assert!(root.join("dst/extra/keep.txt").is_file(), "{command}");
+        assert_eq!(fs::read(root.join("dst/extra/keep.txt"))?, b"keep");
+        assert_eq!(fs::read(root.join("src/new.txt"))?, b"source");
+        assert!(!root.join("dst/new.txt").exists(), "{command}");
+        assert!(!root.join("out.log").exists());
+        assert!(!root.join("out.rcj").exists());
+        assert_eq!(result.status.code(), Some(16), "{command}: {result:?}");
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn compact_robocopy_keeps_absolute_operands_and_log_values() -> io::Result<()> {
+    let temp = tempfile::tempdir()?;
+    // macOS can put the temporary directory under a symlink. ROBOCOPY
+    // refuses linked destination ancestors independently of switch parsing.
+    let root = &temp.path().canonicalize()?;
+    let src = root.join("source files");
+    let dst = root.join("new folder");
+    let log = root.join("copy log");
+    fs::create_dir(&src)?;
+    fs::write(src.join("new.txt"), b"source")?;
+    let command = format!(
+        r#"robocopy/L "{}" "{}" *.txt /R:0 /LOG:"{}""#,
+        src.display(),
+        dst.display(),
+        log.display()
+    );
+    let result = run(root, &command)?;
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert!(!dst.exists());
+    assert!(fs::read_to_string(log)?.contains("new.txt"));
+    Ok(())
+}

@@ -1,175 +1,140 @@
-//! Slash switches can touch the command name. Only some commands also
-//! accept several switches in one word, and each has its own grammar.
+//! Identify slash boundaries before decoding arguments. Switch validity
+//! belongs to the command. A bad switch must never become a file operand.
 
-use std::path::Path;
+use std::io;
 
-use crate::syntax::{ArgumentTail, decode_operand};
+use super::options::{is_switch, native_path};
+use crate::syntax::{ArgumentTail, decode_command_name, decode_operand};
 
-/// Recognize the complete word before splitting anything. In particular,
-/// /tmp/a, /opt/bin and /EXCLUDE:/tmp/list are not groups of switches.
-pub(super) fn group(word: &str, accepts: fn(&str) -> bool) -> bool {
-    let Some(rest) = word.strip_prefix('/') else {
-        return false;
-    };
-    if !rest.contains('/') || rest.contains(['^', '"']) {
-        return false;
+/// A slash inside quotes or escaped by a caret is data. A command may
+/// also stop scanning at a value such as XCOPY's /EXCLUDE:/tmp/list.
+pub(super) fn next_slash(word: &str) -> Option<usize> {
+    let mut quoted = false;
+    let mut chars = word.strip_prefix('/')?.char_indices();
+    while let Some((i, ch)) = chars.next() {
+        match ch {
+            '"' => quoted = !quoted,
+            '^' if !quoted => {
+                chars.next();
+            }
+            '/' if !quoted => return Some(i + 1),
+            _ => {}
+        }
     }
-    if !rest
-        .split('/')
-        .all(|part| !part.is_empty() && accepts(&part.to_ascii_uppercase()))
-    {
-        return false;
-    }
-    // Even a sequence of valid switches can name a Unix file. Protect
-    // destinations that don't exist yet if the top-level directory does.
-    !native_prefix(word)
+    None
 }
 
-pub(super) fn native_prefix(word: &str) -> bool {
-    cfg!(unix)
-        && word
-            .strip_prefix('/')
-            .and_then(|s| s.find('/'))
-            .is_some_and(|end| Path::new(&word[..end + 1]).exists())
+pub(super) fn joined(word: &str) -> bool {
+    next_slash(word).is_some() && !native_path(word)
 }
 
-pub(super) fn words(
+#[derive(Debug, PartialEq)]
+pub(super) enum Argument<'a> {
+    Operand(&'a str),
+    Switch(&'a str),
+}
+
+impl Argument<'_> {
+    pub(super) fn decode(&self) -> String {
+        match self {
+            Self::Operand(raw) | Self::Switch(raw) => decode_operand(raw),
+        }
+    }
+}
+
+pub(super) fn required(tail: ArgumentTail<'_>) -> io::Result<impl Iterator<Item = Argument<'_>>> {
+    if tail.source().trim().is_empty() {
+        return Err(io::Error::other("The syntax of the command is incorrect."));
+    }
+    Ok(scan(tail))
+}
+
+pub(super) fn scan(tail: ArgumentTail<'_>) -> impl Iterator<Item = Argument<'_>> {
+    scan_with(tail, |_| false)
+}
+
+pub(super) fn scan_with(
     tail: ArgumentTail<'_>,
-    is_group: fn(&str) -> bool,
-) -> impl Iterator<Item = &str> {
-    tail.words().flat_map(move |word| {
-        let mut rest = word.source();
-        let split = is_group(rest);
-        std::iter::from_fn(move || {
-            if rest.is_empty() {
-                return None;
-            }
-            if split && let Some(end) = rest[1..].find('/') {
-                let (part, next) = rest.split_at(end + 1);
-                rest = next;
-                return Some(part);
-            }
-            Some(std::mem::take(&mut rest))
-        })
+    takes_rest: fn(&str) -> bool,
+) -> impl Iterator<Item = Argument<'_>> {
+    tail.words()
+        .flat_map(move |word| parts(word.source(), takes_rest))
+}
+
+/// Decide whether the *whole* word is a path once. After /Q starts a
+/// switch list, even /tmp in /Q/tmp is a switch, never a deletion target.
+fn parts(word: &str, takes_rest: fn(&str) -> bool) -> impl Iterator<Item = Argument<'_>> {
+    // Quoting a complete argument (e.g. "/L") does not turn a switch
+    // into a filename. Retain its raw spelling for the command parser.
+    let switches = is_switch(&decode_command_name(word));
+    let mut rest = word;
+    std::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        if !switches {
+            return Some(Argument::Operand(std::mem::take(&mut rest)));
+        }
+        // In /Q//F the second slash is the offending switch name.
+        // Keep both slashes for the diagnostic and stop at the error.
+        if rest.starts_with("//") {
+            return Some(Argument::Switch(&std::mem::take(&mut rest)[..2]));
+        }
+        let end = if takes_rest(rest) {
+            rest.len()
+        } else {
+            next_slash(rest).unwrap_or(rest.len())
+        };
+        let (part, next) = rest.split_at(end);
+        rest = next;
+        Some(Argument::Switch(part))
     })
 }
 
-pub(super) fn arguments(tail: ArgumentTail<'_>, is_group: fn(&str) -> bool) -> Vec<String> {
-    words(tail, is_group).map(decode_operand).collect()
-}
+#[cfg(test)]
+mod tests {
+    use super::{Argument::*, *};
 
-// Keep DIR's invalid switch diagnostics for e.g. /B/ZZ, without
-// interpreting a Unix directory name as the first switch.
-pub(super) fn dir_word(word: &str) -> bool {
-    let Some((first, _)) = word.strip_prefix('/').and_then(|s| s.split_once('/')) else {
-        return false;
-    };
-    dir(&first.to_ascii_uppercase())
-        && group(word, |s| {
-            dir(s) || s.bytes().all(|b| b.is_ascii_alphabetic())
-        })
-}
-
-fn dir(part: &str) -> bool {
-    let flag = part.strip_prefix('-').unwrap_or(part);
-    if flag.len() == 1 && "ABCDLNOPQRSTWX4".contains(flag) {
-        return true;
+    #[test]
+    fn switch_boundaries_respect_quotes_escapes_and_utf8() {
+        let args = ArgumentTail::new(r#"/Q/"a/b"/é^/x/O:zz "/L" src/a "src/a b""#);
+        assert_eq!(
+            scan(args).collect::<Vec<_>>(),
+            [
+                Switch("/Q"),
+                Switch(r#"/"a/b""#),
+                Switch("/é^/x"),
+                Switch("/O:zz"),
+                Switch(r#""/L""#),
+                Operand("src/a"),
+                Operand(r#""src/a b""#)
+            ]
+        );
     }
-    let Some((key, value)) = part.split_at_checked(1) else {
-        return false;
-    };
-    let value = value.strip_prefix(':').unwrap_or(value);
-    match key {
-        "A" => value.chars().all(|c| "DHRASLI-".contains(c)),
-        "O" => value.chars().all(|c| "GNESD-".contains(c)),
-        "T" => matches!(value, "A" | "C" | "W"),
-        _ => false,
+
+    #[test]
+    fn malformed_suffixes_remain_switches() {
+        let args = ArgumentTail::new("/Q/tmp//bad /bad/");
+        assert_eq!(
+            scan(args).collect::<Vec<_>>(),
+            [
+                Switch("/Q"),
+                Switch("/tmp"),
+                Switch("//"),
+                Switch("/bad"),
+                Switch("/")
+            ]
+        );
     }
-}
 
-pub(super) fn attrib(part: &str) -> bool {
-    matches!(part, "S" | "D" | "L")
-}
-
-pub(super) fn del(part: &str) -> bool {
-    matches!(part, "S" | "F" | "P" | "Q" | "A")
-        || part
-            .strip_prefix("A:")
-            .is_some_and(|v| v.chars().all(|c| "DRHSALI-".contains(c)))
-}
-
-pub(super) fn rd(part: &str) -> bool {
-    matches!(part, "S" | "Q")
-}
-
-pub(super) fn xcopy(part: &str) -> bool {
-    matches!(
-        part,
-        "-I" | "-Y" | "COMPRESS" | "SPARSE" | "-SPARSE" | "NOCLONE"
-    ) || part.len() == 1 && part.as_bytes()[0].is_ascii_uppercase()
-        || part
-            .strip_prefix("D:")
-            .is_some_and(|date| date.chars().all(|c| c.is_ascii_digit() || c == '-'))
-}
-
-pub(super) fn comp(part: &str) -> bool {
-    matches!(part, "A" | "D" | "L" | "C" | "OFF" | "OFFLINE" | "M")
-        || part
-            .strip_prefix("N=")
-            .is_some_and(|n| n.parse::<i32>().is_ok())
-}
-
-pub(super) fn more(part: &str) -> bool {
-    matches!(part, "E" | "S" | "C" | "P")
-        || part
-            .strip_prefix('T')
-            .is_some_and(|n| n.parse::<usize>().is_ok())
-}
-
-pub(super) fn replace(part: &str) -> bool {
-    matches!(part, "A" | "P" | "R" | "S" | "W" | "U")
-}
-
-pub(super) fn start(part: &str) -> bool {
-    [
-        "B",
-        "WAIT",
-        "I",
-        "MIN",
-        "MAX",
-        "SEPARATE",
-        "SHARED",
-        "LOW",
-        "NORMAL",
-        "HIGH",
-        "REALTIME",
-        "ABOVENORMAL",
-        "BELOWNORMAL",
-        "D",
-    ]
-    .contains(&part)
-}
-
-pub(super) fn move_flag(part: &str) -> bool {
-    matches!(part, "Y" | "-Y")
-}
-
-// Only a standalone /? in a recognized chain requests help. In a search
-// pattern, path or option value the same bytes can be ordinary data.
-pub(super) fn help(name: &str, word: &str) -> bool {
-    let accepts: fn(&str) -> bool = match name {
-        "DIR" => dir,
-        "DEL" | "ERASE" => del,
-        "RD" | "RMDIR" => rd,
-        "COPY" => super::copy::switch_name,
-        "MOVE" => move_flag,
-        "XCOPY" => xcopy,
-        _ => return false,
-    };
-    word.starts_with('/')
-        && !native_prefix(word)
-        && word.split('/').any(|part| part == "?")
-        && word[1..]
-            .split('/')
-            .all(|part| part == "?" || accepts(&part.to_ascii_uppercase()))
+    #[cfg(unix)]
+    #[test]
+    fn native_destinations_need_not_exist() {
+        for path in ["/tmp/new/a", r#""/tmp/a b/q""#, r#"/"tmp"/new/q"#] {
+            assert_eq!(
+                scan(ArgumentTail::new(path)).collect::<Vec<_>>(),
+                [Operand(path)]
+            );
+        }
+    }
 }

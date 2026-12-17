@@ -418,3 +418,50 @@ fn compact_help_and_invalid_groups_do_not_modify_files() {
     );
     assert!(root.0.join("src/item").exists());
 }
+
+#[test]
+fn compact_invalid_suffixes_stop_before_file_operations() {
+    let root = Fixture::new();
+    fs::create_dir(root.0.join("src")).unwrap();
+    root.write("src/item", "keep");
+    for command in [
+        "del/q/nope src/item",
+        "erase /f/q/nope src/item",
+        "rd/s/q/nope src",
+        "rmdir /s/q/ src",
+        "move/y/nope src/item out",
+        "copy/y/nope src/item out",
+        "xcopy/l/nope src/item out",
+    ] {
+        let result = root.run(&["/c", command]);
+        assert!(!result.status.success(), "{command}: {result:?}");
+        assert!(!root.0.join("out").exists(), "{command}");
+        assert_eq!(
+            fs::read(root.0.join("src/item")).unwrap(),
+            b"keep",
+            "{command}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn compact_switch_values_and_program_boundaries() {
+    let root = Fixture::new();
+    root.write("a", "A/B\n");
+    let result = root.run(&["/c", r#"findstr/i/n/c:"a/b" a"#]);
+    assert_eq!(text(&result.stdout), "1:A/B\n");
+    assert!(
+        !root
+            .run(&["/c", "start/wait/b/bin/echo bad"])
+            .status
+            .success()
+    );
+
+    // A slash in an exclusion filename must not invoke XCOPY help.
+    root.write("?", "unmatched\n");
+    fs::create_dir(root.0.join("dst")).unwrap();
+    let command = format!("xcopy/l/exclude:{}/? a dst", root.0.display());
+    expect(&root.run(&["/c", &command]), 0, "a\n1 File(s)\n");
+    assert!(!root.0.join("dst/a").exists());
+}

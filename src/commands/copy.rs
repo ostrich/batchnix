@@ -2,7 +2,6 @@
 
 mod concatenate;
 mod parse;
-pub(super) use parse::switch_name;
 
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, Write};

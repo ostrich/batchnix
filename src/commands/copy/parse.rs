@@ -41,13 +41,8 @@ impl Request {
                 position = OperandPosition::Source;
                 continue;
             };
-            match arg.to_ascii_uppercase().as_str() {
-                "/A" | "/B" => {
-                    let selected = if arg.eq_ignore_ascii_case("/A") {
-                        TransferMode::Ascii
-                    } else {
-                        TransferMode::Binary
-                    };
+            match Switch::parse(&arg) {
+                Some(Switch::Mode(selected)) => {
                     if let Some(destination_operand) = &mut request.destination {
                         destination_operand.mode = Some(selected);
                     } else {
@@ -57,18 +52,17 @@ impl Request {
                         }
                     }
                 }
-                "/Y" => request.options.overwrite = true,
-                "/-Y" => request.options.overwrite = false,
-                "/V" => request.options.verify = true,
-                "/L" => request.options.preserve_link = true,
-                "/D" if cfg!(windows) => request.options.decrypt = true,
-                "/N" if cfg!(windows) => request.options.use_short_names = true,
-                "/D" | "/N" => {
+                Some(Switch::Overwrite(value)) => request.options.overwrite = value,
+                Some(Switch::Verify) => request.options.verify = true,
+                Some(Switch::PreserveLink) => request.options.preserve_link = true,
+                Some(Switch::Decrypt) if cfg!(windows) => request.options.decrypt = true,
+                Some(Switch::ShortNames) if cfg!(windows) => request.options.use_short_names = true,
+                Some(Switch::Decrypt | Switch::ShortNames) => {
                     return Err(io::Error::other(format!(
                         "COPY {arg} is unavailable on this host"
                     )));
                 }
-                "/Z" => {
+                Some(Switch::Restartable) => {
                     request.options.restartable = true;
                     if !cfg!(windows) && argument_tail.contains("\\\\") {
                         return Err(io::Error::other(
@@ -76,11 +70,11 @@ impl Request {
                         ));
                     }
                 }
-                _ if is_switch(&arg) => {
+                None if is_switch(&arg) => {
                     return Err(io::Error::other(format!("Unsupported COPY option: {arg}")));
                 }
-                _ if arg.is_empty() => return Err(invalid_syntax()),
-                _ => match position {
+                None if arg.is_empty() => return Err(invalid_syntax()),
+                None => match position {
                     OperandPosition::Source => {
                         request.sources.push(Operand { name: arg, mode });
                         position = OperandPosition::JoinOrDestination;
@@ -150,10 +144,38 @@ fn tokenize_operands(shell: &Shell, argument_tail: &str) -> Vec<Token> {
     tokens
 }
 
-pub(in crate::commands) fn switch_name(value: &str) -> bool {
-    ["A", "B", "D", "L", "N", "V", "Y", "-Y", "Z"]
-        .iter()
-        .any(|name| name.eq_ignore_ascii_case(value))
+// COPY also accepts switches on operands such as file.txt/B. Use the
+// same grammar to recognize those suffixes and to apply standalone flags.
+enum Switch {
+    Mode(TransferMode),
+    Overwrite(bool),
+    Verify,
+    PreserveLink,
+    Decrypt,
+    ShortNames,
+    Restartable,
+}
+
+impl Switch {
+    fn parse(word: &str) -> Option<Self> {
+        let name = word.strip_prefix('/')?;
+        let flag = match name.as_bytes() {
+            [flag] => flag.to_ascii_uppercase(),
+            [b'-', b'y' | b'Y'] => return Some(Self::Overwrite(false)),
+            _ => return None,
+        };
+        Some(match flag {
+            b'A' => Self::Mode(TransferMode::Ascii),
+            b'B' => Self::Mode(TransferMode::Binary),
+            b'Y' => Self::Overwrite(true),
+            b'V' => Self::Verify,
+            b'L' => Self::PreserveLink,
+            b'D' => Self::Decrypt,
+            b'N' => Self::ShortNames,
+            b'Z' => Self::Restartable,
+            _ => return None,
+        })
+    }
 }
 
 fn finish_word(
@@ -170,7 +192,7 @@ fn finish_word(
     let mut split = None;
     for (index, &start) in switches.iter().enumerate().rev() {
         let end = switches.get(index + 1).copied().unwrap_or(text.len());
-        if !switch_name(&text[start + 1..end]) {
+        if Switch::parse(&text[start..end]).is_none() {
             break;
         }
         split = Some(index);
@@ -180,7 +202,7 @@ fn finish_word(
         let prefix = &text[..start];
         // On Unix, keep absolute paths intact. In a relative path such as
         // `docs/a`, treat `/a` as part of the name if `docs` is a directory.
-        let native_path = crate::commands::compact::native_prefix(&text)
+        let native_path = crate::commands::options::native_path(&text)
             || cfg!(unix)
                 && start != 0
                 && (text.starts_with('/')

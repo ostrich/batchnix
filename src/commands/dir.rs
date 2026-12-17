@@ -6,7 +6,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use super::options::is_switch;
+use super::compact::{self, Argument};
 use crate::filesystem::{
     Directory, Wildcard, WildcardMode, listing_attribute_match, parent_pattern, walk,
 };
@@ -22,8 +22,7 @@ pub(super) fn run(
     streams: &mut Streams,
 ) -> ExecutionResult {
     let defaults = shell.env.get("DIRCMD").map(String::as_str).unwrap_or("");
-    let arguments = super::compact::arguments(tail, super::compact::dir_word);
-    let Request { options, operands } = parse(defaults, arguments)?;
+    let Request { options, operands } = parse(defaults, tail)?;
     if list(shell, streams, &options, operands)? {
         shell.complete_with_status(0)
     } else {
@@ -54,20 +53,71 @@ struct Options {
     short_names: bool,
 }
 
-fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
+fn parse(defaults: &str, arguments: ArgumentTail<'_>) -> io::Result<Request> {
     let mut options = Options::default();
     let mut operands = Vec::new();
-    let defaults = super::compact::arguments(ArgumentTail::new(defaults), super::compact::dir_word);
+    let defaults = compact::scan(ArgumentTail::new(defaults)).collect::<Vec<_>>();
     let default_count = defaults.len();
     let mut default_order = String::new();
-    for (index, arg) in defaults.into_iter().chain(arguments).enumerate() {
+    for (index, arg) in defaults
+        .into_iter()
+        .chain(compact::scan(arguments))
+        .enumerate()
+    {
         // Keep the order from DIRCMD separate so a command-line /O can
         // replace it without inheriting extra sort keys.
         if index == default_count {
             default_order = std::mem::take(&mut options.order);
         }
+        if let Argument::Operand(_) = arg {
+            operands.push(arg.decode());
+            continue;
+        }
+        let arg = arg.decode();
         let uppercase_argument = arg.to_ascii_uppercase();
-        match uppercase_argument.as_str() {
+        // DIR distinguishes an unknown switch (/ZZ) from an unexpected
+        // value on a known one (/XYZ). Only A, O and T accept values.
+        let width = if uppercase_argument.starts_with("/-") {
+            3
+        } else {
+            2
+        };
+        let (key, value) = uppercase_argument
+            .split_at_checked(width)
+            .unwrap_or((&uppercase_argument, ""));
+        let invalid_value = || {
+            io::Error::other(format!(
+                "Parameter format not correct - \"{}\".",
+                arg[2..].trim_start_matches(':')
+            ))
+        };
+        match key {
+            "/T" if !value.is_empty() => {
+                let field = value.trim_start_matches(':');
+                options.time_field = match field {
+                    "A" => Some('A'),
+                    "C" => Some('C'),
+                    "W" => Some('W'),
+                    _ => return Err(invalid_value()),
+                };
+                continue;
+            }
+            "/A" if !value.is_empty() => {
+                let criteria = value.trim_start_matches(':');
+                if !criteria.chars().all(|ch| "DHRASLI-".contains(ch)) {
+                    return Err(invalid_value());
+                }
+                options.attributes = Some(criteria.into());
+                continue;
+            }
+            "/O" if !value.is_empty() => {
+                let order = value.trim_start_matches(':');
+                if !order.chars().all(|ch| "GNESD-".contains(ch)) {
+                    return Err(invalid_value());
+                }
+                options.order.push_str(order);
+                continue;
+            }
             "/B" => options.bare = true,
             "/-B" => options.bare = false,
             "/S" => options.recursive = true,
@@ -87,64 +137,31 @@ fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
             "/4" => {}
             "/Q" => options.owner = true,
             "/-Q" => options.owner = false,
-            "/R" if cfg!(windows) => options.streams = true,
+            "/R" => options.streams = true,
             "/-R" => options.streams = false,
-            "/X" if cfg!(windows) => options.short_names = true,
+            "/X" => options.short_names = true,
             "/-X" => options.short_names = false,
-            "/R" | "/X" => {
-                return Err(io::Error::other(format!(
-                    "DIR {arg} is unavailable on this host"
-                )));
-            }
             "/A" => options.attributes = Some(String::new()),
             "/-A" => options.attributes = None,
             "/O" => options.order.push_str("GN"),
             "/-O" => options.order.clear(),
-            _ if uppercase_argument.starts_with("/T")
-                && uppercase_argument.len() >= 3
-                && is_switch(&arg) =>
-            {
-                let field = uppercase_argument[2..].trim_start_matches(':');
-                options.time_field = match field {
-                    "A" => Some('A'),
-                    "C" => Some('C'),
-                    "W" => Some('W'),
-                    _ => return Err(io::Error::other("Invalid DIR time field")),
-                };
-            }
-            _ if uppercase_argument.starts_with("/A")
-                && uppercase_argument.len() >= 3
-                && is_switch(&arg) =>
-            {
-                let criteria = uppercase_argument[2..].trim_start_matches(':');
-                if !criteria.chars().all(|ch| "DHRASLI-".contains(ch)) {
-                    return Err(io::Error::other("Unsupported DIR attribute filter"));
-                }
-                options.attributes = Some(criteria.into());
-            }
-            _ if uppercase_argument.starts_with("/O")
-                && uppercase_argument.len() >= 3
-                && is_switch(&arg) =>
-            {
-                let order = uppercase_argument[2..].trim_start_matches(':');
-                if !order.chars().all(|ch| "GNESD-".contains(ch)) {
-                    return Err(io::Error::other("Invalid DIR order"));
-                }
-                options.order.push_str(order);
-            }
-            _ if is_switch(&arg) => {
-                if uppercase_argument.starts_with("/B") && uppercase_argument.len() > 2 {
-                    return Err(io::Error::other(format!(
-                        "Parameter format not correct - \"{}\".",
-                        &arg[1..]
-                    )));
-                }
+            _ => {
                 return Err(io::Error::other(format!(
                     "Invalid switch - \"{}\".",
                     &arg[1..]
                 )));
             }
-            _ => operands.push(arg),
+        }
+        if !value.is_empty() {
+            return Err(io::Error::other(format!(
+                "Parameter format not correct - \"{}\".",
+                &arg[1..]
+            )));
+        }
+        if !cfg!(windows) && (options.streams || options.short_names) {
+            return Err(io::Error::other(format!(
+                "DIR {arg} is unavailable on this host"
+            )));
         }
     }
     // An explicit ascending name order leaves the environment's order in use.

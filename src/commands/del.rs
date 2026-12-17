@@ -4,7 +4,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use super::options::{is_switch, operands};
+use super::compact::{self, Argument};
 use crate::filesystem::{
     Directory, Wildcard, WildcardMode, attribute_match, parent_pattern, walk_filtered,
 };
@@ -12,10 +12,11 @@ use crate::io::Streams;
 use crate::io::terminal::confirm;
 use crate::platform::metadata::{READONLY, dos_attributes};
 use crate::shell::{ExecutionResult, Shell};
+use crate::syntax::ArgumentTail;
 
 pub(super) fn run(
     shell: &mut Shell,
-    arguments: Vec<String>,
+    arguments: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let request = parse(arguments)?;
@@ -35,14 +36,19 @@ struct Request {
     paths: Vec<String>,
 }
 
-fn parse(arguments: Vec<String>) -> io::Result<Request> {
+fn parse(arguments: ArgumentTail<'_>) -> io::Result<Request> {
     let mut tree = false;
     let mut quiet = false;
     let mut prompt = false;
     let mut force = false;
     let mut attributes = None;
     let mut paths = Vec::new();
-    for arg in operands(arguments)? {
+    for part in compact::required(arguments)? {
+        let arg = part.decode();
+        if let Argument::Operand(_) = part {
+            paths.push(arg);
+            continue;
+        }
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/S" => tree = true,
@@ -57,13 +63,12 @@ fn parse(arguments: Vec<String>) -> io::Result<Request> {
             "/Q" => quiet = true,
             "/P" => prompt = true,
             "/F" => force = true,
-            _ if is_switch(&arg) => {
+            _ => {
                 return Err(io::Error::other(format!(
                     "Invalid switch - \"{}\".",
                     &arg[1..]
                 )));
             }
-            _ => paths.push(arg),
         }
     }
     if paths.is_empty() {

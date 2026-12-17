@@ -221,6 +221,9 @@ impl Request {
             let (name, value) = arg.split_once(':').unwrap_or((&arg, ""));
             let upper = name.to_ascii_uppercase();
             let invalid = || format!("Invalid Parameter: \"{arg}\"");
+            if name[1..].contains('/') {
+                return Err(invalid());
+            }
             if arg.contains(':')
                 && !matches!(
                     upper.as_str(),
@@ -400,23 +403,17 @@ fn simple_flag(flag: &str) -> bool {
     .contains(&flag)
 }
 
-pub(in crate::commands) fn switch(arg: &str) -> bool {
-    let Some(rest) = arg.strip_prefix('/') else {
-        return false;
-    };
-    let name = rest.split_once(':').map_or(rest, |(name, _)| name);
-    if cfg!(windows) || !name.contains('/') {
-        return true;
-    }
-    // ROBOCOPY rejects joined flags. In particular, never silently treat
-    // /L/NJH as a file mask and proceed without the requested dry run.
-    crate::commands::compact::group(arg, |flag| {
-        simple_flag(flag)
-            || matches!(
-                flag,
-                "A" | "M" | "S" | "E" | "MIR" | "MOV" | "MOVE" | "PURGE" | "MT"
-            )
-    })
+// ROBOCOPY consumes one switch per argument. Keep malformed joins
+// (including /L/R:0) in the option parser even after /XF, /XD or /IF.
+// Those lists must stop before the invalid token, just like a valid one.
+fn switch(arg: &str) -> bool {
+    // Never lose list-only mode to a coincidental /l directory, even
+    // while collecting masks for /XF or /XD. Reject /L/... as a unit.
+    let name = arg
+        .strip_prefix('/')
+        .and_then(|rest| rest.split(['/', ':']).next());
+    name.is_some_and(|name| name.eq_ignore_ascii_case("L"))
+        || crate::commands::options::is_switch(arg)
 }
 
 fn parse_attributes(value: &str, writing: bool) -> Option<u32> {

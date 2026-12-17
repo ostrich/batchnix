@@ -82,13 +82,7 @@ fn parse(arguments: Vec<String>, streams: &mut Streams) -> Result<Request, Parse
                 required_matching_lines = parse_line_count(&upper[1..])?;
             }
             // FC reports joined switches but still compares the files.
-            _ if super::compact::group(&arg, |p| {
-                matches!(
-                    p,
-                    "B" | "L" | "C" | "W" | "T" | "U" | "A" | "OFF" | "OFFLINE" | "N"
-                )
-            }) =>
-            {
+            _ if super::compact::joined(&arg) => {
                 streams.write_stderr_line("FC: Invalid Switch")?;
                 streams.write_stderr_line("")?;
             }

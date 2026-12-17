@@ -57,5 +57,75 @@
     "files": {"a.txt": "Hi\r\n", "b.txt": "Hi\r\n", "src/item": "contents"},
     "directories": ["dst"],
     "watch": ["dst"]
+  },
+  {
+    "id": "compact.rejected.dir",
+    "covers": ["DIR"],
+    "invocation": "batch",
+    "script": ["dir/b/o:zz", "dir /b /o:zz", "dir/b/t:x", "dir/b/a:zz", "dir/b/zz", "dir/b/xyz", "dir/b/unknown", "dir/b//o:n", "dir/b/"]
+  },
+  {
+    "id": "compact.rejected.delete",
+    "covers": ["DEL", "RD", "MOVE"],
+    "invocation": "batch",
+    "script": ["del /q/nope keep.txt", "rd /s/q/zz sub", "del/q//f keep.txt", "rd/s//q sub", "move/y/zz keep.txt out.txt"],
+    "files": {"keep.txt": "keep", "sub/child.txt": "child"},
+    "watch": ["keep.txt", "sub", "out.txt"]
+  },
+  {
+    "id": "compact.rejected.robo-retry",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy src dst *.* /l/r:0 /mir >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
+  },
+  {
+    "id": "compact.rejected.robo-unknown",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy src dst /l/unknown /mir >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
+  },
+  {
+    "id": "compact.rejected.robo-empty",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy src dst /mir /l//njh >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
+  },
+  {
+    "id": "compact.rejected.robo-quoted",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy src dst /mir \"/l/r:0\" >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
+  },
+  {
+    "id": "compact.rejected.robo-attached",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy/l/r:0 src dst /mir >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
+  },
+  {
+    "id": "compact.rejected.robo-move",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy src dst *.txt /l/w:1 /move >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
+  },
+  {
+    "id": "compact.rejected.robo-valid",
+    "covers": ["ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["robocopy src dst *.* /l /r:0 /mir >nul", "echo status=%errorlevel%"],
+    "files": {"src/new.txt": "new", "dst/extra/keep.txt": "keep"},
+    "watch": ["src", "dst"]
   }
 ]

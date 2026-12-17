@@ -9,7 +9,8 @@ use std::path::Path;
 
 use chrono::{Local, NaiveDate};
 
-use super::options::{ParseError, is_switch};
+use super::compact::{self, Argument};
+use super::options::ParseError;
 use crate::filesystem;
 use crate::io::Streams;
 use crate::io::file::same_file_contents;
@@ -154,16 +155,25 @@ impl Options {
     }
 }
 
+// The list after /EXCLUDE: may contain quoted paths and slashes.
+// Help detection must respect the same boundary as option parsing.
+pub(super) fn takes_rest(part: &str) -> bool {
+    part.get(..9)
+        .is_some_and(|s| s.eq_ignore_ascii_case("/EXCLUDE:"))
+}
+
 fn parse(shell: &Shell, argument_tail: ArgumentTail<'_>) -> Result<Request, ParseError> {
     let mut options = Options {
         overwrite: shell.in_batch(),
         ..Options::default()
     };
     let mut names = Vec::new();
-    for raw in super::compact::words(argument_tail, |word| {
-        super::compact::group(word, super::compact::xcopy)
-    }) {
-        let arg = crate::syntax::decode_operand(raw);
+    for part in compact::scan_with(argument_tail, takes_rest) {
+        let arg = part.decode();
+        let Argument::Switch(raw) = part else {
+            names.push(arg);
+            continue;
+        };
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/S" => options.recursive = true,
@@ -225,10 +235,9 @@ fn parse(shell: &Shell, argument_tail: ArgumentTail<'_>) -> Result<Request, Pars
                 };
                 options.minimum_date = Some(date);
             }
-            _ if is_switch(&arg) => {
+            _ => {
                 return Err(ParseError::Usage(format!("Invalid switch - {arg}")));
             }
-            _ => names.push(arg),
         }
     }
     let mut names = names.into_iter();

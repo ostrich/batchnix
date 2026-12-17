@@ -54,9 +54,7 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> Result<Request, ParseError> {
                         .resolve_path(&require_operand(&mut args, "/R")?)?,
                 )
             }
-            _ if is_switch_unless_existing_path(&arg)
-                || super::compact::group(&arg, |p| matches!(p, "Q" | "F" | "T" | "R")) =>
-            {
+            _ if is_switch_unless_existing_path(&arg) => {
                 return Err(ParseError::Usage(format!(
                     "ERROR: Invalid argument or option - '{arg}'.\nType \"WHERE /?\" for usage help."
                 )));

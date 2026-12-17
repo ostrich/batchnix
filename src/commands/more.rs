@@ -2,7 +2,7 @@
 
 use std::io::{self, BufRead, BufReader, Write};
 
-use super::options::is_switch_unless_existing_path;
+use super::compact::{self, Argument};
 use crate::io::Stream;
 use crate::io::Streams;
 use crate::io::file::input;
@@ -12,7 +12,7 @@ use crate::syntax::ArgumentTail;
 
 pub(super) fn run(
     shell: &mut Shell,
-    arguments: Vec<String>,
+    arguments: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let request = parse(shell, arguments)?;
@@ -29,7 +29,7 @@ struct Request {
     tab_width: usize,
 }
 
-fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
+fn parse(shell: &Shell, arguments: ArgumentTail<'_>) -> io::Result<Request> {
     let mut files = Vec::new();
     let mut skip_first_lines = 0usize;
     let mut squeeze_blank_lines = false;
@@ -37,12 +37,12 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
     let mut expand_form_feeds = false;
     let mut tab_width = 8;
     let defaults = shell.env.get("MORE").map(String::as_str).unwrap_or("");
-    for arg in super::compact::arguments(ArgumentTail::new(defaults), |word| {
-        super::compact::group(word, super::compact::more)
-    })
-    .into_iter()
-    .chain(arguments)
-    {
+    for part in compact::scan(ArgumentTail::new(defaults)).chain(compact::scan(arguments)) {
+        let arg = part.decode();
+        if matches!(part, Argument::Operand(_)) && !arg.starts_with('+') {
+            files.push(Some(shell.paths.resolve_path(&arg)?));
+            continue;
+        }
         if arg.eq_ignore_ascii_case("/e") {
             continue;
         } else if arg.eq_ignore_ascii_case("/s") {
@@ -51,9 +51,7 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
             clear_screen = true;
         } else if arg.eq_ignore_ascii_case("/p") {
             expand_form_feeds = true;
-        } else if is_switch_unless_existing_path(&arg)
-            && let Some(width) = arg.strip_prefix("/T").or_else(|| arg.strip_prefix("/t"))
-        {
+        } else if let Some(width) = arg.strip_prefix("/T").or_else(|| arg.strip_prefix("/t")) {
             tab_width = width
                 .parse::<usize>()
                 .ok()
@@ -63,10 +61,8 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
             skip_first_lines = number
                 .parse()
                 .map_err(|_| io::Error::other("Invalid MORE line number"))?;
-        } else if is_switch_unless_existing_path(&arg) {
-            return Err(io::Error::other(format!("Unsupported MORE option {arg}")));
         } else {
-            files.push(Some(shell.paths.resolve_path(&arg)?));
+            return Err(io::Error::other(format!("Unsupported MORE option {arg}")));
         }
     }
     Ok(Request {

@@ -1,6 +1,6 @@
 //! START argument syntax and command diagnostics.
 
-use std::path::Path;
+use super::compact;
 
 use crate::io::Streams;
 use crate::platform::process::Priority;
@@ -48,11 +48,19 @@ enum ParseError<'a> {
 fn parse(mut argument_tail: &str) -> Result<StartRequest<'_>, ParseError<'_>> {
     let mut request = StartRequest::default();
     let mut seen_title = false;
+    let mut in_group = false;
     loop {
         let (mut word, mut rest) = split_first_raw_word(argument_tail);
         // Stop splitting at the program. It owns all remaining arguments.
-        if super::compact::group(word, super::compact::start) {
-            let end = word[1..].find('/').unwrap() + 1;
+        // A suffix of a switch group cannot become the program to run,
+        // even when it happens to spell a real absolute path.
+        let switch = in_group || super::options::is_switch(word);
+        in_group = false;
+        if switch
+            && let Some(end) = compact::next_slash(word)
+            && !word.get(..2).is_some_and(|s| s.eq_ignore_ascii_case("/d"))
+        {
+            in_group = true;
             word = &word[..end];
             rest = &argument_tail.trim_start()[end..];
         }
@@ -60,9 +68,7 @@ fn parse(mut argument_tail: &str) -> Result<StartRequest<'_>, ParseError<'_>> {
         // lets START accept the following quoted word as the executable path.
         if !seen_title && word.starts_with('"') {
             seen_title = true;
-        } else if let Some(option) = word.strip_prefix('/')
-            && !native_path(word)
-        {
+        } else if switch && let Some(option) = word.strip_prefix('/') {
             match option.to_ascii_lowercase().as_str() {
                 "b" => request.background = true,
                 "wait" => request.wait = true,
@@ -111,9 +117,4 @@ fn parse(mut argument_tail: &str) -> Result<StartRequest<'_>, ParseError<'_>> {
         }
         argument_tail = rest;
     }
-}
-
-fn native_path(word: &str) -> bool {
-    // A Unix absolute executable can be passed unquoted, alongside CMD switches.
-    cfg!(unix) && word[1..].contains('/') && Path::new(word).is_absolute()
 }

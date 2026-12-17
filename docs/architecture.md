@@ -22,7 +22,9 @@ The interactive loop starts one [interrupt scope](../src/platform/interrupt.rs) 
 
 Ordinary dispatch, CALL, and START use common filesystem program lookup while each owns its precedence and execution rules. The launcher receives resolved programs and passes raw Windows argument text or decoded Unix arguments to the host. START parses its switches in its command handler before asking the shell to launch. [Dispatch](../src/shell/dispatch.rs) · [Lookup](../src/shell/program_lookup.rs) · [Launch](../src/shell/launch.rs)
 
-The [command registry](../src/commands/registry.rs) recognizes attached switches after expansion. Dispatch checks for an explicit program path before it separates the command name from the raw argument tail. The [compact switch helpers](../src/commands/compact.rs) split adjacent switches only for grammars that accept them. Commands with option values or nested commands retain control of where those values end.
+The [command registry](../src/commands/registry.rs) recognizes attached switches after expansion and explicit program lookup. Its entries specify whether a command accepts attached switches and how to find help. Keep the list of valid switches in the command parser.
+
+Commands that accept adjacent switches use the [compact switch scanner](../src/commands/compact.rs). It checks the whole word against the [native path rules](../src/commands/options.rs) before splitting at unquoted, unescaped slashes. Once a group starts, every part is a switch. For example, an invalid `/tmp` in `del /q/tmp` must never reach file selection. Keep raw spelling until the command can interpret quotes and values. XCOPY uses the same boundary for `/EXCLUDE:` during help detection and parsing. COPY handles switches on individual operands, and START stops parsing at the child command.
 
 Top-level and nested CMD share startup switch parsing and the transition from running an initial command to reading input under `/K`. START uses the same command boundary when forwarding a CMD invocation to a child process. [CMD switches](../src/syntax/cmd.rs) · [Shell invocation](../src/shell/dispatch.rs)
 

@@ -190,6 +190,9 @@ fn transfer_operands(
             "/Y" => overwrite = true,
             "/-Y" => overwrite = false,
             _ if is_switch(&arg) => {
+                if invoked_name.eq_ignore_ascii_case("MOVE") {
+                    return Err(io::Error::other("The syntax of the command is incorrect."));
+                }
                 return Err(io::Error::other(format!(
                     "Unsupported {invoked_name} option: {arg}"
                 )));
