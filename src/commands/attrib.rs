@@ -74,7 +74,9 @@ impl Request {
                     }
                     *flags |= flag;
                 }
-                _ if super::options::is_switch(&arg) => {
+                _ if super::options::is_switch(&arg)
+                    || super::compact::group(&arg, super::compact::attrib) =>
+                {
                     return Err(format!("Invalid switch - {arg}"));
                 }
                 _ if request.operand.is_empty() => request.operand = arg,

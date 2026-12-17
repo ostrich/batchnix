@@ -240,7 +240,15 @@ impl Request {
                             b"Sort position must be greater than zero.\r\r\n\r\n",
                         ))?;
                 }
-                _ if is_switch_unless_existing_path(&arg) || request.input_path.is_some() => {
+                _ if is_switch_unless_existing_path(&arg)
+                    || request.input_path.is_some()
+                    || super::compact::group(&arg, |p| {
+                        matches!(
+                            p,
+                            "R" | "REVERSE" | "UNIQUE" | "L" | "M" | "O" | "T" | "REC"
+                        )
+                    }) =>
+                {
                     return Err(ParseError::Usage(b"Invalid switch.\r\r\n\r\n"));
                 }
                 _ => {

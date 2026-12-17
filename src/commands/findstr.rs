@@ -23,7 +23,7 @@ const ACCESS_VIOLATION_STATUS: i32 = 0xC000_0005_u32 as i32;
 
 pub(super) fn run(
     shell: &mut Shell,
-    arguments: Vec<String>,
+    arguments: crate::syntax::ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     match search(shell, arguments, streams) {
@@ -95,7 +95,11 @@ fn unicode_input(
     Ok(unicode)
 }
 
-fn search(shell: &Shell, arguments: Vec<String>, streams: &mut Streams) -> io::Result<i32> {
+fn search(
+    shell: &Shell,
+    arguments: crate::syntax::ArgumentTail<'_>,
+    streams: &mut Streams,
+) -> io::Result<i32> {
     let request = match Request::parse(arguments, &mut streams.stderr().clone()) {
         Ok(request) => request,
         Err(options::Error::InvalidColor) => return Ok(1),

@@ -3,9 +3,9 @@
 use std::io;
 
 use super::{
-    attrib, cd_pushd_popd, chcp, choice, cls, comp, copy, del, dir, echo, exit, fc, find, findstr,
-    forfiles, goto, md, mklink, more, move_and_rename, pause, prompt, rd, rem, robocopy, set,
-    setlocal_endlocal, sort, start, timeout, tree, type_command, ver, where_command, xcopy,
+    attrib, cd_pushd_popd, chcp, choice, cls, comp, compact, copy, del, dir, echo, exit, fc, find,
+    findstr, forfiles, goto, md, mklink, more, move_and_rename, pause, prompt, rd, rem, robocopy,
+    set, setlocal_endlocal, sort, start, timeout, tree, type_command, ver, where_command, xcopy,
 };
 use crate::io::{OutputEncoding, Streams};
 use crate::shell::{ExecutionResult, Shell};
@@ -15,6 +15,70 @@ pub(crate) fn is_shell_command(name: &str) -> bool {
     uppercase(name, &mut [0; NAME_CAPACITY])
         .and_then(lookup)
         .is_some()
+}
+
+/// Only split a literal command prefix. Quoted names, escaped separators
+/// and explicit paths must still go through ordinary program lookup.
+pub(crate) fn attached_command(word: &str) -> Option<&str> {
+    let (name, suffix) = word.split_once('/')?;
+    if name.is_empty() || suffix.is_empty() {
+        return None;
+    }
+    let mut buffer = [0; NAME_CAPACITY + 4];
+    let upper = uppercase(name, &mut buffer)?;
+    if matches!(upper, "CMD" | "CMD.EXE") {
+        return Some(name);
+    }
+    let base = companion_name(upper);
+    let entry = lookup(base)?;
+    if base != upper && entry.kind != Kind::Companion {
+        return None;
+    }
+    let option = &word[name.len()..];
+    if suffix == "?" || suffix.contains('?') && compact::help(base, option) {
+        return Some(name);
+    }
+
+    // A misspelled program path such as del/tmp must never turn into
+    // a request to operate on /tmp. Validate file-changing commands
+    // before passing an attached slash to their argument parsers.
+    let flags = |accepts: fn(&str) -> bool| {
+        if suffix.contains('/') {
+            compact::group(option, accepts)
+        } else {
+            accepts(&suffix.to_ascii_uppercase())
+        }
+    };
+    let allowed = match entry.names[0] {
+        "DEL" => flags(compact::del),
+        "RD" => flags(compact::rd),
+        "MOVE" => compact::move_flag(&suffix.to_ascii_uppercase()),
+        "COPY" => flags(copy::switch_name),
+        "XCOPY" => flags(compact::xcopy) || suffix.to_ascii_uppercase().starts_with("EXCLUDE:"),
+        "MKLINK" => matches!(suffix.to_ascii_uppercase().as_str(), "D" | "H" | "J"),
+        "REPLACE" => flags(compact::replace),
+        "SET" => suffix.starts_with(['a', 'A', 'p', 'P']),
+        "CD" => suffix.starts_with(['d', 'D']) && !suffix.contains('/'),
+        "DATE" | "TIME" => suffix.eq_ignore_ascii_case("t"),
+        "EXIT" => suffix.eq_ignore_ascii_case("b"),
+        "SHIFT" => suffix.len() == 1 && suffix.as_bytes()[0].is_ascii_digit(),
+        "DIR" => !compact::native_prefix(option),
+        "START" => !suffix.contains('/') || flags(compact::start),
+        "ATTRIB" => flags(compact::attrib),
+        "SUBST" => suffix.eq_ignore_ascii_case("d"),
+        "ROBOCOPY" => robocopy::switch(option),
+        _ => entry.kind == Kind::Companion,
+    };
+    allowed.then_some(name)
+}
+
+fn companion_name(name: &str) -> &str {
+    match name {
+        "CHCP.COM" => "CHCP",
+        "MORE.COM" => "MORE",
+        "TREE.COM" => "TREE",
+        _ => name.strip_suffix(".EXE").unwrap_or(name),
+    }
 }
 
 pub(crate) fn builtin(
@@ -75,11 +139,7 @@ pub(crate) fn companion(
 ) -> Option<ExecutionResult> {
     let mut buffer = [0; NAME_CAPACITY + ".EXE".len()];
     let name = uppercase(name, &mut buffer)?;
-    let name = if name == "CHCP.COM" {
-        "CHCP"
-    } else {
-        name.strip_suffix(".EXE").unwrap_or(name)
-    };
+    let name = companion_name(name);
     let entry = lookup(name).filter(|entry| entry.kind == Kind::Companion)?;
     if streams.output_encoding != OutputEncoding::Default {
         let mut streams = streams.clone();
@@ -139,6 +199,15 @@ struct Command {
 }
 
 macro_rules! handler {
+    ($handler:path, grouped($grammar:ident)) => {
+        |shell, _, tail, streams| {
+            $handler(
+                shell,
+                compact::arguments(tail, |word| compact::group(word, compact::$grammar)),
+                streams,
+            )
+        }
+    };
     ($handler:path, decoded) => {
         |shell, _, tail, streams| $handler(shell, tail.decoded(), streams)
     };
@@ -147,6 +216,16 @@ macro_rules! handler {
     };
     ($handler:path, raw) => {
         |shell, _, tail, streams| $handler(shell, tail.source(), streams)
+    };
+    ($handler:path, rd) => {
+        |shell, name, tail, streams| {
+            $handler(
+                shell,
+                name,
+                compact::arguments(tail, |word| compact::group(word, compact::rd)),
+                streams,
+            )
+        }
     };
     ($handler:path, named_decoded) => {
         |shell, name, tail, streams| $handler(shell, name, tail.decoded(), streams)
@@ -167,11 +246,11 @@ macro_rules! help_anywhere {
 
 macro_rules! commands {
     ($($id:ident: $kind:ident $first:literal $(| $alias:literal)* =>
-       $handler:path => $view:ident, $usage_status:expr, $help_status:expr, $help:literal $(, $help_position:ident)?;)*) => {
+       $handler:path => $view:ident $(($grammar:ident))?, $usage_status:expr, $help_status:expr, $help:literal $(, $help_position:ident)?;)*) => {
         $(static $id: Command = Command {
             kind: Kind::$kind,
             names: &[$first, $($alias),*],
-            run: handler!($handler, $view),
+            run: handler!($handler, $view $(($grammar))?),
             usage_status: $usage_status,
             help_status: $help_status,
             help_anywhere: help_anywhere!($($help_position)?),
@@ -204,18 +283,18 @@ commands! {
     CHOICE: Companion "CHOICE" => choice::run => decoded, 0, 0, "help/choice.txt";
     CLS: Builtin "CLS" => cls::run => raw, 1, 1, "help/cls.txt";
     COLOR: Builtin "COLOR" => super::color::run => raw, 1, 1, "help/color.txt";
-    COMP: Companion "COMP" => comp::run => decoded, 2, 1, "help/comp.txt", anywhere;
+    COMP: Companion "COMP" => comp::run => grouped(comp), 2, 1, "help/comp.txt", anywhere;
     COPY: Builtin "COPY" => copy::run => raw, 1, 1, "help/copy.txt";
     DATE: Builtin "DATE" => super::date_time::date => raw, 1, 1, "help/date.txt";
-    DEL: Builtin "DEL" | "ERASE" => del::run => decoded, 1, 1, "help/del.txt";
-    DIR: Builtin "DIR" => dir::run => decoded, 1, 1, "help/dir.txt";
+    DEL: Builtin "DEL" | "ERASE" => del::run => grouped(del), 1, 1, "help/del.txt";
+    DIR: Builtin "DIR" => dir::run => words, 1, 1, "help/dir.txt";
     DOSKEY: Companion "DOSKEY" => super::doskey::run => raw, 0, 1, "help/doskey.txt";
     ECHO: Builtin "ECHO" => echo::run => raw, 1, 1, "help/echo.txt";
     ENDLOCAL: Builtin "ENDLOCAL" => setlocal_endlocal::endlocal => raw, 1, 1, "help/endlocal.txt";
     EXIT: Builtin "EXIT" => exit::run => decoded, 1, 1, "help/exit.txt";
     FC: Companion "FC" => fc::run => decoded, -1, 1, "help/fc.txt";
     FIND: Companion "FIND" => find::run => words, 0, 1, "help/find.txt";
-    FINDSTR: Companion "FINDSTR" => findstr::run => decoded, 0, 1, "help/findstr.txt";
+    FINDSTR: Companion "FINDSTR" => findstr::run => words, 0, 1, "help/findstr.txt";
     FOR: Builtin "FOR" => unprepared_for => raw, 0, 1, "help/for.txt";
     FORFILES: Companion "FORFILES" => forfiles::run => decoded, 0, 0, "help/forfiles.txt";
     GOTO: Builtin "GOTO" => goto::run => raw, 1, 1, "help/goto.txt";
@@ -223,17 +302,17 @@ commands! {
     IF: Builtin "IF" => unprepared_if => raw, 0, 1, "help/if.txt";
     MD: Builtin "MD" | "MKDIR" => md::run => decoded, 1, 1, "help/md.txt";
     MKLINK: Builtin "MKLINK" => mklink::run => decoded, 1, 1, "help/mklink.txt", anywhere;
-    MORE: Companion "MORE" => more::run => decoded, 0, 1, "help/more.txt";
+    MORE: Companion "MORE" => more::run => grouped(more), 0, 1, "help/more.txt";
     MOVE: Builtin "MOVE" => move_and_rename::move_files => named_decoded, 1, 1, "help/move.txt";
     PATH: Builtin "PATH" => super::path::run => raw, 1, 1, "help/path.txt";
     PAUSE: Builtin "PAUSE" => pause::run => raw, 1, 1, "help/pause.txt";
     POPD: Builtin "POPD" => cd_pushd_popd::popd => raw, 1, 1, "help/popd.txt";
     PROMPT: Builtin "PROMPT" => prompt::run => raw, 1, 1, "help/prompt.txt";
     PUSHD: Builtin "PUSHD" => cd_pushd_popd::pushd => raw, 1, 1, "help/pushd.txt";
-    RD: Builtin "RD" | "RMDIR" => rd::run => named_decoded, 1, 1, "help/rd.txt";
+    RD: Builtin "RD" | "RMDIR" => rd::run => rd, 1, 1, "help/rd.txt";
     REM: Builtin "REM" => rem::run => raw, 0, 1, "help/rem.txt";
     REN: Builtin "REN" | "RENAME" => move_and_rename::rename_files => named_decoded, 1, 1, "help/ren.txt";
-    REPLACE: Companion "REPLACE" => super::replace::run => decoded, 0, 1, "help/replace.txt";
+    REPLACE: Companion "REPLACE" => super::replace::run => grouped(replace), 0, 1, "help/replace.txt";
     ROBOCOPY: Companion "ROBOCOPY" => robocopy::run => decoded, 16, 1, "help/robocopy.txt";
     SET: Builtin "SET" => set::run => raw, 1, 1, "help/set.txt";
     SETLOCAL: Builtin "SETLOCAL" => setlocal_endlocal::setlocal => decoded, 1, 1, "help/setlocal.txt";
@@ -271,6 +350,10 @@ fn invoke(
 ) -> ExecutionResult {
     let text = argument_tail.source().trim();
     let help = text == "/?"
+        || text.contains("/?")
+            && argument_tail
+                .words()
+                .any(|word| compact::help(name, word.source()))
         || entry.kind == Kind::Companion && text == "\"/?\""
         || entry.help_anywhere
             && text.contains('?')

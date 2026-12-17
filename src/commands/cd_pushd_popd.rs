@@ -4,8 +4,14 @@ use crate::io::Streams;
 use crate::shell::{ExecutionResult, Shell};
 
 pub(super) fn cd(shell: &mut Shell, argument_tail: &str, streams: &mut Streams) -> ExecutionResult {
-    let (option, rest) = crate::syntax::split_first_raw_word(argument_tail);
-    let change_drive = option.eq_ignore_ascii_case("/d");
+    let (option, rest) = argument_tail
+        .split_at_checked(2)
+        .unwrap_or(("", argument_tail));
+    let change_drive = option.eq_ignore_ascii_case("/d")
+        && (!cfg!(unix)
+            || rest.is_empty()
+            || rest.starts_with(char::is_whitespace)
+            || !std::path::Path::new(argument_tail).exists() && !rest.contains('/'));
     let path = path_operand(if change_drive { rest } else { argument_tail });
     if path.is_empty() {
         streams.write_stdout_line(&shell.paths.display_working_dir())?;

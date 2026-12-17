@@ -74,15 +74,19 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     let mut index = 0;
     let mut quotes = syntax::CommandQuotes::Argument;
     while let Some(arg) = args.get(index) {
-        if let Some(switch) = CmdSwitch::parse(arg) {
-            if let CmdSwitch::Command(mode) = switch {
-                let command = args[index + 1..].join(" ");
-                return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
+        if let Some(switches) = CmdSwitch::startup(arg)
+            && !(cfg!(unix) && switches.len() > 1 && std::path::Path::new(arg).exists())
+        {
+            for switch in switches {
+                if let CmdSwitch::Command(mode) = switch {
+                    let command = args[index + 1..].join(" ");
+                    return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
+                }
+                if matches!(switch, CmdSwitch::StripCommandQuotes) {
+                    quotes = syntax::CommandQuotes::Strip;
+                }
+                shell.apply_cmd_switch(switch, &mut streams)?;
             }
-            if matches!(switch, CmdSwitch::StripCommandQuotes) {
-                quotes = syntax::CommandQuotes::Strip;
-            }
-            shell.apply_cmd_switch(switch, &mut streams)?;
             index += 1;
             continue;
         }

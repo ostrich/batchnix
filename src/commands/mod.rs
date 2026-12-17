@@ -8,6 +8,7 @@ mod choice;
 mod cls;
 mod color;
 mod comp;
+mod compact;
 mod copy;
 mod date_time;
 mod del;
@@ -47,4 +48,4 @@ mod verify;
 mod where_command;
 mod xcopy;
 
-pub(crate) use registry::{builtin, companion, is_shell_command};
+pub(crate) use registry::{attached_command, builtin, companion, is_shell_command};

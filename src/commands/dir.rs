@@ -13,15 +13,16 @@ use crate::filesystem::{
 use crate::io::Streams;
 use crate::io::terminal::{key, page_height};
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
+use crate::syntax::ArgumentTail;
 use render::render;
 
 pub(super) fn run(
     shell: &mut Shell,
-    arguments: Vec<String>,
+    tail: ArgumentTail<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let defaults = shell.env.get("DIRCMD").map(String::as_str).unwrap_or("");
+    let arguments = super::compact::arguments(tail, super::compact::dir_word);
     let Request { options, operands } = parse(defaults, arguments)?;
     if list(shell, streams, &options, operands)? {
         shell.complete_with_status(0)
@@ -56,7 +57,7 @@ struct Options {
 fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
     let mut options = Options::default();
     let mut operands = Vec::new();
-    let defaults = decode_argument_words(defaults);
+    let defaults = super::compact::arguments(ArgumentTail::new(defaults), super::compact::dir_word);
     let default_count = defaults.len();
     let mut default_order = String::new();
     for (index, arg) in defaults.into_iter().chain(arguments).enumerate() {
@@ -99,7 +100,10 @@ fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
             "/-A" => options.attributes = None,
             "/O" => options.order.push_str("GN"),
             "/-O" => options.order.clear(),
-            _ if uppercase_argument.starts_with("/T") && uppercase_argument.len() >= 3 => {
+            _ if uppercase_argument.starts_with("/T")
+                && uppercase_argument.len() >= 3
+                && is_switch(&arg) =>
+            {
                 let field = uppercase_argument[2..].trim_start_matches(':');
                 options.time_field = match field {
                     "A" => Some('A'),
@@ -108,14 +112,20 @@ fn parse(defaults: &str, arguments: Vec<String>) -> io::Result<Request> {
                     _ => return Err(io::Error::other("Invalid DIR time field")),
                 };
             }
-            _ if uppercase_argument.starts_with("/A") && uppercase_argument.len() >= 3 => {
+            _ if uppercase_argument.starts_with("/A")
+                && uppercase_argument.len() >= 3
+                && is_switch(&arg) =>
+            {
                 let criteria = uppercase_argument[2..].trim_start_matches(':');
                 if !criteria.chars().all(|ch| "DHRASLI-".contains(ch)) {
                     return Err(io::Error::other("Unsupported DIR attribute filter"));
                 }
                 options.attributes = Some(criteria.into());
             }
-            _ if uppercase_argument.starts_with("/O") && uppercase_argument.len() >= 3 => {
+            _ if uppercase_argument.starts_with("/O")
+                && uppercase_argument.len() >= 3
+                && is_switch(&arg) =>
+            {
                 let order = uppercase_argument[2..].trim_start_matches(':');
                 if !order.chars().all(|ch| "GNESD-".contains(ch)) {
                     return Err(io::Error::other("Invalid DIR order"));

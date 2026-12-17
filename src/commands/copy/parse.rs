@@ -150,6 +150,12 @@ fn tokenize_operands(shell: &Shell, argument_tail: &str) -> Vec<Token> {
     tokens
 }
 
+pub(in crate::commands) fn switch_name(value: &str) -> bool {
+    ["A", "B", "D", "L", "N", "V", "Y", "-Y", "Z"]
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case(value))
+}
+
 fn finish_word(
     shell: &Shell,
     tokens: &mut Vec<Token>,
@@ -161,11 +167,6 @@ fn finish_word(
         return;
     }
     let text = std::mem::take(word);
-    let switch_name = |value: &str| {
-        ["A", "B", "D", "L", "N", "V", "Y", "-Y", "Z"]
-            .iter()
-            .any(|name| name.eq_ignore_ascii_case(value))
-    };
     let mut split = None;
     for (index, &start) in switches.iter().enumerate().rev() {
         let end = switches.get(index + 1).copied().unwrap_or(text.len());
@@ -179,13 +180,14 @@ fn finish_word(
         let prefix = &text[..start];
         // On Unix, keep absolute paths intact. In a relative path such as
         // `docs/a`, treat `/a` as part of the name if `docs` is a directory.
-        let native_path = cfg!(unix)
-            && start != 0
-            && (text.starts_with('/')
-                || shell
-                    .paths
-                    .resolve_path(prefix)
-                    .is_ok_and(|path| path.is_dir()));
+        let native_path = crate::commands::compact::native_prefix(&text)
+            || cfg!(unix)
+                && start != 0
+                && (text.starts_with('/')
+                    || shell
+                        .paths
+                        .resolve_path(prefix)
+                        .is_ok_and(|path| path.is_dir()));
         if !native_path {
             if start != 0 {
                 tokens.push(Token::Word(prefix.to_owned()));

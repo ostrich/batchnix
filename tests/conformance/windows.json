@@ -108,6 +108,97 @@
       },
       "reference": "394ece5c7c57f04b"
     },
+    "compact.dir-filters": {
+      "fingerprint": "12503227fd80ed5a73c009a74dd05d5ac443576fbafd172a12801ed1f4f3d0a5",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "a.txt\nb.txt\nsub\nb.txt\na.txt\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.dir-wide": {
+      "fingerprint": "9016fde3d9e4b992b14f544d2cb2402a4d4e3200ca2cb5688dbd769b17d97ca7",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              2 bytes\n               3 Dir(s)  148,127,494,144 bytes free\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.files": {
+      "fingerprint": "c51ae137076cf6199578a7ccda808516ba5c59f4e3deb8cbcae94a632c36f1e5",
+      "observation": {
+        "artifacts": {
+          "one.txt": null,
+          "src.txt": {
+            "bytes": "dGVzdA0K"
+          },
+          "sub": null,
+          "two.txt": null
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "test\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.findstr-slashes": {
+      "fingerprint": "0f84d4f771c910a056bc3969bde865e408441576b191ae9e75ccbc02127ac234",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FINDSTR: // ignored\nFINDSTR: // ignored\n",
+        "stdout": "1:Hi\na/b\na/b\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.invalid-groups": {
+      "fingerprint": "4844603ccd94b39c20125d7c4b1055edc21b37d43ed2965d0ee5d8d922d5d0ab",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "FIND: Invalid switch\nERROR: Invalid argument or option - '/q/t'.\nType \"WHERE /?\" for usage help.\nInvalid switch.\r\n\n",
+        "stdout": "Invalid switch - /s/d\nParameter format not correct - /f/a\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.language": {
+      "fingerprint": "484f8d8d8eeab6c1151f1fe2bafe1afbbc8a0b9a96b7d0c191d8ff35a5293290",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "6/3\nliteral/a/b\nnested\nstatus=7\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.search": {
+      "fingerprint": "2f18a28b83b7fcd6cdff87d9f79d074e3097263d6946f24a1d01d4594138ebfa",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Hello\n2:a/b\nHello\nHello\na/b\nfound\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "compact.utilities": {
+      "fingerprint": "bcf28323096202b9c041b88b519d790c559cf970a63660e814d736374af4d64c",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {}
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Hi\nComparing a.txt and b.txt...\nFiles compare OK\n\n\n\"a.txt\"\nstatus=1\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
     "copy.concat-null-source-to-directory": {
       "fingerprint": "7fc15404ee6b640368234328e9f60ab0d2f90ea640ab86eee169e2e96f24f8ac",
       "observation": {
@@ -6692,6 +6783,11 @@
     },
     "ceb2041ad7335d4d": {
       "build": "Microsoft Windows [Version 10.0.26300.10248]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    },
+    "e23e8e6af7080cdf": {
+      "build": "Microsoft Windows [Version 10.0.26300.10251]",
       "code_page": "Active code page: 437",
       "locale": "en-US"
     }

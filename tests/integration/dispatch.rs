@@ -299,3 +299,122 @@ fn startup_color_and_completion_also_work_in_nested_cmd() {
         "ok\n",
     );
 }
+
+#[test]
+fn compact_switches_preserve_the_remaining_command_line() {
+    let root = Fixture::new();
+    root.write("a.txt", "foo/bar\n");
+    root.write("b.txt", "other\n");
+    expect(
+        &root.run(&["/d/q/c", "dir/b/o:n *.txt"]),
+        0,
+        "a.txt\nb.txt\n",
+    );
+    for line in [
+        "DiR/b/o:n *.txt",
+        "dir /b/o:n *.txt",
+        "cmd/d/cdir/b/o:n *.txt",
+        "call dir/b/o:n *.txt",
+        "if exist a.txt dir/b/o:n *.txt",
+        "dir/b/o:n *.txt|sort",
+    ] {
+        expect(&root.run(&["/c", line]), 0, "a.txt\nb.txt\n");
+    }
+    expect(&root.run(&["/c", "set/a 24/3/2"]), 0, "4\n");
+    expect(&root.run(&["/c", "echo/a/b"]), 0, "a/b\n");
+    expect(
+        &root.run(&["/c", r#"findstr/c:"foo/bar" a.txt"#]),
+        0,
+        "foo/bar\n",
+    );
+    expect(
+        &root.run(&["/c", "start/b/wait cmd /c echo a/b"]),
+        0,
+        "a/b\n",
+    );
+    root.write(
+        "test.cmd",
+        "@echo off\r\nset DIRCMD=/b/o:-n\r\ndir *.txt\r\n",
+    );
+    expect(&root.run(&["test.cmd"]), 0, "b.txt\na.txt\n");
+}
+
+#[cfg(unix)]
+#[test]
+fn compact_switches_leave_native_programs_and_paths_intact() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = Fixture::new();
+    for directory in ["dir", "del", "src", "dst", "bin"] {
+        fs::create_dir(root.0.join(directory)).unwrap();
+    }
+    for program in ["dir/w", "del/q", "findstr", "bin/tool"] {
+        root.write(program, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n");
+        fs::set_permissions(root.0.join(program), fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    root.write("src/a", "data\n");
+    root.write("src/b", "other\n");
+    root.write("src/q", "keep\n");
+    root.write("del/f", "ordinary file");
+    assert!(!root.run(&["/c", "del/f src/q"]).status.success());
+    assert!(root.0.join("src/q").exists());
+    root.write("dir/b.cmd", "@echo off\r\necho local batch\r\n");
+    for program in ["dir/w", "./dir/w", "del/q", "bin/tool"] {
+        expect(
+            &root.run(&["/c", &format!("{program} src/q /s/q")]),
+            0,
+            "src/q\n/s/q\n",
+        );
+    }
+    expect(&root.run(&["/c", "dir/b"]), 0, "local batch\n");
+    expect(&root.run(&["/c", "findstr/i src/a"]), 0, "/i\nsrc/a\n");
+    let source = root.0.join("src");
+    let listing = format!("dir/b/o:n \"{}/*.txt\"", source.display());
+    root.write("src/one.txt", "one\n");
+    expect(&root.run(&["/c", &listing]), 0, "one.txt\n");
+    expect(
+        &root.run(&["/c", "copy/y/b src/a dst/b >nul & type dst/b"]),
+        0,
+        "data\n",
+    );
+    expect(&root.run(&["/c", "del/f/q src/b"]), 0, "");
+    assert!(!source.join("b").exists());
+    assert!(source.join("q").exists());
+    assert!(source.join("a").exists());
+    let dest = root.0.join("dst");
+    let copy = format!("xcopy/q/y {}/a {}/ >nul", source.display(), dest.display());
+    expect(&root.run(&["/c", &copy]), 0, "");
+    assert_eq!(fs::read(dest.join("a")).unwrap(), b"data\n");
+    expect(
+        &root.run(&["/c", "start/b/wait /bin/echo /b/s src/a"]),
+        0,
+        "/b/s src/a\n",
+    );
+}
+
+#[test]
+fn compact_help_and_invalid_groups_do_not_modify_files() {
+    let root = Fixture::new();
+    fs::create_dir(root.0.join("src")).unwrap();
+    root.write("src/item", "keep");
+    for (name, flags) in [
+        ("dir", "w"),
+        ("copy", "y"),
+        ("move", "y"),
+        ("rd", "s"),
+        ("erase", "f"),
+        ("xcopy", "l"),
+    ] {
+        let help = root.run(&["/c", &format!("{name} /?")]);
+        let joined = root.run(&["/c", &format!("{name}/{flags}/? src")]);
+        assert_eq!(joined, help, "{name}");
+    }
+    for command in ["robocopy/l/njh/njs src dst", "robocopy src dst /l/njh/njs"] {
+        assert_eq!(root.run(&["/c", command]).status.code(), Some(16));
+        assert!(!root.0.join("dst").exists());
+    }
+    assert_eq!(
+        text(&root.run(&["/c", "dir/b/zz"]).stderr),
+        "Invalid switch - \"zz\".\n"
+    );
+    assert!(root.0.join("src/item").exists());
+}

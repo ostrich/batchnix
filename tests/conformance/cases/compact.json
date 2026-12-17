@@ -1,0 +1,61 @@
+[
+  {
+    "id": "compact.dir-wide",
+    "covers": ["DIR"],
+    "invocation": "batch",
+    "script": ["dir/w/o:n listing"],
+    "files": {"listing/b.txt": "b", "listing/a.txt": "a", "listing/sub/c.txt": "c"},
+    "comparison": "dir-listing"
+  },
+  {
+    "id": "compact.dir-filters",
+    "covers": ["DIR", "CD", "CHDIR"],
+    "invocation": "batch",
+    "script": ["chdir/d listing", "dir/b/a-d/o:n", "dir /b/a:d", "cd/d ..", "dir/b /a-d/o:-n listing"],
+    "files": {"listing/b.txt": "b", "listing/a.txt": "a", "listing/sub/c.txt": "c"}
+  },
+  {
+    "id": "compact.language",
+    "covers": ["SET", "ECHO", "CALL", "EXIT"],
+    "invocation": "batch",
+    "script": ["set/a n=18/3", "set/am=n/2", "echo %n%/%m%", "echo/literal/a/b", "cmd/d/c echo nested", "call :child", "echo status=%errorlevel%", "exit/b 0", ":child", "exit/b 7"]
+  },
+  {
+    "id": "compact.files",
+    "covers": ["COPY", "MOVE", "DEL", "RD", "XCOPY"],
+    "invocation": "batch",
+    "script": ["copy/y/b src.txt one.txt >nul", "move/y one.txt two.txt >nul", "xcopy/l/y two.txt sub >nul", "if exist sub\\two.txt echo unexpected", "xcopy/y/q two.txt sub >nul", "type sub\\two.txt", "del/f/q two.txt", "rd/s/q sub"],
+    "files": {"src.txt": "test\r\n", "sub/keep.txt": "original"},
+    "watch": ["one.txt", "two.txt", "sub", "src.txt"]
+  },
+  {
+    "id": "compact.search",
+    "covers": ["FINDSTR", "FIND", "SORT", "WHERE"],
+    "invocation": "batch",
+    "script": ["findstr/i hello a.txt", "findstr.exe/n /c:\"a/b\" a.txt", "find/i \"hello\" <a.txt", "sort/r a.txt", "where/q a.txt && echo found"],
+    "files": {"a.txt": "Hello\r\na/b\r\n"}
+  },
+  {
+    "id": "compact.findstr-slashes",
+    "covers": ["FINDSTR"],
+    "invocation": "batch",
+    "script": ["findstr/i/n hi a.txt", "findstr/i/c:\"a/b\" a.txt", "findstr/c:\"a/b\" a.txt"],
+    "files": {"a.txt": "Hi\r\na/b\r\n"}
+  },
+  {
+    "id": "compact.invalid-groups",
+    "covers": ["ATTRIB", "TREE", "FIND", "WHERE", "SORT"],
+    "invocation": "batch",
+    "script": ["attrib/s/d a.txt", "tree/f/a .", "find/i/n \"Hi\" a.txt", "where/q/t a.txt", "sort/r/unique a.txt", "exit/b 0"],
+    "files": {"a.txt": "Hi\r\n"}
+  },
+  {
+    "id": "compact.utilities",
+    "covers": ["MORE", "COMP", "FORFILES", "ROBOCOPY"],
+    "invocation": "batch",
+    "script": ["more/e/s a.txt", "comp/a/l/m a.txt b.txt", "forfiles/m a.txt /c \"cmd /c echo @file\"", "robocopy/l src dst /njh /njs >nul", "echo status=%errorlevel%"],
+    "files": {"a.txt": "Hi\r\n", "b.txt": "Hi\r\n", "src/item": "contents"},
+    "directories": ["dst"],
+    "watch": ["dst"]
+  }
+]

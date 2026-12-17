@@ -160,8 +160,10 @@ fn parse(shell: &Shell, argument_tail: ArgumentTail<'_>) -> Result<Request, Pars
         ..Options::default()
     };
     let mut names = Vec::new();
-    for raw in argument_tail.words() {
-        let arg = raw.decode();
+    for raw in super::compact::words(argument_tail, |word| {
+        super::compact::group(word, super::compact::xcopy)
+    }) {
+        let arg = crate::syntax::decode_operand(raw);
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/S" => options.recursive = true,
@@ -208,7 +210,7 @@ fn parse(shell: &Shell, argument_tail: ArgumentTail<'_>) -> Result<Request, Pars
                 options.audit = true;
             }
             _ if upper.starts_with("/EXCLUDE:") => {
-                let raw = unescape_carets(strip_outer_quotes(raw.source()));
+                let raw = unescape_carets(strip_outer_quotes(raw));
                 let payload = raw.split_once(':').map_or("", |(_, payload)| payload);
                 options.exclusion_files.extend(
                     payload

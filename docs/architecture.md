@@ -22,6 +22,8 @@ The interactive loop starts one [interrupt scope](../src/platform/interrupt.rs) 
 
 Ordinary dispatch, CALL, and START use common filesystem program lookup while each owns its precedence and execution rules. The launcher receives resolved programs and passes raw Windows argument text or decoded Unix arguments to the host. START parses its switches in its command handler before asking the shell to launch. [Dispatch](../src/shell/dispatch.rs) · [Lookup](../src/shell/program_lookup.rs) · [Launch](../src/shell/launch.rs)
 
+The [command registry](../src/commands/registry.rs) recognizes attached switches after expansion. Dispatch checks for an explicit program path before it separates the command name from the raw argument tail. The [compact switch helpers](../src/commands/compact.rs) split adjacent switches only for grammars that accept them. Commands with option values or nested commands retain control of where those values end.
+
 Top-level and nested CMD share startup switch parsing and the transition from running an initial command to reading input under `/K`. START uses the same command boundary when forwarding a CMD invocation to a child process. [CMD switches](../src/syntax/cmd.rs) · [Shell invocation](../src/shell/dispatch.rs)
 
 Redirection expands FOR variables and delayed values in a filename before resolving the destination, including the bare `NUL` device. Descriptor duplication takes a reference to the stream bound at that point in the sequence. Commands write through named stdout and stderr methods. The executor uses checked descriptor access for redirection. [Streams](../src/io/streams.rs) · [Redirection execution](../src/shell/execute.rs)

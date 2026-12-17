@@ -25,7 +25,7 @@ pub(super) fn run(
         streams.write_stderr_line("")?;
         return shell.complete_with_status(-1);
     }
-    let request = match parse(arguments) {
+    let request = match parse(arguments, streams) {
         Ok(request) => request,
         Err(ParseError::Io(error)) => return Err(error),
         Err(ParseError::Usage(message)) => {
@@ -45,7 +45,7 @@ struct Request {
     text: text::Options,
 }
 
-fn parse(arguments: Vec<String>) -> Result<Request, ParseError> {
+fn parse(arguments: Vec<String>, streams: &mut Streams) -> Result<Request, ParseError> {
     let mut binary_mode_override = None;
     let mut ignore_case = false;
     let mut number_lines = false;
@@ -80,6 +80,17 @@ fn parse(arguments: Vec<String>) -> Result<Request, ParseError> {
                 .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) =>
             {
                 required_matching_lines = parse_line_count(&upper[1..])?;
+            }
+            // FC reports joined switches but still compares the files.
+            _ if super::compact::group(&arg, |p| {
+                matches!(
+                    p,
+                    "B" | "L" | "C" | "W" | "T" | "U" | "A" | "OFF" | "OFFLINE" | "N"
+                )
+            }) =>
+            {
+                streams.write_stderr_line("FC: Invalid Switch")?;
+                streams.write_stderr_line("")?;
             }
             _ if is_switch_unless_existing_path(&arg) => {
                 return Err(ParseError::Usage(format!("Unsupported FC option: {arg}")));

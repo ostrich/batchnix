@@ -49,7 +49,13 @@ fn parse(mut argument_tail: &str) -> Result<StartRequest<'_>, ParseError<'_>> {
     let mut request = StartRequest::default();
     let mut seen_title = false;
     loop {
-        let (word, rest) = split_first_raw_word(argument_tail);
+        let (mut word, mut rest) = split_first_raw_word(argument_tail);
+        // Stop splitting at the program. It owns all remaining arguments.
+        if super::compact::group(word, super::compact::start) {
+            let end = word[1..].find('/').unwrap() + 1;
+            word = &word[..end];
+            rest = &argument_tail.trim_start()[end..];
+        }
         // A quoted program name looks like a window title here. An empty title
         // lets START accept the following quoted word as the executable path.
         if !seen_title && word.starts_with('"') {

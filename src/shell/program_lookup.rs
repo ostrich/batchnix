@@ -87,6 +87,20 @@ impl Shell {
         })
     }
 
+    // If a slash-containing path names a non-executable file, report the
+    // usual lookup failure. Falling back to a builtin such as DEL could
+    // otherwise act on its arguments instead of failing safely.
+    pub(super) fn explicit_program_path(&self, name: &str) -> bool {
+        let Ok(path) = self.paths.resolve_path(name) else {
+            return false;
+        };
+        path.symlink_metadata().is_ok()
+            || self
+                .program_search_spec()
+                .find_at_path(&self.paths, path)
+                .is_some()
+    }
+
     pub(super) fn find_program_at_path(&self, name: &str) -> Option<PathBuf> {
         let path = self.paths.resolve_path(name).ok()?;
         self.program_search_spec().find_at_path(&self.paths, path)

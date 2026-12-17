@@ -40,12 +40,30 @@ impl From<io::Error> for Error {
 
 impl Request {
     pub(super) fn parse(
-        arguments: Vec<String>,
+        arguments: crate::syntax::ArgumentTail<'_>,
         diagnostic: &mut impl Write,
     ) -> Result<Self, Error> {
         let mut request = Self::default();
         let mut positional = false;
-        for arg in arguments {
+        for raw in arguments.words() {
+            let arg = raw.decode();
+            // FINDSTR scans joined flags character by character. A second
+            // slash produces a warning, but flags after it still apply.
+            // A colon starts a payload which may itself contain slashes.
+            let key = arg.split_once(':').map_or(arg.as_str(), |(key, _)| key);
+            if !positional
+                && raw.source().starts_with('/')
+                && let Some((prefix, _)) = key.rsplit_once('/')
+                && !prefix.is_empty()
+                && crate::commands::compact::group(key, |part| {
+                    part.chars().all(|c| "IVNORLXBEMSPCAFDGQ".contains(c))
+                })
+            {
+                request.parse_flags(&prefix[1..], diagnostic)?;
+                ignored(diagnostic, "//")?;
+                request.parse_switch(&arg[prefix.len()..], diagnostic)?;
+                continue;
+            }
             let has_switch_operand = arg
                 .strip_prefix('/')
                 .and_then(|tail| tail.split_once(':'))

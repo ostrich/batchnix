@@ -70,7 +70,9 @@ impl Shell {
         let cmd = name.eq_ignore_ascii_case("cmd") || name.eq_ignore_ascii_case("cmd.exe");
         let found = found_before_change.unwrap_or_else(|| child_shell.find_program(&name));
         let batch = found.as_deref().is_some_and(is_batch);
-        let internal = name.is_empty() || commands::is_shell_command(&name);
+        let internal = name.is_empty()
+            || commands::is_shell_command(&name)
+            || found.is_none() && commands::attached_command(program).is_some();
         let mut process = if cmd {
             let shell_path = child_shell
                 .env
@@ -203,7 +205,7 @@ pub(super) fn append_native_arguments(
 
 fn append_cmd_arguments(process: &mut Command, mut argument_tail: &str) {
     while !argument_tail.is_empty() {
-        let (option, rest) = split_first_raw_word(argument_tail);
+        let (option, rest) = CmdSwitch::next_word(argument_tail);
         process.arg(option);
         if matches!(CmdSwitch::parse(option), Some(CmdSwitch::Command(_))) {
             // The child applies /S and the executable-name exception exactly once.

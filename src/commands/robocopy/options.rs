@@ -377,12 +377,7 @@ impl Request {
                         unicode: upper.starts_with("/UNI"),
                     });
                 }
-                "/256" | "/FAT" | "/PF" | "/L" | "/CREATE" | "/TIMFIX" | "/XC" | "/XN" | "/XO"
-                | "/XX" | "/XL" | "/IS" | "/IT" | "/FFT" | "/DST" | "/XJ" | "/XJD" | "/XJF"
-                | "/SL" | "/X" | "/V" | "/TS" | "/FP" | "/BYTES" | "/NS" | "/NC" | "/NFL"
-                | "/NDL" | "/NP" | "/NJH" | "/NJS" | "/TEE" | "/UNICODE" | "/QUIT"
-                    if !arg.contains(':') =>
-                {
+                flag if !arg.contains(':') && simple_flag(&flag[1..]) => {
                     request.flags.push(upper);
                 }
                 _ => return Err(unsupported(&arg)),
@@ -396,8 +391,32 @@ fn unsupported(arg: &str) -> String {
     format!("Unsupported parameter: \"{arg}\"")
 }
 
-fn switch(arg: &str) -> bool {
-    arg.starts_with('/') && (cfg!(windows) || !arg[1..].split(':').next().unwrap().contains('/'))
+fn simple_flag(flag: &str) -> bool {
+    [
+        "256", "FAT", "PF", "L", "CREATE", "TIMFIX", "XC", "XN", "XO", "XX", "XL", "IS", "IT",
+        "FFT", "DST", "XJ", "XJD", "XJF", "SL", "X", "V", "TS", "FP", "BYTES", "NS", "NC", "NFL",
+        "NDL", "NP", "NJH", "NJS", "TEE", "UNICODE", "QUIT",
+    ]
+    .contains(&flag)
+}
+
+pub(in crate::commands) fn switch(arg: &str) -> bool {
+    let Some(rest) = arg.strip_prefix('/') else {
+        return false;
+    };
+    let name = rest.split_once(':').map_or(rest, |(name, _)| name);
+    if cfg!(windows) || !name.contains('/') {
+        return true;
+    }
+    // ROBOCOPY rejects joined flags. In particular, never silently treat
+    // /L/NJH as a file mask and proceed without the requested dry run.
+    crate::commands::compact::group(arg, |flag| {
+        simple_flag(flag)
+            || matches!(
+                flag,
+                "A" | "M" | "S" | "E" | "MIR" | "MOV" | "MOVE" | "PURGE" | "MT"
+            )
+    })
 }
 
 fn parse_attributes(value: &str, writing: bool) -> Option<u32> {

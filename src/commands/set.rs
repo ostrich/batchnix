@@ -13,7 +13,11 @@ pub(super) fn run(
     argument_tail: &str,
     streams: &mut Streams,
 ) -> ExecutionResult {
-    let (flag, rest) = syntax::split_first_raw_word(argument_tail);
+    // /A and /P consume exactly two bytes. Keep the expression or prompt
+    // intact, including any division operators and literal slashes.
+    let (flag, rest) = argument_tail
+        .split_at_checked(2)
+        .unwrap_or(("", argument_tail));
     if shell.extensions && flag.eq_ignore_ascii_case("/a") {
         let expression = rest.trim().trim_matches('"');
         let value = arithmetic::evaluate(&mut shell.env, expression).map_err(io::Error::other)?;

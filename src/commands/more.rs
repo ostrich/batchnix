@@ -8,7 +8,7 @@ use crate::io::Streams;
 use crate::io::file::input;
 use crate::io::terminal::{key, page_height};
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::decode_argument_words;
+use crate::syntax::ArgumentTail;
 
 pub(super) fn run(
     shell: &mut Shell,
@@ -37,7 +37,12 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
     let mut expand_form_feeds = false;
     let mut tab_width = 8;
     let defaults = shell.env.get("MORE").map(String::as_str).unwrap_or("");
-    for arg in decode_argument_words(defaults).into_iter().chain(arguments) {
+    for arg in super::compact::arguments(ArgumentTail::new(defaults), |word| {
+        super::compact::group(word, super::compact::more)
+    })
+    .into_iter()
+    .chain(arguments)
+    {
         if arg.eq_ignore_ascii_case("/e") {
             continue;
         } else if arg.eq_ignore_ascii_case("/s") {
@@ -46,7 +51,9 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
             clear_screen = true;
         } else if arg.eq_ignore_ascii_case("/p") {
             expand_form_feeds = true;
-        } else if let Some(width) = arg.strip_prefix("/T").or_else(|| arg.strip_prefix("/t")) {
+        } else if is_switch_unless_existing_path(&arg)
+            && let Some(width) = arg.strip_prefix("/T").or_else(|| arg.strip_prefix("/t"))
+        {
             tab_width = width
                 .parse::<usize>()
                 .ok()

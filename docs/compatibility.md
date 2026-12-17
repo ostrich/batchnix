@@ -28,6 +28,12 @@ Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. Use `HELP` to li
 
 Other programs, such as `REG`, must be installed on the host and available through native program lookup.
 
+## Compact switches
+
+A switch can follow a command name directly, as in `dir/w`, `set/a n=12/3`, and `findstr/i "word" file.txt`. A second slash depends on the command. For example, `dir/b/a-d/o:n` and `xcopy/l/y` accept adjacent switches. Use separate switches for commands such as `find /i /n` and `robocopy /l /njh /njs`. Keep the space after `IF` and `FOR`.
+
+On Unix, an existing program or batch file at a relative path such as `dir/w` takes precedence. Use `dir /w` to request the built-in command unambiguously, or `./dir/w` to request the program. Slashes inside operands such as `src/a` and `/tmp/files` stay in the path. Separate switches from filenames to avoid ambiguity with Unix path separators.
+
 ## Batch language
 
 Batchnix implements parenthesized blocks, caret continuations, command chains, pipes, and ordered shell redirection for descriptors 0–9. It supports percent and delayed expansion, replacement and slicing, batch arguments, and `FOR /D`, `/R`, `/L`, and `/F`. [Microsoft FOR reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for)

@@ -35,6 +35,11 @@ fn command_help_uses_one_body_for_both_routes_and_all_aliases() {
             let body = text(&output.stdout);
             assert!(body.lines().any(|line| !line.trim().is_empty()), "{usage}");
             expect(&output, native_status(usage_status), &body);
+            expect(
+                &root.run(&["/C", &format!("{name}/?")]),
+                native_status(usage_status),
+                &body,
+            );
             expect(&root.run(&["/C", &help]), help_status, &body);
             bodies.insert(name, body);
 

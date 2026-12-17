@@ -27,6 +27,44 @@ pub(crate) enum CmdSwitch {
 }
 
 impl CmdSwitch {
+    /// CMD /C and /K end option parsing immediately. For example, in
+    /// cmd/d/cdir/b the /b belongs to DIR.
+    pub(crate) fn next_word(input: &str) -> (&str, &str) {
+        let input = input.trim_start();
+        let (word, rest) = super::split_first_raw_word(input);
+        if let Some(prefix) = word.get(..2)
+            && matches!(Self::parse(prefix), Some(Self::Command(_)))
+        {
+            return (prefix, input[2..].trim_start());
+        }
+        if let Some(options) = word.strip_prefix('/')
+            && let Some(index) = options.find('/')
+            && Self::parse(&word[..index + 1]).is_some()
+        {
+            return input.split_at(index + 1);
+        }
+        (word, rest)
+    }
+
+    /// Validate the entire startup argument before applying any options.
+    /// A script path such as /d/scripts/run.cmd must stay in one piece.
+    pub(crate) fn startup(mut word: &str) -> Option<Vec<Self>> {
+        if !word.starts_with('/') || word.contains(char::is_whitespace) {
+            return None;
+        }
+        let mut switches = Vec::new();
+        while !word.is_empty() {
+            let (option, rest) = Self::next_word(word);
+            let switch = Self::parse(option)?;
+            if !rest.is_empty() && matches!(switch, Self::Command(_)) {
+                return None;
+            }
+            switches.push(switch);
+            word = rest;
+        }
+        Some(switches)
+    }
+
     pub(crate) fn parse(word: &str) -> Option<Self> {
         let switch = match word.as_bytes() {
             [b'/', b'c' | b'C'] => Self::Command(CommandMode::Run),

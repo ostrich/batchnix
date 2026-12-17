@@ -31,6 +31,16 @@ impl Shell {
         streams.code_page = self.active_page();
         let command_text = command.0.as_ref();
         let (raw_command_word, tail) = syntax::split_first_raw_word(command_text);
+        // Check the original path first, including PATHEXT. A real dir/w
+        // program takes precedence over the compact spelling of DIR /W.
+        let (raw_command_word, tail) = if let Some(prefix) =
+            commands::attached_command(raw_command_word)
+            && !self.explicit_program_path(&syntax::decode_command_name(raw_command_word))
+        {
+            (prefix, &command_text.trim_start()[prefix.len()..])
+        } else {
+            (raw_command_word, tail)
+        };
         let argument_tail = syntax::ArgumentTail::new(tail);
         let name = syntax::decode_command_name(raw_command_word);
         let embedded_quotes = !raw_command_word.starts_with('"') && raw_command_word.contains('"');
@@ -210,7 +220,7 @@ impl Shell {
         streams.output_encoding = OutputEncoding::Default;
         let mut quotes = CommandQuotes::Nested;
         loop {
-            let (option, rest) = syntax::split_first_raw_word(argument_tail);
+            let (option, rest) = CmdSwitch::next_word(argument_tail);
             match CmdSwitch::parse(option) {
                 Some(CmdSwitch::Command(mode)) => {
                     return child
