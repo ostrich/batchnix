@@ -1,10 +1,11 @@
 """Terminal utility scenarios and the switches they assert."""
 
 import os
+import re
 import time
 from dataclasses import dataclass
 
-from . import Console, Transcript
+from . import CONSOLE_LINE, CSI, Console, Transcript
 
 
 @dataclass(frozen=True)
@@ -74,4 +75,43 @@ def run_command_scenarios(executable, use_reference, root):
             print(f"PASS terminal.{name}", flush=True)
         finally:
             session.close()
+    check_wide_dir(executable, use_reference, root)
+    passed.append("dir-wide")
+    print("PASS terminal.dir-wide", flush=True)
     return passed
+
+
+def check_wide_dir(executable, use_reference, root):
+    # Each 30-character name needs 33 cells. At 99 columns the third
+    # name fits exactly. Redirected output always has room for two.
+    listing = root / "wide"
+    listing.mkdir()
+    for index in range(12):
+        (listing / f"f{index:02}{'x' * 27}").touch()
+
+    def first_row(data):
+        lines = CSI.sub(b"", CONSOLE_LINE.sub(b"\n", data)).splitlines()
+        row = next(line for line in lines if b"f00" in line)
+        return [int(n) for n in re.findall(rb"f(\d\d)x{27}", row)]
+
+    for width, switch, expected in [
+        (60, "w", [0]),
+        (98, "w", [0, 1]),
+        (99, "w", [0, 1, 2]),
+        (200, "w", [0, 1, 2, 3, 4, 5]),
+        (120, "d", [0, 5, 10]),
+    ]:
+        command = f"dir /{switch} /on wide\\f*"
+        script = root / "wide.bat"
+        script.write_bytes(f"@echo off\r\n{command} >out.txt\r\n{command}\r\n".encode())
+        args = [str(executable), *(["/D", "/C"] if use_reference else []), script.name]
+        transcript = Transcript()
+        session = Console(args, root, dict(os.environ, TERM="xterm"), transcript.append, size=(24, width))
+        try:
+            assert session.wait(8) == 0, command
+        finally:
+            session.close()
+        actual = first_row(transcript.data)
+        assert actual == expected, (command, width, actual, expected)
+        redirected = first_row((root / "out.txt").read_bytes())
+        assert redirected == ([0, 7] if switch == "d" else [0, 1]), (command, width, redirected)

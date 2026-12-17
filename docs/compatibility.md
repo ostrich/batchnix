@@ -49,6 +49,7 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 ## Files and utilities
 
 - Windows DOS-style searches can match filesystem-provided 8.3 names. Linux and macOS use a portable wildcard matcher. Map Windows drive letters to local absolute directories with [`--drive`](usage.md). UNC paths require Windows. `PUSHD` does not allocate temporary drive letters for UNC shares.
+- `DIR /W` fills rows across the terminal. `DIR /D` fills columns from top to bottom. Both use the longest name in the listing to size every column. Redirected and piped listings use an 80-character line width.
 - `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names when the filesystem provides them. XCOPY archive selection (`/A`, `/M`) uses the same flags as ATTRIB. Security copying (`/O`, `/X`) requires Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
 - FINDSTR uses the Windows byte-pattern dialect. Case folding with `/I` and character-class ranges use OEM code page 437, even after a script changes its active console code page.
 - SORT defaults to Windows en-US ordering for OEM code page 437. Use `/L C` for byte ordering. An explicit `/M` can return insufficient memory before writing output. With `/M` omitted, SORT can merge sorted runs using temporary disk space.

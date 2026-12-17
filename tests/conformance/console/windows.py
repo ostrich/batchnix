@@ -60,7 +60,7 @@ def required(result):
 
 
 class Console:
-    def __init__(self, argv, cwd, env, on_output, *, interactive=False):
+    def __init__(self, argv, cwd, env, on_output, *, interactive=False, size=None):
         input_read, self.writer = os.pipe()
         self.reader, output_write = os.pipe()
         self.pc = P()
@@ -71,8 +71,8 @@ class Console:
                 # An SSH process group can inherit Ctrl+C disabled. Children
                 # in the owned test console must inherit it enabled.
                 required(set_ctrl_handler(None, False))
-            columns = 120 if interactive else 80
-            result = create_console(Coord(columns, 24), msvcrt.get_osfhandle(input_read),
+            rows, columns = size or (24, 120 if interactive else 80)
+            result = create_console(Coord(columns, rows), msvcrt.get_osfhandle(input_read),
                                     msvcrt.get_osfhandle(output_write), 0, c.byref(self.pc))
             if result < 0:
                 raise OSError(f"CreatePseudoConsole failed: HRESULT 0x{result & 0xffffffff:08x}")

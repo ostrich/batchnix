@@ -4,6 +4,7 @@ use std::{io, path::Path};
 
 use super::{Entry, ListingOutput, Options, entry_timestamp, format_number, print_heading};
 use crate::filesystem::short_name;
+use crate::io::terminal::output_width;
 use crate::shell::Shell;
 
 pub(super) fn render(
@@ -98,7 +99,9 @@ fn render_wide(
         .max()
         .unwrap_or(1)
         + 3;
-    let columns = (80 / width).max(1);
+    // CMD lays out redirected listings as if the console were 80 columns wide.
+    let available = output_width(output.streams.stdout()).unwrap_or(80);
+    let columns = (available / width).max(1);
     let rows = if column_major {
         entries.len() / columns + 1
     } else {

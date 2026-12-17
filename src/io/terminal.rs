@@ -28,6 +28,16 @@ pub(crate) fn clear_screen(output: &mut impl Write) -> io::Result<()> {
     )
 }
 
+pub(crate) fn output_width(output: &Stream) -> Option<usize> {
+    // An internal redirection can leave the process attached to a terminal.
+    // Only use its dimensions when the command actually writes there.
+    if !output.is_terminal() {
+        return None;
+    }
+    let (columns, _) = crossterm::terminal::size().ok()?;
+    (columns > 0).then_some(usize::from(columns))
+}
+
 pub(crate) fn page_height(fallback_rows: usize) -> usize {
     crossterm::terminal::size().map_or(fallback_rows, |(_, rows)| {
         usize::from(rows.saturating_sub(1).max(1))
