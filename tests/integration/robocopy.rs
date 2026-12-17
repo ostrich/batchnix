@@ -428,3 +428,56 @@ fn compact_robocopy_keeps_absolute_operands_and_log_values() -> io::Result<()> {
     assert!(fs::read_to_string(log)?.contains("new.txt"));
     Ok(())
 }
+
+#[test]
+fn parent_move_rejects_collisions_and_destructive_overlaps_before_copying() -> io::Result<()> {
+    let temp = tempfile::tempdir()?;
+    let root = temp.path();
+    fs::create_dir_all(root.join("work/stage/sub"))?;
+    fs::write(root.join("work/stage/first.txt"), b"new")?;
+    fs::write(root.join("work/keep.txt"), b"user")?;
+
+    let reject = |command: &str| -> io::Result<()> {
+        let result = run(root, command)?;
+        assert_eq!(result.status.code(), Some(16), "{command}: {result:?}");
+        assert_eq!(fs::read(root.join("work/stage/first.txt"))?, b"new");
+        assert_eq!(fs::read(root.join("work/keep.txt"))?, b"user");
+        assert!(!root.join("work/first.txt").exists());
+        assert!(!root.join("work/sub").exists());
+        Ok(())
+    };
+    for command in [
+        "robocopy work/stage work /E /MOVE /PURGE",
+        "robocopy work/stage work /MIR /MOVE /MT:4",
+        "robocopy work/stage . /E /MOVE",
+        "robocopy work/stage work/stage /E /MOVE",
+        "robocopy work/stage work/stage/new /E /MOVE",
+    ] {
+        reject(command)?;
+    }
+    // A case-insensitive match for the source directory would send one
+    // of the workers back into the tree the others are moving out of.
+    fs::create_dir(root.join("work/stage/STAGE"))?;
+    fs::write(root.join("work/stage/STAGE/first.txt"), b"collision")?;
+    reject("robocopy work/stage work /E /MOVE /MT:4")?;
+    assert_eq!(
+        fs::read(root.join("work/stage/STAGE/first.txt"))?,
+        b"collision"
+    );
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn parent_move_rejects_redirected_targets_before_copying() -> io::Result<()> {
+    let temp = tempfile::tempdir()?;
+    let root = temp.path();
+    fs::create_dir_all(root.join("stage/sub"))?;
+    fs::write(root.join("stage/item"), b"original")?;
+    std::os::unix::fs::symlink("stage", root.join("sub"))?;
+    let result = run(root, "robocopy stage . /E /MOVE /MT:4")?;
+    assert_eq!(result.status.code(), Some(16), "{result:?}");
+    assert_eq!(fs::read(root.join("stage/item"))?, b"original");
+    assert!(!root.join("item").exists());
+    Ok(())
+}

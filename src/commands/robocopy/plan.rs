@@ -176,15 +176,19 @@ impl Directory {
                 "Invalid destination directory",
             ));
         }
-        let paths = [resolved(&source.path)?, resolved(destination)?];
-        if paths[0].starts_with(&paths[1])
-            || paths[1].starts_with(&paths[0])
+        let from = resolved(&source.path)?;
+        let to = resolved(destination)?;
+        // An unpacked directory can be merged into its parent. The source
+        // itself is then an extra directory, so a purge would delete it.
+        let into_parent = from.parent() == Some(to.as_path());
+        if to.starts_with(&from)
+            || from.starts_with(&to) && (!into_parent || request.purge)
             || destination_entry.is_some() && same_file(&source.path, destination)?
         {
             return Err(io::Error::other("Source and destination overlap"));
         }
         check_path(destination)?;
-        pair(
+        let tree = pair(
             source,
             destination.to_owned(),
             destination_entry.is_some(),
@@ -193,7 +197,31 @@ impl Directory {
             request,
             interrupt,
         )
-        .map_err(|failure| failure.error)
+        .map_err(|failure| failure.error)?;
+        if into_parent {
+            tree.check_parent_targets()?;
+        }
+        Ok(tree)
+    }
+
+    fn check_parent_targets(&self) -> io::Result<()> {
+        // Moving stage/stage into stage's parent would write into the
+        // source tree while workers are still reading it. Check the final
+        // names after case matching and /FAT conversion, before any writes.
+        let directories = self.children.iter().map(|child| &child.destination);
+        let files = self.files.iter().map(|file| &file.destination);
+        for target in directories.chain(files) {
+            if let Some(entry) = optional_entry(target)?
+                && (entry.is_link()
+                    || entry.metadata.is_dir() && same_file(&self.source.path, target)?)
+            {
+                return Err(io::Error::other(format!(
+                    "Unsafe destination inside parent directory: {}",
+                    target.display()
+                )));
+            }
+        }
+        Ok(())
     }
 }
 

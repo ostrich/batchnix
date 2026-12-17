@@ -5008,6 +5008,156 @@
       },
       "reference": "b4e3a39221bf61bb"
     },
+    "robocopy.parent.copy": {
+      "fingerprint": "e86f19c856379493086db8c9de19a84f96f97b3f67c53d3ba4fc58663e8b7031",
+      "observation": {
+        "artifacts": {
+          "work": {
+            "tree": {
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3"
+              },
+              "stage": {
+                "directory": true
+              },
+              "stage/empty": {
+                "directory": true
+              },
+              "stage/new.txt": {
+                "bytes": "bmV3"
+              },
+              "stage/sub": {
+                "directory": true
+              },
+              "stage/sub/item.txt": {
+                "bytes": "YWRkZWQ="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/item.txt": {
+                "bytes": "YWRkZWQ="
+              },
+              "sub/keep.txt": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=3\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "robocopy.parent.files": {
+      "fingerprint": "dd4efededdad00d7389c024ceb95ec229ea327494fb795c697fb2bbd0089f4dd",
+      "observation": {
+        "artifacts": {
+          "work": {
+            "tree": {
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3"
+              },
+              "stage": {
+                "directory": true
+              },
+              "stage/empty": {
+                "directory": true
+              },
+              "stage/sub": {
+                "directory": true
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/item.txt": {
+                "bytes": "YWRkZWQ="
+              },
+              "sub/keep.txt": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=3\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "robocopy.parent.list": {
+      "fingerprint": "9eeb6aa53193b2f8e3d5221417ea3028d8a3679b55293fa46b3171b821fd52cf",
+      "observation": {
+        "artifacts": {
+          "work": {
+            "tree": {
+              "stage": {
+                "directory": true
+              },
+              "stage/empty": {
+                "directory": true
+              },
+              "stage/new.txt": {
+                "bytes": "bmV3"
+              },
+              "stage/sub": {
+                "directory": true
+              },
+              "stage/sub/item.txt": {
+                "bytes": "YWRkZWQ="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/keep.txt": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=3\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "robocopy.parent.move": {
+      "fingerprint": "044c93b937a343edbb6dd2fd7f6701dcecd54848341c858386a44dfb16600e3d",
+      "observation": {
+        "artifacts": {
+          "work": {
+            "tree": {
+              "empty": {
+                "directory": true
+              },
+              "new.txt": {
+                "bytes": "bmV3"
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/item.txt": {
+                "bytes": "YWRkZWQ="
+              },
+              "sub/keep.txt": {
+                "bytes": "dXNlciBkYXRh"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "status=3\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
     "shell.cls-redirected": {
       "fingerprint": "a6495540057b677e57b9f98785ae2382b4ef2227e569000b509e64277d26f7e4",
       "observation": {

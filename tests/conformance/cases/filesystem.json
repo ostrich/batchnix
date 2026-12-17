@@ -3745,5 +3745,93 @@
       "/H",
       "/J"
     ]
+  },
+  {
+    "id": "robocopy.parent.move",
+    "covers": [
+      "ROBOCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "robocopy work\\stage work /s /e /move /mt:4 /r:0 /w:0 >nul",
+      "echo status=%errorlevel%"
+    ],
+    "files": {
+      "work/stage/sub/item.txt": "added",
+      "work/stage/new.txt": "new",
+      "work/sub/keep.txt": "user data"
+    },
+    "directories": [
+      "work/stage/empty"
+    ],
+    "watch": [
+      "work"
+    ]
+  },
+  {
+    "id": "robocopy.parent.files",
+    "covers": [
+      "ROBOCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "robocopy work\\stage work /e /mov /r:0 /w:0 >nul",
+      "echo status=%errorlevel%"
+    ],
+    "files": {
+      "work/stage/sub/item.txt": "added",
+      "work/stage/new.txt": "new",
+      "work/sub/keep.txt": "user data"
+    },
+    "directories": [
+      "work/stage/empty"
+    ],
+    "watch": [
+      "work"
+    ]
+  },
+  {
+    "id": "robocopy.parent.copy",
+    "covers": [
+      "ROBOCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "robocopy work\\stage work /e /r:0 /w:0 >nul",
+      "echo status=%errorlevel%"
+    ],
+    "files": {
+      "work/stage/sub/item.txt": "added",
+      "work/stage/new.txt": "new",
+      "work/sub/keep.txt": "user data"
+    },
+    "directories": [
+      "work/stage/empty"
+    ],
+    "watch": [
+      "work"
+    ]
+  },
+  {
+    "id": "robocopy.parent.list",
+    "covers": [
+      "ROBOCOPY"
+    ],
+    "invocation": "batch",
+    "script": [
+      "robocopy work\\stage work /e /move /l /r:0 /w:0 >nul",
+      "echo status=%errorlevel%"
+    ],
+    "files": {
+      "work/stage/sub/item.txt": "added",
+      "work/stage/new.txt": "new",
+      "work/sub/keep.txt": "user data"
+    },
+    "directories": [
+      "work/stage/empty"
+    ],
+    "watch": [
+      "work"
+    ]
   }
 ]
