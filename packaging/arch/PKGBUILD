@@ -9,6 +9,11 @@ url='https://github.com/ostrich/batchnix'
 license=('MIT')
 depends=('libgcc')
 makedepends=('cargo' 'git')
+optdepends=(
+    'curl: native curl.exe fallback'
+    'libarchive: native tar.exe fallback via bsdtar'
+    'git: native git.exe fallback'
+)
 backup=('etc/batchnix.toml')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
