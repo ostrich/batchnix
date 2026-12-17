@@ -26,7 +26,7 @@ Batchnix runs Windows CMD scripts on Linux, macOS, and Windows. Use `HELP` to li
 | `ATTRIB` | Display and change DOS file attributes. |
 | `FORFILES`, `ROBOCOPY`, `TREE`, `WHERE`, `XCOPY` | Select files, replicate trees, display directories, locate commands, and copy files or trees. |
 
-Other programs, such as `REG`, must be installed on the host and available through native program lookup.
+Other programs, such as `REG`, must be installed on the host and available through native program lookup. Linux and macOS also support [configured executable fallbacks](usage.md#native-executable-mappings) for names such as `curl.exe`.
 
 ## Compact switches
 

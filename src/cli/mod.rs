@@ -1,6 +1,8 @@
 //! Command-line startup and input mode selection.
 
 mod completion;
+#[cfg(unix)]
+mod config;
 mod interactive;
 
 use crate::io::Streams;
@@ -32,6 +34,9 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
   -v, --version              Print the version
   -d, --drive C=/path        Map a drive on Linux or macOS (repeatable)
   -e, --encoding LABEL       Set the batch script encoding
+  -x, --exe NAME.exe=PROGRAM Map a native executable on Linux or macOS (repeatable)
+  -c, --config FILE          Use only this configuration file on Linux or macOS
+  -n, --no-config            Skip configuration files on Linux or macOS
   /E:ON | /E:OFF             Enable or disable command extensions
   /V:ON | /V:OFF             Enable or disable delayed expansion
   /F:ON | /F:OFF             Enable or disable interactive filename completion
@@ -73,14 +78,17 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     let mut streams = Streams::default();
     let mut index = 0;
     let mut quotes = syntax::CommandQuotes::Argument;
-    while let Some(arg) = args.get(index) {
+    #[cfg(unix)]
+    let mut config = config::Config::default();
+    let mut command_mode = None;
+    'options: while let Some(arg) = args.get(index) {
         if let Some(switches) = CmdSwitch::startup(arg)
             && !(cfg!(unix) && switches.len() > 1 && std::path::Path::new(arg).exists())
         {
             for switch in switches {
                 if let CmdSwitch::Command(mode) = switch {
-                    let command = args[index + 1..].join(" ");
-                    return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
+                    command_mode = Some(mode);
+                    break 'options;
                 }
                 if matches!(switch, CmdSwitch::StripCommandQuotes) {
                     quotes = syntax::CommandQuotes::Strip;
@@ -99,6 +107,30 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                 println!("batchnix {}", env!("CARGO_PKG_VERSION"));
                 return Ok(0);
             }
+            #[cfg(unix)]
+            "-x" | "--exe" => {
+                index += 1;
+                config.overrides.push(
+                    args.get(index)
+                        .ok_or_else(|| io::Error::other("Missing executable mapping"))?,
+                );
+            }
+            #[cfg(unix)]
+            "-c" | "--config" => {
+                index += 1;
+                config.file = Some(
+                    args.get(index)
+                        .ok_or_else(|| io::Error::other("Missing configuration file"))?,
+                );
+            }
+            #[cfg(unix)]
+            "-n" | "--no-config" => config.disabled = true,
+            #[cfg(windows)]
+            "-x" | "--exe" | "-c" | "--config" | "-n" | "--no-config" => {
+                return Err(io::Error::other(
+                    "Executable mappings require Linux or macOS",
+                ));
+            }
             "-d" | "--drive" => {
                 index += 1;
                 shell.paths.map_drive(
@@ -116,19 +148,28 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                     .env
                     .insert("BATCHNIX_ENCODING".into(), encoding.clone());
             }
-            _ => {
-                let path = shell.paths.resolve_path(arg)?;
-                let arg0 = quote_argument(arg);
-                let argument_tail = args[index + 1..]
-                    .iter()
-                    .map(|arg| quote_argument(arg))
-                    .collect::<Vec<_>>()
-                    .join(" ");
-                shell.execute_batch_script(&path, &arg0, &argument_tail, &mut streams)?;
-                return Ok(shell.command_status());
-            }
+            _ => break,
         }
         index += 1;
+    }
+    #[cfg(unix)]
+    {
+        shell.executable_mappings = config.load()?.into();
+    }
+    if let Some(mode) = command_mode {
+        let command = args[index + 1..].join(" ");
+        return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
+    }
+    if let Some(arg) = args.get(index) {
+        let path = shell.paths.resolve_path(arg)?;
+        let arg0 = quote_argument(arg);
+        let argument_tail = args[index + 1..]
+            .iter()
+            .map(|arg| quote_argument(arg))
+            .collect::<Vec<_>>()
+            .join(" ");
+        shell.execute_batch_script(&path, &arg0, &argument_tail, &mut streams)?;
+        return Ok(shell.command_status());
     }
     repl(&mut shell, &mut streams, false)?;
     Ok(shell.command_status())

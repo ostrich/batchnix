@@ -123,6 +123,32 @@ impl Shell {
             .filter_map(|dir| self.paths.resolve_path(dir).ok())
             .filter_map(|dir| self.paths.lookup_candidate(dir.join(name)).ok())
             .find_map(|path| spec.find_at_path(&self.paths, path))
+            .or_else(|| self.mapped_program(name))
+    }
+
+    pub(crate) fn mapped_program(&self, name: &str) -> Option<PathBuf> {
+        #[cfg(windows)]
+        {
+            let _ = name;
+            None
+        }
+        #[cfg(unix)]
+        {
+            if self.executable_mappings.is_empty() {
+                return None;
+            }
+            let target = self.executable_mappings.get(&name.to_ascii_lowercase())?;
+            // Only exact native targets qualify. Do not apply PATHEXT,
+            // recurse into mappings, or implicitly search the current directory.
+            let native = |path: &PathBuf| !is_batch(path) && executable(path);
+            if Path::new(target).is_absolute() {
+                return Some(PathBuf::from(target)).filter(native);
+            }
+            self.program_search_dirs()
+                .into_iter()
+                .map(|dir| dir.join(target))
+                .find(native)
+        }
     }
 
     pub(crate) fn program_search_dirs(&self) -> Vec<PathBuf> {

@@ -195,6 +195,13 @@ fn find_paths<'a>(shell: &Shell, request: &'a Request) -> io::Result<(Vec<PathBu
                     search.append_matches(&Directory::new(&directory), &mut found)?;
                 }
             }
+            // Explicit selectors, paths and wildcards cannot be mapping keys.
+            if !search.matched
+                && let Some(path) = shell.mapped_program(search.operand)
+            {
+                found.push(path);
+                search.matched = true;
+            }
         }
     }
     let missing = searches

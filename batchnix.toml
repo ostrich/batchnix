@@ -1,0 +1,6 @@
+# Native fallbacks on Linux and macOS. An exact executable match wins.
+# Override an entry in your user configuration or set it to false to disable it.
+[executables]
+"curl.exe" = "curl"
+"tar.exe" = "bsdtar"
+"git.exe" = "git"

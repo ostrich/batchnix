@@ -21,3 +21,7 @@ mod links_and_attributes;
 
 #[path = "integration/reliability.rs"]
 mod reliability;
+
+#[cfg(unix)]
+#[path = "integration/mappings.rs"]
+mod mappings;

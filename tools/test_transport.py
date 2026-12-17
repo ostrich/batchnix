@@ -14,7 +14,7 @@ import zipfile
 
 
 FRAME = b"BATCHNIX-TEST "
-SOURCE_ROOTS = (".gitattributes", "Cargo.toml", "Cargo.lock", "src", "tests", "tools")
+SOURCE_ROOTS = (".gitattributes", "Cargo.toml", "Cargo.lock", "batchnix.toml", "src", "tests", "tools")
 RUNNER_FILES = {"tools/test_runner.py", "tools/test_transport.py"}
 # Run through the target's configured shell with an ASCII-only command. The
 # actual job options travel inside the archive rather than through that shell.

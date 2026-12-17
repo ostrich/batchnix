@@ -52,6 +52,8 @@ pub(crate) struct Shell {
     for_variables: BTreeMap<char, String>,
     executable: Option<Arc<PathBuf>>,
     pub(crate) command_line: Option<Arc<str>>,
+    #[cfg(unix)]
+    pub(crate) executable_mappings: Arc<BTreeMap<String, String>>,
     program_lookup_cache: program_lookup::ProgramLookupCache,
 }
 
@@ -122,6 +124,8 @@ impl Shell {
             status: Status::default(),
             executable,
             command_line: None,
+            #[cfg(unix)]
+            executable_mappings: Arc::default(),
             program_lookup_cache: program_lookup::ProgramLookupCache::default(),
             completion: true,
             verify: false,
@@ -262,6 +266,8 @@ impl Shell {
             for_variables: self.for_variables.clone(),
             executable: self.executable.clone(),
             command_line: self.command_line.clone(),
+            #[cfg(unix)]
+            executable_mappings: self.executable_mappings.clone(),
             program_lookup_cache: self.program_lookup_cache.clone(),
         }
     }

@@ -41,6 +41,9 @@ Put startup options before the script name, `/C`, or `/K`.
 | `-v`, `--version` | Print the Batchnix version. |
 | `-d`, `--drive C=/path` | Map a Windows drive letter to an existing absolute directory on Linux or macOS. Repeat for multiple drives. |
 | `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
+| `-x`, `--exe NAME.exe=PROGRAM` | Set a native fallback on Linux or macOS. Repeat for multiple programs. |
+| `-c`, `--config FILE` | Read only this configuration file on Linux or macOS. |
+| `-n`, `--no-config` | Skip both configuration files on Linux or macOS. Explicit `-x` mappings still apply. |
 | `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |
 | `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
 | `/F:ON`, `/F:OFF` | Enable or disable Tab completion at the interactive prompt. It defaults to on. |
@@ -76,3 +79,32 @@ On Linux and macOS, map a drive letter when a script expects a path such as `C:\
 Mapped paths work with built-ins, redirections, and program lookup. Native programs run with the resolved host working directory and receive their original argument values. Pass a host path when a native program needs to open a file.
 
 Shell built-ins take precedence over program lookup. For bundled utilities such as FINDSTR, an unqualified name checks the current directory, then the bundled utility, then PATH. Use an explicit executable path to select a particular program. Windows-only tools require an installed Windows executable and a host that can run it.
+
+## Native executable mappings
+
+On Linux and macOS, a script can use a native program when an executable such as `curl.exe` is missing. To try a mapping for a single invocation, run
+
+```sh
+./target/release/batchnix -x curl.exe=curl -x tar.exe=bsdtar /C 'where curl.exe tar.exe'
+```
+
+Batchnix loads `/etc/batchnix.toml` first, then `$XDG_CONFIG_HOME/batchnix.toml` (normally `~/.config/batchnix.toml`). Missing default files are optional. Each user entry overrides the corresponding system entry. Use `false` to disable a mapping.
+
+```toml
+[executables]
+"curl.exe" = "/usr/bin/curl"
+"tar.exe" = "bsdtar"
+"git.exe" = false
+```
+
+The Arch package installs [batchnix.toml](../batchnix.toml) with mappings for curl, bsdtar, and git. Install the native tools you need separately. For ZIP and 7z archives, use bsdtar because GNU tar cannot extract those formats. A Cargo build has no built-in mappings. To use the supplied file directly, run
+
+```sh
+./target/release/batchnix --config batchnix.toml script.cmd
+```
+
+Batchnix never searches the working directory for a configuration file. Use either `--config` or `--no-config`. Command-line mappings take precedence over file entries, and the last `-x` for a name wins.
+
+Normal command lookup runs first. Only bare names ending in `.exe` qualify for fallback. Mapping keys ignore ASCII case. Use a native program name on the current `PATH` or an absolute executable path as the value. Batchnix passes arguments through unchanged and does not expand another mapping or try `PATHEXT` on the target.
+
+Direct commands, `CALL`, and `START` share these mappings. An exact `WHERE curl.exe` search returns the native path if it finds no matching file. Explicit paths, wildcard searches, recursive searches, and directory or environment selectors keep their usual filesystem behavior.

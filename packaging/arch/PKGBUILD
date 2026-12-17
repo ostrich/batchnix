@@ -9,6 +9,7 @@ url='https://github.com/ostrich/batchnix'
 license=('MIT')
 depends=('libgcc')
 makedepends=('cargo' 'git')
+backup=('etc/batchnix.toml')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
 source=("git+$url.git")
@@ -50,5 +51,6 @@ check() {
 
 package() {
     install -Dm755 "$srcdir/target/release/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+    install -Dm644 "$srcdir/$_pkgname/batchnix.toml" "$pkgdir/etc/batchnix.toml"
     install -Dm644 "$srcdir/$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

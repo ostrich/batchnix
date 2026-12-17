@@ -18,6 +18,8 @@ cargo build --release --locked
 ./target/release/batchnix /C 'echo ready | findstr /L ready'
 ```
 
+For scripts that call `curl.exe`, `tar.exe`, or `git.exe`, try the supplied [native executable mappings](docs/usage.md#native-executable-mappings) with `./target/release/batchnix -c batchnix.toml script.cmd`. The Arch package installs these mappings in `/etc/batchnix.toml`.
+
 ### Windows PowerShell
 
 ```powershell
