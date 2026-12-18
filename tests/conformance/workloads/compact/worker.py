@@ -65,7 +65,7 @@ def attributes(path, info):
         if len(data) != 24 or data[:12] != HEADER:
             raise RuntimeError("Unexpected DOS metadata")
         flags = data[12] & 39
-    if stat.S_ISREG(info.st_mode) and not info.st_mode & 0o222:
+    if stat.S_ISREG(info.st_mode) and not info.st_mode & stat.S_IWUSR:
         flags |= 1
     return flags
 

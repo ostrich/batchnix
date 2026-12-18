@@ -14,7 +14,7 @@ from compact_switches import record, replay
 from workloads.compact.cases import COMMANDS, SIZE, generate
 from workloads.compact.sandbox import Sandbox
 from workloads.compact.windows import check_session, require_no_shares
-from workloads.compact.worker import observe, snapshot
+from workloads.compact.worker import attributes, observe, snapshot
 
 
 def observation(line):
@@ -93,6 +93,16 @@ class CompactTests(unittest.TestCase):
         self.assertIn("--clearenv", args)
         self.assertNotIn("--bind", args)
         self.assertEqual(set(json.loads(launch.call_args.kwargs["input"])), {"probe"})
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux DOS attributes")
+    def test_readonly_follows_owner_write_permission(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "file"
+            path.touch()
+            for mode, readonly in [(0o464, True), (0o644, False), (0o444, True)]:
+                with self.subTest(mode=oct(mode)):
+                    path.chmod(mode)
+                    self.assertEqual(bool(attributes(path, path.stat()) & 1), readonly)
 
     @unittest.skipUnless(os.name == "posix", "Symlink fixture")
     def test_snapshot_rejects_links(self):
