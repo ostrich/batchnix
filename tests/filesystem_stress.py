@@ -101,7 +101,7 @@ def cancel(binary, root, mode):
     (root / "move.cmd").write_text(
         f"@echo off\nrobocopy src dst /r:3 /w:30 /np /njh {flags}\necho resumed>resumed\n")
     transcript = Transcript()
-    console = Console([str(binary)], root, dict(os.environ, TERM="xterm", PROMPT="ready$G"),
+    console = Console([str(binary), "-n"], root, dict(os.environ, TERM="xterm", PROMPT="ready$G"),
                       transcript.append, interactive=True)
     try:
         transcript.expect(b"ready>")

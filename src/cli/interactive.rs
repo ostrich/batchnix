@@ -61,11 +61,15 @@ impl rustyline::completion::Completer for EditorHelper {
     }
 }
 
+pub(super) fn has_terminal(streams: &Streams) -> bool {
+    streams.stdin().is_terminal() && streams.stdout().is_terminal()
+}
+
 /// Returns whether the shell read an explicit EXIT rather than reaching EOF.
 pub(crate) fn repl(shell: &mut Shell, streams: &mut Streams, keep_open: bool) -> io::Result<bool> {
     // Use the command stream directly for redirected sessions. In /K mode
     // this still emits the prompt before attempting the next read.
-    if !streams.stdin().is_terminal() || !streams.stdout().is_terminal() {
+    if !has_terminal(streams) {
         loop {
             if keep_open {
                 streams.write_stdout_line("")?;

@@ -42,8 +42,8 @@ Put startup options before the script name, `/C`, or `/K`.
 | `-d`, `--drive C=/path` | Map a Windows drive letter to an existing absolute directory on Linux or macOS. Repeat for multiple drives. |
 | `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
 | `-x`, `--exe NAME.exe=PROGRAM` | Set a native fallback on Linux or macOS. Repeat for multiple programs. |
-| `-c`, `--config FILE` | Read only this configuration file on Linux or macOS. |
-| `-n`, `--no-config` | Skip both configuration files on Linux or macOS. Explicit `-x` mappings still apply. |
+| `-c`, `--config FILE` | Read only this configuration file. |
+| `-n`, `--no-config` | Skip all configuration files. Explicit `-x` mappings still apply. |
 | `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |
 | `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
 | `/F:ON`, `/F:OFF` | Enable or disable Tab completion at the interactive prompt. It defaults to on. |
@@ -52,7 +52,35 @@ Put startup options before the script name, `/C`, or `/K`.
 | `/A` | Write redirected shell text using the active code page, initially 437. |
 | `/U` | Write redirected shell text as UTF-16LE. |
 | `/S` | Strip outer quotes from the `/C` or `/K` command. |
-| `/D` | Disable AutoRun, which Batchnix always skips. |
+| `/D` | Skip [interactive startup scripts](#interactive-startup) while keeping executable mappings. |
+
+## Interactive startup
+
+To set up your prompt, add the following section to your user configuration file.
+
+| Platform | User configuration |
+| --- | --- |
+| Linux and macOS | `$XDG_CONFIG_HOME/batchnix/batchnix.toml`, normally `~/.config/batchnix/batchnix.toml` |
+| Windows | `%APPDATA%\batchnix\batchnix.toml` |
+
+```toml
+[interactive]
+startup = "autoexec.cmd"
+```
+
+Create `autoexec.cmd` beside the TOML file. For example, this script increases the history limit and defines a macro that accepts arguments.
+
+```bat
+@echo off
+doskey /listsize=500
+doskey ll=dir /a $*
+```
+
+Start Batchnix and type `ll` to try the macro. The script runs in the current shell before the first prompt or the initial `/K` command. Environment changes and macros persist, and startup commands stay out of the prompt history. Use `exit /b` to return from the script. A plain `exit` closes the shell.
+
+Startup is opt-in. Relative script paths resolve from the configuration file's directory. The shell keeps its launch directory unless the script changes it. On Linux and macOS, a script configured in `/etc/batchnix.toml` runs first, followed by the user script. Set `startup = false` in your user file to skip the system script.
+
+Both standard input and output must be terminals. Script launches, `/C` commands and nested CMD invocations skip startup. Use `/D` to bypass startup for one launch or `-n` to skip configuration entirely. If a startup script cannot be read, Batchnix reports the error and continues.
 
 ## Script encodings
 

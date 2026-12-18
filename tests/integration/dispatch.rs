@@ -2,6 +2,24 @@ use super::support::*;
 use std::fs;
 
 #[test]
+fn startup_scripts_skip_redirected_sessions_and_noninteractive_commands() {
+    let root = Fixture::new();
+    root.write("settings.toml", "[interactive]\nstartup = 'init.cmd'\n");
+    root.write("init.cmd", "@echo ran>started.txt\n");
+    root.write("plain.cmd", "@exit /b 0\n");
+    for args in [
+        &["-c", "settings.toml"][..],
+        &["-c", "settings.toml", "/K", "echo ready"],
+        &["-c", "settings.toml", "/C", "echo ready"],
+        &["-c", "settings.toml", "plain.cmd"],
+    ] {
+        let output = root.run_with_input(args, b"exit 0\r\n");
+        assert!(output.status.success(), "{output:?}");
+        assert!(!root.0.join("started.txt").exists(), "{args:?}");
+    }
+}
+
+#[test]
 fn short_startup_options_match_long_forms() {
     let root = Fixture::new();
     let help = root.run(&["--help"]);

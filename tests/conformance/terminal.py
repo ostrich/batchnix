@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from console.interactive import interrupt_recovery, unix_editor_smoke
+from console.interactive import interrupt_recovery, startup_scripts, unix_editor_smoke
 from console.torture import run_torture_terminal
 from console.utilities import SCENARIOS, run_command_scenarios
 from workspace import NATIVE, workspace
@@ -52,6 +52,10 @@ def main():
     with workspace("batchnix-interactive-") as root:
         interrupt_recovery(executable, cli.reference, root)
     passed.append("interrupt")
+    if not cli.reference:
+        with workspace("batchnix-startup-") as root:
+            startup_scripts(executable, root)
+        passed.append("startup")
     if not (NATIVE or cli.reference or cli.interactive_only):
         with workspace("batchnix-editor-") as root:
             unix_editor_smoke(str(executable), root)

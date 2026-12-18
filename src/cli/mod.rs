@@ -1,13 +1,12 @@
 //! Command-line startup and input mode selection.
 
 mod completion;
-#[cfg(unix)]
 mod config;
 mod interactive;
 
 use crate::io::Streams;
-use crate::shell::Shell;
-use crate::syntax::{self, CmdSwitch};
+use crate::shell::{ControlFlow, Shell};
+use crate::syntax::{self, CmdSwitch, CommandMode};
 
 pub(crate) use interactive::repl;
 use std::io;
@@ -35,8 +34,8 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
   -d, --drive C=/path        Map a drive on Linux or macOS (repeatable)
   -e, --encoding LABEL       Set the batch script encoding
   -x, --exe NAME.exe=PROGRAM Map a native executable on Linux or macOS (repeatable)
-  -c, --config FILE          Use only this configuration file on Linux or macOS
-  -n, --no-config            Skip configuration files on Linux or macOS
+  -c, --config FILE          Use only this configuration file
+  -n, --no-config            Skip configuration files
   /E:ON | /E:OFF             Enable or disable command extensions
   /V:ON | /V:OFF             Enable or disable delayed expansion
   /F:ON | /F:OFF             Enable or disable interactive filename completion
@@ -45,7 +44,7 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
   /A                         Write redirected shell text using the active code page
   /U                         Write redirected shell text as UTF-16LE
   /S                         Strip outer command quotes for /C or /K
-  /D                         Disable AutoRun (already disabled)";
+  /D                         Skip interactive startup scripts";
     if let Some(first) = args.first() {
         match first.to_ascii_lowercase().as_str() {
             "-h" | "--help" | "/?" => {
@@ -78,8 +77,8 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     let mut streams = Streams::default();
     let mut index = 0;
     let mut quotes = syntax::CommandQuotes::Argument;
-    #[cfg(unix)]
-    let mut config = config::Config::default();
+    let mut config = config::Options::default();
+    let mut skip_startup = false;
     let mut command_mode = None;
     'options: while let Some(arg) = args.get(index) {
         if let Some(switches) = CmdSwitch::startup(arg)
@@ -89,6 +88,9 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                 if let CmdSwitch::Command(mode) = switch {
                     command_mode = Some(mode);
                     break 'options;
+                }
+                if matches!(switch, CmdSwitch::DisableAutoRun) {
+                    skip_startup = true;
                 }
                 if matches!(switch, CmdSwitch::StripCommandQuotes) {
                     quotes = syntax::CommandQuotes::Strip;
@@ -115,7 +117,6 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                         .ok_or_else(|| io::Error::other("Missing executable mapping"))?,
                 );
             }
-            #[cfg(unix)]
             "-c" | "--config" => {
                 index += 1;
                 config.file = Some(
@@ -123,10 +124,9 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                         .ok_or_else(|| io::Error::other("Missing configuration file"))?,
                 );
             }
-            #[cfg(unix)]
             "-n" | "--no-config" => config.disabled = true,
             #[cfg(windows)]
-            "-x" | "--exe" | "-c" | "--config" | "-n" | "--no-config" => {
+            "-x" | "--exe" => {
                 return Err(io::Error::other(
                     "Executable mappings require Linux or macOS",
                 ));
@@ -152,9 +152,24 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
         }
         index += 1;
     }
+    let config = config.load()?;
     #[cfg(unix)]
     {
-        shell.executable_mappings = config.load()?.into();
+        shell.executable_mappings = config.mappings.into();
+    }
+    // Only the top-level CLI initializes the prompt. Run before /K so its
+    // command sees the startup environment, even if it exits immediately.
+    let opens_prompt = command_mode == Some(CommandMode::KeepOpen) || index == args.len();
+    if opens_prompt && !skip_startup && interactive::has_terminal(&streams) {
+        for path in config.startup {
+            let arg0 = quote_argument(&path.to_string_lossy());
+            match shell.execute_batch_script(&path, &arg0, "", &mut streams) {
+                Ok(ControlFlow::ExitShell) => return Ok(shell.command_status()),
+                Ok(_) => {}
+                Err(error) => streams
+                    .write_stderr_line(&format!("batchnix: startup {}: {error}", path.display()))?,
+            }
+        }
     }
     if let Some(mode) = command_mode {
         let command = args[index + 1..].join(" ");

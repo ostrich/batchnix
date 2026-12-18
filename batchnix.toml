@@ -39,3 +39,8 @@
 # "openssl.exe" = "openssl"
 # "magick.exe" = "magick"
 # "ffplay.exe" = "ffplay"
+
+# Optional startup script for interactive prompts. Relative paths start
+# in this file's directory. Set startup = false to skip a system script.
+# [interactive]
+# startup = "autoexec.cmd"

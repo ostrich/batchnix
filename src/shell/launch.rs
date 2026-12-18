@@ -160,9 +160,9 @@ impl Shell {
         }
         // START may spawn a fresh interpreter in a different directory.
         // Pass the effective mappings without rereading configuration files.
+        process.arg("--no-config");
         #[cfg(unix)]
         {
-            process.arg("--no-config");
             for (name, target) in self.executable_mappings.iter() {
                 process.arg("--exe").arg(format!("{name}={target}"));
             }

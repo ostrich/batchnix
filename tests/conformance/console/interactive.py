@@ -8,6 +8,59 @@ from pathlib import Path
 from . import Console, Transcript
 
 
+def startup_scripts(binary, root):
+    settings = root / "settings"
+    settings.mkdir()
+    config = settings / "batchnix.toml"
+    config.write_text("[interactive]\nstartup = 'init script.cmd'\n")
+    (settings / "init script.cmd").write_bytes(
+        b"@echo off\r\necho ran>>runs.txt\r\nset TEST_INIT=ready\r\ndoskey greet=echo hello $1\r\n"
+    )
+    # A same-named file in the launch directory must never win lookup.
+    (root / "init script.cmd").write_bytes(b"@exit 9\r\n")
+    marker = root / "runs.txt"
+    env = dict(os.environ, TERM="xterm", PROMPT="start$G")
+    # Give -n a real user configuration to bypass without using the host profile.
+    env["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = str(root)
+    user = root / "batchnix"
+    user.mkdir()
+    (user / "batchnix.toml").write_text("[interactive]\nstartup = '../settings/init script.cmd'\n")
+    args = ["-c", "settings/batchnix.toml"]
+
+    def launch(options, *, commands=(), diagnostic=None, prompt=True):
+        transcript = Transcript()
+        session = Console([str(binary), *options], root, env, transcript.append, interactive=True)
+        try:
+            if diagnostic:
+                transcript.expect(diagnostic)
+            if prompt:
+                transcript.expect(b"start>")
+                for command, result in commands:
+                    session.type(command + b"\r")
+                    if result:
+                        transcript.expect(result)
+                    transcript.expect(b"start>")
+                session.type(b"exit 0\r")
+            assert session.wait(8) == 0, options
+        finally:
+            session.close()
+
+    launch(args, commands=[(b"greet world", b"hello world"), (b"doskey /history >history.txt", None)])
+    assert (root / "history.txt").read_text().splitlines() == ["greet world", "doskey /history >history.txt"]
+    launch([*args, "/K", "echo %TEST_INIT%>value.txt"])
+    assert (root / "value.txt").read_text().strip() == "ready"
+    launch([*args, "/D"])
+    launch(["-n"])
+    launch([*args, "/C", "exit 0"], prompt=False)
+    (root / "plain.cmd").write_bytes(b"@exit 0\r\n")
+    launch([*args, "plain.cmd"], prompt=False)
+    assert marker.read_text().splitlines() == ["ran", "ran"]
+
+    config.write_text("[interactive]\nstartup = 'missing.cmd'\n")
+    launch(args, diagnostic=b"batchnix: startup")
+    print("PASS terminal.startup", flush=True)
+
+
 def interrupt_recovery(executable, use_reference, root):
     scripts = root / "quoted scripts"
     scripts.mkdir()
@@ -25,7 +78,7 @@ def interrupt_recovery(executable, use_reference, root):
         b'@echo off\r\ncd "child cwd"\r\n"..\\interrupt.exe"\r\necho unexpected>continued.txt\r\n'
     )
     transcript = Transcript()
-    args = [str(executable), "/D", "/Q", "/E:ON", "/V:OFF"] if use_reference else [str(executable)]
+    args = [str(executable), "/D", "/Q", "/E:ON", "/V:OFF"] if use_reference else [str(executable), "-n"]
     env = dict(os.environ, TERM="xterm", PROMPT="probe:$P$G")
     session = Console(args, root, env, transcript.append, interactive=True)
     try:
@@ -58,7 +111,7 @@ def interrupt_recovery(executable, use_reference, root):
 def editing_and_history(binary, directory):
     transcript = Transcript(screen_text=False, timeout=5)
     environment = dict(os.environ, TERM="xterm", PROMPT="batchnix$G")
-    terminal = Console([binary], directory, environment, transcript.append, interactive=True, size=(28, 100))
+    terminal = Console([binary, "-n"], directory, environment, transcript.append, interactive=True, size=(28, 100))
     try:
         transcript.expect(b"batchnix>")
         terminal.type(b"echo recorded\r")
