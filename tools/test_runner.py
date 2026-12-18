@@ -35,7 +35,10 @@ def parse_args(arguments):
     jobs = parser.add_subparsers(dest="job", required=True)
     for name in ("candidate", "reference", "record"):
         job = jobs.add_parser(name)
-        job.add_argument("--suite", choices=SUITE_PREFIXES, default="standard")
+        suites = list(SUITE_PREFIXES)
+        if name != "record":
+            suites.append("all")
+        job.add_argument("--suite", choices=suites, default="standard")
         job.add_argument("--only", default="", help="case ID prefix")
         if name == "record":
             job.add_argument("--refresh", action="append", default=[], metavar="PREFIX")
@@ -61,6 +64,8 @@ def parse_args(arguments):
         job.add_argument("--output", type=Path, default=argparse.SUPPRESS)
         job.add_argument("--fixture-dir", type=Path, default=argparse.SUPPRESS)
     args = parser.parse_args(arguments)
+    if getattr(args, "suite", None) == "all" and args.only:
+        parser.error("--suite all cannot be combined with --only")
     if args.output is None:
         parser.error("--output is required")
     if args.remote_python and not args.ssh:
@@ -74,37 +79,53 @@ def conformance_script(script, *arguments):
     return [sys.executable, "-u", str(CONFORMANCE / script), *map(str, arguments)]
 
 
+def replay_steps(args, binary, output):
+    candidate = args.job == "candidate"
+    binary_args = ["--binary", binary] if candidate else []
+    terminal_args = binary_args if candidate else ["--reference"]
+    mode = "run" if candidate else "reference"
+    suites = SUITE_PREFIXES if args.suite == "all" else [args.suite]
+    for suite in suites:
+        filters = ["--suite", suite]
+        if args.only:
+            filters += ["--only", args.only]
+        filters += ["--stress-profile", args.stress_profile]
+        name = "replay" if candidate else "reference"
+        if candidate and suite == "standard" and not args.only:
+            report = output / "terminal.json"
+            yield "terminal", conformance_script("terminal.py", *terminal_args, "--results", report)
+            # In an all-suite run a failed terminal check is already recorded.
+            # Still run the standard cases when that check produced no report.
+            if args.suite != "all" or report.is_file():
+                filters += ["--terminal-results", report]
+        if suite != "standard":
+            name += "-" + suite
+        yield name, conformance_script("run.py", mode, *binary_args, *filters)
+        if not candidate and suite == "standard" and not args.only:
+            yield "reference-terminal", conformance_script("terminal.py", *terminal_args)
+        if args.suite == "all" and suite == "torture":
+            yield name + "-terminal", conformance_script("terminal.py", *terminal_args, "--suite", suite)
+
+
 def planned_steps(args, binary, output, snapshot):
     supplied_binary = getattr(args, "binary", None)
     job = args.job
-    if job in ("candidate", "reference", "record"):
-        filters = ["--suite", args.suite]
-        if args.only:
-            filters += ["--only", args.only]
-    if job in ("candidate", "reference"):
-        full_standard = args.suite == "standard" and not args.only
-        filters += ["--stress-profile", args.stress_profile]
     if job == "candidate":
         # An unfiltered candidate run validates the checkout as well as the binary.
         # A supplied binary can be replayed on a host without a Rust toolchain.
-        if full_standard and not supplied_binary:
+        if args.suite in ("standard", "all") and not args.only and not supplied_binary:
             yield "format", ["cargo", "fmt", "--check"]
             yield "clippy", ["cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings"]
             yield "rust-tests", ["cargo", "test", "--locked"]
             yield "python-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests/conformance"]
         if not supplied_binary:
             yield "build", ["cargo", "build", "--locked"]
-        options = ["--binary", binary, *filters]
-        if full_standard:
-            report = output / "terminal.json"
-            yield "terminal", conformance_script("terminal.py", "--binary", binary, "--results", report)
-            options += ["--terminal-results", report]
-        yield "replay", conformance_script("run.py", "run", *options)
-    elif job == "reference":
-        yield "reference", conformance_script("run.py", "reference", *filters)
-        if full_standard:
-            yield "reference-terminal", conformance_script("terminal.py", "--reference")
+    if job in ("candidate", "reference"):
+        yield from replay_steps(args, binary, output)
     elif job == "record":
+        filters = ["--suite", args.suite]
+        if args.only:
+            filters += ["--only", args.only]
         for prefix in args.refresh:
             filters += ["--refresh", prefix]
         yield "record", conformance_script("run.py", "record", "--expectations", snapshot, *filters)
@@ -184,13 +205,20 @@ def execute(args, output, emit):
                 snapshot = Path(pending) / name
                 if args.only or args.refresh:
                     shutil.copyfile(CONFORMANCE / name, snapshot)
+            failed = []
             for step, command in planned_steps(args, binary, output, snapshot):
                 result = run_step(step, command, output, env, emit)
                 summary["steps"].append({"name": step, "exit": result})
                 if result:
-                    summary["status"] = "test-failed"
-                    code = 1
-                    break
+                    failed.append(step)
+                    # Independent suites can still diagnose other regressions.
+                    # Never replay a stale binary after a failed build.
+                    if getattr(args, "suite", None) != "all" or step == "build":
+                        break
+            if failed:
+                emit(f"Failed steps: {', '.join(failed)}\n")
+                summary["status"] = "test-failed"
+                code = 1
             else:
                 if snapshot:
                     snapshot.replace(output / snapshot.name)

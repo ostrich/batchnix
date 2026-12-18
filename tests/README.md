@@ -8,6 +8,8 @@ Run from the repository root. Use Python 3.12 or newer and a native Rust toolcha
 | Test Batchnix against saved Windows results on any supported host | `python3 tools/test_runner.py candidate --output target/test-results/candidate` |
 | Check the saved results against stock commands on Windows | `py -3 tools/test_runner.py reference --output target/test-results/reference` |
 
+By default, both jobs run the standard suite. Add `--suite all` to either job to replay every saved suite and include the torture terminal scenarios. The runner writes a separate log for each step, continues after independent test failures and reports them together. A failed build stops candidate replay. Use a single suite with `--only` or `record`.
+
 The full candidate job uses rustfmt and Clippy, then runs Rust and Python tests, native terminal tests, and replay. Candidate replay works offline once build dependencies are cached. The reference job runs stock commands and ConPTY scenarios. Tests use disposable workspaces and project-owned fixtures.
 
 Every job needs a fresh `--output` directory. It contains step logs and `summary.json`. Exit codes are 0 for success, 1 for a failed test step, 2 for a setup or argument error, and 3 for an SSH transport or result-transfer failure.
@@ -62,7 +64,7 @@ Review the new snapshot. Check it on Windows with `run.py reference --expectatio
 
 Observations contain exit status, stdout, stderr, and declared filesystem effects. The default comparison normalizes line endings and temporary workspace paths in streams. Files use exact bytes unless listed in `watch_text`. Use `windows_bytes` for exact redirected stream bytes on Windows or `raw_bytes` and `raw_stderr` for exact bytes on every host. For binary fixtures use `files_base64` and `stdin_base64`. Set `console_output_page` for Windows fixtures whose output depends on the active console output code page. The runner restores the previous page after the case.
 
-When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure.
+When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure and keeps them for seven days.
 
 ## Filesystem interactions and cancellation
 
@@ -70,7 +72,7 @@ On Linux or macOS, build with `cargo build --locked` and run `python3 tests/file
 
 The harness checks mapped names, binary data, hard and symbolic links, read-only flags, declined overwrites, dry runs and purge effects in temporary trees. A pseudo-terminal checks Ctrl+C during serial and parallel moves, purge and retry waits. The retry case needs a non-root user to enforce mode 000. Linux integration tests also exercise a cross-device move when `/dev/shm` is writable and on a different filesystem.
 
-CI checks Rust 1.88 and release tests on Linux. Each host replays the utility suites even if the standard suite fails. Manual and weekly runs include the extended stress profile.
+CI checks the minimum Rust and Python versions and runs release tests on Linux. Linux, macOS and Windows replay all saved suites against Batchnix. Windows also checks the references against stock commands. Manual and weekly runs include the extended stress profile.
 
 ## ROBOCOPY
 

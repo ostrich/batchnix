@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from contextlib import redirect_stderr
 import io
 import json
 from pathlib import Path
@@ -23,6 +24,45 @@ class ReleaseRunnerTests(unittest.TestCase):
         self.assertIn("rust-tests", steps)
         self.assertIn("--terminal-results", steps["replay"])
         self.assertEqual(steps["terminal"][-1], steps["replay"][-1])
+
+    def test_all_suites_cover_saved_snapshots_once_per_target(self):
+        saved = {path.name.removesuffix("-windows.json") for path in test_runner.CONFORMANCE.glob("*-windows.json")}
+        saved.add("standard")
+        for job in ("candidate", "reference"):
+            args = test_runner.parse_args([job, "--suite", "all", "--stress-profile", "full", "--output", "results"])
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory)
+                (output / "terminal.json").touch()
+                steps = list(test_runner.planned_steps(args, Path("binary"), output, None))
+            names = [name for name, _ in steps]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertEqual(names.count("build"), int(job == "candidate"))
+            commands = [cmd for _, cmd in steps if cmd[0] == sys.executable and Path(cmd[2]).name == "run.py"]
+            self.assertCountEqual([cmd[cmd.index("--suite") + 1] for cmd in commands], saved)
+            for cmd in commands:
+                self.assertEqual(cmd[3], "run" if job == "candidate" else "reference")
+                self.assertEqual("--binary" in cmd, job == "candidate")
+                self.assertEqual("--terminal-results" in cmd, job == "candidate" and "standard" in cmd)
+                self.assertEqual(cmd[cmd.index("--stress-profile") + 1], "full")
+
+    def test_all_suites_keep_failures_but_stop_on_build_failure(self):
+        args = test_runner.parse_args(["candidate", "--suite", "all", "--output", "results"])
+        for failure in ("replay", "build"):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory)
+                with (patch.object(test_runner.shutil, "which", return_value="cargo"),
+                      patch.object(test_runner, "run_step", side_effect=lambda step, *_: int(step == failure))):
+                    self.assertEqual(test_runner.execute(args, output, lambda _: None), 1)
+                summary = json.loads((output / "summary.json").read_text())
+                self.assertEqual(summary["status"], "test-failed")
+                results = {step["name"]: step["exit"] for step in summary["steps"]}
+                self.assertEqual(results[failure], 1)
+                self.assertEqual("replay-xcopy" in results, failure != "build")
+
+    def test_all_suites_disallow_recording_and_case_filters(self):
+        for args in (["record"], ["candidate", "--only", "stress"]):
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                test_runner.parse_args([*args, "--suite", "all", "--output", "results"])
 
     def test_filtered_prebuilt_candidate_runs_only_replay(self):
         args = test_runner.parse_args(["candidate", "--output", "results", "--only", "output.",
