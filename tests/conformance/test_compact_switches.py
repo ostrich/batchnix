@@ -7,6 +7,7 @@ import os
 import sys
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -79,7 +80,9 @@ class CompactTests(unittest.TestCase):
         self.assertIn("DriveType=4", command)
         self.assertIn("Get-SmbMapping", command)
 
-    @patch("workloads.compact.sandbox.sys.platform", "linux")
+    # Replace only the sandbox module's view of sys. On macOS, sysconfig
+    # uses the real platform to locate Python's build settings.
+    @patch("workloads.compact.sandbox.sys", SimpleNamespace(platform="linux", executable=sys.executable))
     @patch("workloads.compact.sandbox.runtime", return_value=[])
     @patch("workloads.compact.sandbox.subprocess.run")
     def test_probe_failure_never_falls_back(self, launch, _runtime):
