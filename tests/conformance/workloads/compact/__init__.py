@@ -1,0 +1,1 @@
+"""Seeded compact switch comparisons."""

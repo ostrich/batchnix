@@ -45,6 +45,7 @@ Use `--only PREFIX` to replay a case or group. The direct `tests/conformance/run
 
 - Use `--only stress --stress-profile full` for [larger compound batch cases](conformance/workloads/stress/README.md).
 - Use `--suite torture`, `--suite findstr`, or a utility suite name for [release torture](conformance/workloads/torture/README.md), [FINDSTR](conformance/workloads/findstr/README.md), or [utility-specific cases](conformance/workloads/utility_suites/README.md).
+- Use the [compact switch harness](conformance/workloads/compact/README.md) for seeded file operations in disposable Linux sandboxes and offline Windows comparisons.
 - On Windows, use the [generated differential runner](conformance/workloads/differential/README.md) to find and reduce new differences. The `wildcards` job compares the same wildcard patterns across commands, including real 8.3 aliases when available.
 
 ## Add a Windows comparison
