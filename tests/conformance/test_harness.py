@@ -21,6 +21,19 @@ from run import check_coverage, record
 
 
 class CaseContracts(unittest.TestCase):
+    def test_owner_listing_handles_spaces_and_refuses_unknown_rows(self):
+        case = {"comparison": "dir-listing-owner", "files": {"dir name/new file.txt": "", "file.txt": ""}}
+        date = "01/01/2024  12:00 PM"
+        raw = {"stdout": f"{date}    <DIR>          guest                dir name\n"
+                         f"{date}                 2 DOMAIN\\Long Account With Spaces new file.txt\n"}
+        saved = normalize_observation(case, raw)
+        self.assertEqual(saved["stdout"], "$DIRECTORY_TIME    <DIR> $OWNER dir name\n"
+                                          f"{date}                 2 $OWNER new file.txt\n")
+        self.assertEqual(normalize_observation(case, saved), saved)
+        with self.assertRaisesRegex(ValueError, "undeclared filename") as error:
+            normalize_observation(case, {"stdout": f"{date}                 2 private unexpected.txt"})
+        self.assertNotIn("private", str(error.exception))
+
     def test_tree_ignores_volume_label_and_serial(self):
         case = {"comparison": "tree-header"}
         body = "$ROOT/TREE\n\\---inner\n"
@@ -117,7 +130,7 @@ class CaseContracts(unittest.TestCase):
 
     def test_record_stores_only_compared_output(self):
         cases = [
-            ({"id": "test.owner", "comparison": "dir-listing-owner"},
+            ({"id": "test.owner", "comparison": "dir-listing-owner", "files": {"a.txt": ""}},
              " Volume in drive C is Fixture\n Volume Serial Number is 1234-5678\n"
              "01/01/2024  12:00 PM                 2 DOMAIN\\Test Account a.txt\n"
              "               1 Dir(s)  123,456 bytes free\n",

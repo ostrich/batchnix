@@ -99,6 +99,32 @@ def contains_help_switch(value, switch):
     return bool(re.search(r"(?<![A-Za-z0-9_/])" + re.escape(switch) + end, value))
 
 
+def owner_listing_names(case):
+    # DIR /Q pads short owners but lets long ones spill past the column.
+    # Match the longest declared name from the right, since both fields can contain spaces.
+    names = {".", ".."}
+    for field in ("files", "files_base64", "directories"):
+        for path in case.get(field, ()):
+            names.update(re.split(r"[/\\]", path))
+    return sorted(names - {""}, key=len, reverse=True)
+
+
+def mask_listing_owner(line, names):
+    if not line.strip() or line.startswith((" Directory of ", "     Total Files Listed:")):
+        return line
+    if re.fullmatch(r"\s*[\d,]+ (?:File\(s\)\s+[\d,]+ bytes|Dir\(s\))", line):
+        return line
+    timestamp = r"(?:\$DIRECTORY_TIME|\d{2}/\d{2}/\d{4}  \d{2}:\d{2} [AP]M)"
+    row = re.fullmatch(rf"({timestamp}\s+(?:<DIR>|[\d,]+))\s+(.+)", line)
+    if row:
+        for name in names:
+            owner = row[2].removesuffix(" " + name)
+            if owner != row[2] and owner.strip():
+                return f"{row[1]} $OWNER {name}"
+    # Never include the original row in the error or a saved reference.
+    raise ValueError("Unrecognized DIR /Q row or undeclared filename")
+
+
 def normalize_observation(case, observation):
     """Only normalize presentation fields specific to the machine or host."""
     result = dict(observation)
@@ -120,14 +146,15 @@ def normalize_observation(case, observation):
         synopsis = next((line for line in value.splitlines() if line.startswith("COPY [")), "")
         result["stdout"] = sorted(set(re.findall(r"/-?[A-Z]+", synopsis))) if "source" in synopsis else []
     elif comparison in {"dir-listing", "dir-listing-owner"}:
+        names = owner_listing_names(case) if comparison == "dir-listing-owner" else None
         lines = []
         for line in value.splitlines():
             if line.startswith((" Volume in drive ", " Volume Serial Number ")):
                 continue
             line = re.sub(r"^(\s*\d+ Dir\(s\))\s+[-,0-9]+ bytes free$", r"\1", line)
             line = re.sub(r"^\d{2}/\d{2}/\d{4}  \d{2}:\d{2} [AP]M(?=    <DIR>)", "$DIRECTORY_TIME", line)
-            if comparison == "dir-listing-owner":
-                line = re.sub(r"^(.*?(?:<DIR>|\s[\d,]+))\s+.+?\s+(?=(?:a\.txt|b\.txt|sub|\.{1,2})$)", r"\1 $OWNER ", line)
+            if names is not None:
+                line = mask_listing_owner(line, names)
             lines.append(line)
         result["stdout"] = "\n".join(lines) + ("\n" if lines and value.endswith("\n") else "")
     elif comparison == "tree-header":
