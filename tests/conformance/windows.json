@@ -124,7 +124,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              2 bytes\n               3 Dir(s)  148,127,494,144 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              2 bytes\n               3 Dir(s)\n"
       },
       "reference": "e23e8e6af7080cdf"
     },
@@ -804,7 +804,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n12/06/2026  09:50 AM    <DIR>          .\n12/06/2026  09:50 AM    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n12/06/2026  09:50 AM    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,684,480 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n$DIRECTORY_TIME    <DIR>          .\n$DIRECTORY_TIME    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n$DIRECTORY_TIME    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -814,7 +814,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n12/06/2026  09:50 AM    <DIR>          .\n12/06/2026  09:50 AM    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n12/06/2026  09:50 AM    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,672,192 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n$DIRECTORY_TIME    <DIR>          .\n$DIRECTORY_TIME    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n$DIRECTORY_TIME    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -824,7 +824,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,684,480 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -834,7 +834,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n12/06/2026  09:50 AM    <DIR>          .\n12/06/2026  09:50 AM    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n12/06/2026  09:50 AM    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,684,480 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n$DIRECTORY_TIME    <DIR>          .\n$DIRECTORY_TIME    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n$DIRECTORY_TIME    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -844,7 +844,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n12/06/2026  09:50 AM    <DIR>          BUILTIN\\Administrators .\n12/06/2026  09:50 AM    <DIR>          BUILTIN\\Administrators ..\n01/01/2024  12:00 PM                 2 BUILTIN\\Administrators a.txt\n01/01/2024  12:00 PM                 1 BUILTIN\\Administrators b.txt\n12/06/2026  09:50 AM    <DIR>          BUILTIN\\Administrators sub\n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,680,384 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n$DIRECTORY_TIME    <DIR> $OWNER .\n$DIRECTORY_TIME    <DIR> $OWNER ..\n01/01/2024  12:00 PM                 2 $OWNER a.txt\n01/01/2024  12:00 PM                 1 $OWNER b.txt\n$DIRECTORY_TIME    <DIR> $OWNER sub\n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -854,7 +854,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n12/06/2026  09:50 AM    <DIR>          .\n12/06/2026  09:50 AM    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n12/06/2026  09:50 AM    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,680,384 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n$DIRECTORY_TIME    <DIR>          .\n$DIRECTORY_TIME    <DIR>          ..\n01/01/2024  12:00 PM                 2 a.txt\n01/01/2024  12:00 PM                 1 b.txt\n$DIRECTORY_TIME    <DIR>          sub\n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -864,7 +864,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT\n\n01/01/2024  12:00 PM                 4              eight.txt\n               1 File(s)              4 bytes\n               0 Dir(s)  137,925,189,632 bytes free\n"
+        "stdout": "\n Directory of $ROOT\n\n01/01/2024  12:00 PM                 4              eight.txt\n               1 File(s)              4 bytes\n               0 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -874,7 +874,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              3 bytes\n               3 Dir(s)  137,905,684,480 bytes free\n"
+        "stdout": "\n Directory of $ROOT/listing\n\n[.]     [..]    a.txt   b.txt   [sub]   \n               2 File(s)              3 bytes\n               3 Dir(s)\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -5536,7 +5536,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": "\nMicrosoft Windows [Version 10.0.26200.8655]\n"
+        "stdout": "$HOST_VERSION"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6439,7 +6439,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": "Folder PATH listing\nVolume serial number is 000001DC 2026:C236\n$ROOT/TREE\n\\---inner\n        one.txt\n        \n"
+        "stdout": "$root/tree\n\\---inner\n        one.txt\n        \n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6598,7 +6598,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6612,7 +6612,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6629,7 +6629,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6643,7 +6643,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6675,7 +6675,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6737,7 +6737,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6751,7 +6751,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6765,7 +6765,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6901,7 +6901,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6915,7 +6915,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt (Y/N)? n\n0 File(s) copied\n"
+        "stdout": "from.txt (Y/N)? n\n0 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6956,7 +6956,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6970,7 +6970,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.txt\n1 File(s) copied\n"
+        "stdout": "from.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -6988,7 +6988,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.bin\n1 File(s) copied\n"
+        "stdout": "from.bin\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -7006,7 +7006,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "C:from.bin\n1 File(s) copied\n"
+        "stdout": "from.bin\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },
@@ -7124,7 +7124,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "Press any key when ready to begin copying file(s)x\nC:from.txt\n1 File(s) copied\n"
+        "stdout": "Press any key when ready to begin copying file(s)x\nfrom.txt\n1 File(s) copied\n"
       },
       "reference": "394ece5c7c57f04b"
     },

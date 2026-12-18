@@ -106,8 +106,25 @@ class CaseContracts(unittest.TestCase):
                         record(args, cases, cases[1:], None)
             self.assertEqual(path.read_bytes(), original)
 
-    def test_record_stores_help_checks_without_the_original_prose(self):
+    def test_saved_references_contain_only_compared_output(self):
+        cases = {case["id"]: case for case in load_case_inventory()[1]}
+        for path in Path(__file__).parent.glob("*windows.json"):
+            for identifier, entry in load_snapshot(path)["cases"].items():
+                observation = entry["observation"]
+                # Report the case name without printing potentially private output in CI.
+                if normalize_observation(cases[identifier], observation) != observation:
+                    self.fail(f"{path.name} contains unnormalized output for {identifier}")
+
+    def test_record_stores_only_compared_output(self):
         cases = [
+            ({"id": "test.owner", "comparison": "dir-listing-owner"},
+             " Volume in drive C is Fixture\n Volume Serial Number is 1234-5678\n"
+             "01/01/2024  12:00 PM                 2 DOMAIN\\Test Account a.txt\n"
+             "               1 Dir(s)  123,456 bytes free\n",
+             "01/01/2024  12:00 PM                 2 $OWNER a.txt\n               1 Dir(s)\n"),
+            ({"id": "test.report", "comparison": "robocopy-report"},
+             "   Started : Monday, January 1, 2024 12:00:00 PM\n   Files : 1\n",
+             "   Started : $TIME\n   Files : 1\n"),
             ({"id": "test.help", "comparison": "help-options", "help_command": "DIR",
               "help_options": ["/B", "/S"]},
              "DIR [/B]\nFixture description\n", {"command": "DIR", "usage": True, "options": ["/B"]}),

@@ -16,7 +16,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n01/01/2024  12:00 AM                 1 Z.log\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/01/2024  12:00 AM                 8 read only.txt\n12/07/2026  08:21 PM    <DIR>          empty\n12/07/2026  08:21 PM    <DIR>          deep\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/02/2024  12:00 AM                 9 alpha.txt\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/01/2024  12:00 AM                 0 alpha\n01/02/2024  12:00 AM                 3 .dot\n12/07/2026  08:21 PM    <DIR>          ..\n12/07/2026  08:21 PM    <DIR>          .\n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n01/01/2024  12:00 AM                 1 Z.log\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/01/2024  12:00 AM                 8 read only.txt\n$DIRECTORY_TIME    <DIR>          empty\n$DIRECTORY_TIME    <DIR>          deep\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/02/2024  12:00 AM                 9 alpha.txt\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/01/2024  12:00 AM                 0 alpha\n01/02/2024  12:00 AM                 3 .dot\n$DIRECTORY_TIME    <DIR>          ..\n$DIRECTORY_TIME    <DIR>          .\n               8 File(s)             36 bytes\n               4 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -106,7 +106,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n12/07/2026  08:21 PM    <DIR>          .\n12/07/2026  08:21 PM    <DIR>          ..\n01/02/2024  12:00 AM                 3 .dot\n01/01/2024  12:00 AM                 0 alpha\n01/03/2024  12:00 AM                 3 alpha.dat\n01/02/2024  12:00 AM                 9 alpha.txt\n01/02/2024  12:00 AM                 4 archive.tar.gz\n12/07/2026  08:21 PM    <DIR>          deep\n12/07/2026  08:21 PM    <DIR>          empty\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/01/2024  12:00 AM                 1 z.log\n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n$DIRECTORY_TIME    <DIR>          .\n$DIRECTORY_TIME    <DIR>          ..\n01/02/2024  12:00 AM                 3 .dot\n01/01/2024  12:00 AM                 0 alpha\n01/03/2024  12:00 AM                 3 alpha.dat\n01/02/2024  12:00 AM                 9 alpha.txt\n01/02/2024  12:00 AM                 4 archive.tar.gz\n$DIRECTORY_TIME    <DIR>          deep\n$DIRECTORY_TIME    <DIR>          empty\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/01/2024  12:00 AM                 1 z.log\n               8 File(s)             36 bytes\n               4 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -116,7 +116,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n01/01/2024  12:00 AM                 0 alpha\n01/01/2024  12:00 AM                 8 read only.txt\n01/01/2024  12:00 AM                 1 Z.log\n01/02/2024  12:00 AM                 3 .dot\n01/02/2024  12:00 AM                 9 alpha.txt\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/03/2024  12:00 AM                 8 two spaces.txt\n               8 File(s)             36 bytes\n               0 Dir(s)  147,414,282,240 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n01/01/2024  12:00 AM                 0 alpha\n01/01/2024  12:00 AM                 8 read only.txt\n01/01/2024  12:00 AM                 1 Z.log\n01/02/2024  12:00 AM                 3 .dot\n01/02/2024  12:00 AM                 9 alpha.txt\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/03/2024  12:00 AM                 8 two spaces.txt\n               8 File(s)             36 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -126,7 +126,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n12/07/2026  08:21 PM    <DIR>          .\n12/07/2026  08:21 PM    <DIR>          ..\n01/01/2024  12:00 AM                 0 alpha\n12/07/2026  08:21 PM    <DIR>          deep\n12/07/2026  08:21 PM    <DIR>          empty\n01/01/2024  12:00 AM                 1 Z.log\n01/02/2024  12:00 AM                 3 .dot\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/02/2024  12:00 AM                 9 alpha.txt\n               8 File(s)             36 bytes\n               4 Dir(s)    147413757952 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n$DIRECTORY_TIME    <DIR>          .\n$DIRECTORY_TIME    <DIR>          ..\n01/01/2024  12:00 AM                 0 alpha\n$DIRECTORY_TIME    <DIR>          deep\n$DIRECTORY_TIME    <DIR>          empty\n01/01/2024  12:00 AM                 1 Z.log\n01/02/2024  12:00 AM                 3 .dot\n01/03/2024  12:00 AM                 3 ALPHA.dat\n01/02/2024  12:00 AM                 4 archive.tar.gz\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n01/02/2024  12:00 AM                 9 alpha.txt\n               8 File(s)             36 bytes\n               4 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -136,7 +136,7 @@
         "artifacts": {},
         "exit": 1,
         "stderr": "File Not Found\n",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -146,7 +146,7 @@
         "artifacts": {},
         "exit": 1,
         "stderr": "File Not Found\n",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n"
+        "stdout": ""
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -156,7 +156,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n[.]     [..]    [deep]  [empty] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep\n\n[.]     [..]    [child] [empty] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep/child\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep/empty\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/empty\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n     Total Files Listed:\n               0 File(s)              0 bytes\n              14 Dir(s)    147373477888 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n[.]     [..]    [deep]  [empty] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep\n\n[.]     [..]    [child] [empty] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep/child\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/deep/empty\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n Directory of $ROOT/tree/empty\n\n[.]  [..] \n               0 File(s)              0 bytes\n\n     Total Files Listed:\n               0 File(s)              0 bytes\n              14 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -166,7 +166,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n01/02/2024  12:00 AM                 9 alpha.txt\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n               3 File(s)             25 bytes\n\n Directory of $ROOT/tree/deep\n\n01/03/2024  12:00 AM                 8 a.txt\n               1 File(s)              8 bytes\n\n Directory of $ROOT/tree/empty\n\n01/03/2024  12:00 AM                 0 match.txt\n               1 File(s)              0 bytes\n\n     Total Files Listed:\n               5 File(s)             33 bytes\n               0 Dir(s)  147,373,477,888 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n01/02/2024  12:00 AM                 9 alpha.txt\n01/01/2024  12:00 AM                 8 read only.txt\n01/03/2024  12:00 AM                 8 two spaces.txt\n               3 File(s)             25 bytes\n\n Directory of $ROOT/tree/deep\n\n01/03/2024  12:00 AM                 8 a.txt\n               1 File(s)              8 bytes\n\n Directory of $ROOT/tree/empty\n\n01/03/2024  12:00 AM                 0 match.txt\n               1 File(s)              0 bytes\n\n     Total Files Listed:\n               5 File(s)             33 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -176,7 +176,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n[.]              [..]             .dot             alpha\nALPHA.dat        alpha.txt        archive.tar.gz   [deep]\n[empty]          read only.txt    two spaces.txt   Z.log\n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n[.]              [..]             .dot             alpha\nALPHA.dat        alpha.txt        archive.tar.gz   [deep]\n[empty]          read only.txt    two spaces.txt   Z.log\n               8 File(s)             36 bytes\n               4 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -186,7 +186,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      02      04      06      08      \n01      03      05      07      xxxxx   \n              10 File(s)             10 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n00      02      04      06      08      \n01      03      05      07      xxxxx   \n              10 File(s)             10 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -196,7 +196,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      02      04      06      08      xxxxx   \n01      03      05      07      09      \n              11 File(s)             11 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n00      02      04      06      08      xxxxx   \n01      03      05      07      09      \n              11 File(s)             11 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -206,7 +206,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      xxxxx   \n               9 File(s)              9 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      xxxxx   \n               9 File(s)              9 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -216,7 +216,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      08      xxxxx\n              10 File(s)             10 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      08      xxxxx\n              10 File(s)             10 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -226,7 +226,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      08      09\nxxxxx   \n              11 File(s)             11 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      08      09\nxxxxx   \n              11 File(s)             11 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -236,7 +236,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      xxxxx   \n               9 File(s)              9 bytes\n               0 Dir(s)  147,363,819,520 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n00      01      02      03      04      05      06      07      xxxxx   \n               9 File(s)              9 bytes\n               0 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -246,7 +246,7 @@
         "artifacts": {},
         "exit": 0,
         "stderr": "",
-        "stdout": " Volume in drive C has no label.\n Volume Serial Number is 2026-C236\n\n Directory of $ROOT/tree\n\n[.]              ALPHA.dat        [empty]          \n[..]             alpha.txt        read only.txt    \n.dot             archive.tar.gz   two spaces.txt   \nalpha            [deep]           Z.log            \n               8 File(s)             36 bytes\n               4 Dir(s)  147,414,282,240 bytes free\n"
+        "stdout": "\n Directory of $ROOT/tree\n\n[.]              ALPHA.dat        [empty]          \n[..]             alpha.txt        read only.txt    \n.dot             archive.tar.gz   two spaces.txt   \nalpha            [deep]           Z.log            \n               8 File(s)             36 bytes\n               4 Dir(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
     },

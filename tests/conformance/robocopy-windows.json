@@ -107,7 +107,7 @@
         },
         "exit": 8,
         "stderr": "",
-        "stdout": "\n2026/12/08 13:10:35 ERROR 5 (0x00000005) Copying File $ROOT/src/block\nAccess is denied.\r\n\n"
+        "stdout": "\n$TIME ERROR 5 (0x00000005) Copying File $ROOT/src/block\nAccess is denied.\r\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -265,7 +265,7 @@
         },
         "exit": 3,
         "stderr": "",
-        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         1         1         0         0         0         1\n   Bytes :         6         6         0         0         0        17\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               3,000 Bytes/sec.\n   Speed :               0.172 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 1:07:36 PM\n\n"
+        "stdout": "\n\t  *MISMATCH   \t\t       6\t$ROOT/src/block\n\t  *EXTRA File \t\t      17\t$ROOT/dst/block/child.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         1         1         0         0         0         1\n   Bytes :         6         6         0         0         0        17\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -293,7 +293,7 @@
         },
         "exit": 4,
         "stderr": "",
-        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         1         0         0         1         0         0\n   Bytes :         6         0         0         6         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:07:36 PM\n\n"
+        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         1         0         0         1         0         0\n   Bytes :         6         0         0         6         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -457,7 +457,7 @@
         },
         "exit": 3,
         "stderr": "",
-        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         2         1         1         0         0         0\n   Files :         1         1         0         0         0         1\n   Bytes :         6         6         0         0         0        12\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               3,000 Bytes/sec.\n   Speed :               0.172 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 1:07:35 PM\n\n"
+        "stdout": "\n\t*MISMATCH         -1\t$ROOT/src/block/\n\t  *EXTRA File \t\t      12\t$ROOT/dst/block\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         2         1         1         0         0         0\n   Files :         1         1         0         0         0         1\n   Bytes :         6         6         0         0         0        12\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -485,7 +485,7 @@
         },
         "exit": 4,
         "stderr": "",
-        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         2         0         1         1         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:07:36 PM\n\n"
+        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         2         0         1         1         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1190,7 +1190,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1214,7 +1214,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1238,7 +1238,7 @@
         },
         "exit": 0,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         0\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1262,7 +1262,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1286,7 +1286,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1375,7 +1375,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1399,7 +1399,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1423,7 +1423,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\t                   0\t$ROOT/src/\n\t  *named dir      -1\t$ROOT/dst/keep/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\t                   0\t$ROOT/src/\n\t  *named dir      -1\t$ROOT/dst/keep/\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1447,7 +1447,7 @@
         },
         "exit": 2,
         "stderr": "",
-        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n   Ended : Tuesday, December 8, 2026 1:33:11 PM\n\n"
+        "stdout": "\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         0         1         0         0         1\n   Files :         0         0         0         0         0         0\n   Bytes :         0         0         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1465,7 +1465,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : Tuesday, December 8, 2026 12:25:23 PM\n   Source - $ROOT/src/\n     Dest - $ROOT/dst/\n\n    Files : *.txt\n\t    \nExc Files : ignore.txt\n\t    \n  Options : /NDL /NFL /NJH /NJS /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n Quitting : /QUIT Specified on Command Line.\n\n Job File : $ROOT/DEMO.RCJ\n\n"
+        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : $TIME\n   Source - $ROOT/src/\n     Dest - $ROOT/dst/\n\n    Files : *.txt\n\t    \nExc Files : ignore.txt\n\t    \n  Options : /NDL /NFL /NJH /NJS /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n Quitting : /QUIT Specified on Command Line.\n\n job file : $root/demo.rcj\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1483,7 +1483,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+        "stdout": "\n job file : $root/demo.rcj\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -1501,7 +1501,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+        "stdout": "\n job file : $root/demo.rcj\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2728,7 +2728,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : Tuesday, December 8, 2026 12:29:14 PM\n   Source : $ROOT/src/\n     Dest : $ROOT/dst/\n\n    Files : *.*\n\t    \n  Options : *.* /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n\t  New Dir          1\t$ROOT/src/\n\t    New File  \t\t       4\ta.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         1         0         0         0         0\n   Files :         1         1         0         0         0         0\n   Bytes :         4         4         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               2,000 Bytes/sec.\n   Speed :               0.114 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 12:29:14 PM\n\n"
+        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : $TIME\n   Source : $ROOT/src/\n     Dest : $ROOT/dst/\n\n    Files : *.*\n\t    \n  Options : *.* /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n\t  New Dir          1\t$ROOT/src/\n\t    New File  \t\t       4\ta.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         1         0         0         0         0\n   Files :         1         1         0         0         0         0\n   Bytes :         4         4         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2746,7 +2746,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : Tuesday, December 8, 2026 12:29:15 PM\n   Source : $ROOT/src/\n     Dest : $ROOT/dst/\n\n    Files : *.*\n\t    \n  Options : *.* /V /FP /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n\t  New Dir          1\t$ROOT/src/\n\t    New File  \t\t       4\t$ROOT/src/a.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         1         0         0         0         0\n   Files :         1         1         0         0         0         0\n   Bytes :         4         4         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               2,000 Bytes/sec.\n   Speed :               0.114 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 12:29:15 PM\n\n"
+        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : $TIME\n   Source : $ROOT/src/\n     Dest : $ROOT/dst/\n\n    Files : *.*\n\t    \n  Options : *.* /V /FP /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n\t  New Dir          1\t$ROOT/src/\n\t    New File  \t\t       4\t$ROOT/src/a.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         1         0         0         0         0\n   Files :         1         1         0         0         0         0\n   Bytes :         4         4         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2782,7 +2782,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : Tuesday, December 8, 2026 12:29:14 PM\n   Source : $ROOT/src/\n     Dest : $ROOT/dst/\n\n    Files : *.*\n\t    \n  Options : *.* /BYTES /NC /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n\t       1\t$ROOT/src/\n\t  \t\t       4\ta.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         1         0         0         0         0\n   Files :         1         1         0         0         0         0\n   Bytes :         4         4         0         0         0         0\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n\n\n   Speed :               2,000 Bytes/sec.\n   Speed :               0.114 MegaBytes/min.\n   Ended : Tuesday, December 8, 2026 12:29:14 PM\n\n"
+        "stdout": "\n-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n-------------------------------------------------------------------------------\n\n  Started : $TIME\n   Source : $ROOT/src/\n     Dest : $ROOT/dst/\n\n    Files : *.*\n\t    \n  Options : *.* /BYTES /NC /DCOPY:DA /COPY:DAT /NP /R:0 /W:0 \n\n------------------------------------------------------------------------------\n\n\t       1\t$ROOT/src/\n\t  \t\t       4\ta.txt\n\n------------------------------------------------------------------------------\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :         1         1         0         0         0         0\n   Files :         1         1         0         0         0         0\n   Bytes :         4         4         0         0         0         0\n   Times : $DURATION\n   Ended : $TIME\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2818,7 +2818,7 @@
         },
         "exit": 3,
         "stderr": "",
-        "stdout": "\n Log File : $ROOT/dst/run.log\n\n\t  *EXTRA File \t\t       6\t$ROOT/dst/extra.txt\n\t  *EXTRA File \t\t       0\t$ROOT/dst/run.log\n2026/12/08 13:52:33 ERROR 32 (0x00000020) Deleting Extra File $ROOT/dst/run.log\nThe process cannot access the file because it is being used by another process.\r\n\n"
+        "stdout": "\n Log File : $ROOT/dst/run.log\n\n\t  *EXTRA File \t\t       6\t$ROOT/dst/extra.txt\n\t  *EXTRA File \t\t       0\t$ROOT/dst/run.log\n$TIME ERROR 32 (0x00000020) Deleting Extra File $ROOT/dst/run.log\nThe process cannot access the file because it is being used by another process.\r\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2941,7 +2941,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+        "stdout": "\n job file : $root/demo.rcj\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2959,7 +2959,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+        "stdout": "\n job file : $root/demo.rcj\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },
@@ -2977,7 +2977,7 @@
         },
         "exit": 1,
         "stderr": "",
-        "stdout": "\n Job File : $ROOT/DEMO.RCJ\n\n"
+        "stdout": "\n job file : $root/demo.rcj\n\n"
       },
       "reference": "b4e3a39221bf61bb"
     },

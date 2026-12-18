@@ -12,6 +12,8 @@ The full candidate job uses rustfmt and Clippy, then runs Rust and Python tests,
 
 Every job needs a fresh `--output` directory. It contains step logs and `summary.json`. Exit codes are 0 for success, 1 for a failed test step, 2 for a setup or argument error, and 3 for an SSH transport or result-transfer failure.
 
+Review diagnostic files before sharing them. Logs and retained failure workspaces can include local paths, command lines and raw output. Windows reference snapshots keep the build, locale and code page. The recorder removes machine-specific fields such as volume serial numbers and file owners from formatted listings. Exact byte captures and fixture files can still contain identifying data.
+
 ## CMD, CALL and START quoting
 
 Run `cargo build --locked`, then `python3 tests/quoting.py target/debug/batchnix tests/quoting-windows.json`. Append `.exe` to the binary path on Windows. The harness compares status, both output streams and redirected file contents. It also checks command echo inside blocks.

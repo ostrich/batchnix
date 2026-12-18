@@ -10,7 +10,7 @@ from pathlib import Path
 from capture import matches_workload_expectation, observe
 from fixtures import HERE, executable_workspace, fingerprint
 from inventory import SUITE_PREFIXES, load_case_inventory, read_json
-from observations import HELP_COMPARISONS, normalize_observation
+from observations import normalize_observation
 from reference import add_reference, empty_snapshot, load_snapshot, verify_snapshot, windows_metadata, write_snapshot
 from terminal import terminal_coverage
 from workspace import NATIVE
@@ -47,8 +47,9 @@ def record(args, all_cases, selected, programs):
             repeat, _ = observe(case, programs=programs, use_reference=True, expected=observation)
             if normalize_observation(case, repeat) != normalize_observation(case, observation):
                 raise ValueError(f"Non-repeatable Windows observation in {identifier}")
-        if case.get("comparison") in HELP_COMPARISONS:
-            observation = normalize_observation(case, observation)
+        # Store only what replay compares. Raw listings can include the Windows
+        # account, volume label, serial number and available disk space.
+        observation = normalize_observation(case, observation)
         entries[identifier] = {"observation": observation, "fingerprint": fingerprint(case), "reference": reference}
     write_snapshot(args.expectations, snapshot, all_cases)
 

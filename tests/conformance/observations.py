@@ -12,7 +12,6 @@ from pathlib import Path
 from workspace import NATIVE, fixture_path
 
 OUTPUT_LIMIT = 4 * 1024 * 1024
-HELP_COMPARISONS = {"help-options", "copy-help-options"}
 
 
 def encoded(data):
@@ -128,7 +127,7 @@ def normalize_observation(case, observation):
             line = re.sub(r"^(\s*\d+ Dir\(s\))\s+[-,0-9]+ bytes free$", r"\1", line)
             line = re.sub(r"^\d{2}/\d{2}/\d{4}  \d{2}:\d{2} [AP]M(?=    <DIR>)", "$DIRECTORY_TIME", line)
             if comparison == "dir-listing-owner":
-                line = re.sub(r"^(.*(?:<DIR>|\s\d+))\s+\S+\s+(?=(?:a\.txt|b\.txt|sub|\.{1,2})$)", r"\1 $OWNER ", line)
+                line = re.sub(r"^(.*?(?:<DIR>|\s[\d,]+))\s+.+?\s+(?=(?:a\.txt|b\.txt|sub|\.{1,2})$)", r"\1 $OWNER ", line)
             lines.append(line)
         result["stdout"] = "\n".join(lines) + ("\n" if lines and value.endswith("\n") else "")
     elif comparison == "tree-header":
