@@ -26,7 +26,7 @@ All suites compare text after normalizing line endings and temporary paths. COMP
 | ATTRIB | Flag round trips, hidden and system updates, wildcard recursion, directory flags, pinned and unpinned behavior, and native junction attributes. |
 | COMP | Buffer boundaries, numbered diagnostics, byte display, the mismatch cap, DOS pairing, and redirected interactive retries. |
 | COPY | Eight concatenation transfer-mode combinations, wildcard destinations, redirected prompt exhaustion, and the `NUL` device as source and destination. |
-| XCOPY | Destination-date filtering with `/D:date /U`, file blockers replaced by directories, read-only destinations, and output bytes and sparse status with and without allocation flags. |
+| XCOPY | Grouped switches, duplicate and malformed switch diagnostics, destination-date filtering with `/D:date /U`, file blockers replaced by directories, read-only destinations, and output bytes and sparse status with and without allocation flags. |
 | FC | Wildcard operands paired by name, bounded line resynchronization with repetitive input, binary offsets around 64 KiB, and Unicode and numbered reports. |
 | SORT | OEM 437 punctuation collation, C ordering, tie order and case selection across runs, embedded NUL and Ctrl+Z, UTF-16LE input, the `/REC 128` boundary, and `/O` and `/T` behavior. |
 | FORFILES | Inclusive date selection and subsecond cutoffs around midnight, recursion, mask behavior requiring a dot for `*.*`, placeholder and hex substitution, and child exit status. |

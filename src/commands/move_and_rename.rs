@@ -178,6 +178,13 @@ fn transfer_operands(
     invoked_name: &str,
     arguments: Vec<String>,
 ) -> io::Result<(String, String, bool)> {
+    // MOVE accepts a single leading switch. Check the command line
+    // before adding COPYCMD so an explicit switch can override it.
+    if invoked_name.eq_ignore_ascii_case("MOVE")
+        && arguments.iter().skip(1).any(|arg| is_switch(arg))
+    {
+        return Err(io::Error::other("The syntax of the command is incorrect."));
+    }
     let mut overwrite = shell.in_batch();
     let mut paths = Vec::new();
     let mut mode = shell

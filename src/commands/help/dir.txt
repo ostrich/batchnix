@@ -9,7 +9,8 @@ DIR [drive:][path][filename] [/A[:attributes]] [/B] [/C] [/D] [/L] [/N]
   /A          Includes entries according to their attributes. With no
               letters, includes normally hidden entries. Use D directories,
               R read-only, H hidden, A archive, S system, I not indexed,
-              L reparse points. Put - before an attribute to exclude it.
+              L reparse points, O offline and X no scrub data. Put - before
+              an attribute to exclude it.
   /B          Prints names only. With /S, prints paths to matches.
   /C          Groups digits in sizes. Use /-C for plain numbers.
   /D          Uses a wide layout sorted down the columns.
@@ -26,7 +27,7 @@ DIR [drive:][path][filename] [/A[:attributes]] [/B] [/C] [/D] [/L] [/N]
   /T          Selects the timestamp. A is access, C creation, W write.
   /W          Uses the wide listing layout.
   /X          Shows short names supplied by a Windows filesystem.
-              Windows only.
+              Bare listings accept /X on all hosts and omit this column.
   /4          Uses four-digit years. Accepted for compatibility because
               the current layouts already use four digits.
 

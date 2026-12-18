@@ -168,7 +168,7 @@ enum Kind {
 enum Attachment {
     HelpOnly,
     Switches,
-    GroupedHelp(fn(&str) -> bool),
+    GroupedHelp(fn(ArgumentTail<'_>) -> bool),
 }
 
 type Handler = fn(&mut Shell, &str, ArgumentTail<'_>, &mut Streams) -> ExecutionResult;
@@ -219,10 +219,12 @@ macro_rules! attachment {
         Attachment::Switches
     };
     ($kind:ident, GroupedHelp) => {
-        Attachment::GroupedHelp(|_| false)
+        Attachment::GroupedHelp(|tail| {
+            compact::scan(tail).any(|arg| arg == compact::Argument::Switch("/?"))
+        })
     };
-    ($kind:ident, GroupedHelp, $takes_rest:path) => {
-        Attachment::GroupedHelp($takes_rest)
+    ($kind:ident, GroupedHelp, $has_help:path) => {
+        Attachment::GroupedHelp($has_help)
     };
     ($kind:ident, $mode:ident) => {
         Attachment::$mode
@@ -230,11 +232,11 @@ macro_rules! attachment {
 }
 
 macro_rules! commands {
-    ($($id:ident: $kind:ident $(($mode:ident $(, $takes_rest:path)?))? $first:literal $(| $alias:literal)* =>
+    ($($id:ident: $kind:ident $(($mode:ident $(, $has_help:path)?))? $first:literal $(| $alias:literal)* =>
        $handler:path => $view:ident, $usage_status:expr, $help_status:expr, $help:literal $(, $help_position:ident)?;)*) => {
         $(static $id: Command = Command {
             kind: Kind::$kind,
-            attachment: attachment!($kind $(, $mode $(, $takes_rest)?)?),
+            attachment: attachment!($kind $(, $mode $(, $has_help)?)?),
             names: &[$first, $($alias),*],
             run: handler!($handler, $view),
             usage_status: $usage_status,
@@ -314,7 +316,7 @@ commands! {
     VER: Builtin "VER" => ver::run => raw, 1, 1, "help/ver.txt";
     VERIFY: Builtin "VERIFY" => super::verify::run => raw, 1, 1, "help/verify.txt";
     WHERE: Companion "WHERE" => where_command::run => decoded, 0, 0, "help/where.txt";
-    XCOPY: Companion(GroupedHelp, xcopy::takes_rest) "XCOPY" => xcopy::run => words, 0, 1, "help/xcopy.txt";
+    XCOPY: Companion(GroupedHelp, xcopy::has_help) "XCOPY" => xcopy::run => words, 0, 1, "help/xcopy.txt";
 }
 
 fn uppercase<'a>(name: &str, buffer: &'a mut [u8]) -> Option<&'a str> {
@@ -336,9 +338,8 @@ fn invoke(
 ) -> ExecutionResult {
     let text = argument_tail.source().trim();
     let help = text == "/?"
-        || matches!(entry.attachment, Attachment::GroupedHelp(takes_rest)
-            if text.contains("/?") && compact::scan_with(argument_tail, takes_rest)
-                .any(|arg| arg == compact::Argument::Switch("/?")))
+        || matches!(entry.attachment, Attachment::GroupedHelp(has_help)
+            if text.contains('?') && has_help(argument_tail))
         || entry.kind == Kind::Companion && text == "\"/?\""
         || entry.help_anywhere
             && text.contains('?')

@@ -3,8 +3,8 @@
 use std::{fs, path::Path};
 
 use crate::platform::metadata::{
-    ARCHIVE, COMPRESSED, DIRECTORY, HIDDEN, NOT_INDEXED, OFFLINE, READONLY, REPARSE, SYSTEM,
-    TEMPORARY, dos_attributes, file_attributes,
+    ARCHIVE, COMPRESSED, DIRECTORY, HIDDEN, NO_SCRUB, NOT_INDEXED, OFFLINE, READONLY, REPARSE,
+    SYSTEM, TEMPORARY, dos_attributes, file_attributes,
 };
 
 /// DIR treats leading dots as ordinary names until ATTRIB marks them hidden.
@@ -34,6 +34,8 @@ pub(crate) fn attribute_match(flags: u32, criteria: Option<&str>) -> bool {
             'A' => flags & ARCHIVE != 0,
             'L' => flags & REPARSE != 0,
             'I' => flags & NOT_INDEXED != 0,
+            'O' => flags & OFFLINE != 0,
+            'X' => flags & NO_SCRUB != 0,
             _ => false,
         };
         if matches == negative {

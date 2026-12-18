@@ -33,16 +33,16 @@ impl Request {
             .into_iter()
             .chain(tokenize_operands(shell, argument_tail))
         {
-            let Token::Word(arg) = token else {
-                if position != OperandPosition::JoinOrDestination {
-                    return Err(invalid_syntax());
+            match token {
+                Token::Invalid => return Err(invalid_syntax()),
+                Token::Join => {
+                    if position != OperandPosition::JoinOrDestination {
+                        return Err(invalid_syntax());
+                    }
+                    request.concatenate_sources = true;
+                    position = OperandPosition::Source;
                 }
-                request.concatenate_sources = true;
-                position = OperandPosition::Source;
-                continue;
-            };
-            match Switch::parse(&arg) {
-                Some(Switch::Mode(selected)) => {
+                Token::Switch(Switch::Mode(selected)) => {
                     if let Some(destination_operand) = &mut request.destination {
                         destination_operand.mode = Some(selected);
                     } else {
@@ -52,17 +52,14 @@ impl Request {
                         }
                     }
                 }
-                Some(Switch::Overwrite(value)) => request.options.overwrite = value,
-                Some(Switch::Verify) => request.options.verify = true,
-                Some(Switch::PreserveLink) => request.options.preserve_link = true,
-                Some(Switch::Decrypt) if cfg!(windows) => request.options.decrypt = true,
-                Some(Switch::ShortNames) if cfg!(windows) => request.options.use_short_names = true,
-                Some(Switch::Decrypt | Switch::ShortNames) => {
-                    return Err(io::Error::other(format!(
-                        "COPY {arg} is unavailable on this host"
-                    )));
-                }
-                Some(Switch::Restartable) => {
+                Token::Switch(Switch::Overwrite(value)) => request.options.overwrite = value,
+                Token::Switch(Switch::Verify) => request.options.verify = true,
+                Token::Switch(Switch::PreserveLink) => request.options.preserve_link = true,
+                // Unix has neither EFS nor DOS aliases. Ordinary files
+                // already have the name and plaintext contents to copy.
+                Token::Switch(Switch::Decrypt) => request.options.decrypt = true,
+                Token::Switch(Switch::ShortNames) => request.options.use_short_names = true,
+                Token::Switch(Switch::Restartable) => {
                     request.options.restartable = true;
                     if !cfg!(windows) && argument_tail.contains("\\\\") {
                         return Err(io::Error::other(
@@ -70,11 +67,8 @@ impl Request {
                         ));
                     }
                 }
-                None if is_switch(&arg) => {
-                    return Err(io::Error::other(format!("Unsupported COPY option: {arg}")));
-                }
-                None if arg.is_empty() => return Err(invalid_syntax()),
-                None => match position {
+                Token::Word(arg) if arg.is_empty() => return Err(invalid_syntax()),
+                Token::Word(arg) => match position {
                     OperandPosition::Source => {
                         request.sources.push(Operand { name: arg, mode });
                         position = OperandPosition::JoinOrDestination;
@@ -98,6 +92,8 @@ impl Request {
 }
 
 enum Token {
+    Switch(Switch),
+    Invalid,
     Word(String),
     Join,
 }
@@ -157,8 +153,31 @@ enum Switch {
 }
 
 impl Switch {
+    // CMD uses the first mode in a run like /BZZ. /Y and /-Y have
+    // to stand alone. Only accept tails made of known switches, so a
+    // misspelling such as /nope cannot accidentally authorize a copy.
+    fn standalone(word: &str) -> Option<Self> {
+        if let Some(flag) = Self::parse(word) {
+            return Some(flag);
+        }
+        let (first, mut rest) = word.split_at_checked(2)?;
+        let flag = Self::parse(first)?;
+        if matches!(flag, Self::Overwrite(_)) {
+            return None;
+        }
+        while !rest.is_empty() {
+            let (next, tail) = rest.split_at_checked(if rest.starts_with('-') { 2 } else { 1 })?;
+            Self::letter(next)?;
+            rest = tail;
+        }
+        Some(flag)
+    }
+
     fn parse(word: &str) -> Option<Self> {
-        let name = word.strip_prefix('/')?;
+        Self::letter(word.strip_prefix('/')?)
+    }
+
+    fn letter(name: &str) -> Option<Self> {
         let flag = match name.as_bytes() {
             [flag] => flag.to_ascii_uppercase(),
             [b'-', b'y' | b'Y'] => return Some(Self::Overwrite(false)),
@@ -189,6 +208,24 @@ fn finish_word(
         return;
     }
     let text = std::mem::take(word);
+    // Treat a slash-led group atomically. In particular a malformed
+    // suffix must not fall through to the attached filename grammar.
+    if text.starts_with('/') {
+        if !is_switch(&text) {
+            tokens.push(Token::Word(text));
+        } else if switches.first() == Some(&0) {
+            switches.push(text.len());
+            for pair in switches.windows(2) {
+                let part = &text[pair[0]..pair[1]];
+                tokens.push(Switch::standalone(part).map_or(Token::Invalid, Token::Switch));
+            }
+        } else {
+            // A fully quoted "/Y" still names a switch.
+            tokens.push(Switch::parse(&text).map_or(Token::Invalid, Token::Switch));
+        }
+        switches.clear();
+        return;
+    }
     let mut split = None;
     for (index, &start) in switches.iter().enumerate().rev() {
         let end = switches.get(index + 1).copied().unwrap_or(text.len());
@@ -200,23 +237,18 @@ fn finish_word(
     if let Some(index) = split {
         let start = switches[index];
         let prefix = &text[..start];
-        // On Unix, keep absolute paths intact. In a relative path such as
-        // `docs/a`, treat `/a` as part of the name if `docs` is a directory.
-        let native_path = crate::commands::options::native_path(&text)
-            || cfg!(unix)
-                && start != 0
-                && (text.starts_with('/')
-                    || shell
-                        .paths
-                        .resolve_path(prefix)
-                        .is_ok_and(|path| path.is_dir()));
+        // In a relative Unix path like docs/a, keep /a as part of
+        // the filename if docs is a directory.
+        let native_path = cfg!(unix)
+            && shell
+                .paths
+                .resolve_path(prefix)
+                .is_ok_and(|path| path.is_dir());
         if !native_path {
-            if start != 0 {
-                tokens.push(Token::Word(prefix.to_owned()));
-            }
+            tokens.push(Token::Word(prefix.to_owned()));
             for (index, &start) in switches.iter().enumerate().skip(index) {
                 let end = switches.get(index + 1).copied().unwrap_or(text.len());
-                tokens.push(Token::Word(text[start..end].to_owned()));
+                tokens.push(Token::Switch(Switch::parse(&text[start..end]).unwrap()));
             }
             switches.clear();
             return;

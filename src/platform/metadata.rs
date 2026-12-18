@@ -222,15 +222,19 @@ pub(crate) fn clear_dos_flag(path: &Path, info: &fs::Metadata, flag: u32) -> io:
     update_dos_attributes(path, info, flags, flags & !flag, 0)
 }
 
+// A filesystem can support ordinary writes without supporting user
+// attributes. Only explicit requests to change attributes should fail.
+pub(crate) fn mark_archived(path: &Path, info: &fs::Metadata) {
+    let old = dos_attributes(path, info);
+    let _ = update_dos_attributes(path, info, old, old | ARCHIVE, 0);
+}
+
 #[cfg(unix)]
 pub(crate) fn mark_written(path: &Path) {
-    // A filesystem can support ordinary writes without supporting user
-    // attributes. Only explicit requests to change attributes should fail.
     if let Ok(info) = path.symlink_metadata()
         && info.is_file()
     {
-        let old = dos_attributes(path, &info);
-        let _ = update_dos_attributes(path, &info, old, old | ARCHIVE, 0);
+        mark_archived(path, &info);
     }
 }
 

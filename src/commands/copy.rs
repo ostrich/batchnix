@@ -332,6 +332,13 @@ fn copy_files(
                 continue;
             }
         }
+        // Restartable binary copies redraw the percentage on one line.
+        // Text transfers use the ordinary stream path even with /Z.
+        let progress =
+            options.restartable && !source.null_device && source.mode != Some(TransferMode::Ascii);
+        if progress {
+            streams.write_stdout_text("\r  0% copied ")?;
+        }
         if let Err(error) = copy_file(source, &destination_path, destination_mode, options) {
             if destination_path.ancestors().skip(1).any(Path::is_file) {
                 streams.write_stderr_line("The system cannot find the path specified.")?;
@@ -339,6 +346,9 @@ fn copy_files(
                 return shell.complete_with_status(1);
             }
             return Err(error);
+        }
+        if progress {
+            streams.write_stdout_text("\r100% copied ")?;
         }
         count += 1;
     }

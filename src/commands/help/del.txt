@@ -10,8 +10,8 @@ ERASE [/P] [/F] [/S] [/Q] [/A[:attributes]] names
   /Q           Suppresses the confirmation for an all-files wildcard.
   /A           Filters by attributes. Use R for read-only, H for hidden,
                S for system, A for archive, I for not indexed, L for
-               reparse points, and D for directories. Prefix a letter
-               with - to exclude the attribute.
+               reparse points, D for directories, O for offline and X for
+               no scrub data. Prefix a letter with - to exclude it.
 
 Attribute availability depends on the host. Batchnix does not delete
 directory operands with DEL. Use RD to remove directories.

@@ -4,6 +4,30 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
+/// Resolve links in an existing prefix even when the final directories
+/// have not been created. Both recursive copy commands check overlap
+/// before making any changes to the destination.
+pub(crate) fn resolved(path: &Path) -> io::Result<PathBuf> {
+    let mut prefix = path;
+    let mut missing = Vec::new();
+    loop {
+        match prefix.canonicalize() {
+            Ok(mut root) => {
+                root.extend(missing.into_iter().rev());
+                return Ok(root);
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                let (Some(parent), Some(name)) = (prefix.parent(), prefix.file_name()) else {
+                    return Err(error);
+                };
+                missing.push(name);
+                prefix = parent;
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
 #[derive(Clone)]
 struct Drive {
     substituted: bool,

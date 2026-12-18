@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use super::names::{Aliases, check_length};
 use super::options::{Move, Recursion, Request};
 use super::selection::file;
-use crate::filesystem::matches_path;
+use crate::filesystem::{matches_path, resolved};
 use crate::platform::interrupt::Cancellation;
 use crate::platform::metadata::{is_link, same_file};
 
@@ -525,16 +525,4 @@ pub(super) fn check_path(path: &Path) -> io::Result<()> {
         }
     }
     Ok(())
-}
-
-fn resolved(path: &Path) -> io::Result<PathBuf> {
-    match path.canonicalize() {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
-                return Err(error);
-            };
-            Ok(resolved(parent)?.join(name))
-        }
-        result => result,
-    }
 }

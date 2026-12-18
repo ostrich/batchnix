@@ -1569,16 +1569,6 @@
     "watch": [
       "to.txt"
     ],
-    "host_expectations": {
-      "posix": {
-        "exit": 1,
-        "stdout": "",
-        "stderr": "COPY /n is unavailable on this host\n",
-        "artifacts": {
-          "to.txt": null
-        }
-      }
-    },
     "invocation": "batch"
   },
   {
@@ -1598,16 +1588,6 @@
     "watch": [
       "to.txt"
     ],
-    "host_expectations": {
-      "posix": {
-        "exit": 1,
-        "stdout": "",
-        "stderr": "COPY /d is unavailable on this host\n",
-        "artifacts": {
-          "to.txt": null
-        }
-      }
-    },
     "invocation": "batch"
   },
   {

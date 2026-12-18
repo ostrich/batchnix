@@ -6,7 +6,7 @@ use std::{
 };
 
 use crate::io::Streams;
-use crate::platform::metadata::readonly;
+use crate::platform::metadata::{mark_archived, readonly};
 use crate::shell::Shell;
 
 pub(super) fn blocking_file(path: &Path) -> Option<fs::Metadata> {
@@ -104,8 +104,21 @@ impl DestinationDirectories<'_> {
     }
 
     fn create(&self, directory: &Path) -> io::Result<()> {
-        let error = match fs::create_dir_all(directory) {
-            Ok(()) => return Ok(()),
+        // XCOPY sets the archive bit on directories it creates. Do
+        // not alter the metadata of a directory that already existed.
+        let error = match fs::create_dir(directory) {
+            Ok(()) => {
+                if let Ok(info) = directory.symlink_metadata()
+                    && info.is_dir()
+                {
+                    mark_archived(directory, &info);
+                }
+                return Ok(());
+            }
+            Err(_) if directory.is_dir() => return Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return fs::create_dir_all(directory);
+            }
             Err(error) => error,
         };
         let Some(blocker) = directory

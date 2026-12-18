@@ -32,14 +32,14 @@ pub(super) fn run(
     streams: &mut Streams,
 ) -> ExecutionResult {
     let parsed = job::expand(shell, arguments)
-        .map_err(|error| error.to_string())
+        .map_err(|error| options::ParseError::Message(error.to_string()))
         .and_then(|(arguments, jobs)| {
             Request::parse(&shell.paths, arguments).map(|request| (request, jobs))
         });
     let (request, jobs) = match parsed {
         Ok(request) => request,
-        Err(message) => {
-            streams.write_stdout_line(&format!("ERROR : {message}"))?;
+        Err(error) => {
+            report::parse_error(streams, error)?;
             return shell.complete_with_status(INVALID);
         }
     };

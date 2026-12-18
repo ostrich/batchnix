@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Local};
 
-use super::options::{Recursion, Request};
+use super::options::{ParseError, Recursion, Request};
 use super::plan::{Class, Entry};
 use crate::io::Streams;
 use crate::shell::Shell;
@@ -16,6 +16,35 @@ const BANNER: &str =
     "-------------------------------------------------------------------------------";
 const DIVIDER: &str =
     "------------------------------------------------------------------------------";
+
+pub(super) fn parse_error(streams: &mut Streams, error: ParseError) -> io::Result<()> {
+    let (index, argument) = match error {
+        ParseError::Message(message) => {
+            return streams.write_stdout_line(&format!("ERROR : {message}"));
+        }
+        ParseError::InvalidParameter { index, argument } => (index, argument),
+    };
+    streams.write_stdout_line("")?;
+    streams.write_stdout_line(&format!(
+        "ERROR : Invalid Parameter #{index} : \"{argument}\""
+    ))?;
+    for line in [
+        "",
+        "       Simple Usage :: ROBOCOPY source destination /MIR",
+        "",
+        "             source :: Source Directory (drive:\\path or \\\\server\\share\\path).",
+        "        destination :: Destination Dir  (drive:\\path or \\\\server\\share\\path).",
+        "               /MIR :: Mirror a complete directory tree.",
+        "",
+        "    For more usage information run ROBOCOPY /?",
+        "",
+        "                                                          ",
+        "****  /MIR can DELETE files as well as copy them !",
+    ] {
+        streams.write_stdout_line(line)?;
+    }
+    Ok(())
+}
 
 pub(super) struct Report<'a> {
     streams: &'a mut Streams,

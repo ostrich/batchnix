@@ -53,12 +53,7 @@ fn parse(arguments: ArgumentTail<'_>) -> io::Result<Request> {
         match arg.to_ascii_uppercase().as_str() {
             "/S" => tree = true,
             "/Q" => quiet = true,
-            _ => {
-                return Err(io::Error::other(format!(
-                    "Invalid switch - \"{}\".",
-                    &arg[1..]
-                )));
-            }
+            _ => return Err(super::options::invalid_switch(&arg[1..], "SQ")),
         }
     }
     if paths.is_empty() {

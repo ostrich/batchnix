@@ -52,23 +52,13 @@ fn parse(arguments: ArgumentTail<'_>) -> io::Result<Request> {
         let upper = arg.to_ascii_uppercase();
         match upper.as_str() {
             "/S" => tree = true,
-            "/A" => attributes = Some(String::new()),
-            _ if upper.starts_with("/A:") => {
-                let criteria = &upper[3..];
-                if !criteria.chars().all(|ch| "DRHSALI-".contains(ch)) {
-                    return Err(io::Error::other("Invalid DEL attributes"));
-                }
-                attributes = Some(criteria.to_owned());
+            _ if upper.starts_with("/A") => {
+                attributes = Some(super::options::attribute_letters(&arg[2..])?);
             }
             "/Q" => quiet = true,
             "/P" => prompt = true,
             "/F" => force = true,
-            _ => {
-                return Err(io::Error::other(format!(
-                    "Invalid switch - \"{}\".",
-                    &arg[1..]
-                )));
-            }
+            _ => return Err(super::options::invalid_switch(&arg[1..], "SFQP")),
         }
     }
     if paths.is_empty() {

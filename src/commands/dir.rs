@@ -59,6 +59,7 @@ fn parse(defaults: &str, arguments: ArgumentTail<'_>) -> io::Result<Request> {
     let defaults = compact::scan(ArgumentTail::new(defaults)).collect::<Vec<_>>();
     let default_count = defaults.len();
     let mut default_order = String::new();
+    let mut short_switch = None;
     for (index, arg) in defaults
         .into_iter()
         .chain(compact::scan(arguments))
@@ -103,19 +104,12 @@ fn parse(defaults: &str, arguments: ArgumentTail<'_>) -> io::Result<Request> {
                 continue;
             }
             "/A" if !value.is_empty() => {
-                let criteria = value.trim_start_matches(':');
-                if !criteria.chars().all(|ch| "DHRASLI-".contains(ch)) {
-                    return Err(invalid_value());
-                }
-                options.attributes = Some(criteria.into());
+                options.attributes = Some(super::options::attribute_letters(&arg[2..])?);
                 continue;
             }
             "/O" if !value.is_empty() => {
-                let order = value.trim_start_matches(':');
-                if !order.chars().all(|ch| "GNESD-".contains(ch)) {
-                    return Err(invalid_value());
-                }
-                options.order.push_str(order);
+                let order = super::options::switch_letters(&arg[2..], "GNESD-")?;
+                options.order.push_str(&order);
                 continue;
             }
             "/B" => options.bare = true,
@@ -139,8 +133,8 @@ fn parse(defaults: &str, arguments: ArgumentTail<'_>) -> io::Result<Request> {
             "/-Q" => options.owner = false,
             "/R" => options.streams = true,
             "/-R" => options.streams = false,
-            "/X" => options.short_names = true,
-            "/-X" => options.short_names = false,
+            "/X" => short_switch = Some(arg.clone()),
+            "/-X" => short_switch = None,
             "/A" => options.attributes = Some(String::new()),
             "/-A" => options.attributes = None,
             "/O" => options.order.push_str("GN"),
@@ -153,16 +147,25 @@ fn parse(defaults: &str, arguments: ArgumentTail<'_>) -> io::Result<Request> {
             }
         }
         if !value.is_empty() {
-            return Err(io::Error::other(format!(
-                "Parameter format not correct - \"{}\".",
-                &arg[1..]
-            )));
+            return Err(super::options::invalid_parameter(&arg[1..]));
         }
-        if !cfg!(windows) && (options.streams || options.short_names) {
+        if !cfg!(windows) && options.streams {
             return Err(io::Error::other(format!(
                 "DIR {arg} is unavailable on this host"
             )));
         }
+    }
+    // A bare listing never requests a short-name column. /B can
+    // follow /X, and later syntax errors take precedence over layout.
+    if let Some(arg) = short_switch
+        && !options.bare
+    {
+        if !cfg!(windows) {
+            return Err(io::Error::other(format!(
+                "DIR {arg} is unavailable on this host"
+            )));
+        }
+        options.short_names = true;
     }
     // An explicit ascending name order leaves the environment's order in use.
     if !default_order.is_empty() && (options.order.is_empty() || options.order == "N") {

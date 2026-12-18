@@ -52,6 +52,7 @@ struct Request {
 impl Request {
     fn parse(arguments: Vec<String>) -> Result<Self, String> {
         let mut request = Self::default();
+        let mut invalid = None;
         for arg in arguments {
             let upper = arg.to_ascii_uppercase();
             match upper.as_str() {
@@ -75,11 +76,16 @@ impl Request {
                     *flags |= flag;
                 }
                 _ if super::options::is_switch(&arg) => {
-                    return Err(format!("Invalid switch - {arg}"));
+                    if invalid.replace(arg).is_some() {
+                        return Err("Parameter format not correct -".into());
+                    }
                 }
                 _ if request.operand.is_empty() => request.operand = arg,
                 _ => return Err("Parameter format not correct -".into()),
             }
+        }
+        if let Some(arg) = invalid {
+            return Err(format!("Invalid switch - {arg}"));
         }
         if request.set & request.clear != 0 {
             return Err("Parameter format not correct -".into());

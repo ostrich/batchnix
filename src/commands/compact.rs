@@ -50,20 +50,25 @@ pub(super) fn required(tail: ArgumentTail<'_>) -> io::Result<impl Iterator<Item 
 }
 
 pub(super) fn scan(tail: ArgumentTail<'_>) -> impl Iterator<Item = Argument<'_>> {
-    scan_with(tail, |_| false)
+    scan_with(tail, |word| {
+        if word.starts_with("//") {
+            return (&word[..2], "");
+        }
+        word.split_at(next_slash(word).unwrap_or(word.len()))
+    })
 }
 
 pub(super) fn scan_with(
     tail: ArgumentTail<'_>,
-    takes_rest: fn(&str) -> bool,
+    split: fn(&str) -> (&str, &str),
 ) -> impl Iterator<Item = Argument<'_>> {
     tail.words()
-        .flat_map(move |word| parts(word.source(), takes_rest))
+        .flat_map(move |word| parts(word.source(), split))
 }
 
 /// Decide whether the *whole* word is a path once. After /Q starts a
 /// switch list, even /tmp in /Q/tmp is a switch, never a deletion target.
-fn parts(word: &str, takes_rest: fn(&str) -> bool) -> impl Iterator<Item = Argument<'_>> {
+fn parts(word: &str, split: fn(&str) -> (&str, &str)) -> impl Iterator<Item = Argument<'_>> {
     // Quoting a complete argument (e.g. "/L") does not turn a switch
     // into a filename. Retain its raw spelling for the command parser.
     let switches = is_switch(&decode_command_name(word));
@@ -75,17 +80,7 @@ fn parts(word: &str, takes_rest: fn(&str) -> bool) -> impl Iterator<Item = Argum
         if !switches {
             return Some(Argument::Operand(std::mem::take(&mut rest)));
         }
-        // In /Q//F the second slash is the offending switch name.
-        // Keep both slashes for the diagnostic and stop at the error.
-        if rest.starts_with("//") {
-            return Some(Argument::Switch(&std::mem::take(&mut rest)[..2]));
-        }
-        let end = if takes_rest(rest) {
-            rest.len()
-        } else {
-            next_slash(rest).unwrap_or(rest.len())
-        };
-        let (part, next) = rest.split_at(end);
+        let (part, next) = split(rest);
         rest = next;
         Some(Argument::Switch(part))
     })

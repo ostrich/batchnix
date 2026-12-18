@@ -17,6 +17,12 @@ pub(super) enum CopyStep {
     CheckDirectoryBlocker { source: PathBuf, relative: PathBuf },
 }
 
+pub(super) enum Discovery {
+    Empty,
+    Rejected(String),
+    Ready(Plan),
+}
+
 pub(super) struct Plan {
     pub(super) steps: Vec<CopyStep>,
     pub(super) writable_blockers: Vec<(PathBuf, PathBuf)>,
@@ -24,6 +30,7 @@ pub(super) struct Plan {
     pub(super) source_directory: bool,
     pub(super) has_wildcard_source: bool,
     pub(super) file_hint: bool,
+    pub(super) recursive_rename: Option<std::ffi::OsString>,
     pub(super) report_missing: bool,
 }
 
@@ -32,7 +39,7 @@ pub(super) fn discover(
     source: &str,
     destination: &str,
     options: &Options,
-) -> io::Result<Option<Plan>> {
+) -> io::Result<Discovery> {
     let source_path = shell.paths.resolve_path(source)?;
     let source_directory = source_path.is_dir();
     let has_wildcard_source = filesystem::has_wildcards(source);
@@ -44,19 +51,58 @@ pub(super) fn discover(
         .filter(|name| {
             !filesystem::has_wildcards(name) && !filesystem::parent_pattern(name).1.is_empty()
         });
-    let destination_root = shell.paths.resolve_path(file_hint.unwrap_or(destination))?;
+    let mut destination_root = shell.paths.resolve_path(file_hint.unwrap_or(destination))?;
+    // A name ending in * renames each match in its own directory.
+    let recursive_rename = if options.recursive && file_hint.is_some() {
+        let name = destination_root
+            .file_name()
+            .ok_or(io::ErrorKind::InvalidInput)?
+            .to_owned();
+        destination_root.pop();
+        Some(name)
+    } else {
+        None
+    };
     let mut steps = Vec::new();
     let mut writable_blockers = Vec::new();
     let mut existing_update_directory = false;
     let mut root_has_match = false;
     let mut excluded_files = false;
     let mut excluded_directories = false;
-    if source_directory || has_wildcard_source {
-        let (base, pattern) = if source_directory {
-            (source_path, "*")
+    // A literal name must exist at the top level before it can
+    // select identically named files deeper in the tree.
+    let recursive_name = options.recursive && !source_directory && !has_wildcard_source;
+    if recursive_name
+        && !source_path.is_file()
+        && !(options.preserve_link && source_path.is_symlink())
+    {
+        let (_, name) = filesystem::parent_pattern(source);
+        return Ok(Discovery::Rejected(format!("File not found - {name}")));
+    }
+    // Treat an existing single-file target as a rename. Never
+    // overwrite it repeatedly with matches from different directories.
+    let search_tree = recursive_name
+        && (recursive_rename.is_some()
+            || destination_root.is_dir()
+            || destination.ends_with(['/', '\\']));
+    let base = if source_directory {
+        source_path.as_path()
+    } else {
+        source_path.parent().ok_or(io::ErrorKind::InvalidInput)?
+    };
+    if !base.is_dir() {
+        return Ok(Discovery::Empty);
+    }
+    if (source_directory || options.recursive)
+        && filesystem::resolved(&destination_root)?.starts_with(base.canonicalize()?)
+    {
+        return Ok(Discovery::Rejected("Cannot perform a cyclic copy".into()));
+    }
+    if source_directory || has_wildcard_source || search_tree {
+        let pattern = if source_directory {
+            "*"
         } else {
-            let (prefix, pattern) = filesystem::parent_pattern(source);
-            (shell.paths.resolve_path(prefix)?, pattern)
+            filesystem::parent_pattern(source).1
         };
         let mask = filesystem::Wildcard::new(pattern, WildcardMode::Dos);
         // Windows includes `.` and `..` in the initial wildcard search.
@@ -73,7 +119,7 @@ pub(super) fn discover(
             !excluded
         };
         let mut collect = |directory: &Path, listing: &filesystem::Directory| -> io::Result<()> {
-            let relative = directory.strip_prefix(&base).unwrap_or(Path::new(""));
+            let relative = directory.strip_prefix(base).unwrap_or(Path::new(""));
             if !relative.as_os_str().is_empty() {
                 if options.update_only && options.empty_directories {
                     existing_update_directory |= destination_root.join(relative).is_dir();
@@ -118,7 +164,7 @@ pub(super) fn discover(
                         steps.push(CopyStep::CreateDirectory(relative.to_owned()));
                         listed_directory = true;
                     }
-                    let relative = file.strip_prefix(&base).unwrap().to_owned();
+                    let relative = file.strip_prefix(base).unwrap().to_owned();
                     steps.push(CopyStep::File {
                         source: file,
                         relative,
@@ -127,25 +173,10 @@ pub(super) fn discover(
             }
             Ok(())
         };
-        if !base.is_dir() {
-            return Ok(None);
-        }
         if options.recursive {
-            filesystem::walk_filtered(&base, include_directory, &mut collect)?;
-        } else if include_directory(&base) {
-            collect(&base, &filesystem::Directory::new(&base))?;
-        }
-
-        if source_directory
-            && (destination_root.starts_with(&base)
-                || destination_root
-                    .canonicalize()
-                    .is_ok_and(|path| base.canonicalize().is_ok_and(|base| path.starts_with(base))))
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "Cannot copy a directory into itself",
-            ));
+            filesystem::walk_filtered(base, include_directory, &mut collect)?;
+        } else if include_directory(base) {
+            collect(base, &filesystem::Directory::new(base))?;
         }
     } else if source_path.is_file()
         || (options.preserve_link
@@ -154,7 +185,7 @@ pub(super) fn discover(
                 .is_ok_and(|info| info.is_symlink()))
     {
         if options.excludes_path(shell, &source_path, false) {
-            return Ok(None);
+            return Ok(Discovery::Empty);
         }
         let source_path = filesystem::long_filename(source_path);
         let name = source_path.file_name().unwrap_or_default().to_owned();
@@ -166,7 +197,7 @@ pub(super) fn discover(
 
     if options.tree_only && !options.list_only {
         if options.update_only {
-            return Ok(None);
+            return Ok(Discovery::Empty);
         }
         steps.retain(|step| !matches!(step, CopyStep::File { .. }));
     }
@@ -176,13 +207,14 @@ pub(super) fn discover(
         } else {
             !(source_directory && options.list_only || excluded_files || excluded_directories)
         };
-    Ok(Some(Plan {
+    Ok(Discovery::Ready(Plan {
         steps,
         writable_blockers,
         destination_root,
         source_directory,
         has_wildcard_source,
-        file_hint: file_hint.is_some(),
+        file_hint: file_hint.is_some() && !options.recursive,
+        recursive_rename,
         report_missing,
     }))
 }

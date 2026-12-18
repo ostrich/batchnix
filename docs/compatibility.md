@@ -38,7 +38,13 @@ Relative paths such as `src/a` stay intact. For absolute Unix paths, Batchnix ch
 
 **ROBOCOPY** requires a space between switches. Use `/L /R:0` for a dry run. Batchnix rejects `/L/R:0` with exit code 16 before copying, moving, or deleting files, even after `/XF` or `/XD`. Windows can treat the joined text as an exclusion and proceed with a live operation. Use `/./l/` for a Unix directory that would conflict with `/L/`. Slashes in a value such as `/LOG:/tmp/copy.log` belong to the path.
 
-**COPY** rejects unknown switches in a group such as `/Y/nope`. Windows can still copy files in this case. For malformed **XCOPY** groups, Batchnix can report the entire invalid switch where Windows reports one letter or a parameter count error.
+**COPY** uses the first letter of a run such as `/BZZ`, which selects binary mode. Use `/B/Z` to request both switches. Give `/Y` and `/-Y` their own slash and keep them separate from following letters. Batchnix rejects unknown letters in a group such as `/Y/nope` before writing. Windows can still copy files in this case. On Unix, `/N` keeps the original filename and `/D` copies ordinary file contents. Neither option creates a short alias or decrypts Windows EFS data.
+
+**XCOPY** accepts groups of single-letter switches. For example, `/LQY` means `/L /Q /Y`. A typo can select valid options, including `/P` (prompt) in `/nope`. In `/l/foo`, the second `o` triggers `Invalid switch - /o`. Multiple errors in a group can produce `Invalid number of parameters`. Both errors return exit code 4 before copying. Use a space after an exclusion filename, as in `/EXCLUDE:/tmp/skip.txt /L`. Batchnix treats every slash in the value as part of the path.
+
+With a directory destination, `XCOPY /S` and `XCOPY /E` look for a literal source filename in the source directory and its subdirectories. The file must exist at the top level. A destination such as `dst\renamed.txt*` renames each match within its own subdirectory. When the destination is an existing file without a trailing `*`, Batchnix copies only the top-level file. Windows can overwrite that file repeatedly with nested matches.
+
+**MOVE** accepts one leading `/Y` or `/-Y` switch. A second switch or one after the source causes a syntax error before any files move. A switch on the command line overrides the default from `COPYCMD`.
 
 ## Batch language
 
@@ -62,7 +68,7 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 
 - Windows DOS-style searches can match filesystem-provided 8.3 names. Linux and macOS use a portable wildcard matcher. Map Windows drive letters to local absolute directories with [`--drive`](usage.md). UNC paths require Windows. `PUSHD` does not allocate temporary drive letters for UNC shares.
 - `DIR /W` fills rows across the terminal. `DIR /D` fills columns from top to bottom. Both use the longest name in the listing to size every column. Redirected and piped listings use an 80-character line width.
-- `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names when the filesystem provides them. XCOPY archive selection (`/A`, `/M`) uses the same flags as ATTRIB. Security copying (`/O`, `/X`) requires Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
+- `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names on Windows. Bare listings (`/B`) accept `/X` on either host and omit the short-name column. XCOPY archive selection (`/A`, `/M`) uses the same flags as ATTRIB. Security copying (`/O`, `/X`) requires Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
 - FINDSTR uses the Windows byte-pattern dialect. Case folding with `/I` and character-class ranges use OEM code page 437, even after a script changes its active console code page.
 - SORT defaults to Windows en-US ordering for OEM code page 437. Use `/L C` for byte ordering. An explicit `/M` can return insufficient memory before writing output. With `/M` omitted, SORT can merge sorted runs using temporary disk space.
 

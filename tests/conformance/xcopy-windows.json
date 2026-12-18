@@ -1977,11 +1977,896 @@
         "stdout": "$ROOT/src/a.txt -> $ROOT/dst/a.txt\n$ROOT/src/b.txt -> $ROOT/dst/b.txt\n$ROOT/src/deep/a.txt -> $ROOT/dst/deep/a.txt\n3 File(s)\n"
       },
       "reference": "b4e3a39221bf61bb"
+    },
+    "xcopy-torture.switches.case": {
+      "fingerprint": "7a9447ff95eda3f3ddc44836bdf7a14759981ad0c4cd944cdde36c52265bc9f5",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /Z\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.conflict": {
+      "fingerprint": "eed8a09933e488e60c338509b9c868a441e597eeb043dd010c1765933338b766",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "The /Z and /O (or /X) options conflict: cannot copy security\nin restartable mode.\n",
+        "stdout": "0 File(s)\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.date-slashes": {
+      "fingerprint": "8eb603aa9ba65f2a4da74b211c7b1a7edbd68081743a159635d66938339f05be",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1 File(s)\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.duplicate": {
+      "fingerprint": "9cb6c679a21f5b5e186551b6ebf91f7d451f7f1a4a365e45db340a794c4695c4",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /z\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.early-date": {
+      "fingerprint": "85abf0eeea1a98463669eeefb30d39d32d1b67a930e1e67af8503e655702e2c0",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid parameter - /d:1-1-1600\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.empty": {
+      "fingerprint": "95612417718e5abfbbd107a19978440d639d28adad832282a20fd401efd3bd86",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - //\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.empty-date": {
+      "fingerprint": "e47e3aa53c7ce1ad6986196e6cc5cd2646105dd1b566ff55e02492a390b14d2f",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /d:\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.empty-duplicate": {
+      "fingerprint": "0395ac8fe2af740a16d9e0a809acd3ace9dab5cfa91ebe5548a17b4de19e241e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid number of parameters\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.error-before-help": {
+      "fingerprint": "9015a57b24f2cff760eec674d0daeaf3306964bbb6d0c91d384a69fab894a9dd",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /z\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.extra-operand": {
+      "fingerprint": "26bfb8dbcf7567e5973ff0b306943ae797ce6e5e022914167853fe58744fe610",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid number of parameters\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.help-group": {
+      "fingerprint": "77400d108a842e19e695fc124ca5d819cf8fb68a79639daf672b74663de5050b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /q\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.inside-word": {
+      "fingerprint": "6f024948ac2bc3ec81663dbd07d770f0f8d069992fb6c8e2b6c569334e84234d",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /o\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.invalid-date": {
+      "fingerprint": "aa5398902ee4da2fcec06389a65422b1e4af86ff34459cd43dcfee0d897329d1",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid parameter - /D:99-99-2020\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.mixed": {
+      "fingerprint": "d2e436d8b836999b721e5f25453b651b21b62f07f2ed437422de5a153b77948b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /o\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.multiple-errors": {
+      "fingerprint": "a56d330eb53c5456a2109af9f4e5d8e990ba9ff90b513acce025d3569b2b4933",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid number of parameters\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.no-source": {
+      "fingerprint": "c7591f0bdd09fd509c0713b32910ccb3e78220e0a89d0b143fc73b4dd56623d4",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /z\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.numeric": {
+      "fingerprint": "c0eb43b545c90232b11919c481fa5b02abbc7c97736003b927d7de6904292dd0",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /l/99\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.parameter": {
+      "fingerprint": "a1db92af81d16a356716ac3638aebeb31aacaa0475ef22bc1bae5bb750c93525",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid parameter - /S\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.repeat-date": {
+      "fingerprint": "2e1d0e91801044296f8e1b417707d14b88d4946813d02d8c02eac01ba0a40589",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid number of parameters\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.repeat-long": {
+      "fingerprint": "f3b571176ff324a0b72d30f6fabe81c1dd8ff69297893e1260933665db5bb8ac",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid parameter - /SPARSE\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.repeat-negative": {
+      "fingerprint": "e3bbfa08369070c9c2852d58c09cbb5be1c4a47069d879a891940e8b3088ce2e",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /-I\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.separate": {
+      "fingerprint": "8d14c1934c8fce6839bc803fed719a510a450d357a44cd4e58eda7553e358c3d",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /Y\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.standalone": {
+      "fingerprint": "eaa9f7cf4cba7ad690eaa2defd58892fd23e12f4aaeb515e6af6b2e287376c08",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /bogus\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.trailing": {
+      "fingerprint": "b549a4269a7778c519d2ead2ee337fe84724db946daa67111b9526d6d146c4a2",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid switch - /\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.two-invalid": {
+      "fingerprint": "67cd03be9f92bb73cc41def21b7370b997563132671a2fdbeaad37387eb0df3b",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 4,
+        "stderr": "Invalid number of parameters\n",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.valid-copy": {
+      "fingerprint": "7136c3b48f3f01c92774a4be722c714558c29b1fac13fe3a625e12af46154686",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1 File(s) copied\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.valid-list": {
+      "fingerprint": "42cc89956410a4402e2a10d966f4f08184aff1338aa1e77bc24318f99bebc3d7",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1 File(s)\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "xcopy-torture.switches.valid-recursion": {
+      "fingerprint": "6cb3647341451e6b80cc0a7d7183ffd02115f96cb46cba37a595380423ad2814",
+      "observation": {
+        "artifacts": {
+          "dst": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "keep.txt": {
+                "bytes": "a2VlcA=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          },
+          "src": {
+            "tree": {
+              "a.txt": {
+                "bytes": "ZGF0YQ=="
+              },
+              "sub": {
+                "directory": true
+              },
+              "sub/b.txt": {
+                "bytes": "bmVzdGVk"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "src\\a.txt\nsrc\\sub\\b.txt\n2 File(s) copied\n"
+      },
+      "reference": "e23e8e6af7080cdf"
     }
   },
   "references": {
     "b4e3a39221bf61bb": {
       "build": "Microsoft Windows [Version 10.0.26300.9974]",
+      "code_page": "Active code page: 437",
+      "locale": "en-US"
+    },
+    "e23e8e6af7080cdf": {
+      "build": "Microsoft Windows [Version 10.0.26300.10251]",
       "code_page": "Active code page: 437",
       "locale": "en-US"
     }

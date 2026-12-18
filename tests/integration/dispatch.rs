@@ -431,7 +431,7 @@ fn compact_invalid_suffixes_stop_before_file_operations() {
         "rmdir /s/q/ src",
         "move/y/nope src/item out",
         "copy/y/nope src/item out",
-        "xcopy/l/nope src/item out",
+        "xcopy/l/unknown src/item out",
     ] {
         let result = root.run(&["/c", command]);
         assert!(!result.status.success(), "{command}: {result:?}");
@@ -464,4 +464,149 @@ fn compact_switch_values_and_program_boundaries() {
     let command = format!("xcopy/l/exclude:{}/? a dst", root.0.display());
     expect(&root.run(&["/c", &command]), 0, "a\n1 File(s)\n");
     assert!(!root.0.join("dst/a").exists());
+}
+
+#[test]
+fn copy_compact_modes_use_the_first_letter_and_keep_slash_boundaries() {
+    let root = Fixture::new();
+    root.write("item", "data");
+    for (flags, expected, bytes) in [
+        ("/any", "        1 file(s) copied.\n", &b"data\x1a"[..]),
+        ("/bzz", "        1 file(s) copied.\n", b"data"),
+        (
+            "/zz/b",
+            "\r  0% copied \r100% copied         1 file(s) copied.\n",
+            b"data",
+        ),
+    ] {
+        expect(
+            &root.run(&["/c", &format!("copy{flags}/y item out")]),
+            0,
+            expected,
+        );
+        assert_eq!(fs::read(root.0.join("out")).unwrap(), bytes);
+    }
+    for flags in ["/ybb", "/-yd", "/b//y", "/y/nope"] {
+        expect(
+            &root.run(&["/c", &format!("copy{flags} item out")]),
+            1,
+            "The syntax of the command is incorrect.\n",
+        );
+        assert_eq!(fs::read(root.0.join("out")).unwrap(), b"data");
+    }
+}
+
+#[test]
+fn recursive_xcopy_applies_the_literal_filename_in_each_directory() {
+    let root = Fixture::new();
+    for directory in ["src/deep", "src/empty", "dst"] {
+        fs::create_dir_all(root.0.join(directory)).unwrap();
+    }
+    root.write("src/a.txt", "root");
+    root.write("src/deep/a.txt", "nested");
+    root.write("src/deep/b.txt", "unrelated");
+    expect(
+        &root.run(&["/c", r"xcopy/e/q/y src\a.txt dst"]),
+        0,
+        "2 File(s) copied\n",
+    );
+    assert_eq!(fs::read(root.0.join("dst/a.txt")).unwrap(), b"root");
+    assert_eq!(fs::read(root.0.join("dst/deep/a.txt")).unwrap(), b"nested");
+    assert!(root.0.join("dst/empty").is_dir());
+    assert!(!root.0.join("dst/deep/b.txt").exists());
+}
+
+#[test]
+fn compact_diagnostics_keep_the_unparsed_suffix() {
+    let root = Fixture::new();
+    root.write("keep", "unchanged");
+    for (command, suffix) in [
+        ("dir /a:-dxo:n", ":n"),
+        ("dir /o:-nz", "z"),
+        ("del /a:rqz keep", "qz"),
+        ("erase /sqP keep", "sqP"),
+        ("rd /qqf keep", "qqf"),
+    ] {
+        let output = root.run(&["/c", command]);
+        assert_eq!(
+            text(&output.stderr),
+            format!("Parameter format not correct - \"{suffix}\".\n"),
+            "{command}"
+        );
+    }
+    expect(&root.run(&["/c", "dir /x /b keep"]), 0, "keep\n");
+    expect(
+        &root.run(&["/c", "attrib /z /l /q +h keep"]),
+        0,
+        "Parameter format not correct -\n",
+    );
+    let result = root.run(&["/c", "robocopy src dst /xf a b /s/zz"]);
+    assert_eq!(result.status.code(), Some(16));
+    assert!(text(&result.stdout).starts_with("\nERROR : Invalid Parameter #6 : \"/s/zz\"\n"));
+    assert!(text(&result.stdout).contains("/MIR can DELETE files"));
+    assert_eq!(fs::read(root.0.join("keep")).unwrap(), b"unchanged");
+}
+
+#[test]
+fn move_rejects_duplicate_and_misplaced_overwrite_switches_before_moving() {
+    let root = Fixture::new();
+    root.write("item", "keep");
+    for command in [
+        "move /-y /y /-y item out",
+        "move /y /y item out",
+        "move item /y out",
+        "move item out /-y",
+    ] {
+        let output = root.run(&["/c", command]);
+        assert_eq!(output.status.code(), Some(1), "{command}");
+        assert_eq!(
+            text(&output.stderr),
+            "The syntax of the command is incorrect.\n"
+        );
+        assert_eq!(fs::read(root.0.join("item")).unwrap(), b"keep");
+        assert!(!root.0.join("out").exists());
+    }
+    root.write(
+        "override.cmd",
+        "@echo off\r\nset COPYCMD=/-Y\r\nmove /y item out\r\n",
+    );
+    root.write("out", "old");
+    assert!(root.run(&["override.cmd"]).status.success());
+    assert_eq!(fs::read(root.0.join("out")).unwrap(), b"keep");
+}
+
+#[test]
+fn recursive_xcopy_rejects_missing_and_cyclic_sources_before_writing() {
+    let root = Fixture::new();
+    fs::create_dir_all(root.0.join("src/deep")).unwrap();
+    fs::create_dir(root.0.join("dst")).unwrap();
+    root.write("src/deep/item", "nested");
+    root.write("src/other", "keep");
+    for (command, message) in [
+        (r"xcopy/e/y src\item dst", "File not found - item"),
+        (
+            r"xcopy/s/y src\other src\deep",
+            "Cannot perform a cyclic copy",
+        ),
+        (r"xcopy/e/y src\* src\new\", "Cannot perform a cyclic copy"),
+    ] {
+        let result = root.run(&["/c", command]);
+        assert_eq!(result.status.code(), Some(4), "{result:?}");
+        assert_eq!(text(&result.stdout), "0 File(s) copied\n");
+        assert_eq!(text(&result.stderr), format!("{message}\n"));
+    }
+    assert!(!root.0.join("src/new").exists());
+    assert!(!root.0.join("src/deep/other").exists());
+    assert_eq!(fs::read_dir(root.0.join("dst")).unwrap().count(), 0);
+    root.write("src/item", "root");
+    expect(
+        &root.run(&["/c", r"xcopy/s/q/y src\item dst\renamed*"]),
+        0,
+        "2 File(s) copied\n",
+    );
+    assert_eq!(fs::read(root.0.join("dst/renamed")).unwrap(), b"root");
+    assert_eq!(
+        fs::read(root.0.join("dst/deep/renamed")).unwrap(),
+        b"nested"
+    );
 }

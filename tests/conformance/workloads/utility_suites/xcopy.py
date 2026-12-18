@@ -10,6 +10,44 @@ NEW = 1704240000
 
 
 def cases():
+    # Check the error stream, ERRORLEVEL and both trees. In particular
+    # a bad group must not turn /L into an operand and start a real copy.
+    for label, command in {
+        "duplicate": r"xcopy/l/zz src\a.txt dst",
+        "inside-word": r"xcopy/l/foo src\a.txt dst",
+        "multiple-errors": r"xcopy/l/unknown src\a.txt dst",
+        "case": r"xcopy src\a.txt dst /l/zZ",
+        "standalone": r"xcopy /bogus src\a.txt dst",
+        "mixed": r"xcopy /l /q/foo src\a.txt dst",
+        "separate": r"xcopy /l /y src\a.txt dst /Y",
+        "parameter": r"xcopy/l/sS src\a.txt dst",
+        "repeat-long": r"xcopy/l/sparse/SPARSE src\a.txt dst",
+        "repeat-negative": r"xcopy/l/-i/-I src\a.txt dst",
+        "repeat-date": r"xcopy/l/d/d src\a.txt dst",
+        "invalid-date": r"xcopy/l/D:99-99-2020 src\a.txt dst",
+        "empty-date": r"xcopy/l/d: src\a.txt dst",
+        "date-slashes": r"xcopy/d:1/1/20/l/q src\a.txt dst",
+        "early-date": r"xcopy/l/d:1-1-1600 src\a.txt dst",
+        "empty-duplicate": r"xcopy/l/q//q src\a.txt dst",
+        "error-before-help": r"xcopy/l/zz/? src\a.txt dst",
+        "help-group": r"xcopy/l/?qq src\a.txt dst",
+        "empty": r"xcopy/l//q src\a.txt dst",
+        "trailing": r"xcopy/l/ src\a.txt dst",
+        "numeric": r"xcopy/l/99 src\a.txt dst",
+        "conflict": r"xcopy/l/xyz src\a.txt dst",
+        "two-invalid": r"xcopy/l/zz/bogus src\a.txt dst",
+        "extra-operand": r"xcopy/l src\a.txt dst extra",
+        "no-source": r"xcopy/l/zz",
+        "valid-list": r"xcopy/lqy src\a.txt dst",
+        "valid-copy": r"xcopy /qy src\a.txt dst",
+        "valid-recursion": r"xcopy /sey src dst",
+    }.items():
+        yield batch(
+            "xcopy", f"switches.{label}", command,
+            files={"src/a.txt": "data", "src/sub/b.txt": "nested", "dst/keep.txt": "keep"},
+            watch=["src", "dst"],
+        )
+
     files = {
         "src/a.txt": "new A\r\n",
         "src/b.txt": "old B\r\n",

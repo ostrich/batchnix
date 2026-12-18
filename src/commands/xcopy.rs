@@ -1,7 +1,10 @@
 //! XCOPY request preparation, traversal, and transfer policy.
 
 mod destination;
+mod parse;
 mod plan;
+
+pub(super) use parse::has_help;
 
 use std::fs;
 use std::io::{self, Write};
@@ -9,8 +12,6 @@ use std::path::Path;
 
 use chrono::{Local, NaiveDate};
 
-use super::compact::{self, Argument};
-use super::options::ParseError;
 use crate::filesystem;
 use crate::io::Streams;
 use crate::io::file::same_file_contents;
@@ -18,7 +19,7 @@ use crate::io::terminal::{OverwritePolicy, confirm, key};
 use crate::platform::metadata::{READONLY, clear_dos_flag, readonly};
 use crate::platform::transfer::clear_readonly;
 use crate::shell::{ExecutionResult, Shell};
-use crate::syntax::{ArgumentTail, strip_outer_quotes, unescape_carets};
+use crate::syntax::ArgumentTail;
 use destination::{
     DestinationDirectories, blocking_file, remove_unused_blockers, source_tree_contains_file,
 };
@@ -33,10 +34,9 @@ pub(super) fn run(
         options,
         source,
         destination,
-    } = match parse(shell, argument_tail) {
+    } = match parse::request(shell, argument_tail) {
         Ok(request) => request,
-        Err(ParseError::Io(error)) => return Err(error),
-        Err(ParseError::Usage(message)) => {
+        Err(message) => {
             streams.write_stderr_line(&message)?;
             return shell.complete_with_status(4);
         }
@@ -53,6 +53,20 @@ pub(super) fn run(
             })?;
         }
         return shell.complete_with_status(4);
+    }
+    if options.restartable && options.owner {
+        streams
+            .write_stderr_line("The /Z and /O (or /X) options conflict: cannot copy security")?;
+        streams.write_stderr_line("in restartable mode.")?;
+        return report(
+            shell,
+            streams,
+            &options,
+            Ok(CopySummary {
+                count: 0,
+                status: 4,
+            }),
+        );
     }
     if let Some(message) = unsupported_request_reason(&options, &source, &destination) {
         streams.write_stderr_line(message)?;
@@ -155,107 +169,6 @@ impl Options {
     }
 }
 
-// The list after /EXCLUDE: may contain quoted paths and slashes.
-// Help detection must respect the same boundary as option parsing.
-pub(super) fn takes_rest(part: &str) -> bool {
-    part.get(..9)
-        .is_some_and(|s| s.eq_ignore_ascii_case("/EXCLUDE:"))
-}
-
-fn parse(shell: &Shell, argument_tail: ArgumentTail<'_>) -> Result<Request, ParseError> {
-    let mut options = Options {
-        overwrite: shell.in_batch(),
-        ..Options::default()
-    };
-    let mut names = Vec::new();
-    for part in compact::scan_with(argument_tail, takes_rest) {
-        let arg = part.decode();
-        let Argument::Switch(raw) = part else {
-            names.push(arg);
-            continue;
-        };
-        let upper = arg.to_ascii_uppercase();
-        match upper.as_str() {
-            "/S" => options.recursive = true,
-            "/E" => {
-                options.empty_directories = true;
-                options.recursive = true;
-            }
-            "/I" => options.assume_directory_destination = true,
-            "/-I" => options.assume_file_destination = true,
-            "/Y" => options.overwrite = true,
-            "/-Y" => options.overwrite = false,
-            "/L" => options.list_only = true,
-            "/Q" => options.quiet = true,
-            "/D" => options.copy_newer_only = true,
-            "/U" => options.update_only = true,
-            "/T" => {
-                options.tree_only = true;
-                options.recursive = true;
-            }
-            "/F" => options.full_names = true,
-            "/H" => options.include_hidden = true,
-            "/K" => options.preserve_readonly = true,
-            "/R" => options.overwrite_readonly = true,
-            "/V" => options.verify = true,
-            "/C" => options.ignore_errors = true,
-            "/W" => options.wait = true,
-            "/P" => options.prompt = true,
-            "/B" => options.preserve_link = true,
-            "/N" => options.use_short_names = true,
-            "/Z" => options.restartable = true,
-            "/COMPRESS" => options.compress = true,
-            "/G" => options.allow_decrypted = true,
-            "/J" => options.unbuffered = true,
-            "/SPARSE" => options.sparse = true,
-            "/-SPARSE" => options.force_dense_copy = true,
-            "/NOCLONE" => options.no_clone = true,
-            "/A" | "/M" => {
-                options.archive_only = true;
-                options.clear_archive = upper == "/M";
-            }
-            "/O" => options.owner = true,
-            "/X" => {
-                options.owner = true;
-                options.audit = true;
-            }
-            _ if upper.starts_with("/EXCLUDE:") => {
-                let raw = unescape_carets(strip_outer_quotes(raw));
-                let payload = raw.split_once(':').map_or("", |(_, payload)| payload);
-                options.exclusion_files.extend(
-                    payload
-                        .split('+')
-                        .filter(|operand| !operand.is_empty())
-                        .map(str::to_owned),
-                );
-            }
-            _ if upper.starts_with("/D:") => {
-                let Ok(date) = NaiveDate::parse_from_str(&arg[3..], "%m-%d-%Y") else {
-                    return Err(ParseError::Usage("Invalid date".into()));
-                };
-                options.minimum_date = Some(date);
-            }
-            _ => {
-                return Err(ParseError::Usage(format!("Invalid switch - {arg}")));
-            }
-        }
-    }
-    let mut names = names.into_iter();
-    let (source, destination) = match (names.next(), names.next(), names.next()) {
-        (Some(source), destination, None) => (source, destination.unwrap_or_else(|| ".".into())),
-        _ => {
-            return Err(ParseError::Usage(
-                "XCOPY requires a source and at most one destination".into(),
-            ));
-        }
-    };
-    Ok(Request {
-        options,
-        source,
-        destination,
-    })
-}
-
 fn unsupported_request_reason(
     options: &Options,
     source: &str,
@@ -282,7 +195,18 @@ fn copy_files(
     options: &Options,
     streams: &mut Streams,
 ) -> io::Result<CopySummary> {
-    let Some(Plan {
+    let plan = match plan::discover(shell, source, destination, options)? {
+        plan::Discovery::Ready(plan) => plan,
+        plan::Discovery::Empty => return Ok(CopySummary::default()),
+        plan::Discovery::Rejected(message) => {
+            streams.write_stderr_line(&message)?;
+            return Ok(CopySummary {
+                count: 0,
+                status: 4,
+            });
+        }
+    };
+    let Plan {
         steps,
         writable_blockers,
         mut destination_root,
@@ -290,10 +214,8 @@ fn copy_files(
         has_wildcard_source,
         file_hint,
         report_missing,
-    }) = plan::discover(shell, source, destination, options)?
-    else {
-        return Ok(CopySummary::default());
-    };
+        recursive_rename,
+    } = plan;
     let (_, pattern) = filesystem::parent_pattern(source);
     if steps.is_empty() {
         remove_unused_blockers(&writable_blockers, options.ignore_errors)?;
@@ -302,7 +224,9 @@ fn copy_files(
         }
         return Ok(CopySummary::default());
     }
-    let directory = if file_hint {
+    let directory = if recursive_rename.is_some() {
+        true
+    } else if file_hint {
         false
     } else if destination_root.is_dir() || destination.ends_with(['\\', '/']) {
         true
@@ -399,8 +323,9 @@ fn copy_files(
             {
                 path.set_file_name(short);
             }
-            #[cfg(not(windows))]
-            let _ = (&mut path, options.use_short_names);
+            if let Some(name) = &recursive_rename {
+                path.set_file_name(name);
+            }
             path
         } else {
             destination_root.clone()
@@ -434,7 +359,11 @@ fn copy_files(
         }
         let source_display_path = if options.update_only {
             shell.paths.display_path(&file)
-        } else if !source_directory && !has_wildcard_source && !source.contains(['/', '\\', ':']) {
+        } else if !options.recursive
+            && !source_directory
+            && !has_wildcard_source
+            && !source.contains(['/', '\\', ':'])
+        {
             let actual = shell.paths.display_path(&file);
             crate::filesystem::ShellPaths::drive_prefix(&actual).map_or_else(
                 || source.to_owned(),

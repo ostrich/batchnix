@@ -113,6 +113,23 @@ impl Hours {
     }
 }
 
+pub(super) enum ParseError {
+    InvalidParameter { index: usize, argument: String },
+    Message(String),
+}
+
+impl From<String> for ParseError {
+    fn from(message: String) -> Self {
+        Self::Message(message)
+    }
+}
+
+impl From<&str> for ParseError {
+    fn from(message: &str) -> Self {
+        Self::Message(message.into())
+    }
+}
+
 impl Request {
     pub(super) fn wait_for_hours(
         &self,
@@ -135,7 +152,7 @@ impl Request {
         self.flags.iter().any(|flag| flag == value)
     }
 
-    pub(super) fn parse(paths: &ShellPaths, layers: Vec<Vec<String>>) -> Result<Self, String> {
+    pub(super) fn parse(paths: &ShellPaths, layers: Vec<Vec<String>>) -> Result<Self, ParseError> {
         let mut request = Self {
             source: String::new(),
             destination: String::new(),
@@ -196,8 +213,13 @@ impl Request {
         Ok(request)
     }
 
-    fn parse_layer(&mut self, paths: &ShellPaths, arguments: Vec<String>) -> Result<(), String> {
+    fn parse_layer(
+        &mut self,
+        paths: &ShellPaths,
+        arguments: Vec<String>,
+    ) -> Result<(), ParseError> {
         let request = self;
+        let total = arguments.len();
         let mut args = arguments.into_iter().peekable();
         // Each job file and the command line can specify their own source
         // and destination. Collect the file masks that follow each pair.
@@ -220,7 +242,13 @@ impl Request {
             }
             let (name, value) = arg.split_once(':').unwrap_or((&arg, ""));
             let upper = name.to_ascii_uppercase();
-            let invalid = || format!("Invalid Parameter: \"{arg}\"");
+            // Mask lists consume extra arguments. The remaining length
+            // gives the one-based position even after /XF, /XD and /IF.
+            let index = total - args.len();
+            let invalid = || ParseError::InvalidParameter {
+                index,
+                argument: arg.clone(),
+            };
             if name[1..].contains('/') {
                 return Err(invalid());
             }
@@ -383,7 +411,7 @@ impl Request {
                 flag if !arg.contains(':') && simple_flag(&flag[1..]) => {
                     request.flags.push(upper);
                 }
-                _ => return Err(unsupported(&arg)),
+                _ => return Err(invalid()),
             }
         }
         Ok(())

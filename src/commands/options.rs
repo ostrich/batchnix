@@ -17,6 +17,37 @@ pub(super) fn native_path(word: &str) -> bool {
     Path::new(&word[..end]).symlink_metadata().is_ok()
 }
 
+pub(super) fn invalid_parameter(value: &str) -> io::Error {
+    io::Error::other(format!("Parameter format not correct - \"{value}\"."))
+}
+
+pub(super) fn invalid_switch(value: &str, known: &str) -> io::Error {
+    if value
+        .as_bytes()
+        .first()
+        .is_some_and(|ch| known.as_bytes().contains(&ch.to_ascii_uppercase()))
+    {
+        invalid_parameter(value)
+    } else {
+        io::Error::other(format!("Invalid switch - \"{value}\"."))
+    }
+}
+
+// DIR and DEL accept /A:R and /AR. When a value is malformed CMD
+// quotes the unconsumed suffix, retaining the user's capitalization.
+pub(super) fn switch_letters(value: &str, allowed: &str) -> io::Result<String> {
+    let value = value.strip_prefix(':').unwrap_or(value);
+    let upper = value.to_ascii_uppercase();
+    if let Some(index) = upper.find(|c| !allowed.contains(c)) {
+        return Err(invalid_parameter(&value[index..]));
+    }
+    Ok(upper)
+}
+
+pub(super) fn attribute_letters(value: &str) -> io::Result<String> {
+    switch_letters(value, "DHRASLIOX-")
+}
+
 pub(super) fn require_operand(
     arguments: &mut impl Iterator<Item = String>,
     switch: &str,
