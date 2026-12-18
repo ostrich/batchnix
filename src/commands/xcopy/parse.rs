@@ -12,6 +12,7 @@ use crate::syntax::{ArgumentTail, strip_outer_quotes, unescape_carets};
 
 const COUNT_ERROR: &str = "Invalid number of parameters";
 
+// See xcopy-torture.switches.date-slashes and .numeric.
 // A slash before a digit belongs to the current token, even when the
 // result is not a valid date. /EXCLUDE: can contain arbitrary Unix paths.
 fn split_switch(word: &str) -> (&str, &str) {
@@ -21,6 +22,7 @@ fn split_switch(word: &str) -> (&str, &str) {
     {
         return (word, "");
     }
+    // See xcopy-torture.switches.empty-duplicate.
     // In //Q the second slash is itself a flag in the group. This
     // makes /Q//Q two errors (an invalid slash and a repeated Q).
     if word == "///" {
@@ -40,8 +42,8 @@ fn split_switch(word: &str) -> (&str, &str) {
     (word, "")
 }
 
-// A question mark can appear among letter flags. Parse the entire group
-// because errors take precedence over help, even in /?QQ.
+// Parse all flags before honoring help. In xcopy-torture.switches.help-group,
+// the repeated Q in /?QQ takes precedence over the question mark.
 pub(in crate::commands) fn has_help(tail: ArgumentTail<'_>) -> bool {
     arguments(tail).is_ok_and(|(switches, _)| switches.seen.contains("?"))
 }
@@ -213,8 +215,8 @@ impl Switches {
     }
 
     fn invalid(&mut self, spelling: &str) -> Result<(), String> {
-        // Windows reports one offending flag with its original case.
-        // A second error replaces that diagnostic with a count error.
+        // Compare xcopy-torture.switches.case and .two-invalid. The first
+        // error preserves the flag’s case. A second becomes a count error.
         if self.error.is_some() {
             return Err(COUNT_ERROR.into());
         }

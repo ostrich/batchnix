@@ -4,24 +4,15 @@
 use std::io;
 
 use super::options::{is_switch, native_path};
-use crate::syntax::{ArgumentTail, decode_command_name, decode_operand};
+use crate::syntax::{
+    ArgumentChar, ArgumentTail, argument_chars, decode_command_name, decode_operand,
+};
 
 /// A slash inside quotes or escaped by a caret is data. A command may
 /// also stop scanning at a value such as XCOPY's /EXCLUDE:/tmp/list.
 pub(super) fn next_slash(word: &str) -> Option<usize> {
-    let mut quoted = false;
-    let mut chars = word.strip_prefix('/')?.char_indices();
-    while let Some((i, ch)) = chars.next() {
-        match ch {
-            '"' => quoted = !quoted,
-            '^' if !quoted => {
-                chars.next();
-            }
-            '/' if !quoted => return Some(i + 1),
-            _ => {}
-        }
-    }
-    None
+    argument_chars(word.strip_prefix('/')?, true)
+        .find_map(|(index, item)| matches!(item, ArgumentChar::Plain('/')).then_some(index + 1))
 }
 
 pub(super) fn joined(word: &str) -> bool {

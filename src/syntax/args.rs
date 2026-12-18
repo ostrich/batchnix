@@ -115,17 +115,40 @@ pub(crate) fn is_batch_delimiter(ch: char) -> bool {
     matches!(ch, ' ' | '\t' | ',' | ';' | '=')
 }
 
-fn split_raw(input: &str, delimiter: impl Fn(char) -> bool, escape_carets: bool) -> (&str, &str) {
+/// A command can give punctuation meaning only in particular contexts.
+/// Keep the raw byte offset so callers can also return slices of the source.
+pub(crate) enum ArgumentChar {
+    Quote,
+    Quoted(char),
+    Escaped(char),
+    Plain(char),
+}
+
+pub(crate) fn argument_chars(
+    input: &str,
+    escape_carets: bool,
+) -> impl Iterator<Item = (usize, ArgumentChar)> {
     let mut quotes = QuoteState::default();
     let mut chars = input.char_indices();
-    while let Some((index, ch)) = chars.next() {
-        match ch {
-            '^' if escape_carets && quotes.is_unquoted() => {
-                chars.next();
+    std::iter::from_fn(move || {
+        let (index, ch) = chars.next()?;
+        let item = match ch {
+            '"' => {
+                quotes.toggle();
+                ArgumentChar::Quote
             }
-            '"' => quotes.toggle(),
-            _ if quotes.is_unquoted() && delimiter(ch) => return input.split_at(index),
-            _ => {}
+            _ if !quotes.is_unquoted() => ArgumentChar::Quoted(ch),
+            '^' if escape_carets => ArgumentChar::Escaped(chars.next().map_or('^', |(_, c)| c)),
+            _ => ArgumentChar::Plain(ch),
+        };
+        Some((index, item))
+    })
+}
+
+fn split_raw(input: &str, delimiter: impl Fn(char) -> bool, escape_carets: bool) -> (&str, &str) {
+    for (index, item) in argument_chars(input, escape_carets) {
+        if matches!(item, ArgumentChar::Plain(ch) if delimiter(ch)) {
+            return input.split_at(index);
         }
     }
     (input, "")
@@ -170,18 +193,13 @@ pub(crate) fn decode_operand(input: &str) -> String {
 
 fn decode(input: &str, keep_quotes: bool) -> String {
     let mut result = String::with_capacity(input.len());
-    let mut quotes = QuoteState::default();
-    let mut chars = input.chars();
-    while let Some(ch) = chars.next() {
-        match ch {
-            '"' => {
-                quotes.toggle();
-                if keep_quotes {
-                    result.push(ch);
-                }
+    for (_, item) in argument_chars(input, true) {
+        match item {
+            ArgumentChar::Quote if keep_quotes => result.push('"'),
+            ArgumentChar::Quote => {}
+            ArgumentChar::Plain(ch) | ArgumentChar::Quoted(ch) | ArgumentChar::Escaped(ch) => {
+                result.push(ch)
             }
-            '^' if quotes.is_unquoted() => result.push(chars.next().unwrap_or('^')),
-            _ => result.push(ch),
         }
     }
     result

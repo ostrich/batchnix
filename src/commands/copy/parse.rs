@@ -5,7 +5,7 @@ use std::io;
 use super::{Operand, Options, Request, TransferMode};
 use crate::commands::options::is_switch;
 use crate::shell::Shell;
-use crate::syntax::QuoteState;
+use crate::syntax::{ArgumentChar, argument_chars};
 
 #[derive(PartialEq, Eq)]
 enum OperandPosition {
@@ -102,30 +102,20 @@ fn tokenize_operands(shell: &Shell, argument_tail: &str) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut word = String::new();
     let mut switches = Vec::new();
-    let mut quotes = QuoteState::default();
     let mut present = false;
-    let mut chars = argument_tail.chars();
-    while let Some(ch) = chars.next() {
-        let escaped = quotes.is_unquoted() && ch == '^';
-        let ch = if escaped {
-            chars.next().unwrap_or('^')
-        } else {
-            ch
-        };
-        match ch {
-            '"' if !escaped => {
-                quotes.toggle();
-                present = true;
-            }
-            '+' if quotes.is_unquoted() => {
+    for (_, item) in argument_chars(argument_tail, true) {
+        match item {
+            ArgumentChar::Quote => present = true,
+            // COPY treats an unquoted plus as a join even after caret decoding.
+            ArgumentChar::Plain('+') | ArgumentChar::Escaped('+') => {
                 finish_word(shell, &mut tokens, &mut word, &mut switches, &mut present);
                 tokens.push(Token::Join);
             }
-            c if quotes.is_unquoted() && !escaped && c.is_whitespace() => {
+            ArgumentChar::Plain(ch) if ch.is_whitespace() => {
                 finish_word(shell, &mut tokens, &mut word, &mut switches, &mut present);
             }
-            ch => {
-                if ch == '/' && quotes.is_unquoted() && !escaped {
+            ArgumentChar::Plain(ch) | ArgumentChar::Quoted(ch) | ArgumentChar::Escaped(ch) => {
+                if matches!(item, ArgumentChar::Plain('/')) {
                     // Remember where the unquoted slashes are. Once we have the
                     // whole word, we can tell an attached switch like `file/B`
                     // from a slash in a Unix path.
@@ -153,6 +143,7 @@ enum Switch {
 }
 
 impl Switch {
+    // See copy_compact_modes_use_the_first_letter_and_keep_slash_boundaries.
     // CMD uses the first mode in a run like /BZZ. /Y and /-Y have
     // to stand alone. Only accept tails made of known switches, so a
     // misspelling such as /nope cannot accidentally authorize a copy.
@@ -263,4 +254,25 @@ fn invalid_syntax() -> io::Error {
         io::ErrorKind::InvalidInput,
         "The syntax of the command is incorrect.",
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn copy_distinguishes_quoted_and_escaped_punctuation() {
+        let shell = Shell::new().unwrap();
+        let tokens = tokenize_operands(&shell, r#""a+b"/B^+é^/A "out file""#);
+        assert!(matches!(
+            tokens.as_slice(),
+            [
+                Token::Word(first),
+                Token::Switch(Switch::Mode(TransferMode::Binary)),
+                Token::Join,
+                Token::Word(second),
+                Token::Word(destination),
+            ] if first == "a+b" && second == "é/A" && destination == "out file"
+        ));
+    }
 }
