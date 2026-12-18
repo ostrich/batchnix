@@ -4,7 +4,7 @@ Batchnix runs Windows batch scripts (`.bat` and `.cmd`) on Linux, macOS, and Win
 
 ## Quick start
 
-Build with Rust 1.88 or newer and a native linker.
+Build with Rust 1.95 or newer and a native linker.
 
 ```sh
 cargo build --release --locked

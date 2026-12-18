@@ -1,6 +1,6 @@
 # Using Batchnix
 
-[Build Batchnix](../README.md#quick-start) with Rust 1.88 or newer and a native linker. The examples below use the executable from the release build.
+[Build Batchnix](../README.md#quick-start) with Rust 1.95 or newer and a native linker. The examples below use the executable from the release build.
 
 ## Run a script or command
 

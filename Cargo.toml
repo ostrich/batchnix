@@ -2,13 +2,13 @@
 name = "batchnix"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.95"
 description = "Cross-platform cmd.exe interpreter and companion utilities"
 license = "MIT"
 
 [dependencies]
 memchr = "2"
-rustyline = { version = "17", default-features = false }
+rustyline = { version = "19", default-features = false }
 crossterm = "0.29"
 encoding_rs = "0.8"
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
