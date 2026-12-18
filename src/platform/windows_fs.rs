@@ -97,7 +97,7 @@ pub(super) fn delete_open_file(file: &std::fs::File) -> io::Result<()> {
             ) => {}
         result => return result,
     }
-    let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
+    let disposition = FILE_DISPOSITION_INFO { DeleteFile: 1 };
     // SAFETY: the file owns a live handle and the buffer matches FileDispositionInfo.
     if unsafe {
         SetFileInformationByHandle(
@@ -500,11 +500,11 @@ pub(super) fn copy_directory_eas(source: &Path, target: &Path) -> io::Result<()>
             &mut result,
             buffer.as_mut_ptr().cast(),
             std::mem::size_of_val(buffer.as_slice()) as u32,
-            false,
+            0, // ReturnSingleEntry
             std::ptr::null(),
             0,
             std::ptr::null(),
-            true,
+            1, // RestartScan
         )
     };
     if status == STATUS_NO_EAS_ON_FILE {
