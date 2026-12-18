@@ -8,8 +8,8 @@ use super::support::{Fixture, binary, text};
 
 fn fixture() -> Fixture {
     let root = Fixture::new();
-    for dir in ["bin", ".config", "custom"] {
-        fs::create_dir(root.0.join(dir)).unwrap();
+    for dir in ["bin", ".config/batchnix", "custom/batchnix"] {
+        fs::create_dir_all(root.0.join(dir)).unwrap();
     }
     for name in ["bin/probe", "bin/other probe", "probe"] {
         root.write(
@@ -89,32 +89,38 @@ for /f "delims=" %%A in ('where tool.exe 2^>nul') do (
 fn config_priority_and_opt_out() {
     let root = fixture();
     let config = "[executables]\n\"tool.exe\" = \"probe\"\n";
-    root.write(".config/batchnix.toml", config);
+    root.write(".config/batchnix/batchnix.toml", config);
     root.write(
         "custom/batchnix.toml",
         "[executables]\n\"tool.exe\" = false\n",
     );
+    root.write("custom/batchnix/batchnix.toml", config);
+    root.write(".config/batchnix.toml", "broken");
     root.write("batchnix.toml", "broken");
     check(
         command(&root).args(["/c", "tool.exe"]).output().unwrap(),
         "bin/probe\n",
     );
+    for invalid_home in ["", "relative"] {
+        check(
+            command(&root)
+                .env("XDG_CONFIG_HOME", invalid_home)
+                .args(["/c", "tool.exe"])
+                .output()
+                .unwrap(),
+            "bin/probe\n",
+        );
+    }
+    root.write(".config/batchnix/batchnix.toml", "[invalid");
     check(
         command(&root)
-            .env("XDG_CONFIG_HOME", "relative")
+            .env("XDG_CONFIG_HOME", root.0.join("custom"))
             .args(["/c", "tool.exe"])
             .output()
             .unwrap(),
         "bin/probe\n",
     );
-    assert!(
-        !command(&root)
-            .env("XDG_CONFIG_HOME", root.0.join("custom"))
-            .args(["/c", "where /q tool.exe"])
-            .status()
-            .unwrap()
-            .success()
-    );
+    root.write(".config/batchnix/batchnix.toml", config);
     for args in [vec!["-n"], vec!["-c", "custom/batchnix.toml"]] {
         assert!(
             !command(&root)
@@ -134,7 +140,7 @@ fn config_priority_and_opt_out() {
                 "-x",
                 &assignment,
                 "--config",
-                ".config/batchnix.toml",
+                ".config/batchnix/batchnix.toml",
                 "/c",
                 "tool.exe",
             ])
@@ -142,7 +148,7 @@ fn config_priority_and_opt_out() {
             .unwrap(),
         "bin/other probe\n",
     );
-    root.write(".config/batchnix.toml", "[invalid");
+    root.write(".config/batchnix/batchnix.toml", "[invalid");
     check(
         command(&root)
             .args(["-n", "-x", "tool.exe=probe", "/c", "tool.exe"])

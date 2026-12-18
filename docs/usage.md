@@ -88,7 +88,7 @@ On Linux and macOS, a script can use a native program when an executable such as
 ./target/release/batchnix -x curl.exe=curl -x tar.exe=bsdtar /C 'where curl.exe tar.exe'
 ```
 
-Batchnix loads `/etc/batchnix.toml` first, then `$XDG_CONFIG_HOME/batchnix.toml` (normally `~/.config/batchnix.toml`). Missing default files are optional. Each user entry overrides the corresponding system entry. Use `false` to disable a mapping.
+Batchnix loads `/etc/batchnix.toml` first, then `$XDG_CONFIG_HOME/batchnix/batchnix.toml` (normally `~/.config/batchnix/batchnix.toml`). Missing default files are optional. Each user entry overrides the corresponding system entry. Use `false` to disable a mapping.
 
 ```toml
 [executables]

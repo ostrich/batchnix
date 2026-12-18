@@ -48,7 +48,7 @@ fn user_config() -> Option<PathBuf> {
                 .filter(|p| p.is_absolute())
                 .map(|p| p.join(".config"))
         })
-        .map(|dir| dir.join("batchnix.toml"))
+        .map(|dir| dir.join("batchnix").join("batchnix.toml"))
 }
 
 fn read(path: &Path, required: bool, mappings: &mut Mappings) -> io::Result<()> {
