@@ -48,6 +48,14 @@ jobs:
         run: |
           cargo build --locked
           python tests/quoting.py target/debug/batchnix${{ runner.os == 'Windows' && '.exe' || '' }} tests/quoting-windows.json
+      - name: Check the manual page against CLI help
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v groff >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y groff-base
+          fi
+          python tools/check_manpage.py target/debug/batchnix
       - name: Validate recorded observations against stock Windows
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.candidate.outcome != 'skipped' }}
         run: python tools/test_runner.py reference --output target/test-results/reference

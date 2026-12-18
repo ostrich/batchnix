@@ -26,7 +26,7 @@ pub fn run_cli() -> i32 {
     }
 }
 
-fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
+fn print_usage() {
     const USAGE: &str = "Usage: batchnix [OPTIONS] [FILE [ARGS...] | /C COMMAND | /K COMMAND]
 
   -h, --help, /?             Print this help
@@ -45,10 +45,16 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
   /U                         Write redirected shell text as UTF-16LE
   /S                         Strip outer command quotes for /C or /K
   /D                         Skip interactive startup scripts";
+    println!("{USAGE}");
+    #[cfg(unix)]
+    println!("\nSee man batchnix for configuration and examples.");
+}
+
+fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     if let Some(first) = args.first() {
         match first.to_ascii_lowercase().as_str() {
             "-h" | "--help" | "/?" => {
-                println!("{USAGE}");
+                print_usage();
                 return Ok(0);
             }
             "-v" | "--version" => {
@@ -102,7 +108,7 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
         }
         match arg.to_ascii_lowercase().as_str() {
             "-h" | "--help" | "/?" => {
-                println!("{USAGE}");
+                print_usage();
                 return Ok(0);
             }
             "-v" | "--version" => {

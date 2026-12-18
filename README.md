@@ -41,6 +41,15 @@ makepkg -si
 
 ## Documentation
 
+The Arch package includes `man batchnix`. On Linux and macOS, preview the [manual page](docs/batchnix.1) with `man -l docs/batchnix.1` from the repository root. To install it for your user account, run
+
+```sh
+mkdir -p "$HOME/.local/share/man/man1"
+install -m 644 docs/batchnix.1 "$HOME/.local/share/man/man1/batchnix.1"
+```
+
+If your manual search path omits that directory, use `man -M "$HOME/.local/share/man" batchnix`.
+
 - [User guide](docs/usage.md)
 - [Windows compatibility](docs/compatibility.md)
 - [Performance on stock Windows and Batchnix](docs/performance.md)

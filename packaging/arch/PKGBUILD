@@ -63,5 +63,6 @@ check() {
 package() {
     install -Dm755 "$srcdir/target/release/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
     install -Dm644 "$srcdir/$_pkgname/batchnix.toml" "$pkgdir/etc/batchnix.toml"
+    install -Dm644 "$srcdir/$_pkgname/docs/batchnix.1" "$pkgdir/usr/share/man/man1/batchnix.1"
     install -Dm644 "$srcdir/$_pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

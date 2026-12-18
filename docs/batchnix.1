@@ -1,0 +1,402 @@
+.Dd December 18, 2026
+.Dt BATCHNIX 1
+.Os Batchnix
+.Sh NAME
+.Nm batchnix
+.Nd run Windows batch scripts and provide an interactive command prompt
+.Sh SYNOPSIS
+.Nm
+.Op Ar options
+.Nm
+.Op Ar options
+.Ar script
+.Op Ar argument ...
+.Nm
+.Op Ar options
+.Cm /C
+.Ar command
+.Nm
+.Op Ar options
+.Cm /K
+.Ar command
+.Nm
+.Fl h | Fl Fl help | Cm /?
+.Nm
+.Fl v | Fl Fl version
+.Sh DESCRIPTION
+.Nm
+interprets Windows batch files
+.Pq Pa .bat No and Pa .cmd
+on Linux, macOS and Windows.
+It provides CMD built-ins and bundled utilities including
+.Cm FINDSTR , XCOPY
+and
+.Cm ROBOCOPY .
+.Pp
+With no script or command,
+.Nm
+reads commands from standard input.
+For an interactive prompt, run it with both standard input and output
+connected to a terminal.
+When running a script, arguments after the script name become its batch
+parameters.
+.Pp
+From a Unix shell, pass the entire
+.Cm /C
+or
+.Cm /K
+command as one argument enclosed in single quotes.
+This lets Batchnix interpret pipes, redirections and backslashes.
+.Sh OPTIONS
+Put options before the script name,
+.Cm /C
+or
+.Cm /K .
+Option names are case-insensitive.
+.Ss General
+.Bl -tag -width Ds
+.It Fl h , Fl Fl help , Cm /?
+Print a usage summary and exit.
+.It Fl v , Fl Fl version
+Print the version and exit.
+.El
+.Ss Execution
+.Bl -tag -width Ds
+.It Cm /C Ar command
+Run the command and exit.
+.It Cm /K Ar command
+Run the command, then read more commands until
+.Cm EXIT
+or end of input.
+.It Cm /S
+Strip the outer quotes from the command following
+.Cm /C
+or
+.Cm /K .
+Without this switch, quotes around an executable path containing spaces
+can be preserved.
+.It Cm /Q
+Start with command echoing off.
+.It Cm /D
+Skip interactive startup scripts.
+Configured executable mappings still apply.
+.El
+.Ss Configuration and paths
+.Bl -tag -width Ds
+.It Fl c Ar file , Fl Fl config Ar file
+Read only the specified TOML file.
+A missing explicit file is an error.
+.It Fl n , Fl Fl no-config
+Skip configuration files.
+Explicit
+.Fl x
+mappings still apply.
+Mutually exclusive with
+.Fl c .
+.It Fl d Ar C=/path , Fl Fl drive Ar C=/path
+Map a drive letter to an existing absolute directory on Linux or macOS.
+Repeat for distinct drive letters.
+.It Fl x Ar name.exe=program , Fl Fl exe Ar name.exe=program
+Set a native executable fallback on Linux or macOS.
+Repeat for multiple names.
+The last assignment for a name overrides earlier assignments and file settings.
+.El
+.Ss Shell behavior
+.Bl -tag -width Ds
+.It Cm /E:ON , /E:OFF
+Enable or disable command extensions.
+Enabled by default.
+.It Cm /V:ON , /V:OFF
+Enable or disable delayed expansion of variables such as
+.Li !count! .
+Disabled by default.
+.It Cm /F:ON , /F:OFF
+Enable or disable Tab completion at the prompt.
+Enabled by default.
+.It Cm /T:bf
+Set terminal colors using two hexadecimal digits, background first
+and foreground second.
+For example,
+.Cm /T:1F
+selects bright white on blue.
+.El
+.Ss Encoding
+.Bl -tag -width Ds
+.It Fl e Ar label , Fl Fl encoding Ar label
+Decode batch scripts using the specified encoding, for example
+.Li windows-1252 .
+.It Cm /A
+Write redirected shell text using the active console code page.
+.It Cm /U
+Write redirected shell text as UTF-16LE.
+.El
+.Sh INTERACTIVE MODE
+Use the arrow keys to edit a line or recall earlier commands.
+Press Tab to complete a filename.
+Use
+.Cm DOSKEY /HISTORY
+to display the session history and
+.Cm DOSKEY /MACROS
+to list macros.
+Macros expand once at the prompt and do not expand in batch files.
+.Pp
+Press Ctrl+C to interrupt a running command.
+Completed filesystem changes remain in effect.
+Use
+.Cm EXIT
+to close the shell.
+.Pp
+Enter
+.Cm HELP
+to list commands.
+For a command's syntax and switches, enter
+.Cm HELP ROBOCOPY
+or
+.Cm ROBOCOPY /? .
+.Sh CONFIGURATION
+On Linux and macOS,
+.Nm
+reads the system file followed by the user file.
+On Windows it reads the user file.
+See
+.Sx FILES
+for locations.
+Missing default files are ignored.
+.Nm
+never searches the current directory for configuration.
+.Pp
+A user configuration might contain the following settings.
+.Bd -literal -offset indent
+[interactive]
+startup = "autoexec.cmd"
+
+[executables]
+"curl.exe" = "curl"
+"tar.exe" = "bsdtar"
+"git.exe" = false
+.Ed
+.Pp
+The
+.Li [executables]
+table applies on Linux and macOS.
+Quote keys containing a dot.
+Names are case-insensitive.
+A user entry replaces the corresponding system entry.
+Set a name to
+.Li false
+to remove its mapping.
+The Arch package supplies system mappings.
+A standalone binary has no built-in mappings.
+.Sh INTERACTIVE STARTUP
+Set
+.Li startup
+under
+.Li [interactive]
+to run a batch file in the current shell before the first prompt or
+the initial
+.Cm /K
+command.
+Relative paths resolve from the directory containing the TOML file.
+The script starts in the shell's working directory.
+For example, place the following in
+.Pa autoexec.cmd
+beside the configuration above.
+.Bd -literal -offset indent
+@echo off
+doskey /listsize=500
+doskey ll=dir /a $*
+.Ed
+.Pp
+Environment changes and macros persist.
+Startup commands stay out of the prompt history.
+Use
+.Cm EXIT /B
+to return from the script.
+A plain
+.Cm EXIT
+closes the shell.
+An unreadable startup file produces a diagnostic and startup continues.
+.Pp
+If both files name scripts, the system script runs first.
+Set
+.Li startup = false
+in the user file to suppress it.
+Startup is opt-in and requires a terminal on both standard input and output.
+Script launches,
+.Cm /C
+and nested CMD invocations skip startup.
+Startup scripts run with your privileges.
+Use
+.Cm /D
+to bypass them for one session.
+.Sh DRIVE MAPPINGS
+With a drive mapped, use Windows paths such as
+.Pa C:\einput.txt
+in commands and redirections.
+Mapped names match case-insensitively.
+Exact spelling wins when multiple names differ only by case.
+An ambiguous match fails.
+Ordinary Unix paths follow host case rules.
+.Pp
+Parent components stop at the mapped root.
+Drive mappings provide no isolation.
+Absolute host paths, symbolic links and native programs can reach files
+outside the mapped directory.
+.Sh EXTERNAL COMMANDS
+Built-ins take precedence over program lookup.
+For an unqualified bundled utility name,
+.Nm
+checks the current directory, the bundled utility, then
+.Ev PATH .
+Use an explicit path to select a particular program.
+.Pp
+An executable mapping applies only when normal lookup of a bare
+.Pa .exe
+name fails.
+The target must be a native program name on
+.Ev PATH
+or an absolute executable path.
+Install the target separately.
+Mappings do not chain.
+.Pp
+Native programs run in the resolved host working directory.
+Batchnix passes argument values without translating embedded drive paths.
+Use host paths for files that a native program opens.
+.Sh ENCODING
+Batch scripts default to UTF-8 and may use LF or CRLF line endings.
+By default, redirected shell text uses UTF-8.
+The script encoding is independent of the console code page.
+Use
+.Cm CHCP
+to inspect or change the active page.
+On Unix the initial page is 437 and the terminal retains its host encoding.
+.Cm /A
+and
+.Cm /U
+affect redirected shell text, leaving native program output unchanged.
+.Sh ENVIRONMENT
+.Bl -tag -width BATCHNIX_ENCODING
+.It Ev BATCHNIX_ENCODING
+Default script encoding label.
+.Fl e
+overrides this value.
+.It Ev PATH
+Directories searched for external programs.
+.It Ev PATHEXT
+Extensions to try when looking up programs without an extension.
+.It Ev PROMPT
+Format of the interactive prompt.
+See
+.Cm HELP PROMPT .
+.It Ev XDG_CONFIG_HOME
+Base directory for user configuration on Linux and macOS.
+An unset, empty or relative value selects
+.Pa ~/.config .
+.It Ev APPDATA
+Base directory for the Windows user configuration.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /etc/batchnix.toml
+System configuration on Linux and macOS.
+.It Pa $XDG_CONFIG_HOME/batchnix/batchnix.toml
+User configuration on Linux and macOS.
+Defaults to
+.Pa ~/.config/batchnix/batchnix.toml .
+.It Pa %APPDATA%\ebatchnix\ebatchnix.toml
+Windows user configuration.
+.El
+.Sh EXIT STATUS
+.Nm
+returns the command or script status.
+Invalid option values and configuration errors return 1.
+On Unix only the low eight bits of the process status are available
+to the parent.
+Use
+.Cm EXIT /B Ar code
+to return an explicit status from a script.
+.Pp
+Some commands preserve the previous
+.Ev ERRORLEVEL
+even when they succeed.
+Interpret utility results according to the command's help.
+For example,
+.Cm ROBOCOPY
+returns 1 when files were copied successfully.
+For copy operations, values of 8 or greater indicate failure.
+A help request can also return a nonzero status.
+.Cm ROBOCOPY /?
+prints help and returns 16 without attempting a copy.
+.Sh EXAMPLES
+Run these examples from a Unix shell.
+.Pp
+Open a prompt, or bypass startup scripts for one session.
+.Bd -literal -offset indent
+batchnix
+batchnix /D
+.Ed
+.Pp
+Run a script with a single argument containing spaces.
+.Bd -literal -offset indent
+batchnix build.cmd "release files"
+.Ed
+.Pp
+Run a pipeline or start a prompt with delayed expansion enabled.
+.Bd -literal -offset indent
+batchnix /C 'echo ready | findstr /L ready'
+batchnix /V:ON /K 'echo !CD!'
+.Ed
+.Pp
+Map the current directory to drive C and list its root.
+.Bd -literal -offset indent
+batchnix -d "C=$PWD" /C 'dir /b C:\e'
+.Ed
+.Pp
+Decode a legacy batch file as Windows-1252.
+.Bd -literal -offset indent
+batchnix -e windows-1252 legacy.cmd
+.Ed
+.Pp
+Bypass both configuration files and look up a native fallback.
+.Bd -literal -offset indent
+batchnix -n -x curl.exe=curl /C 'where curl.exe'
+.Ed
+.Pp
+Start a prompt with a specific configuration or display command help
+without loading one.
+.Bd -literal -offset indent
+batchnix -c batchnix.toml
+batchnix -n /C 'robocopy /?'
+.Ed
+.Sh COMPATIBILITY
+Switch syntax depends on the command.
+For example,
+.Cm dir/b
+accepts an attached switch, while
+.Cm robocopy /L /R:0
+requires separate switches.
+On Unix, an existing relative program path such as
+.Pa dir/b
+takes precedence.
+Use
+.Cm dir /b
+to select the built-in.
+Use
+.Pa /./q
+for a Unix file named
+.Pa q
+in the root directory when
+.Cm /q
+would be a switch.
+.Pp
+UNC paths require Windows.
+An executable mapping does not emulate Windows APIs or make
+Windows binaries portable.
+.Nm
+ignores Windows registry AutoRun commands.
+.Sh SEE ALSO
+.Xr man 1 ,
+.Xr sh 1
+.Pp
+For the user guide and detailed compatibility notes, see
+.Lk https://github.com/ostrich/batchnix .
