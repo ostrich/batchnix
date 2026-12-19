@@ -78,6 +78,14 @@ Pull requests and pushes to `master` run the compatibility checks. Edits limited
 
 CI checks the minimum Rust and Python versions and runs release tests on Linux. Linux, macOS and Windows replay all saved suites against Batchnix. Windows also checks the references against stock commands. Manual and weekly CI runs always use the entire matrix and the extended stress profile. The Cargo audit job runs on weekly and manual runs, changes to Cargo files or CI selection, and when the comparison is unavailable.
 
+### Dependency security updates
+
+Dependabot groups security fixes separately for Cargo and GitHub Actions. Routine version PRs are disabled. Keep Dependabot alerts and security updates enabled in the repository settings.
+
+The [security merge workflow](../.github/workflows/security-lockfiles.yml) runs after PR CI. It can squash a single verified Dependabot commit that modifies only `Cargo.lock` in the Cargo security group. The [merge policy](../tools/merge_security.py) requires the audit, both minimum-version checks, release tests, and all three platforms to pass in the same CI attempt. It reads GitHub metadata and runs only the policy from the default branch. It never runs the proposed code or downloads test artifacts.
+
+If the base branch advances, ask Dependabot to rebase and run the complete checks again. Inspect the merge job log for the reason a PR needs manual review. Changes to manifests and GitHub Actions always require review. When renaming CI jobs or the security group, update the policy and its regression tests together.
+
 ## ROBOCOPY
 
 The [compatibility guide](../docs/compatibility.md#robocopy) describes supported options and limitations. Replay the suite against a local Batchnix build.

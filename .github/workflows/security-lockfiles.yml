@@ -1,0 +1,36 @@
+name: Merge Cargo security fixes
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ["dependabot/cargo/security-fixes-*"]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    steps:
+      # Only use the policy from the default branch revision running this
+      # workflow. Never execute code or download artifacts from the PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: tools/merge_security.py
+          sparse-checkout-cone-mode: false
+      - name: Check eligibility and squash the tested revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/merge_security.py
