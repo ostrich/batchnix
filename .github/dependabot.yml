@@ -1,17 +1,23 @@
 version: 2
+# Dependabot requires a schedule, but zero disables routine version PRs.
+# Security updates have a separate limit and are not tied to this schedule.
 updates:
   - package-ecosystem: github-actions
-    directory: "/"
+    directory: /
     schedule:
       interval: weekly
-  - package-ecosystem: cargo
-    directory: "/"
-    schedule:
-      interval: weekly
+    open-pull-requests-limit: 0
     groups:
-      cargo-minor-and-patch:
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
+      security-fixes:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      security-fixes:
+        applies-to: security-updates
+        patterns: ["*"]

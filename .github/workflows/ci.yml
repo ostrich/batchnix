@@ -26,6 +26,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
+      # The merge policy trusts this group name only for security fixes.
+      - name: Validate Dependabot policy
+        run: |
+          ruby -ryaml -e '
+            config = YAML.safe_load_file(".github/dependabot.yml")
+            abort "Expected Dependabot version 2" unless config.fetch("version") == 2
+            targets = config.fetch("updates").map do |entry|
+              abort "Routine updates must stay disabled" unless entry.fetch("open-pull-requests-limit") == 0
+              group = entry.fetch("groups").fetch("security-fixes")
+              expected = {"applies-to" => "security-updates", "patterns" => ["*"]}
+              abort "Expected grouped security fixes" unless group == expected
+              [entry.fetch("package-ecosystem"), entry.fetch("directory")]
+            end
+            abort "Unexpected Dependabot targets" unless targets.sort == [["cargo", "/"], ["github-actions", "/"]]
+          '
       # Compare the tested merge tree to the PR base, or the entire push
       # to its previous tip. Scheduled and manual runs always use all jobs.
       - id: paths
