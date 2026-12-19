@@ -4,6 +4,7 @@ Batchnix is one Rust crate. Its executable calls `run_cli()`, which builds a she
 
 | Area | Owns |
 | --- | --- |
+| [`calendar.rs`](../src/calendar.rs) | Local time conversion, shared CMD date and time formats, and file date comparisons across the Windows year range. |
 | `cli/` | Startup arguments, prompts, completion, and the interactive loop. Completion can query logical paths and use the CMD word decoder. |
 | `syntax/` | Argument views, logical-statement scanning, borrowed prepared statements, IF and FOR grammar, and redirect syntax. |
 | `shell/` | Interpreter state, batch frames, scope snapshots, expansion, execution of IF and FOR, descriptor application, dispatch, program lookup, and launch policy. |

@@ -10,8 +10,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
 
-use chrono::{Local, NaiveDate};
-
+use crate::calendar::{self, FileDate};
 use crate::filesystem;
 use crate::io::Streams;
 use crate::io::file::same_file_contents;
@@ -102,7 +101,7 @@ struct Options {
     list_only: bool,
     quiet: bool,
     copy_newer_only: bool,
-    minimum_date: Option<NaiveDate>,
+    minimum_date: Option<FileDate>,
     update_only: bool,
     tree_only: bool,
     full_names: bool,
@@ -342,8 +341,8 @@ fn copy_files(
             } else {
                 &file
             };
-            let modified: chrono::DateTime<Local> = dated_path.metadata()?.modified()?.into();
-            if modified.date_naive() < minimum {
+            let modified = calendar::local(dated_path.metadata()?.modified()?)?;
+            if modified.date < minimum {
                 continue;
             }
         }

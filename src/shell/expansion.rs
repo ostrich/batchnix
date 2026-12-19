@@ -2,9 +2,8 @@
 
 use std::borrow::Cow;
 
-use chrono::{Local, Timelike};
-
 use super::Shell;
+use crate::calendar;
 use crate::filesystem::ShellPaths;
 use crate::syntax::QuoteState;
 
@@ -26,8 +25,8 @@ impl Shell {
             "ERRORLEVEL" => Some(self.errorlevel().to_string().into()),
             "CD" => Some(self.paths.display_working_dir().into()),
             "CMDEXTVERSION" => Some("2".into()),
-            "DATE" => Some(current_date().into()),
-            "TIME" => Some(current_time().into()),
+            "DATE" => Some(calendar::cmd_date(calendar::now()).into()),
+            "TIME" => Some(calendar::cmd_time(calendar::now()).into()),
             "CMDCMDLINE" => self.command_line.as_deref().map(Cow::Borrowed),
             "RANDOM" => {
                 let nanos = std::time::SystemTime::now()
@@ -229,13 +228,9 @@ impl Shell {
                 fields.push(crate::filesystem::modifier_attributes(&path, info));
             }
             if modifiers.contains('t')
-                && let Ok(modified) = info.modified()
+                && let Ok(modified) = info.modified().and_then(calendar::local)
             {
-                fields.push(
-                    chrono::DateTime::<chrono::Local>::from(modified)
-                        .format("%m/%d/%Y %I:%M %p")
-                        .to_string(),
-                );
+                fields.push(modified.listing(" "));
             }
             if modifiers.contains('z') {
                 fields.push(if info.is_dir() { 0 } else { info.len() }.to_string());
@@ -372,19 +367,4 @@ impl Shell {
         }
         Cow::Owned(output)
     }
-}
-
-pub(super) fn current_date() -> String {
-    Local::now().format("%a %m/%d/%Y").to_string()
-}
-
-pub(crate) fn current_time() -> String {
-    let now = Local::now();
-    format!(
-        "{:2}:{:02}:{:02}.{:02}",
-        now.hour(),
-        now.minute(),
-        now.second(),
-        now.nanosecond() / 10_000_000
-    )
 }

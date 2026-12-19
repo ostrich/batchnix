@@ -3,9 +3,8 @@
 
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
-
 use super::{Options, Request};
+use crate::calendar::FileDate;
 use crate::commands::compact::{self, Argument};
 use crate::shell::Shell;
 use crate::syntax::{ArgumentTail, strip_outer_quotes, unescape_carets};
@@ -79,7 +78,7 @@ fn arguments(tail: ArgumentTail<'_>) -> Result<(Switches, Vec<String>), String> 
     Ok((switches, names))
 }
 
-fn minimum_date(value: &str) -> Option<NaiveDate> {
+fn minimum_date(value: &str) -> Option<FileDate> {
     let mut fields = value.split(['-', '/']);
     let mut field = || {
         let digits = fields.next()?;
@@ -100,7 +99,7 @@ fn minimum_date(value: &str) -> Option<NaiveDate> {
     if fields.next().is_some() {
         return None;
     }
-    NaiveDate::from_ymd_opt(year as i32, month, day)
+    FileDate::new(year as i32, month.try_into().ok()?, day.try_into().ok()?)
 }
 
 #[derive(Default)]
@@ -264,7 +263,7 @@ mod tests {
             ("1-1-1601", 1601),
             ("1-1-30827", 30827),
         ] {
-            assert_eq!(minimum_date(value), NaiveDate::from_ymd_opt(year, 1, 1));
+            assert_eq!(minimum_date(value), FileDate::new(year, 1, 1));
         }
         for value in [
             "",

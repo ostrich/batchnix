@@ -6,9 +6,9 @@ use std::{
     time::SystemTime,
 };
 
+use crate::calendar::{self, Date};
 use crate::filesystem::matches_path;
 use crate::platform::metadata::dos_attributes;
-use chrono::{DateTime, Local};
 
 use super::{
     options::Request,
@@ -93,12 +93,13 @@ fn classify(source: &Entry, destination: Option<&Entry>, request: &Request) -> i
 
 fn date_in_range(
     time: io::Result<SystemTime>,
-    oldest: Option<chrono::NaiveDate>,
-    newest: Option<chrono::NaiveDate>,
+    oldest: Option<Date>,
+    newest: Option<Date>,
 ) -> io::Result<bool> {
     if oldest.is_none() && newest.is_none() {
         return Ok(true);
     }
-    let date = DateTime::<Local>::from(time?).date_naive();
-    Ok(oldest.is_none_or(|limit| date >= limit) && newest.is_none_or(|limit| date <= limit))
+    let date = calendar::local(time?)?.date;
+    Ok(oldest.is_none_or(|limit| date >= limit.into())
+        && newest.is_none_or(|limit| date <= limit.into()))
 }

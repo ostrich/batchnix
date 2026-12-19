@@ -7,7 +7,6 @@ mod doskey;
 mod environment;
 mod execute;
 mod expansion;
-pub(crate) use expansion::current_time;
 mod launch;
 mod program_lookup;
 mod prompt;

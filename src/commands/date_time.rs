@@ -1,8 +1,7 @@
 //! DATE and TIME share CMD's prompt and blank-input behavior.
 
-use chrono::{Local, NaiveDate, NaiveTime};
-
 use crate::{
+    calendar::{self, Date, Time},
     io::Streams,
     shell::{ExecutionResult, Shell},
 };
@@ -16,22 +15,22 @@ pub(super) fn time(shell: &mut Shell, tail: &str, streams: &mut Streams) -> Exec
 }
 
 fn run(shell: &mut Shell, tail: &str, streams: &mut Streams, date: bool) -> ExecutionResult {
-    let now = Local::now();
     let name = if date { "date" } else { "time" };
     let mut input = tail.trim().to_owned();
-    if input.eq_ignore_ascii_case("/t") && shell.extensions {
-        streams.write_stdout_line(
-            &now.format(if date { "%a %m/%d/%Y " } else { "%I:%M %p" })
-                .to_string(),
-        )?;
-        return shell.succeed_preserving_errorlevel();
-    }
-    if input.is_empty() {
+    let brief = input.eq_ignore_ascii_case("/t") && shell.extensions;
+    if brief || input.is_empty() {
+        let now = calendar::now();
         let current = if date {
-            now.format("%a %m/%d/%Y ").to_string()
+            format!("{} ", calendar::cmd_date(now))
+        } else if brief {
+            now.strftime("%I:%M %p").to_string()
         } else {
-            crate::shell::current_time()
+            calendar::cmd_time(now)
         };
+        if brief {
+            streams.write_stdout_line(&current)?;
+            return shell.succeed_preserving_errorlevel();
+        }
         streams.write_stdout_line(&format!("The current {name} is: {current}"))?;
     }
     loop {
@@ -55,11 +54,9 @@ fn run(shell: &mut Shell, tail: &str, streams: &mut Streams, date: bool) -> Exec
             let value = input.replace(['/', '.'], "-");
             ["%m-%d-%Y", "%m-%d-%y"]
                 .iter()
-                .any(|format| NaiveDate::parse_from_str(&value, format).is_ok())
+                .any(|format| Date::strptime(format, &value).is_ok())
         } else {
-            ["%H:%M", "%H:%M:%S%.f", "%I:%M %p", "%I:%M%p"]
-                .iter()
-                .any(|format| NaiveTime::parse_from_str(&input, format).is_ok())
+            valid_time(&input)
         };
         if valid {
             streams.write_stderr_line("A required privilege is not held by the client.")?;
@@ -67,5 +64,34 @@ fn run(shell: &mut Shell, tail: &str, streams: &mut Streams, date: bool) -> Exec
         }
         streams.write_stdout_line(&format!("The system cannot accept the {name} entered."))?;
         input.clear();
+    }
+}
+
+fn valid_time(input: &str) -> bool {
+    // TIME only checks validity. Accept extra fractional digits without
+    // asking the calendar library to represent sub-nanosecond precision.
+    let value = match input.split_once('.') {
+        Some((clock, digits)) if digits.len() > 9 && digits.bytes().all(|b| b.is_ascii_digit()) => {
+            &input[..clock.len() + 10]
+        }
+        _ => input,
+    };
+    ["%H:%M", "%H:%M:%S%.f", "%I:%M %p", "%I:%M%p"]
+        .iter()
+        .any(|format| Time::strptime(format, value).is_ok())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn time_validates_the_entire_fraction() {
+        for value in ["1:02", "12:34 PM", "8:59am", "21:23:42.1234567890"] {
+            assert!(valid_time(value), "{value}");
+        }
+        for value in ["24:00", "8:60", "1:02:03.123456789x", "1:02:03."] {
+            assert!(!valid_time(value), "{value}");
+        }
     }
 }

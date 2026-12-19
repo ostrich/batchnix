@@ -2,9 +2,8 @@
 
 use std::{fs, io, ops::Range, path::PathBuf};
 
-use chrono::{Days, Local, NaiveDate, NaiveDateTime, TimeDelta};
-
 use super::options::require_operand;
+use crate::calendar::{self, Date, FileTime};
 use crate::filesystem::{self, WildcardMode};
 use crate::io::Streams;
 use crate::shell::{ExecutionResult, Shell};
@@ -99,12 +98,12 @@ fn parse(shell: &Shell, arguments: Vec<String>) -> io::Result<Request> {
 
 #[derive(Clone, Copy)]
 enum DateFilter {
-    After(NaiveDateTime),
-    Through(NaiveDateTime),
+    After(FileTime),
+    Through(FileTime),
 }
 
 impl DateFilter {
-    fn matches(self, modified: NaiveDateTime) -> bool {
+    fn matches(self, modified: FileTime) -> bool {
         match self {
             Self::After(cutoff) => modified > cutoff,
             Self::Through(cutoff) => modified <= cutoff,
@@ -121,34 +120,29 @@ fn parse_date_filter(input: &str) -> io::Result<DateFilter> {
     let invalid =
         || io::Error::other("ERROR: Invalid date specified.\nType \"FORFILES /?\" for usage.");
     let date = if operand.contains('/') {
-        NaiveDate::parse_from_str(operand, "%m/%d/%Y").map_err(|_| invalid())?
+        Date::strptime("%m/%d/%Y", operand).map_err(|_| invalid())?
     } else {
         let days = operand
             .parse::<u64>()
             .ok()
             .filter(|days| *days <= 32_768)
             .ok_or_else(invalid)?;
-        let today = Local::now().date_naive();
-        if after {
-            today.checked_add_days(Days::new(days))
-        } else {
-            today.checked_sub_days(Days::new(days))
-        }
-        .ok_or_else(invalid)?
+        let days = days as i64;
+        calendar::days_from_today(if after { days } else { -days }).ok_or_else(invalid)?
     };
-    let midnight = date.and_time(chrono::NaiveTime::MIN);
     // Stock /D uses 23:59:58 as the cutoff on either side of the date.
-    // See the FORFILES midnight-since and midnight-through probes.
-    if after {
-        midnight
-            .checked_sub_signed(TimeDelta::seconds(2))
-            .map(DateFilter::After)
+    // Compare local wall times so the cutoff also holds on 23- and 25-hour days.
+    let day = if after {
+        date.yesterday().map_err(|_| invalid())?
     } else {
-        midnight
-            .checked_add_signed(TimeDelta::seconds(86_400 - 2))
-            .map(DateFilter::Through)
-    }
-    .ok_or_else(invalid)
+        date
+    };
+    let cutoff = day.at(23, 59, 58, 0).into();
+    Ok(if after {
+        DateFilter::After(cutoff)
+    } else {
+        DateFilter::Through(cutoff)
+    })
 }
 
 fn decode_hex(text: &str) -> io::Result<String> {
@@ -202,7 +196,7 @@ impl Field {
 }
 
 type Placeholder = (Range<usize>, Field);
-type Selected = (PathBuf, fs::Metadata, Option<chrono::DateTime<Local>>);
+type Selected = (PathBuf, fs::Metadata, Option<FileTime>);
 
 fn candidates(request: &Request) -> io::Result<Vec<PathBuf>> {
     let mut entries = Vec::new();
@@ -247,13 +241,12 @@ fn select(
     let mut selected = Vec::new();
     for path in entries {
         let metadata = path.metadata()?;
-        let modified: Option<chrono::DateTime<Local>> = if needs_time {
-            Some(metadata.modified()?.into())
+        let modified = if needs_time {
+            Some(calendar::local(metadata.modified()?)?)
         } else {
             None
         };
-        if date_filter.is_none_or(|filter| filter.matches(modified.as_ref().unwrap().naive_local()))
-        {
+        if date_filter.is_none_or(|filter| filter.matches(modified.unwrap())) {
             selected.push((path, metadata, modified));
         }
     }
@@ -293,12 +286,8 @@ fn execute(
                 )),
                 Field::IsDirectory => if metadata.is_dir() { "TRUE" } else { "FALSE" }.to_owned(),
                 Field::Size => if metadata.is_dir() { 0 } else { metadata.len() }.to_string(),
-                Field::Date => modified.as_ref().unwrap().format("%-m/%-d/%Y").to_string(),
-                Field::Time => modified
-                    .as_ref()
-                    .unwrap()
-                    .format("%-I:%M:%S %p")
-                    .to_string(),
+                Field::Date => modified.unwrap().date.short(),
+                Field::Time => modified.unwrap().clock(),
             };
             output.push_str(&replacement);
             offset = range.end;
@@ -308,4 +297,23 @@ fn execute(
         child.execute_source(&output, streams)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opposite_filters_split_at_the_last_two_seconds() {
+        let since = parse_date_filter("+3/1/2024").unwrap();
+        let through = parse_date_filter("-2/29/2024").unwrap();
+        let leap_day = Date::new(2024, 2, 29).unwrap();
+        let cutoff = leap_day.at(23, 59, 58, 0).into();
+        let later = leap_day.at(23, 59, 58, 100).into();
+        assert!(!since.matches(cutoff));
+        assert!(through.matches(cutoff));
+        assert!(since.matches(later));
+        assert!(!through.matches(later));
+        assert!(parse_date_filter("2/29/2023").is_err());
+    }
 }

@@ -1,7 +1,6 @@
 //! ROBOCOPY command-line options and selection operands.
 
-use chrono::{Days, Local, NaiveDate, Timelike};
-
+use crate::calendar::{self, Date};
 use crate::filesystem::{PathPattern, ShellPaths};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -65,10 +64,10 @@ pub(super) struct Request {
     pub(super) dir_metadata: Metadata,
     pub(super) min_size: Option<u64>,
     pub(super) max_size: Option<u64>,
-    pub(super) min_age: Option<NaiveDate>,
-    pub(super) max_age: Option<NaiveDate>,
-    pub(super) min_access: Option<NaiveDate>,
-    pub(super) max_access: Option<NaiveDate>,
+    pub(super) min_age: Option<Date>,
+    pub(super) max_age: Option<Date>,
+    pub(super) min_access: Option<Date>,
+    pub(super) max_access: Option<Date>,
     pub(super) retries: u64,
     pub(super) wait: u64,
     pub(super) flags: Vec<String>,
@@ -138,11 +137,11 @@ impl Request {
         if let Some(hours) = &self.hours {
             loop {
                 // Re-read local time after each minute, including across DST changes.
-                let now = Local::now();
-                if hours.allows(now.hour() * 100 + now.minute()) {
+                let now = calendar::now();
+                if hours.allows(now.hour() as u32 * 100 + now.minute() as u32) {
                     break;
                 }
-                interrupt.wait(std::time::Duration::from_secs((60 - now.second()).into()))?;
+                interrupt.wait(std::time::Duration::from_secs((60 - now.second()) as u64))?;
             }
         }
         Ok(())
@@ -286,12 +285,11 @@ impl Request {
             }
             let number = || value.parse::<u64>().map_err(|_| invalid());
             let date = || {
-                let today = Local::now().date_naive();
                 let days = number()?;
                 if days < 1900 {
-                    today.checked_sub_days(Days::new(days)).ok_or_else(invalid)
+                    calendar::days_from_today(-(days as i64)).ok_or_else(invalid)
                 } else {
-                    NaiveDate::parse_from_str(value, "%Y%m%d").map_err(|_| invalid())
+                    Date::strptime("%Y%m%d", value).map_err(|_| invalid())
                 }
             };
 

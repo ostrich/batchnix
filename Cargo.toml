@@ -11,7 +11,7 @@ memchr = "2"
 rustyline = { version = "19", default-features = false }
 crossterm = "0.29"
 encoding_rs = "0.8"
-chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+jiff = { version = "1.1", default-features = false, features = ["tz-system", "tzdb-zoneinfo", "tzdb-bundle-platform", "tz-fat", "perf-inline"] }
 tempfile = "3.27"
 toml_edit = { version = "0.25", default-features = false, features = ["parse"] }
 

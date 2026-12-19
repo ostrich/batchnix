@@ -209,7 +209,7 @@ fn dynamic_date_and_command_line_follow_extension_and_environment_rules() {
     let mut lines = stdout.lines();
     let date = lines.next().unwrap();
     assert!(
-        chrono::NaiveDate::parse_from_str(date, "%a %m/%d/%Y").is_ok(),
+        jiff::civil::Date::strptime("%a %m/%d/%Y", date).is_ok(),
         "{date:?}"
     );
     let invocation = lines.next().unwrap();
@@ -254,7 +254,7 @@ fn file_modifiers_combine_metadata_in_stock_order() {
     assert_eq!(fields.len(), 4);
     assert_eq!(fields[0].len(), 11);
     assert!(
-        chrono::NaiveDateTime::parse_from_str(fields[1], "%m/%d/%Y %I:%M %p").is_ok(),
+        jiff::civil::DateTime::strptime("%m/%d/%Y %I:%M %p", fields[1]).is_ok(),
         "{fields:?}"
     );
     assert_eq!(fields[2], "4");

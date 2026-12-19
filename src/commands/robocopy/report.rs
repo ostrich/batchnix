@@ -5,10 +5,9 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Local};
-
 use super::options::{ParseError, Recursion, Request};
 use super::plan::{Class, Entry};
+use crate::calendar::{self, DateTime, FileTime};
 use crate::io::Streams;
 use crate::shell::Shell;
 
@@ -207,7 +206,7 @@ impl<'a> Report<'a> {
         )?;
         self.line(BANNER)?;
         self.line("")?;
-        self.line(&format!("  Started : {}", date(Local::now())))?;
+        self.line(&format!("  Started : {}", date(calendar::now())))?;
         let separator = if request.flag("/QUIT") { '-' } else { ':' };
         self.line(&format!("   Source {separator} {}", path(source, true)))?;
         self.line(&format!(
@@ -333,8 +332,8 @@ impl<'a> Report<'a> {
                 .into_owned()
         };
         let timestamp = if request.flag("/TS") {
-            let modified = DateTime::<Local>::from(entry.metadata.modified()?);
-            format!(" {}\t", modified.format("%Y/%m/%d %H:%M:%S"))
+            let modified = calendar::local(entry.metadata.modified()?)?;
+            format!(" {}\t", modified.timestamp())
         } else {
             String::new()
         };
@@ -388,7 +387,7 @@ impl<'a> Report<'a> {
         code: u32,
         message: &str,
     ) -> io::Result<()> {
-        let now = chrono::Local::now().format("%Y/%m/%d %H:%M:%S");
+        let now = FileTime::from(calendar::now()).timestamp();
         self.line(&format!(
             "{now} ERROR {code} (0x{code:08X}) {operation} {}",
             path(entry, directory)
@@ -444,7 +443,7 @@ impl<'a> Report<'a> {
                 bytes_per_second * 60.0 / 1_048_576.0
             ))?;
         }
-        self.line(&format!("   Ended : {}", date(Local::now())))?;
+        self.line(&format!("   Ended : {}", date(calendar::now())))?;
         self.line("")
     }
 }
@@ -521,8 +520,8 @@ fn path(path: &Path, directory: bool) -> String {
     text
 }
 
-fn date(time: DateTime<Local>) -> String {
-    time.format("%A, %B %-d, %Y %-I:%M:%S %p").to_string()
+fn date(time: DateTime) -> String {
+    time.strftime("%A, %B %-d, %Y %-I:%M:%S %p").to_string()
 }
 
 fn duration(value: Duration) -> String {

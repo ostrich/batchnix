@@ -229,11 +229,12 @@ fn report(
             };
             if request.show_metadata {
                 let info = path.metadata()?;
-                let modified: chrono::DateTime<chrono::Local> = info.modified()?.into();
+                let modified = crate::calendar::local(info.modified()?)?;
                 streams.write_stdout_line(&format!(
-                    "{:>10}    {}  {text}",
+                    "{:>10}    {}   {}  {text}",
                     info.len(),
-                    modified.format("%-m/%-d/%Y   %-I:%M:%S %p")
+                    modified.date.short(),
+                    modified.clock()
                 ))?;
             } else {
                 streams.write_stdout_line(&text)?;

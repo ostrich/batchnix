@@ -1,5 +1,6 @@
 //! Batchnix interpreter and command-line entry point.
 
+mod calendar;
 mod cli;
 mod commands;
 mod filesystem;

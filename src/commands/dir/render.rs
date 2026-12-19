@@ -40,10 +40,8 @@ pub(super) fn render(
                 let path = &entry.path;
                 let info = &entry.metadata;
                 let timestamp = entry_timestamp(info, options.time_field)
-                    .map(|value| {
-                        let local: chrono::DateTime<chrono::Local> = value.into();
-                        local.format("%m/%d/%Y  %I:%M %p").to_string()
-                    })
+                    .and_then(|value| crate::calendar::local(value).ok())
+                    .map(|local| local.listing("  "))
                     .unwrap_or_default();
                 let size = if info.is_dir() {
                     "<DIR>".into()

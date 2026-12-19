@@ -1,9 +1,7 @@
 //! Expansion of PROMPT escape codes.
 
-use super::{
-    Shell,
-    expansion::{current_date, current_time},
-};
+use super::Shell;
+use crate::calendar;
 use crate::filesystem::ShellPaths;
 
 impl Shell {
@@ -33,8 +31,8 @@ impl Shell {
                 Some('C') => output.push('('),
                 Some('F') => output.push(')'),
                 Some('S') => output.push(' '),
-                Some('D') => output.push_str(&current_date()),
-                Some('T') => output.push_str(&current_time()),
+                Some('D') => output.push_str(&calendar::cmd_date(calendar::now())),
+                Some('T') => output.push_str(&calendar::cmd_time(calendar::now())),
                 Some('V') => output.push_str(&format!("Batchnix {}", env!("CARGO_PKG_VERSION"))),
                 Some('+') if self.extensions => {
                     output.extend(std::iter::repeat_n('+', self.directory_stack.len()));
