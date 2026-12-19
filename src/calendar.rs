@@ -8,7 +8,7 @@ pub(crate) use jiff::civil::{Date, DateTime, Time};
 use jiff::{Timestamp, ToSpan, tz::TimeZone};
 
 pub(crate) fn now() -> DateTime {
-    TimeZone::system().to_datetime(Timestamp::now())
+    crate::platform::time_zone::system().to_datetime(Timestamp::now())
 }
 
 pub(crate) fn days_from_today(days: i64) -> Option<Date> {
@@ -98,7 +98,7 @@ impl FileTime {
 }
 
 pub(crate) fn local(time: SystemTime) -> io::Result<FileTime> {
-    in_zone(time, &TimeZone::system())
+    in_zone(time, &crate::platform::time_zone::system())
 }
 
 fn in_zone(time: SystemTime, zone: &TimeZone) -> io::Result<FileTime> {

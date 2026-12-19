@@ -294,3 +294,43 @@ fn path_verify_and_clock_commands() {
         assert!(result.status.success() && super::support::text(&result.stdout).contains(marker));
     }
 }
+
+#[test]
+fn file_time_modifier_uses_local_time_across_a_dst_gap() {
+    use std::time::{Duration, SystemTime};
+
+    let root = Fixture::new();
+    root.write(
+        "probe.cmd",
+        "@echo off\nfor %%i in (before after) do echo %%~ti\n",
+    );
+    // March 10, 2024 at 07:00 UTC is the US Eastern spring transition.
+    for (file, seconds) in [("before", 1_710_053_999), ("after", 1_710_054_000)] {
+        fs::File::create(root.0.join(file))
+            .unwrap()
+            .set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(seconds))
+            .unwrap();
+    }
+    for (zone, expected) in [
+        ("UTC", "03/10/2024 06:59 AM\n03/10/2024 07:00 AM\n"),
+        (
+            "EST5EDT,M3.2.0,M11.1.0",
+            "03/10/2024 01:59 AM\n03/10/2024 03:00 AM\n",
+        ),
+        (
+            "America/New_York",
+            "03/10/2024 01:59 AM\n03/10/2024 03:00 AM\n",
+        ),
+    ] {
+        if zone.contains('/') && jiff::tz::TimeZone::get(zone).is_err() {
+            continue; // Minimal Unix systems may lack an installed zone database.
+        }
+        let result = std::process::Command::new(binary())
+            .current_dir(&root.0)
+            .env("TZ", zone)
+            .arg("probe.cmd")
+            .output()
+            .unwrap();
+        expect(&result, 0, expected);
+    }
+}
