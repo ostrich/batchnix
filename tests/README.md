@@ -64,7 +64,7 @@ Review the new snapshot. Check it on Windows with `run.py reference --expectatio
 
 Observations contain exit status, stdout, stderr, and declared filesystem effects. The default comparison normalizes line endings and temporary workspace paths in streams. Files use exact bytes unless listed in `watch_text`. Use `windows_bytes` for exact redirected stream bytes on Windows or `raw_bytes` and `raw_stderr` for exact bytes on every host. For binary fixtures use `files_base64` and `stdin_base64`. Set `console_output_page` for Windows fixtures whose output depends on the active console output code page. The runner restores the previous page after the case.
 
-When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. CI uploads these results on failure and keeps them for seven days.
+When a comparison fails, start with the case ID and observation diff. Compound workload failures retain their temporary files and report the first differing checkpoint. On failure, the CI job summary lists failed checks and shows excerpts from the first five mismatches per suite. CI uploads these results on failure and keeps them for seven days.
 
 ## Filesystem interactions and cancellation
 

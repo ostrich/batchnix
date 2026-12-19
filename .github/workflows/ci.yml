@@ -72,9 +72,11 @@ jobs:
           python tools/test_runner.py reference --suite all
           --stress-profile ${{ env.STRESS_PROFILE }} --output target/test-results/reference
       - name: Replay CMD and CALL quoting against Windows observations
+        id: quoting
         if: ${{ !cancelled() && steps.candidate.outcome != 'skipped' }}
         run: python tests/quoting.py target/debug/batchnix${{ runner.os == 'Windows' && '.exe' || '' }} tests/quoting-windows.json
       - name: Check the manual page against CLI help
+        id: manpage
         if: ${{ !cancelled() && runner.os == 'Linux' && steps.candidate.outcome != 'skipped' }}
         run: |
           if ! command -v groff >/dev/null; then
@@ -83,8 +85,15 @@ jobs:
           fi
           python tools/check_manpage.py target/debug/batchnix
       - name: Exercise Unix filesystem interactions and cancellation
+        id: filesystem
         if: ${{ !cancelled() && runner.os != 'Windows' && steps.candidate.outcome != 'skipped' }}
         run: python tests/filesystem_stress.py
+      - name: Summarize failures
+        if: failure()
+        continue-on-error: true
+        env:
+          CI_STEPS: ${{ toJSON(steps) }}
+        run: python tools/ci_summary.py
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
