@@ -76,7 +76,7 @@ The harness checks mapped names, binary data, hard and symbolic links, read-only
 
 Pull requests and pushes to `master` run the compatibility checks. Edits limited to established prose files run `git diff --check`. Changes limited to the manual page, its checker and optional prose also build Batchnix on Linux and compare the page with CLI help. The allowlist lives in `tools/ci_paths.py`. Additions, deletions, renames and unavailable comparisons keep the full matrix.
 
-CI checks the minimum Rust and Python versions and runs release tests on Linux. Linux, macOS and Windows replay all saved suites against Batchnix. Windows also checks the references against stock commands. Manual and weekly CI runs always use the entire matrix and the extended stress profile. The separate Cargo audit workflow checks the lockfile weekly, on demand and on dependency changes.
+CI checks the minimum Rust and Python versions and runs release tests on Linux. Linux, macOS and Windows replay all saved suites against Batchnix. Windows also checks the references against stock commands. Manual and weekly CI runs always use the entire matrix and the extended stress profile. The Cargo audit job runs on weekly and manual runs, changes to Cargo files or CI selection, and when the comparison is unavailable.
 
 ## ROBOCOPY
 

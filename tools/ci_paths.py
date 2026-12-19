@@ -1,4 +1,4 @@
-"""Reduce CI only for edits to known documentation files."""
+"""Select platform and audit checks from the entire tested diff."""
 
 import os
 from pathlib import Path
@@ -29,18 +29,25 @@ def classify(diff):
 
 
 def select(base):
+    # Run the audit as well as the full matrix when the comparison is unavailable.
     if not re.fullmatch("[0-9a-f]{40}", base) or base == "0" * 40:
-        return "all"
+        return "all", True
     diff = subprocess.run(["git", "diff", "--no-renames", "--name-status", "-z",
                            base, "HEAD", "--"], stdout=subprocess.PIPE)
-    return classify(diff.stdout) if diff.returncode == 0 else "all"
+    if diff.returncode or not diff.stdout:
+        return "all", True
+    paths = set(diff.stdout.split(b"\0")[1::2])
+    audit = bool(paths & {b"Cargo.toml", b"Cargo.lock", b".github/workflows/ci.yml",
+                          b"tools/ci_paths.py"})
+    return classify(diff.stdout), audit
 
 
 if __name__ == "__main__":
     base = os.environ["BASE_SHA"]
-    scope = select(base)
+    scope, audit = select(base)
     print(f"CI scope: {scope}")
     if scope != "all":
         subprocess.run(["git", "diff", "--check", base, "HEAD", "--"], check=True)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
         print(f"scope={scope}", file=output)
+        print(f"audit={str(audit).lower()}", file=output)
