@@ -72,7 +72,11 @@ On Linux or macOS, build with `cargo build --locked` and run `python3 tests/file
 
 The harness checks mapped names, binary data, hard and symbolic links, read-only flags, declined overwrites, dry runs and purge effects in temporary trees. A pseudo-terminal checks Ctrl+C during serial and parallel moves, purge and retry waits. The retry case needs a non-root user to enforce mode 000. Linux integration tests also exercise a cross-device move when `/dev/shm` is writable and on a different filesystem.
 
-CI checks the minimum Rust and Python versions and runs release tests on Linux. Linux, macOS and Windows replay all saved suites against Batchnix. Windows also checks the references against stock commands. Manual and weekly runs include the extended stress profile.
+## Continuous integration
+
+Pull requests and pushes to `master` run the compatibility checks. Edits limited to established prose files run `git diff --check`. Changes limited to the manual page, its checker and optional prose also build Batchnix on Linux and compare the page with CLI help. The allowlist lives in `tools/ci_paths.py`. Additions, deletions, renames and unavailable comparisons keep the full matrix.
+
+CI checks the minimum Rust and Python versions and runs release tests on Linux. Linux, macOS and Windows replay all saved suites against Batchnix. Windows also checks the references against stock commands. Manual and weekly CI runs always use the entire matrix and the extended stress profile. The separate Cargo audit workflow checks the lockfile weekly, on demand and on dependency changes.
 
 ## ROBOCOPY
 
