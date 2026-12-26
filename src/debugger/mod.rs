@@ -5,6 +5,7 @@
 //! lock while waiting for the user, running a command or draining a pipe.
 
 mod breakpoints;
+pub(crate) mod dap;
 mod terminal;
 
 use std::collections::{BTreeMap, VecDeque};
@@ -117,6 +118,7 @@ impl Pause {
 }
 
 enum Event {
+    Request(serde_json::Value),
     Start(Id, String),
     Exit(Id),
     Stop(Box<Pause>),
@@ -355,7 +357,7 @@ impl Controller {
                     self.files.push(file);
                 }
             }
-            Event::Log(_) => {}
+            Event::Log(_) | Event::Request(_) => {}
             Event::Done(status) => return Some(status),
         }
         None

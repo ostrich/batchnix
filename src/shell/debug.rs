@@ -12,6 +12,10 @@ use crate::syntax::location::{Source, SourceMap};
 use crate::syntax::{self, Condition, PreparedIf};
 
 impl Shell {
+    pub(crate) fn debug_startup_environment(&mut self) {
+        self.startup_env = self.env.fork();
+    }
+
     pub(crate) fn attach(&mut self, debug: Debugger, cancellation: Cancellation<'static>) {
         self.debug = Some(Box::new(debug));
         self.cancellation = cancellation;

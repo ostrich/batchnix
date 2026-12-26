@@ -17,6 +17,7 @@ pub fn run_cli() -> i32 {
             .skip(1)
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect(),
+        None,
     ) {
         Ok(status) => status,
         Err(error) => {
@@ -36,6 +37,7 @@ fn print_usage() {
   -x, --exe NAME.exe=PROGRAM Map a native executable on Linux or macOS (repeatable)
   -c, --config FILE          Use only this configuration file
   -n, --no-config            Skip configuration files
+  --dap                      Run the Debug Adapter Protocol over stdio
   --debug                    Debug a script or /C command
   --debug-commands FILE      Read debugger commands from FILE (implies --debug)
   --trace                    Trace script execution to standard error
@@ -53,7 +55,19 @@ fn print_usage() {
     println!("\nSee man batchnix for configuration and examples.");
 }
 
-fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
+pub(crate) fn run_with_arguments(
+    args: Vec<String>,
+    adapter: Option<crate::debugger::dap::Adapter>,
+) -> io::Result<i32> {
+    if adapter.is_none() {
+        match args.as_slice() {
+            [flag] if flag == "--dap" => return crate::debugger::dap::serve(),
+            [flag, address] if flag == "--debug-worker" => {
+                return crate::debugger::dap::worker(address);
+            }
+            _ => {}
+        }
+    }
     if let Some(first) = args.first() {
         match first.to_ascii_lowercase().as_str() {
             "-h" | "--help" | "/?" => {
@@ -89,7 +103,7 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     let mut config = config::Options::default();
     let mut skip_startup = false;
     let mut command_mode = None;
-    let mut debug = false;
+    let mut debug = adapter.is_some();
     let mut commands = None;
     'options: while let Some(arg) = args.get(index) {
         if let Some(switches) = CmdSwitch::startup(arg)
@@ -217,7 +231,11 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
         if opens_prompt {
             return Err(io::Error::other("--debug requires FILE or /C COMMAND"));
         }
-        crate::debugger::start(shell, commands, execute)
+        if let Some(adapter) = adapter {
+            adapter.start(shell, execute)
+        } else {
+            crate::debugger::start(shell, commands, execute)
+        }
     } else {
         execute(&mut shell)
     }

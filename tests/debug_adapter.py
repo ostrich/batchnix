@@ -1,0 +1,130 @@
+"""Drive the real stdio adapter in a disposable directory, with and without a terminal."""
+import argparse
+import json
+import os
+from pathlib import Path
+from queue import Queue, Empty
+import subprocess
+import tempfile
+import threading
+
+
+class Client:
+    def __init__(self, binary, directory):
+        self.process = subprocess.Popen([binary, "--dap"], cwd=directory, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.worker = None
+        self.sequence = 0
+        self.messages = Queue()
+        self.pending = []
+        self.output = ""
+        threading.Thread(target=self.read, daemon=True).start()
+
+    def read(self):
+        stream = self.process.stdout
+        while header := stream.readline():
+            size = int(header.split(b":")[1])
+            assert stream.readline() == b"\r\n"
+            self.messages.put(json.loads(stream.read(size)))
+        self.messages.put(None)
+
+    def send(self, **message):
+        self.sequence += 1
+        data = json.dumps(dict(seq=self.sequence, **message), ensure_ascii=False).encode()
+        self.process.stdin.write(f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
+        self.process.stdin.flush()
+        return self.sequence
+
+    def wait(self, **fields):
+        while True:
+            for i, message in enumerate(self.pending):
+                if all(message.get(k) == v for k, v in fields.items()):
+                    return self.pending.pop(i)
+            try:
+                message = self.messages.get(timeout=10)
+            except Empty:
+                raise AssertionError((fields, self.pending)) from None
+            assert message, (fields, self.pending)
+            if message.get("event") == "output":
+                self.output += message["body"]["output"]
+            else:
+                self.pending.append(message)
+
+    def request(self, command, success=True, **arguments):
+        seq = self.send(type="request", command=command, arguments=arguments)
+        response = self.wait(request_seq=seq)
+        assert response["success"] is success, response
+        return response.get("body")
+
+    def close(self):
+        self.process.stdin.close()
+        for process in [self.process, self.worker]:
+            if process:
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    raise
+
+
+def exercise(binary, root, terminal):
+    script = root / "debug case.cmd"
+    script.write_bytes(b"@echo off\r\nset name=original\r\ncall :step\r\necho %name%\r\nexit /b 7\r\n:step\r\nset name=changed\r\nexit /b 0\r\n")
+    client = Client(binary, root)
+    try:
+        client.request("initialize", adapterID="batchnix", supportsRunInTerminalRequest=True)
+        launch = client.send(type="request", command="launch", arguments=dict(
+            program=str(script), noConfig=True, cwd=str(root), args=["a & b"], stopOnEntry=True,
+            console="integratedTerminal" if terminal else "internalConsole"))
+        if terminal:
+            reverse = client.wait(command="runInTerminal")
+            args = reverse["arguments"]
+            assert Path(args["args"][0]).samefile(binary)
+            assert args["args"][1] == "--debug-worker" and len(args["args"]) == 3
+            client.worker = subprocess.Popen(args["args"], env={**os.environ, **args["env"]}, cwd=root,
+                                             stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+            client.send(type="response", request_seq=reverse["seq"], command="runInTerminal", success=True)
+        client.wait(event="initialized")
+        client.request("setBreakpoints", source=dict(path=str(script)), breakpoints=[dict(line=3)])
+        client.request("configurationDone")
+        assert client.wait(request_seq=launch)["success"]
+        assert client.wait(event="stopped")["body"]["reason"] == "entry"
+        client.request("continue", threadId=1)
+        assert client.wait(event="stopped")["body"]["reason"] == "breakpoint"
+        client.request("stepIn", threadId=1)
+        client.wait(event="stopped")
+        frames = client.request("stackTrace", threadId=1)["stackFrames"]
+        assert [frame["line"] for frame in frames] == [7, 3], frames
+        frame = frames[0]["id"]
+        scopes = client.request("scopes", frameId=frame)["scopes"]
+        ref = next(s["variablesReference"] for s in scopes if s["name"] == "Environment")
+        env = client.request("variables", variablesReference=ref)["variables"]
+        assert not any(v["name"] == "BATCHNIX_DAP_SESSION" for v in env)
+        client.request("evaluate", False, expression="exec echo bad >leak", frameId=frame, context="hover")
+        assert not (root / "leak").exists()
+        client.request("setVariable", variablesReference=ref, name="name", value="edited")
+        assert client.request("evaluate", expression="%name%", frameId=frame, context="watch")["result"] == "edited"
+        client.request("evaluate", expression="exec! set name=live", frameId=frame, context="repl")
+        assert client.request("evaluate", expression="name", frameId=frame, context="hover")["result"] == "live"
+        data = client.request("dataBreakpointInfo", variablesReference=ref, name="name")
+        client.request("setDataBreakpoints", breakpoints=[dict(dataId=data["dataId"])])
+        client.request("continue", threadId=1)
+        assert client.wait(event="stopped")["body"]["reason"] == "data breakpoint"
+        client.request("variables", False, variablesReference=ref)
+        client.request("continue", threadId=1)
+        assert client.wait(event="exited")["body"]["exitCode"] == 7
+        client.wait(event="terminated")
+        output = client.worker.stdout.read().decode() if terminal else client.output
+        assert output.strip() == "changed", output
+    finally:
+        client.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    args = parser.parse_args()
+    for terminal in [False, True]:
+        with tempfile.TemporaryDirectory() as directory:
+            exercise(args.binary.resolve(), Path(directory), terminal)
+    print("PASS debugger DAP captured output and terminal launch")
