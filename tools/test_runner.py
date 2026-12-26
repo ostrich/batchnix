@@ -120,6 +120,11 @@ def planned_steps(args, binary, output, snapshot):
             yield "python-tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests/conformance"]
         if not supplied_binary:
             yield "build", ["cargo", "build", "--locked"]
+        if args.suite in ("standard", "all") and not args.only:
+            yield "debug-adapter", [sys.executable, "-u", "tests/debug_adapter.py", str(binary)]
+            count = 200 if args.stress_profile == "full" else 12
+            yield "debugger", [sys.executable, "-u", "tests/debugger_stress.py", str(binary),
+                               "--count", str(count), *(["--reference"] if WINDOWS else [])]
     if job in ("candidate", "reference"):
         yield from replay_steps(args, binary, output)
     elif job == "record":

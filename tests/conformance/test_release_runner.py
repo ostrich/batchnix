@@ -22,6 +22,8 @@ class ReleaseRunnerTests(unittest.TestCase):
         args = test_runner.parse_args(["--output", "results", "candidate"])
         steps = dict(test_runner.planned_steps(args, Path("binary"), args.output, None))
         self.assertIn("rust-tests", steps)
+        self.assertIn("debug-adapter", steps)
+        self.assertIn("debugger", steps)
         self.assertIn("--terminal-results", steps["replay"])
         self.assertEqual(steps["terminal"][-1], steps["replay"][-1])
 
