@@ -262,7 +262,7 @@ impl Adapter {
             "configurationDone" | "disconnect" | "terminate" => {}
             "threads" => {
                 return Ok(
-                    json!({"threads":c.names.iter().map(|(id,name)|json!({"id":id,"name":name})).collect::<Vec<_>>()}),
+                    json!({"threads":c.threads.iter().map(|(id,info)|json!({"id":id,"name":info.name})).collect::<Vec<_>>()}),
                 );
             }
             "setBreakpoints" | "setFunctionBreakpoints" | "setDataBreakpoints" => {
@@ -275,7 +275,7 @@ impl Adapter {
             }
             "pause" => {
                 let thread = number(&args["threadId"])?;
-                if !c.names.contains_key(&thread) {
+                if !c.threads.contains_key(&thread) {
                     return Err(io::Error::other("Unknown thread"));
                 }
                 if !c.stops.contains_key(&thread) {

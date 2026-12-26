@@ -120,6 +120,58 @@ def exercise(binary, root, terminal):
         client.close()
 
 
+def interrupt(binary, root):
+    """Pause a running interpreter, then disconnect with work still pending."""
+    client = Client(binary, root)
+    try:
+        client.request("initialize", adapterID="batchnix", linesStartAt1=False, columnsStartAt1=False)
+        command = "(for /l %i in (1,1,10000000) do echo %i>nul) & echo bad>unexpected"
+        launch = client.send(type="request", command="launch",
+                             arguments=dict(command=command, noConfig=True, stopOnEntry=True))
+        client.wait(event="initialized")
+        client.request("configurationDone")
+        assert client.wait(request_seq=launch)["success"]
+        client.wait(event="stopped")
+        frame = client.request("stackTrace", threadId=1)["stackFrames"][0]
+        assert (frame["line"], frame["column"]) == (0, command.index("for")), frame
+        source = client.request("source", sourceReference=frame["source"]["sourceReference"])
+        assert source["content"] == command
+        client.request("continue", threadId=1)
+        client.request("pause", threadId=1)
+        assert client.wait(event="stopped")["body"]["reason"] == "pause"
+        client.request("disconnect", terminateDebuggee=True)
+        assert client.wait(event="exited")["body"]["exitCode"] == 130
+        client.wait(event="terminated")
+        assert not (root / "unexpected").exists()
+    finally:
+        client.close()
+
+
+def pipeline(binary, root):
+    """Both halves of a pipe can be inspected and resumed separately."""
+    client = Client(binary, root)
+    try:
+        client.request("initialize", adapterID="batchnix")
+        launch = client.send(type="request", command="launch", arguments=dict(
+            command='echo hello|find "hello"&echo end', noConfig=True, stopOnEntry=True))
+        client.wait(event="initialized")
+        client.request("configurationDone")
+        assert client.wait(request_seq=launch)["success"]
+        client.wait(event="stopped")
+        client.request("stepIn", threadId=1)
+        workers = [client.wait(event="stopped")["body"]["threadId"] for _ in range(2)]
+        assert sorted(workers) == [2, 3]
+        threads = client.request("threads")["threads"]
+        assert {t["name"] for t in threads} == {"main", "pipeline 1", "pipeline 2"}
+        client.request("continue", threadId=2, singleThread=True)
+        assert client.request("stackTrace", threadId=3)["stackFrames"][0]["column"] == 12
+        client.request("continue", threadId=3)
+        client.wait(event="terminated")
+        assert client.output.splitlines() == ["hello", "end"], client.output
+    finally:
+        client.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
@@ -127,4 +179,7 @@ if __name__ == "__main__":
     for terminal in [False, True]:
         with tempfile.TemporaryDirectory() as directory:
             exercise(args.binary.resolve(), Path(directory), terminal)
-    print("PASS debugger DAP captured output and terminal launch")
+    with tempfile.TemporaryDirectory() as directory:
+        pipeline(args.binary.resolve(), Path(directory))
+        interrupt(args.binary.resolve(), Path(directory))
+    print("PASS debugger DAP consoles, worker stepping, pause and disconnect")

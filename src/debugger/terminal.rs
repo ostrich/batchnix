@@ -424,7 +424,8 @@ impl Terminal {
                 self.list(loc, loc.line, 2)?;
             }
             "threads" => {
-                for (key, name) in &c.names {
+                for (key, info) in &c.threads {
+                    let name = &info.name;
                     writeln!(
                         self.out,
                         "{} {key} {name}  {}",

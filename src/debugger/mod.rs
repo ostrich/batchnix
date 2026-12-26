@@ -130,7 +130,7 @@ impl Pause {
 
 enum Event {
     Request(serde_json::Value),
-    Start(Id, String),
+    Start(Id, ThreadInfo),
     Exit(Id),
     Stop(Box<Pause>),
     Log(String),
@@ -144,10 +144,15 @@ struct Session {
     next: AtomicUsize,
 }
 
+struct ThreadInfo {
+    name: String,
+    plan: Arc<Mutex<Plan>>,
+}
+
 struct Worker {
     id: Id,
     session: Arc<Session>,
-    plan: Mutex<Plan>,
+    plan: Arc<Mutex<Plan>>,
 }
 
 impl Drop for Worker {
@@ -338,11 +343,16 @@ impl Debugger {
 impl Session {
     fn worker(self: &Arc<Self>, name: String, plan: Plan) -> Arc<Worker> {
         let id = self.next.fetch_add(1, Ordering::Relaxed);
-        let _ = self.events.send(Event::Start(id, name));
+        let plan = Arc::new(Mutex::new(plan));
+        let info = ThreadInfo {
+            name,
+            plan: plan.clone(),
+        };
+        let _ = self.events.send(Event::Start(id, info));
         Arc::new(Worker {
             id,
             session: self.clone(),
-            plan: Mutex::new(plan),
+            plan,
         })
     }
 }
@@ -350,13 +360,21 @@ impl Session {
 struct Controller {
     session: Arc<Session>,
     rx: mpsc::Receiver<Event>,
-    names: BTreeMap<Id, String>,
+    threads: BTreeMap<Id, ThreadInfo>,
     stops: BTreeMap<Id, Pause>,
     files: Vec<Arc<Source>>,
 }
 
 impl Controller {
     fn resume(&mut self, id: Id, action: Resume, all: bool) {
+        // A parent waiting for a pipe join or capture drain can still
+        // have an outstanding step. Continuing the whole session from a
+        // worker must also clear the parent's step before the join returns.
+        if all {
+            for info in self.threads.values() {
+                *info.plan.lock().unwrap() = Plan::Running;
+            }
+        }
         self.stops.retain(|&key, stop| {
             if all || key == id {
                 let _ = stop.send.send(Action::Resume(if key == id {
@@ -373,11 +391,11 @@ impl Controller {
 
     fn update(&mut self, event: Event) -> Option<io::Result<i32>> {
         match event {
-            Event::Start(id, name) => {
-                self.names.insert(id, name);
+            Event::Start(id, info) => {
+                self.threads.insert(id, info);
             }
             Event::Exit(id) => {
-                self.names.remove(&id);
+                self.threads.remove(&id);
                 self.stops.remove(&id);
             }
             Event::Stop(stop) => {
@@ -417,7 +435,7 @@ fn run(
     let mut controller = Controller {
         session: session.clone(),
         rx,
-        names: BTreeMap::new(),
+        threads: BTreeMap::new(),
         stops: BTreeMap::new(),
         files: Vec::new(),
     };
