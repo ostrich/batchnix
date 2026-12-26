@@ -63,4 +63,4 @@ class Reference:
             env = {"SystemRoot": str(self.system.parent), "PATH": str(self.system),
                    "TEMP": directory, "TMP": directory, "PATHEXT": ".COM;.EXE;.BAT;.CMD",
                    "ComSpec": str(self.system / "cmd.exe")}
-            return observe(Path(directory), line, [env["ComSpec"], "/d", "/q", "/c"], env)
+            return observe(Path(directory), line, [env["ComSpec"], "/d", "/c"], env)

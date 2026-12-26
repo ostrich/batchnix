@@ -122,3 +122,32 @@ the same probes against stock ROBOCOPY. The scale check compares hashes and modi
 for 10,003 files, then repeats the operation with unchanged input under
 `/MT:1`, `/MT:8`, and `/MT:32`. Use `--only failures`, `--only retry`,
 or `--only scale` to select a workload. The failures workload also runs the retry checks.
+
+## Generated batch programs
+
+The batch language harness covers expansion, scopes, FOR, IF, subroutines,
+command chains, pipes, redirection, escaping and command echo. It compares
+exit status, normalized stdout and stderr, selected batch variables and
+file bytes. Each case is a finite program chosen from a closed grammar.
+A failure report includes the shortest subset of setup lines that reproduces
+the same differing fields and exit codes, when a shorter case exists.
+
+Follow the [isolation instructions](conformance/workloads/compact/README.md)
+for both systems. Record inside a disposable Windows guest with no host
+storage attached. Transfer only the recording to Linux. Replay regenerates
+all programs locally and rejects recordings that disagree with the grammar.
+Never run generated scripts directly on the host.
+
+```sh
+# Windows guest
+py -3 tests/conformance/batch_language.py record --disposable-vm --seed 1729 --profile standard --output language.jsonl
+
+# Linux host
+cargo build --release --locked
+python3 tests/conformance/batch_language.py compare --binary target/release/batchnix --reference language.jsonl --output differences.jsonl
+```
+
+Use `--only INDEX` with `compare` to replay one recorded case.
+For a candidate-only check use `smoke --binary target/release/batchnix`.
+The quick, standard and extended profiles generate 120, 3,000 and 12,000
+cases respectively. Use `--start` and `--count` for a specific range.
