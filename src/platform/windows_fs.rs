@@ -51,12 +51,17 @@ pub(super) fn entry_identity(path: &Path) -> io::Result<(u32, u64)> {
     handle_identity(&file)
 }
 
-pub(super) fn handle_identity(file: &std::fs::File) -> io::Result<(u32, u64)> {
+pub(super) fn handle_info(file: &std::fs::File) -> io::Result<BY_HANDLE_FILE_INFORMATION> {
     let mut info = BY_HANDLE_FILE_INFORMATION::default();
     // SAFETY: file owns the live handle and info is a writable output structure.
     if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
         return Err(io::Error::last_os_error());
     }
+    Ok(info)
+}
+
+pub(super) fn handle_identity(file: &std::fs::File) -> io::Result<(u32, u64)> {
+    let info = handle_info(file)?;
     let index = (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow);
     Ok((info.dwVolumeSerialNumber, index))
 }

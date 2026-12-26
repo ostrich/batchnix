@@ -196,7 +196,7 @@ impl Request {
         if request.threads.is_some() && request.gap_ms.is_some() {
             return Err("/IPG cannot be used with /MT".into());
         }
-        if request.floor.is_some() && request.threads.is_some() {
+        if request.floor.is_some() && (request.threads.is_some() || request.flag("/Z")) {
             return Err("The /LFSM option cannot be used with the /MT or /EFSRAW options.".into());
         }
         let save_only = request.save.is_some() && request.flag("/QUIT");
@@ -433,7 +433,7 @@ fn unsupported(arg: &str) -> String {
 
 fn simple_flag(flag: &str) -> bool {
     [
-        "256", "FAT", "PF", "L", "CREATE", "TIMFIX", "XC", "XN", "XO", "XX", "XL", "IS", "IT",
+        "Z", "256", "FAT", "PF", "L", "CREATE", "TIMFIX", "XC", "XN", "XO", "XX", "XL", "IS", "IT",
         "FFT", "DST", "XJ", "XJD", "XJF", "SL", "X", "V", "TS", "FP", "BYTES", "NS", "NC", "NFL",
         "NDL", "NP", "NJH", "NJS", "TEE", "UNICODE", "QUIT",
     ]

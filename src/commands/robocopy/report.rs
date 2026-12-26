@@ -468,6 +468,9 @@ fn option_line(request: &Request) -> String {
     }
     values.push(format!("/DCOPY:{}", metadata_flags(&request.dir_metadata)));
     values.push(format!("/COPY:{}", metadata_flags(&request.file_metadata)));
+    if request.flag("/Z") {
+        values.push("/Z".into());
+    }
     if request.floor.is_some() {
         values.push("/LFSM".into());
     }

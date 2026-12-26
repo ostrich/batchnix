@@ -497,6 +497,7 @@ fn low_space_mode_checks_options_before_purge_and_skips_dry_runs() -> io::Result
         "/lfsm:1.5G",
         "/lfsm:-1",
         "/lfsm /mt:1",
+        "/lfsm /z",
     ] {
         let result = run(path, &format!("robocopy src dst /mir /r:0 {option}"))?;
         assert_eq!(result.status.code(), Some(16), "{option} {result:?}");
@@ -513,5 +514,103 @@ fn low_space_mode_checks_options_before_purge_and_skips_dry_runs() -> io::Result
     let result = run(path, "robocopy src dst /lfsm:1K /r:0")?;
     assert_eq!(result.status.code(), Some(3), "{result:?}");
     assert_eq!(fs::read(path.join("dst/data"))?, b"payload");
+    Ok(())
+}
+
+#[test]
+fn killed_restartable_copy_keeps_destination_and_resumes_under_mirror() -> io::Result<()> {
+    use std::{
+        process::Stdio,
+        time::{Duration, Instant},
+    };
+
+    let root = tempfile::tempdir()?;
+    let path = root.path();
+    fs::create_dir(path.join("src"))?;
+    fs::create_dir(path.join("dst"))?;
+    let data = vec![b'X'; 1024 * 1024];
+    fs::write(path.join("src/data"), &data)?;
+    let destination = path.join("dst/data");
+    fs::write(&destination, b"original")?;
+    let dry_run = run(path, "robocopy src dst /Z /L /R:0")?;
+    assert_eq!(dry_run.status.code(), Some(1), "{dry_run:?}");
+    assert_eq!(fs::read_dir(path.join("dst"))?.count(), 1);
+
+    let mut child = Command::new(super::support::binary())
+        .current_dir(path)
+        .args(["/c", "robocopy src dst /Z /IPG:250 /R:0"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    // Kill during a gap between buffers. The wait is bounded even when the
+    // copy fails before creating its checkpoint.
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let partial = loop {
+        if child.try_wait()?.is_some() || Instant::now() >= deadline {
+            break None;
+        }
+        if let Some(entry) = fs::read_dir(path.join("dst"))?
+            .flatten()
+            .find(|e| e.file_name().to_string_lossy().starts_with(".batchnix-z-"))
+            && let Ok(mut files) = fs::read_dir(entry.path())
+            && let Some(Ok(file)) = files.next()
+            // Windows directory entries can cache a zero size while
+            // the writer is open. Query the live handle instead.
+            && fs::File::open(file.path()).and_then(|handle| handle.metadata())
+                .is_ok_and(|info| info.len() > 0 && info.len() < data.len() as u64)
+        {
+            break Some(file.path());
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    let _ = child.kill();
+    let output = child.wait_with_output()?;
+    let partial = partial.unwrap_or_else(|| panic!("no partial data appeared: {output:?}"));
+    assert_eq!(fs::read(&destination)?, b"original");
+    assert_eq!(fs::read(path.join("src/data"))?, data);
+    #[cfg(unix)]
+    let identity = std::os::unix::fs::MetadataExt::ino(&partial.metadata()?);
+    let result = run(path, "robocopy src dst /Z /MIR /MOV /MT:2 /R:0")?;
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(fs::read(&destination)?, data);
+    #[cfg(unix)]
+    assert_eq!(
+        identity,
+        std::os::unix::fs::MetadataExt::ino(&destination.metadata()?)
+    );
+    assert!(!partial.exists());
+    assert!(!path.join("src/data").exists());
+    assert_eq!(fs::read_dir(path.join("dst"))?.count(), 1);
+    Ok(())
+}
+
+#[test]
+fn restartable_parallel_copy_stages_each_file_independently() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    let path = root.path();
+    fs::create_dir(path.join("src"))?;
+    for index in 0..12 {
+        fs::write(
+            path.join(format!("src/item{index}")),
+            vec![index; usize::from(index) * 16384],
+        )?;
+    }
+    #[cfg(windows)]
+    fs::write(path.join("src/item3:details"), b"alternate stream")?;
+    let result = run(path, "robocopy src dst /Z /MT:4 /R:0 /MOV")?;
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(fs::read_dir(path.join("src"))?.count(), 0);
+    assert_eq!(fs::read_dir(path.join("dst"))?.count(), 12);
+    for index in 0..12 {
+        assert_eq!(
+            fs::read(path.join(format!("dst/item{index}")))?,
+            vec![index; usize::from(index) * 16384]
+        );
+    }
+    #[cfg(windows)]
+    assert_eq!(
+        fs::read(path.join("dst/item3:details"))?,
+        b"alternate stream"
+    );
     Ok(())
 }

@@ -38,6 +38,17 @@ impl<'a> StagedFile<'a> {
         })
     }
 
+    /// Move a verified, complete checkpoint into ordinary staging. Never
+    /// leave partially applied metadata behind for a future data retry.
+    pub(super) fn adopt(destination: &'a Path, path: &Path, file: fs::File) -> io::Result<Self> {
+        let temporary = tempfile::NamedTempFile::new_in(parent(destination))?.into_temp_path();
+        fs::rename(path, &temporary)?;
+        Ok(Self {
+            destination,
+            file: tempfile::NamedTempFile::from_parts(file, temporary),
+        })
+    }
+
     pub(crate) fn path(&self) -> &Path {
         self.file.path()
     }

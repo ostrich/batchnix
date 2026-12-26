@@ -176,6 +176,7 @@ fn copy_data(
     // those copies and all replacements still use a temporary file.
     #[cfg(windows)]
     if file.previous.is_none()
+        && !request.flag("/Z")
         && streams.is_empty()
         && !request.file_metadata.security
         && request.add_attributes == 0
@@ -212,13 +213,14 @@ fn copy_data(
     }
 
     // Stage output beside the destination so a failed data transfer preserves the old file.
-    let mut staged = StagedFile::ordinary(destination)?;
-    copy_interruptible(
-        input,
-        staged.as_file_mut(),
-        interrupt,
-        request.gap_ms.unwrap_or(0),
-    )?;
+    let gap = request.gap_ms.unwrap_or(0);
+    let staged = if request.flag("/Z") {
+        crate::platform::transfer::copy_restartable(destination, input, interrupt, gap)?
+    } else {
+        let mut staged = StagedFile::ordinary(destination)?;
+        copy_interruptible(input, staged.as_file_mut(), interrupt, gap)?;
+        staged
+    };
     #[cfg(windows)]
     for (name, _) in streams {
         let mut source_name = file.source.path.as_os_str().to_os_string();

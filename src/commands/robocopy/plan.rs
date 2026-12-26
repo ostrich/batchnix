@@ -425,6 +425,17 @@ fn pair(
     directory
         .conflicts
         .sort_by_key(|conflict| conflict.source.metadata.is_dir());
+    // An interrupted /Z copy is a sibling of its destination. Protect
+    // only the exact checkpoint names needed by this run from /MIR.
+    if request.flag("/Z") {
+        for file in &directory.files {
+            if file.action == Some(FileAction::Data) {
+                targets.remove(&crate::platform::transfer::checkpoint_name(
+                    &file.destination,
+                ));
+            }
+        }
+    }
     for (key, entry) in targets {
         if interrupt.requested() {
             return Err(BranchFailure {

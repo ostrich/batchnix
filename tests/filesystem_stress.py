@@ -89,15 +89,18 @@ def cancel(binary, root, mode):
     dst.mkdir()
     retry = mode == "retry"
     purge = mode == "purge"
-    paced = mode == "paced"
+    restart = mode == "restart"
+    low_space = mode == "low-space"
+    paced = mode == "paced" or restart
     initial = dst if purge else src
-    count = 2 if retry or paced else 1500
+    count = 2 if retry or paced or low_space else 1500
     data = b"original" * (16384 if paced else 1)
     for i in range(count):
         (initial / f"item{i:04}").write_bytes(data)
     if retry:
         (src / "item0000").chmod(0)
-    flags = {"parallel": "/mov /mt:4", "purge": "/mir", "paced": "/mov /ipg:30000"}.get(mode, "/mov")
+    flags = {"parallel": "/mov /mt:4", "purge": "/mir", "paced": "/mov /ipg:30000",
+             "low-space": "/mov /lfsm:100%%", "restart": "/mov /z /ipg:30000"}.get(mode, "/mov")
     (root / "move.cmd").write_text(
         f"@echo off\nrobocopy src dst /r:3 /w:30 /np /njh {flags}\necho resumed>resumed\n")
     transcript = Transcript()
@@ -108,10 +111,13 @@ def cancel(binary, root, mode):
         console.type(b"move.cmd\r")
         if retry:
             transcript.expect(b"Retrying...")
+        elif low_space:
+            transcript.expect(b"Waiting for space")
         elif paced:
             # Interrupt during the inter-packet delay, before publication.
             deadline = time.monotonic() + 8
-            while not any(p.stat().st_size for p in dst.iterdir()):
+            pattern = ".batchnix-z-*/partial-*" if restart else "*"
+            while not any(p.stat().st_size for p in dst.glob(pattern)):
                 if time.monotonic() >= deadline:
                     raise TimeoutError("paced transfer never wrote its first packet")
                 time.sleep(0.01)
@@ -141,6 +147,15 @@ def cancel(binary, root, mode):
             name = f"item{i:04}"
             retained = src / name if (src / name).exists() else dst / name
             assert retained.read_bytes() == data, (mode, name)
+        if low_space:
+            assert not any(dst.iterdir())
+        if restart:
+            assert len(list(dst.glob(".batchnix-z-*/partial-*"))) == 1
+            completed = subprocess.run([binary, "-n", "/c", "robocopy src dst /z /mov /r:0"],
+                                       cwd=root, capture_output=True, timeout=10)
+            assert completed.returncode == 1, completed
+            assert not any(src.iterdir())
+            assert {p.name: p.read_bytes() for p in dst.iterdir()} == {f"item{i:04}": data for i in range(count)}
         assert all(path.name.startswith("item") for path in dst.iterdir())
     finally:
         console.close()
@@ -159,7 +174,7 @@ def main():
         with tempfile.TemporaryDirectory() as directory:
             exercise(binary, Path(directory), seed, args.count)
             print(f"PASS filesystem seed={seed} count={args.count}", flush=True)
-    for mode in ("serial", "parallel", "purge", "retry", "paced"):
+    for mode in ("serial", "parallel", "purge", "retry", "paced", "low-space", "restart"):
         if mode == "retry" and os.geteuid() == 0:
             print("SKIP retry (root can read a mode-000 file)")
             continue

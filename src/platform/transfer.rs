@@ -1,7 +1,9 @@
 //! Native file transfer and permission operations.
 
 mod directory;
+mod restart;
 mod staged;
+pub(crate) use restart::{checkpoint_name, copy_restartable};
 pub(crate) use staged::{StagedFile, replace_blocking_file};
 
 use std::{fs, io, path::Path};
