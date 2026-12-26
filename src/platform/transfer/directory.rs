@@ -6,6 +6,10 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use super::{copy_link, remove_moved_source, staged};
+use crate::platform::interrupt::Cancellation;
+use crate::platform::metadata::{self, FileIdentity, existing_entry, is_link};
+
 // Joining an empty path appends a slash, which would follow a replacement
 // symlink even when using symlink_metadata on the root.
 fn at(root: &Path, relative: &Path) -> PathBuf {
@@ -16,10 +20,6 @@ fn at(root: &Path, relative: &Path) -> PathBuf {
     }
 }
 
-use super::{copy_link, remove_moved_source, staged};
-use crate::platform::interrupt::Cancellation;
-use crate::platform::metadata::{self, FileIdentity, existing_entry, is_link};
-
 struct Entry {
     relative: PathBuf,
     original: FileIdentity,
@@ -27,15 +27,24 @@ struct Entry {
     directory: bool,
     size: u64,
     modified: SystemTime,
+    // Timestamp precision can differ between the two filesystems.
+    copied_modified: Option<SystemTime>,
 }
 
 impl Entry {
     fn verify(&self, source: &Path, destination: &Path, cleanup: bool) -> io::Result<()> {
         let path = at(source, &self.relative);
         let info = path.symlink_metadata()?;
+        let copy = at(destination, &self.relative);
+        if let Some(expected) = self.copied_modified {
+            let copied = copy.symlink_metadata()?;
+            if copied.len() != self.size || copied.modified()? != expected {
+                return Err(io::Error::other("Destination file changed during MOVE"));
+            }
+        }
         // Removing children changes their parent's modification time.
         if self.original != FileIdentity::at(&path)?
-            || self.copy != FileIdentity::at(&at(destination, &self.relative))?
+            || self.copy != FileIdentity::at(&copy)?
             || (!(cleanup && self.directory)
                 && (self.size != info.len() || self.modified != info.modified()?))
         {
@@ -107,6 +116,11 @@ pub(super) fn move_tree(
             directory,
             size: info.len(),
             modified: info.modified()?,
+            copied_modified: if info.is_file() && !is_link(&info) {
+                Some(to.symlink_metadata()?.modified()?)
+            } else {
+                None
+            },
         });
     }
 
@@ -159,4 +173,33 @@ fn restore(_from: &Path, to: &Path, info: &fs::Metadata) -> io::Result<()> {
     #[cfg(unix)]
     metadata::copy_stored(_from, to, 0, 0)?;
     fs::set_permissions(to, info.permissions())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cleanup_checks_the_published_copy_even_if_the_name_has_not_changed() -> io::Result<()> {
+        let source = tempfile::tempdir()?;
+        let target = tempfile::tempdir()?;
+        let from = source.path().join("data");
+        let to = target.path().join("data");
+        fs::write(&from, b"original")?;
+        fs::copy(&from, &to)?;
+        let entry = Entry {
+            relative: "data".into(),
+            original: FileIdentity::at(&from)?,
+            copy: FileIdentity::at(&to)?,
+            directory: false,
+            size: from.metadata()?.len(),
+            modified: from.metadata()?.modified()?,
+            copied_modified: Some(to.metadata()?.modified()?),
+        };
+        entry.verify(source.path(), target.path(), true)?;
+        fs::write(&to, b"changed")?;
+        assert!(entry.verify(source.path(), target.path(), true).is_err());
+        assert_eq!(fs::read(from)?, b"original");
+        Ok(())
+    }
 }
