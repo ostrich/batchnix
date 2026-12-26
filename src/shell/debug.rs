@@ -29,15 +29,25 @@ impl Shell {
         }
     }
 
+    #[cold]
+    pub(super) fn debug_dispatch(&mut self, source: &str, command: &str) -> bool {
+        let mut debug = self.debug.take().unwrap();
+        debug.dispatch(self, source, command);
+        self.debug = Some(debug);
+        !self.cancellation().requested()
+    }
+
+    #[cold]
     pub(super) fn debug_operation(
         &mut self,
         source: &str,
+        boundary: crate::debugger::Boundary,
         execute: impl FnOnce(&mut Shell) -> ExecutionResult,
     ) -> ExecutionResult {
         let mut debug = self.debug.take().unwrap();
         let parent = debug.current.clone();
         let map = debug.map.clone();
-        debug.enter(self, source);
+        debug.enter(self, source, boundary);
         self.debug = Some(debug);
         let result = if self.cancellation().requested() {
             self.interrupt_execution()

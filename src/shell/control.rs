@@ -1,9 +1,9 @@
 //! Runtime evaluation of prepared IF and FOR statements.
 
-use super::diagnostics::Observation;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
 
+use super::diagnostics::Observation;
 use crate::filesystem::{self, WildcardMode};
 use crate::io::Streams;
 use crate::shell::{ControlFlow, ExecutionResult, Shell};

@@ -30,6 +30,16 @@ enum Resume {
     Continue,
 }
 
+// A pipeline has a parent stepping boundary. Only its workers execute
+// commands, so a command breakpoint must never fire on the parent.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Boundary {
+    Statement,
+    Control,
+    Pipeline,
+    Dispatch,
+}
+
 enum Plan {
     Entry,
     Step,
@@ -64,6 +74,7 @@ pub(crate) struct Snapshot {
     pub state: BTreeMap<String, String>,
     pub history: Vec<String>,
     pub percent: String,
+    pub ready: Option<String>,
 }
 
 impl Snapshot {
@@ -152,6 +163,7 @@ pub(crate) struct Debugger {
     pub current: Option<Location>,
     pub callers: Vec<Location>,
     depth: usize,
+    ready: Option<String>,
     history: VecDeque<String>,
     watched: BTreeMap<Id, Option<String>>,
 }
@@ -167,6 +179,7 @@ impl Debugger {
             current: None,
             callers: Vec::new(),
             depth: 0,
+            ready: None,
             history: VecDeque::new(),
             watched: BTreeMap::new(),
         }
@@ -196,12 +209,32 @@ impl Debugger {
 
     fn snapshot(&self, shell: &Shell, source: &str) -> Snapshot {
         let mut view = shell.debug_snapshot(self);
+        view.ready = self.ready.clone();
         view.percent = source.trim().to_string();
         view.history = self.history.iter().cloned().collect();
         view
     }
 
-    pub fn enter(&mut self, shell: &mut Shell, source: &str) {
+    pub fn dispatch(&mut self, shell: &mut Shell, source: &str, expanded: &str) {
+        let Some(loc) = &self.current else { return };
+        let session = &self.worker.session;
+        let reason = session.points.lock().unwrap().before(
+            self.worker.id,
+            shell,
+            loc,
+            expanded,
+            Boundary::Dispatch,
+            &session.events,
+        );
+        if let Some(reason) = reason {
+            self.ready = Some(expanded.to_owned());
+            self.pause(shell, source, reason);
+            self.ready = None;
+            self.baseline(shell);
+        }
+    }
+
+    pub fn enter(&mut self, shell: &mut Shell, source: &str, boundary: Boundary) {
         if let Some(location) = self.map.as_ref().and_then(|m| m.location(source)) {
             self.current = Some(location);
         }
@@ -209,12 +242,14 @@ impl Debugger {
         let Some(loc) = &self.current else { return };
         let worker = &self.worker;
         let session = &worker.session;
-        let mut reason =
-            session
-                .points
-                .lock()
-                .unwrap()
-                .before(worker.id, shell, loc, source, &session.events);
+        let mut reason = session.points.lock().unwrap().before(
+            worker.id,
+            shell,
+            loc,
+            source,
+            boundary,
+            &session.events,
+        );
         let frames = self.callers.len();
         {
             let plan = worker.plan.lock().unwrap();
@@ -387,11 +422,18 @@ fn run(
         files: Vec::new(),
     };
     let result = std::thread::scope(|scope| {
-        scope.spawn(move || {
-            let status = execute(&mut shell);
-            drop(shell);
-            let _ = session.events.send(Event::Done(status));
-        });
+        // The normal process stack accommodates 64 batch frames. The OS
+        // default for a new Rust thread can be considerably smaller.
+        std::thread::Builder::new()
+            .name("batchnix".into())
+            .stack_size(16 * 1024 * 1024)
+            .spawn_scoped(scope, move || {
+                let status =
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| execute(&mut shell)))
+                        .unwrap_or_else(|_| Err(io::Error::other("Interpreter thread panicked")));
+                drop(shell);
+                let _ = session.events.send(Event::Done(status));
+            })?;
         let result = control(&mut controller);
         if !matches!(result, Ok(Some(_))) {
             command.cancel();

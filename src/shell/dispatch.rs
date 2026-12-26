@@ -1,8 +1,8 @@
 //! Dispatch to shell commands, batch files, and native programs.
 
-use super::diagnostics::Observation;
 use std::{borrow::Cow, io};
 
+use super::diagnostics::Observation;
 use super::{ControlFlow, ExecutionResult, Shell, is_batch, launch};
 use crate::syntax::{CmdSwitch, CommandMode, CommandQuotes};
 use crate::{

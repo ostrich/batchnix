@@ -101,6 +101,7 @@ impl rustyline::completion::Completer for Helper {
 
 enum Input {
     File(BufReader<File>),
+    Basic(BufReader<File>),
     Console(Box<Editor<Helper, DefaultHistory>>),
 }
 
@@ -133,19 +134,27 @@ pub(crate) fn start(
         let error = |_| {
             io::Error::other("--debug requires a controlling terminal or --debug-commands FILE")
         };
-        File::open(input).map_err(error)?;
+        let device = File::open(input).map_err(error)?;
         let out = OpenOptions::new().write(true).open(output).map_err(error)?;
-        let config = rustyline::Config::builder()
-            .behavior(rustyline::config::Behavior::PreferTerm)
-            .build();
-        let mut editor = Editor::with_config(config).map_err(io::Error::other)?;
-        editor.set_helper(Some(Helper));
-        (
-            Input::Console(Box::new(editor)),
-            Box::new(out),
-            std::env::var_os("NO_COLOR").is_none()
-                && std::env::var("TERM").is_ok_and(|s| s != "dumb"),
-        )
+        // Rustyline falls back to process stdin on basic terminals, which
+        // would take bytes intended for SET /P or a child process.
+        if std::env::var("TERM")
+            .is_ok_and(|s| matches!(s.to_ascii_lowercase().as_str(), "dumb" | "cons25" | "emacs"))
+        {
+            (Input::Basic(BufReader::new(device)), Box::new(out), false)
+        } else {
+            let config = rustyline::Config::builder()
+                .behavior(rustyline::config::Behavior::PreferTerm)
+                .build();
+            let mut editor = Editor::with_config(config).map_err(io::Error::other)?;
+            editor.set_helper(Some(Helper));
+            (
+                Input::Console(Box::new(editor)),
+                Box::new(out),
+                std::env::var_os("NO_COLOR").is_none()
+                    && std::env::var("TERM").is_ok_and(|s| s != "dumb"),
+            )
+        }
     };
     let mut terminal = Terminal {
         input,
@@ -160,10 +169,16 @@ pub(crate) fn start(
 
 impl Terminal {
     fn line(&mut self) -> io::Result<Option<String>> {
+        // Serialize console input with concurrent batch readers. Scripted
+        // sessions always use their own file and need no console ownership.
+        let _input = (!matches!(self.input, Input::File(_))).then(|| io::stdin().lock());
+        if matches!(self.input, Input::Basic(_)) {
+            write!(self.out, "(bn) ")?;
+        }
         self.out.flush()?;
         loop {
             match &mut self.input {
-                Input::File(file) => {
+                Input::File(file) | Input::Basic(file) => {
                     let mut line = String::new();
                     if file.read_line(&mut line)? == 0 {
                         return Ok(None);
@@ -505,7 +520,9 @@ fn inspect(
             )?;
             if index == 0 {
                 writeln!(out, "Percent  {}", v.percent)?;
-                if v.state["delayed"] == "true" {
+                if let Some(ready) = &v.ready {
+                    writeln!(out, "Ready    {ready}")?;
+                } else if v.state["delayed"] == "true" {
                     for name in v.percent.split('!').skip(1).step_by(2) {
                         if let Some(value) = v.value(name, index) {
                             writeln!(out, "Live {name} = {value:?}")?;

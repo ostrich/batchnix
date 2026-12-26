@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::mpsc;
 
-use super::{Event, Id, Location, Shell};
+use super::{Boundary, Event, Id, Location, Shell};
 use crate::syntax;
 
 pub(super) enum Reason {
@@ -128,10 +128,22 @@ impl Breakpoints {
         shell: &Shell,
         loc: &Location,
         text: &str,
+        boundary: Boundary,
         events: &mpsc::Sender<Event>,
     ) -> Option<Reason> {
         let mut stop = self.pause.remove(&thread).then_some(Reason::Pause);
+        if boundary == Boundary::Pipeline {
+            return stop;
+        }
         self.items.retain(|&id, p| {
+            let relevant = match p.target {
+                Target::Watch(_) => false,
+                Target::Command(_) => matches!(boundary, Boundary::Control | Boundary::Dispatch),
+                _ => boundary != Boundary::Dispatch,
+            };
+            if !relevant {
+                return true;
+            }
             if !p.enabled || !p.target.matches(loc, text) {
                 return true;
             }
@@ -188,7 +200,15 @@ impl Breakpoints {
             };
             let now = shell.env.get(name);
             if p.enabled && now != value.as_ref() {
+                if !p.condition.is_empty()
+                    && matches!(shell.debug_condition(&p.condition), Ok(false))
+                {
+                    continue;
+                }
                 p.hits += 1;
+                if p.hits <= p.ignore {
+                    continue;
+                }
                 let show = |v: Option<&String>| {
                     v.map_or_else(|| "<undefined>".into(), |s| format!("{s:?}"))
                 };

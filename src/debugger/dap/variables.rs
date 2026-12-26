@@ -180,6 +180,9 @@ fn variables(view: &Snapshot, h: Handle) -> Vec<Value> {
             add("Source", loc.file.line(loc.line).unwrap_or(""));
             if h.frame == 0 {
                 add("Percent", &view.percent);
+                if let Some(ready) = &view.ready {
+                    add("Ready", ready);
+                }
                 if let Some(run) = view.history.iter().rev().find(|e| e.starts_with("run ")) {
                     add("Last", run);
                 }

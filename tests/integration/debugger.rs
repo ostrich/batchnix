@@ -103,7 +103,7 @@ fn skipped_operations_never_stop_or_open_files_and_quit_precedes_redirects() {
 fn steps_pipeline_restarts_and_capture_workers_without_losing_output() {
     let (out, log) = session(
         "@echo off\n(\n  echo pipeline\n) | find \"pipeline\"\nfor /f %%i in ('echo captured') do echo %%i\n",
-        "b 3\nb command echo\nc\nthreads\nc\nc\nc\nc\n",
+        "s\nb command echo\nc\nthreads\nc\nc\nc\n",
     );
     assert_eq!(out, "pipeline \ncaptured\n");
     assert!(
@@ -120,4 +120,53 @@ fn slash_c_and_inline_commands_use_individual_columns() {
     root.write("steps", "s\nc\n");
     let output = root.run(&["--debug-commands", "steps", "/c", "echo one & echo two"]);
     assert!(String::from_utf8_lossy(&output.stderr).contains("<command>:1:12"));
+}
+
+#[test]
+fn command_breakpoints_see_dynamic_names_before_redirects() {
+    let root = Fixture::new();
+    root.write(
+        "probe.cmd",
+        "@echo off\nsetlocal enabledelayedexpansion\nset op=echo\n!op! dynamic>existing\n",
+    );
+    root.write("existing", "original");
+    root.write("cmds", "n\nb command echo\nc\nexpand\nq\n");
+    let debug = root.run(&["--debug-commands", "cmds", "probe.cmd"]);
+    let log = String::from_utf8_lossy(&debug.stderr);
+    assert!(log.contains("Ready    echo dynamic"), "{log}");
+    assert_eq!(fs::read(root.0.join("existing")).unwrap(), b"original");
+}
+
+#[test]
+fn nested_scope_return_triggers_watch_and_temporary_label_only_once() {
+    let (output, log) = session(
+        "@echo off\nset x=initial\ncall :foo\ncall :foo\necho %x%\nexit /b 0\n:foo\nsetlocal\nset x=changed\nexit /b 0\n",
+        "tbreak :foo\nc\nwatch x\nc\nc\nunwatch x\nc\n",
+    );
+    assert_eq!(output, "initial\n");
+    assert_eq!(log.matches("Breakpoint 1 in").count(), 1, "{log}");
+    assert!(log.contains(r#""changed" -> "initial""#), "{log}");
+}
+
+#[test]
+fn logpoints_and_conditions_treat_metacharacters_as_data() {
+    let root = Fixture::new();
+    root.write(
+        "probe.cmd",
+        "@echo off\nset \"x=a & echo bad>unexpected\"\nfor %%i in (1 2 3) do (\n echo %%i\n)\n",
+    );
+    root.write(
+        "cmds",
+        "log 4 value={x} i={%%i}\nb 4 if defined x\nignore 2 2\nc\np %%i\nc\n",
+    );
+    let out = root.run(&["--debug-commands", "cmds", "probe.cmd"]);
+    let log = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(0), "{log}");
+    assert_eq!(
+        log.matches("value=a & echo bad>unexpected i=").count(),
+        3,
+        "{log}"
+    );
+    assert!(log.contains("%%i = 3"), "{log}");
+    assert!(!root.0.join("unexpected").exists());
 }

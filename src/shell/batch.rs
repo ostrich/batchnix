@@ -89,6 +89,9 @@ impl Shell {
         let flow = match syntax::PreparedStatement::new(&reparsed) {
             syntax::PreparedStatement::Single(syntax::Atom::Command(command)) => {
                 let command = self.expand_for_variables(command);
+                if self.debug.is_some() && !self.debug_dispatch(argument_tail, &command) {
+                    return self.interrupt_execution();
+                }
                 self.dispatch(super::dispatch::ExpandedCommand(command), streams)?
             }
             syntax::PreparedStatement::Chain(_) => return self.succeed_preserving_errorlevel(),

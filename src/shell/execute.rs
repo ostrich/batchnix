@@ -1,6 +1,5 @@
 //! Prepared-statement execution, stream routing, and pipelines.
 
-use super::diagnostics::Observation;
 use std::{
     borrow::Cow,
     fs::{File, OpenOptions},
@@ -9,8 +8,10 @@ use std::{
     sync::Arc,
 };
 
+use super::diagnostics::Observation;
 use super::dispatch::ExpandedCommand;
 use super::{ControlFlow, ExecutionResult, Shell, control};
+use crate::debugger::Boundary;
 #[cfg(test)]
 use crate::shell::trace::{self, Event};
 use crate::{
@@ -225,7 +226,9 @@ impl Shell {
                             if self.debug.is_some()
                                 && let Some(text) = first()
                             {
-                                self.debug_operation(text, |shell| shell.pipeline(stages, streams))
+                                self.debug_operation(text, Boundary::Pipeline, |shell| {
+                                    shell.pipeline(stages, streams)
+                                })
                             } else {
                                 self.pipeline(stages, streams)
                             }
@@ -335,7 +338,17 @@ impl Shell {
             && let Some(source) = atom.source()
             && !matches!(atom,Atom::Group(g) if g.redirects.is_empty())
         {
-            return self.debug_operation(source, |shell| shell.run_atom(atom, streams, pipe));
+            let boundary = if matches!(atom, Atom::If(..) | Atom::For(..)) {
+                Boundary::Control
+            } else {
+                Boundary::Statement
+            };
+            return self.debug_operation(source, boundary, |shell| {
+                let result = shell.run_atom(atom, streams, pipe);
+                // Report failures from opening a redirect at this operation,
+                // before the enclosing chain can run its recovery branch.
+                shell.finish_atom(result, streams)
+            });
         }
         self.run_atom(atom, streams, pipe)
     }
@@ -345,10 +358,17 @@ impl Shell {
             Atom::Empty => self.succeed_preserving_errorlevel(),
             Atom::Error(_, error) => Err(io::Error::other(*error)),
             Atom::Command(command) => {
-                self.dispatch(self.expand_for_dispatch(command, pipe), streams)
+                let expanded = self.expand_for_dispatch(command, pipe);
+                if self.debug.is_some() && !self.debug_dispatch(command, &expanded.0) {
+                    return self.interrupt_execution();
+                }
+                self.dispatch(expanded, streams)
             }
             Atom::Redirected(node) => {
                 let command = self.expand_for_dispatch(&node.command, pipe);
+                if self.debug.is_some() && !self.debug_dispatch(node.source, &command.0) {
+                    return self.interrupt_execution();
+                }
                 let mut redirected = self.apply_redirections(streams, &node.redirects)?;
                 let result = self.dispatch(command, &mut redirected);
                 self.finish_atom(result, &mut redirected)
