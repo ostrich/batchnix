@@ -14,7 +14,9 @@ pub(super) fn run(
     streams: &mut Streams,
 ) -> ExecutionResult {
     #[cfg(windows)]
-    if let Some(root) = shell.env.get("SYSTEMROOT") {
+    if let Some(root) = shell.env.get("SYSTEMROOT")
+        && crate::platform::code_page::console_output_code_page().is_some()
+    {
         let command = Path::new(root).join("System32").join("chcp.com");
         if command.is_file() {
             let result = shell.dispatch(

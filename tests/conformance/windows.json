@@ -6513,6 +6513,46 @@
       },
       "reference": "394ece5c7c57f04b"
     },
+    "workflow.encoding.streams": {
+      "fingerprint": "3f762f48b1d24d54bbe9aca4221d05f7829048ec6221948c94f58e6cad1d1aaa",
+      "observation": {
+        "artifacts": {
+          "ansi.txt": {
+            "bytes": "Y2Fm6Q0K"
+          },
+          "oem.txt": {
+            "bytes": "Y2Fmgg0K"
+          },
+          "utf8.txt": {
+            "bytes": "Y2Fmw6kNCg=="
+          },
+          "wide.txt": {
+            "bytes": "YwBhAGYA6QANAAoA"
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "workflow.encoding.utf8": {
+      "fingerprint": "a3e96b8eaea960bafa72e1bb81fb8127362e59702f091428b2036270b62a1a5e",
+      "observation": {
+        "artifacts": {
+          "copy.txt": {
+            "bytes": "W2NhZsOpXQ0KW86pzrzOrc6zzrFdDQpb8J+YgF0NCg=="
+          },
+          "r\u00e9sum\u00e9-\ud83d\ude00.txt": {
+            "bytes": "W2NhZsOpXQ0KW86pzrzOrc6zzrFdDQpb8J+YgF0NCg=="
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
     "workflow.input-branch": {
       "fingerprint": "fac3a3f577e12860c48d73c832249950ee3ef203948bf3acd9210bdb0ea2d769",
       "observation": {
@@ -6541,6 +6581,26 @@
       },
       "reference": "394ece5c7c57f04b"
     },
+    "workflow.language.delimiters": {
+      "fingerprint": "3192bd0e51c609bfc7e578221aed3bea752bc72a2e479a415027e07159babb75",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": ",\" was unexpected at this time.\n",
+        "stdout": "status=0\n[a][b]\n[a]\n[b]\n[c]\n[d]\n[\"two words\"]\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "workflow.language.escaping": {
+      "fingerprint": "15faa301f63cc3389741d7e91ab591e42acc939d89267c49cb4a7df1ee5dfc1e",
+      "observation": {
+        "artifacts": {},
+        "exit": 0,
+        "stderr": "",
+        "stdout": "[a^b][!x!]\n\"ab\" a^b\na^b a^b\n\"a^^b\" a^b\n[!x]\nab \ndone\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
     "workflow.launcher-capture-sibling": {
       "fingerprint": "169a941e8d69f5b9415f1cbb79ddf9ae3b932057db9dae70cd01114d2ebadd9a",
       "observation": {
@@ -6560,6 +6620,46 @@
         "stdout": "first=[C:\\other tools;C:\\original tools][active$G]\nsecond=[C:\\other tools;C:\\original tools][active$G]\nrestored=[C:\\original tools][original$G][]\n"
       },
       "reference": "b4e3a39221bf61bb"
+    },
+    "workflow.manifest": {
+      "fingerprint": "1f071eb62a0c082d40dcdf9dd17e4726cd10c9057faee78eec9dc49f1676a543",
+      "observation": {
+        "artifacts": {
+          "stage": {
+            "tree": {
+              "base.cfg": {
+                "bytes": "Y29sb3I9Ymx1ZQ0K"
+              },
+              "read me.txt": {
+                "bytes": "SW5zdGFsbCBndWlkZQ0K"
+              }
+            }
+          }
+        },
+        "exit": 0,
+        "stderr": "",
+        "stdout": "staged base.cfg\nstaged read me.txt\nskipped optional\ninstalled=2\n"
+      },
+      "reference": "e23e8e6af7080cdf"
+    },
+    "workflow.rollback": {
+      "fingerprint": "be90ff6d05baf71e1b8065d42b1d49f8eeb1da4256a4d99e0b2d0f3b7a5c3e58",
+      "observation": {
+        "artifacts": {
+          "incoming.ini": null,
+          "live": {
+            "tree": {
+              "config.ini": {
+                "bytes": "ZW5hYmxlZD0xDQo="
+              }
+            }
+          }
+        },
+        "exit": 3,
+        "stderr": "",
+        "stdout": "restored\n"
+      },
+      "reference": "e23e8e6af7080cdf"
     },
     "workflow.stage-and-check": {
       "fingerprint": "a9cdb1f65e3a7fd0531dcf3ed52980d32e6fde0174d47900103cb2952dd3f0c8",

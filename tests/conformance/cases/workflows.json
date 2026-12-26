@@ -1,0 +1,106 @@
+[
+  {
+    "id": "workflow.language.escaping",
+    "covers": ["CALL", "SETLOCAL", "SET", "ECHO", "FIND"],
+    "invocation": "batch",
+    "script": [
+      "set \"x=a^b\"",
+      "setlocal EnableDelayedExpansion",
+      "echo [^!x^!][^^!x^^!]",
+      "echo \"a^b\" !x!",
+      "echo a^^^^b !x!",
+      "call echo \"a^^b\" !x!",
+      "call echo left^&echo right",
+      "call echo [^^!x!]",
+      "echo !x! | find /v \"absent\"",
+      "echo done"
+    ]
+  },
+  {
+    "id": "workflow.language.delimiters",
+    "covers": ["FOR", "ECHO"],
+    "invocation": "batch",
+    "script": [
+      "for /f \"tokens=1,2 delims= ,\" %%i in (\"a,b\") do echo [%%i][%%j]",
+      "echo status=%errorlevel%",
+      "for /f \"tokens=1,2 delims=, \" %%i in (\"a, b\") do echo [%%i][%%j]",
+      "for %%i in (a,b;c=d \"two words\") do echo [%%i]"
+    ]
+  },
+  {
+    "id": "workflow.manifest",
+    "covers": ["CALL", "SETLOCAL", "ENDLOCAL", "SET", "FOR", "IF", "SHIFT", "COPY", "ECHO", "EXIT"],
+    "invocation": "batch",
+    "directories": ["stage"],
+    "files": {
+      "manifest.txt": ";package|file\r\ncore|base.cfg\r\ndocs|read me.txt\r\noptional|missing.ini\r\n",
+      "files/base.cfg": "color=blue\r\n",
+      "files/read me.txt": "Install guide\r\n"
+    },
+    "script": [
+      "setlocal DisableDelayedExpansion",
+      "set /a count=0 >nul",
+      "for /f \"usebackq tokens=1,* delims=|\" %%i in (\"manifest.txt\") do call :install %%i \"%%j\"",
+      "endlocal & echo installed=%count%",
+      "exit /b 0",
+      ":install",
+      "if not exist \"files\\%~2\" (echo skipped %1&exit /b 0)",
+      "shift /1",
+      "copy /y \"files\\%~1\" \"stage\\%~1\" >nul || exit /b 1",
+      "set /a count+=1 >nul",
+      "echo staged %~1",
+      "exit /b 0"
+    ],
+    "watch": ["stage"]
+  },
+  {
+    "id": "workflow.rollback",
+    "covers": ["SETLOCAL", "IF", "MOVE", "FINDSTR", "DEL", "ECHO", "EXIT"],
+    "invocation": "batch",
+    "files": {"live/config.ini": "enabled=1\r\n", "incoming.ini": "bad package\r\n"},
+    "script": [
+      "setlocal",
+      "move /y live\\config.ini live\\backup.ini >nul || exit /b 1",
+      "move /y incoming.ini live\\config.ini >nul || exit /b 2",
+      "findstr /b /c:\"enabled=\" live\\config.ini >nul",
+      "if errorlevel 1 (",
+      "  move /y live\\backup.ini live\\config.ini >nul",
+      "  echo restored",
+      "  exit /b 3",
+      ")",
+      "del live\\backup.ini"
+    ],
+    "watch": ["live", "incoming.ini"]
+  },
+  {
+    "id": "workflow.encoding.utf8",
+    "covers": ["CHCP", "SET", "FOR", "ECHO", "TYPE"],
+    "invocation": "batch",
+    "files": {"items.txt": "café\r\nΩμέγα\r\n😀\r\n"},
+    "script": [
+      "chcp 65001 >nul",
+      "set \"name=résumé-😀.txt\"",
+      "(for /f \"delims=\" %%i in (items.txt) do echo [%%i]) >\"%name%\"",
+      "type \"%name%\" >copy.txt",
+      "chcp 437 >nul"
+    ],
+    "watch": ["résumé-😀.txt", "copy.txt"]
+  },
+  {
+    "id": "workflow.encoding.streams",
+    "covers": ["CHCP", "SET", "ECHO"],
+    "invocation": "batch",
+    "script": [
+      "chcp 65001 >nul",
+      "set \"word=café\"",
+      "echo %word%>utf8.txt",
+      "cmd /d /u /c echo %word%>wide.txt",
+      "chcp 437 >nul",
+      "echo %word%>oem.txt",
+      "chcp 1252 >nul",
+      "echo %word%>ansi.txt",
+      "chcp 437 >nul"
+    ],
+    "watch": ["utf8.txt", "wide.txt", "oem.txt", "ansi.txt"]
+  }
+]

@@ -29,6 +29,16 @@ impl Shell {
         streams: &mut Streams,
     ) -> ExecutionResult {
         streams.code_page = self.active_page();
+        // Keep the host's default text encoding until a script explicitly
+        // selects a page. /U takes precedence even after CHCP.
+        if streams.output_encoding == OutputEncoding::Default
+            && self
+                .console_code_page
+                .load(std::sync::atomic::Ordering::Relaxed)
+                != 0
+        {
+            streams.output_encoding = OutputEncoding::ConsolePage;
+        }
         let command_text = command.0.as_ref();
         let (raw_command_word, tail) = syntax::split_first_raw_word(command_text);
         // Check the original path first, including PATHEXT. A real dir/w
