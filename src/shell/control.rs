@@ -60,24 +60,7 @@ pub(crate) fn conditional(
         }
         let left = shell.expand_late(left);
         let right = shell.expand_late(right);
-        let (left, right) = if *ignore_case {
-            (left.to_uppercase(), right.to_uppercase())
-        } else {
-            (left, right)
-        };
-        let order = match (left.parse::<i64>(), right.parse::<i64>()) {
-            (Ok(a), Ok(b)) if cmp != "==" => a.cmp(&b),
-            _ => left.cmp(&right),
-        };
-        let equal = match cmp.to_ascii_uppercase().as_str() {
-            "==" | "EQU" => order.is_eq(),
-            "NEQ" => !order.is_eq(),
-            "LSS" => order.is_lt(),
-            "LEQ" => !order.is_gt(),
-            "GTR" => order.is_gt(),
-            "GEQ" => !order.is_lt(),
-            _ => return Err(io::Error::other("Invalid IF comparison")),
-        };
+        let equal = compare(left, cmp, right, *ignore_case)?;
         (equal, branch)
     };
     if branch.then.source().is_empty() {
@@ -91,6 +74,32 @@ pub(crate) fn conditional(
     } else {
         shell.succeed_preserving_errorlevel()
     }
+}
+
+pub(super) fn compare(
+    left: String,
+    cmp: &str,
+    right: String,
+    ignore_case: bool,
+) -> io::Result<bool> {
+    let (left, right) = if ignore_case {
+        (left.to_uppercase(), right.to_uppercase())
+    } else {
+        (left, right)
+    };
+    let order = match (left.parse::<i64>(), right.parse::<i64>()) {
+        (Ok(a), Ok(b)) if cmp != "==" => a.cmp(&b),
+        _ => left.cmp(&right),
+    };
+    Ok(match cmp.to_ascii_uppercase().as_str() {
+        "==" | "EQU" => order.is_eq(),
+        "NEQ" => !order.is_eq(),
+        "LSS" => order.is_lt(),
+        "LEQ" => !order.is_gt(),
+        "GTR" => order.is_gt(),
+        "GEQ" => !order.is_lt(),
+        _ => return Err(io::Error::other("Invalid IF comparison")),
+    })
 }
 
 pub(crate) fn loop_command(

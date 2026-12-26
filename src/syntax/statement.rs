@@ -117,22 +117,32 @@ pub(crate) enum Atom<'a> {
     Command(&'a str),
     Redirected(Box<Redirected<'a>>),
     Group(Box<Group<'a>>),
-    If(Box<PreparedIf<'a>>),
-    For(Box<PreparedFor<'a>>),
-    Error(&'static str),
+    If(&'a str, Box<PreparedIf<'a>>),
+    For(&'a str, Box<PreparedFor<'a>>),
+    Error(&'a str, &'static str),
 }
 
 pub(crate) struct Redirected<'a> {
+    pub source: &'a str,
     pub command: Cow<'a, str>,
     pub redirects: Vec<Redirect<'a>>,
 }
 
 pub(crate) struct Group<'a> {
+    pub source: &'a str,
     pub body: Body<'a>,
     pub redirects: Vec<Redirect<'a>>,
 }
 
 impl<'a> Atom<'a> {
+    pub fn source(&self) -> Option<&'a str> {
+        match self {
+            Self::Empty => None,
+            Self::Command(s) | Self::If(s, _) | Self::For(s, _) | Self::Error(s, _) => Some(s),
+            Self::Group(g) => Some(g.source),
+            Self::Redirected(r) => Some(r.source),
+        }
+    }
     pub fn new(source: &'a str) -> Self {
         Self::from_command_text(command_text(source))
     }
@@ -153,9 +163,13 @@ impl<'a> Atom<'a> {
             // interprets the tail as a comment, a condition, or a FOR header.
             match parse_redirections(source) {
                 Ok((command, redirects)) if split_first_raw_word(&command).1.trim() == "/?" => {
-                    return Self::Redirected(Box::new(Redirected { command, redirects }));
+                    return Self::Redirected(Box::new(Redirected {
+                        source,
+                        command,
+                        redirects,
+                    }));
                 }
-                Err(error) => return Self::Error(error),
+                Err(error) => return Self::Error(source, error),
                 _ => {}
             }
         }
@@ -164,23 +178,24 @@ impl<'a> Atom<'a> {
         }
         if source.starts_with('(') {
             let Some(end) = block_end(source) else {
-                return Self::Error("Unclosed command block");
+                return Self::Error(source, "Unclosed command block");
             };
             return match parse_redirections(&source[end + 1..]) {
                 Ok((tail, redirects)) if tail.trim().is_empty() => Self::Group(Box::new(Group {
+                    source,
                     body: Body::new(&source[1..end]),
                     redirects,
                 })),
-                Ok(_) => Self::Error("Unexpected text after command block"),
-                Err(error) => Self::Error(error),
+                Ok(_) => Self::Error(source, "Unexpected text after command block"),
+                Err(error) => Self::Error(source, error),
             };
         }
         if tail.trim() != "/?" {
             if conditional {
-                return Self::If(Box::new(PreparedIf::new(tail)));
+                return Self::If(source, Box::new(PreparedIf::new(tail)));
             }
             if loop_command {
-                return Self::For(Box::new(PreparedFor::new(tail)));
+                return Self::For(source, Box::new(PreparedFor::new(tail)));
             }
         }
         if !source.contains(['<', '>']) {
@@ -188,10 +203,12 @@ impl<'a> Atom<'a> {
         }
         match parse_redirections(source) {
             Ok((_, redirects)) if redirects.is_empty() => Self::Command(source),
-            Ok((command, redirects)) => {
-                Self::Redirected(Box::new(Redirected { command, redirects }))
-            }
-            Err(error) => Self::Error(error),
+            Ok((command, redirects)) => Self::Redirected(Box::new(Redirected {
+                source,
+                command,
+                redirects,
+            })),
+            Err(error) => Self::Error(source, error),
         }
     }
 }

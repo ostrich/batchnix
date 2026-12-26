@@ -3,6 +3,7 @@
 mod calendar;
 mod cli;
 mod commands;
+mod debugger;
 mod filesystem;
 mod io;
 mod platform;

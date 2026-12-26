@@ -36,6 +36,8 @@ fn print_usage() {
   -x, --exe NAME.exe=PROGRAM Map a native executable on Linux or macOS (repeatable)
   -c, --config FILE          Use only this configuration file
   -n, --no-config            Skip configuration files
+  --debug                    Debug a script or /C command
+  --debug-commands FILE      Read debugger commands from FILE (implies --debug)
   --trace                    Trace script execution to standard error
   /E:ON | /E:OFF             Enable or disable command extensions
   /V:ON | /V:OFF             Enable or disable delayed expansion
@@ -87,6 +89,8 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     let mut config = config::Options::default();
     let mut skip_startup = false;
     let mut command_mode = None;
+    let mut debug = false;
+    let mut commands = None;
     'options: while let Some(arg) = args.get(index) {
         if let Some(switches) = CmdSwitch::startup(arg)
             && !(cfg!(unix) && switches.len() > 1 && std::path::Path::new(arg).exists())
@@ -131,6 +135,16 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                         .ok_or_else(|| io::Error::other("Missing configuration file"))?,
                 );
             }
+            "--debug" => debug = true,
+            "--debug-commands" => {
+                debug = true;
+                index += 1;
+                commands = Some(
+                    args.get(index)
+                        .ok_or_else(|| io::Error::other("Missing debugger command file"))?
+                        .as_str(),
+                );
+            }
             "--trace" => shell.tracing = true,
             "-n" | "--no-config" => config.disabled = true,
             #[cfg(windows)]
@@ -168,7 +182,7 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
     // Only the top-level CLI initializes the prompt. Run before /K so its
     // command sees the startup environment, even if it exits immediately.
     let opens_prompt = command_mode == Some(CommandMode::KeepOpen) || index == args.len();
-    if opens_prompt && !skip_startup && interactive::has_terminal(&streams) {
+    if !debug && opens_prompt && !skip_startup && interactive::has_terminal(&streams) {
         for path in config.startup {
             let arg0 = quote_argument(&path.to_string_lossy());
             match shell.execute_batch_script(&path, &arg0, "", &mut streams) {
@@ -179,23 +193,34 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
             }
         }
     }
-    if let Some(mode) = command_mode {
-        let command = args[index + 1..].join(" ");
-        return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
+    let args = &args;
+    let mut execute = move |shell: &mut Shell| {
+        if let Some(mode) = command_mode {
+            let command = args[index + 1..].join(" ");
+            return shell.execute_cmd_command(mode, &command, quotes, &mut streams);
+        }
+        if let Some(arg) = args.get(index) {
+            let path = shell.paths.resolve_path(arg)?;
+            let arg0 = quote_argument(arg);
+            let argument_tail = args[index + 1..]
+                .iter()
+                .map(|arg| quote_argument(arg))
+                .collect::<Vec<_>>()
+                .join(" ");
+            shell.execute_batch_script(&path, &arg0, &argument_tail, &mut streams)?;
+            return Ok(shell.command_status());
+        }
+        repl(shell, &mut streams, false)?;
+        Ok(shell.command_status())
+    };
+    if debug {
+        if opens_prompt {
+            return Err(io::Error::other("--debug requires FILE or /C COMMAND"));
+        }
+        crate::debugger::start(shell, commands, execute)
+    } else {
+        execute(&mut shell)
     }
-    if let Some(arg) = args.get(index) {
-        let path = shell.paths.resolve_path(arg)?;
-        let arg0 = quote_argument(arg);
-        let argument_tail = args[index + 1..]
-            .iter()
-            .map(|arg| quote_argument(arg))
-            .collect::<Vec<_>>()
-            .join(" ");
-        shell.execute_batch_script(&path, &arg0, &argument_tail, &mut streams)?;
-        return Ok(shell.command_status());
-    }
-    repl(&mut shell, &mut streams, false)?;
-    Ok(shell.command_status())
 }
 
 fn quote_argument(arg: &str) -> String {

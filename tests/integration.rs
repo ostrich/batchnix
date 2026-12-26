@@ -25,3 +25,6 @@ mod reliability;
 #[cfg(unix)]
 #[path = "integration/mappings.rs"]
 mod mappings;
+
+#[path = "integration/debugger.rs"]
+mod debugger;

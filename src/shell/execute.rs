@@ -48,8 +48,20 @@ impl Shell {
         #[cfg(test)]
         trace::record(Event::Percent);
         self.observe(Observation::Source(source));
-        let expanded = self.expand_percent(source)?;
-        if self.tracing && expanded != source {
+        let expanded = if self.debug.is_some() {
+            let mut replacements = Vec::new();
+            let expanded =
+                self.expand_recording(source, |a, b, c, d| replacements.push((a, b, c, d)))?;
+            if let Some(d) = &mut self.debug
+                && let Some(map) = &mut d.map
+            {
+                Arc::make_mut(map).expanded(&expanded, &replacements);
+            }
+            expanded
+        } else {
+            self.expand_percent(source)?
+        };
+        if (self.tracing || self.debug.is_some()) && expanded != source {
             self.observe(Observation::Expanded(&expanded));
         }
         Ok(expanded)
@@ -75,6 +87,9 @@ impl Shell {
         source: &str,
         streams: &mut Streams,
     ) -> ExecutionResult {
+        if self.debug.is_some() {
+            self.map_command(source);
+        }
         match self.expand_source(source) {
             Ok(expanded) => self.execute_percent_expanded_source(&expanded, streams),
             Err(unexpected) => self.invalid_substitution(unexpected, streams),
@@ -189,7 +204,7 @@ impl Shell {
                     let allowed = chain_gate.allows(*gate, self.command_status());
                     #[cfg(test)]
                     trace::record(Event::Branch(allowed));
-                    if self.tracing && *gate != Operator::Always {
+                    if (self.tracing || self.debug.is_some()) && *gate != Operator::Always {
                         let op = if *gate == Operator::Success {
                             "&&"
                         } else {
@@ -202,7 +217,19 @@ impl Shell {
                     }
                     let result = match operation {
                         Operation::Atom(atom) => self.execute_atom(atom, streams, false),
-                        Operation::Pipeline(stages) => self.pipeline(stages, streams),
+                        Operation::Pipeline(stages) => {
+                            let first = || match &stages[0] {
+                                Stage::Evaluate(atom) => atom.source(),
+                                Stage::Restart { source, .. } => Some(*source),
+                            };
+                            if self.debug.is_some()
+                                && let Some(text) = first()
+                            {
+                                self.debug_operation(text, |shell| shell.pipeline(stages, streams))
+                            } else {
+                                self.pipeline(stages, streams)
+                            }
+                        }
                     };
                     let flow = self.finish_atom(result, streams)?;
                     self.trace_status();
@@ -247,8 +274,12 @@ impl Shell {
             let handles: Vec<_> = stage_streams
                 .into_iter()
                 .zip(pipeline_stages)
-                .map(|(mut streams, stage)| {
+                .enumerate()
+                .map(|(index, (mut streams, stage))| {
                     let mut child = self.pipeline_child(stage);
+                    if let Some(d) = &mut child.debug {
+                        d.fork_worker(format!("pipeline {}", index + 1));
+                    }
                     scope.spawn(move || child.run_pipeline_stage(stage, &mut streams))
                 })
                 .collect();
@@ -271,7 +302,12 @@ impl Shell {
         let result = match stage {
             Stage::Evaluate(atom) => self.execute_atom(atom, streams, true),
             Stage::Restart { source, end, text } => match Stage::restart(source, *end, text) {
-                Some(restarted) => self.execute_atom(&Atom::new(restarted), streams, false),
+                Some(restarted) => {
+                    if self.debug.is_some() {
+                        self.debug_restart(source, *end, restarted);
+                    }
+                    self.execute_atom(&Atom::new(restarted), streams, false)
+                }
                 None => self.complete_with_status(1),
             },
         };
@@ -295,9 +331,19 @@ impl Shell {
         streams: &mut Streams,
         pipe: bool,
     ) -> ExecutionResult {
+        if self.debug.is_some()
+            && let Some(source) = atom.source()
+            && !matches!(atom,Atom::Group(g) if g.redirects.is_empty())
+        {
+            return self.debug_operation(source, |shell| shell.run_atom(atom, streams, pipe));
+        }
+        self.run_atom(atom, streams, pipe)
+    }
+
+    fn run_atom(&mut self, atom: &Atom<'_>, streams: &mut Streams, pipe: bool) -> ExecutionResult {
         match atom {
             Atom::Empty => self.succeed_preserving_errorlevel(),
-            Atom::Error(error) => Err(io::Error::other(*error)),
+            Atom::Error(_, error) => Err(io::Error::other(*error)),
             Atom::Command(command) => {
                 self.dispatch(self.expand_for_dispatch(command, pipe), streams)
             }
@@ -315,8 +361,8 @@ impl Shell {
                     self.execute_statement(group.body.statement(), &mut redirected)
                 }
             }
-            Atom::If(command) => control::conditional(self, command, streams),
-            Atom::For(command) => control::loop_command(self, command, streams),
+            Atom::If(_, command) => control::conditional(self, command, streams),
+            Atom::For(_, command) => control::loop_command(self, command, streams),
         }
     }
 
@@ -396,6 +442,9 @@ impl Shell {
             delayed: false,
             ..self.detached_child()
         };
+        if let Some(d) = &mut child.debug {
+            d.fork_worker("FOR /F capture".into());
+        }
         std::thread::scope(|scope| {
             let worker = scope.spawn(move || child.execute_source(text, &mut streams));
             let mut output = tempfile::spooled_tempfile(1024 * 1024);

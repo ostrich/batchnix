@@ -33,6 +33,9 @@ impl Shell {
         if self.tracing {
             self.write_trace(&event);
         }
+        if let Some(debug) = &mut self.debug {
+            debug.record(event);
+        }
     }
 
     #[cold]

@@ -87,6 +87,14 @@ impl Shell {
     }
 
     pub(super) fn expand_percent<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, &'a str> {
+        self.expand_recording(text, |_, _, _, _| {})
+    }
+
+    pub(super) fn expand_recording<'a>(
+        &self,
+        text: &'a str,
+        mut record: impl FnMut(usize, usize, usize, usize),
+    ) -> Result<Cow<'a, str>, &'a str> {
         if !text.contains('%') {
             return Ok(Cow::Borrowed(text));
         }
@@ -94,68 +102,73 @@ impl Shell {
         let mut rest = text;
         while let Some((before, after)) = rest.split_once('%') {
             out.push_str(before);
+            let start = text.len() - after.len() - 1;
+            let output = out.len();
             rest = after;
-            if let Some(frame) = self.frames.last() {
-                if let Some(tail) = rest.strip_prefix('%') {
+            'substitution: {
+                if let Some(frame) = self.frames.last() {
+                    if let Some(tail) = rest.strip_prefix('%') {
+                        out.push('%');
+                        rest = tail;
+                        break 'substitution;
+                    }
+                    if let Some(tail) = rest.strip_prefix('*') {
+                        out.push_str(&frame.raw_argument_tail);
+                        rest = tail;
+                        break 'substitution;
+                    }
+                    if let Some(digit) = rest.as_bytes().first().filter(|d| d.is_ascii_digit()) {
+                        if let Some(arg) = frame.arguments.get((digit - b'0') as usize) {
+                            out.push_str(arg);
+                        }
+                        rest = &rest[1..];
+                        break 'substitution;
+                    }
+                    if let Some((count, modifiers, key)) =
+                        Self::modifier(rest, |ch| ch.is_ascii_digit())
+                    {
+                        if let Some(arg) = frame.arguments.get(key.to_digit(10).unwrap() as usize) {
+                            // %0 shows the name used to start the script, which may omit
+                            // the directory or extension. %~f0 uses the path we opened.
+                            out.push_str(&self.modified(
+                                if modifiers.is_empty() {
+                                    arg
+                                } else if key == '0' {
+                                    &frame.script.path
+                                } else {
+                                    arg
+                                },
+                                modifiers,
+                            ));
+                        }
+                        rest = &rest[count..];
+                        break 'substitution;
+                    }
+                }
+                if let Some((key, tail)) = rest.split_once('%') {
+                    if let Some(value) = self.expansion(key) {
+                        out.push_str(&value);
+                        rest = tail;
+                        break 'substitution;
+                    }
+                    if let Some(empty) = self.empty_search(key) {
+                        match empty {
+                            EmptySearch::Defined(equals) => return Err(&rest[equals..]),
+                            EmptySearch::Undefined(edit) => out.push_str(edit),
+                        }
+                        rest = tail;
+                        break 'substitution;
+                    }
+                    if self.in_batch() {
+                        rest = tail;
+                        break 'substitution;
+                    }
+                }
+                if !self.in_batch() {
                     out.push('%');
-                    rest = tail;
-                    continue;
-                }
-                if let Some(tail) = rest.strip_prefix('*') {
-                    out.push_str(&frame.raw_argument_tail);
-                    rest = tail;
-                    continue;
-                }
-                if let Some(digit) = rest.as_bytes().first().filter(|d| d.is_ascii_digit()) {
-                    if let Some(arg) = frame.arguments.get((digit - b'0') as usize) {
-                        out.push_str(arg);
-                    }
-                    rest = &rest[1..];
-                    continue;
-                }
-                if let Some((count, modifiers, key)) =
-                    Self::modifier(rest, |ch| ch.is_ascii_digit())
-                {
-                    if let Some(arg) = frame.arguments.get(key.to_digit(10).unwrap() as usize) {
-                        // %0 shows the name used to start the script, which may omit
-                        // the directory or extension. %~f0 uses the path we opened.
-                        out.push_str(&self.modified(
-                            if modifiers.is_empty() {
-                                arg
-                            } else if key == '0' {
-                                &frame.script.path
-                            } else {
-                                arg
-                            },
-                            modifiers,
-                        ));
-                    }
-                    rest = &rest[count..];
-                    continue;
                 }
             }
-            if let Some((key, tail)) = rest.split_once('%') {
-                if let Some(value) = self.expansion(key) {
-                    out.push_str(&value);
-                    rest = tail;
-                    continue;
-                }
-                if let Some(empty) = self.empty_search(key) {
-                    match empty {
-                        EmptySearch::Defined(equals) => return Err(&rest[equals..]),
-                        EmptySearch::Undefined(edit) => out.push_str(edit),
-                    }
-                    rest = tail;
-                    continue;
-                }
-                if self.in_batch() {
-                    rest = tail;
-                    continue;
-                }
-            }
-            if !self.in_batch() {
-                out.push('%');
-            }
+            record(start, text.len() - rest.len(), output, out.len());
         }
         out.push_str(rest);
         Ok(Cow::Owned(out))

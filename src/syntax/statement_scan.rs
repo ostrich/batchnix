@@ -298,6 +298,14 @@ fn matching_parenthesis(input: &str, comments: bool) -> Option<usize> {
 }
 
 pub(super) fn restart_pipe_group(input: &str, end: usize) -> Option<String> {
+    restart_mapped(input, end, |_, _| {})
+}
+
+pub(crate) fn restart_mapped<'a>(
+    input: &'a str,
+    end: usize,
+    mut record: impl FnMut(usize, &'a str),
+) -> Option<String> {
     let body = &input[1..end];
     let mut structure = structural_chars(body, true);
     if structure.comments {
@@ -323,6 +331,7 @@ pub(super) fn restart_pipe_group(input: &str, end: usize) -> Option<String> {
                 Operator::Pipe => unreachable!(),
             });
         }
+        record(group.len(), part);
         group.push_str(part);
         group.push(' ');
     }
@@ -393,7 +402,15 @@ impl StatementScanner {
 /// interactive prompt discards it.
 pub(crate) fn read_continuations<T: AsRef<str>>(
     text: &mut Cow<'_, str>,
+    read_line: impl FnMut() -> io::Result<Option<T>>,
+) -> io::Result<bool> {
+    read_mapped(text, read_line, |_| {})
+}
+
+pub(crate) fn read_mapped<T: AsRef<str>>(
+    text: &mut Cow<'_, str>,
     mut read_line: impl FnMut() -> io::Result<Option<T>>,
+    mut record: impl FnMut(usize),
 ) -> io::Result<bool> {
     let mut scanner = StatementScanner::default();
     while let Some(continuation) = scanner.continuation(text) {
@@ -401,6 +418,7 @@ pub(crate) fn read_continuations<T: AsRef<str>>(
             return Ok(false);
         };
         continuation.append(text.to_mut(), line.as_ref());
+        record(text.len() - line.as_ref().len());
     }
     Ok(true)
 }

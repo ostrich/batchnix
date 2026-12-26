@@ -119,6 +119,7 @@ impl Shell {
             && index < frame.arguments.len()
         {
             frame.arguments.remove(index);
+            frame.shifts += 1;
         }
         self.succeed_preserving_errorlevel()
     }
@@ -187,6 +188,15 @@ impl Shell {
             }
         }
         Ok(Arc::new(Script {
+            debug_source: self.debug.as_ref().map(|d| {
+                let file = crate::syntax::location::Source::new(
+                    self.paths.display_path(path),
+                    Some(path.to_owned()),
+                    source.clone(),
+                );
+                d.loaded(file.clone());
+                file
+            }),
             path: self.paths.display_path(path),
             source,
             lines,
@@ -225,7 +235,18 @@ impl Shell {
             line,
             scope_depth_at_entry,
         ));
+        let nested = if let Some(d) = &mut self.debug
+            && let Some(loc) = d.current.clone()
+        {
+            d.callers.push(loc);
+            true
+        } else {
+            false
+        };
         let result = self.execute_batch_frame(streams);
+        if nested && let Some(d) = &mut self.debug {
+            d.current = d.callers.pop();
+        }
         // A script can return without matching every SETLOCAL with ENDLOCAL.
         // Undo its outstanding changes even if the script failed.
         self.unwind_scopes(scope_depth_at_entry);
@@ -253,11 +274,23 @@ impl Shell {
                 continue;
             }
             let mut source = std::borrow::Cow::Borrowed(line);
-            syntax::read_continuations(&mut source, || {
+            let mut read = || {
                 let line = script.line(frame.next_line_index);
                 frame.next_line_index += usize::from(line.is_some());
                 Ok(line)
-            })?;
+            };
+            if let (Some(debug), Some(file)) = (&mut self.debug, &script.debug_source) {
+                let mut offsets = Vec::new();
+                syntax::read_mapped(&mut source, read, |offset| offsets.push(offset))?;
+                debug.map = Some(Arc::new(crate::syntax::location::SourceMap::new(
+                    file.clone(),
+                    frame.start_line,
+                    &source,
+                    &offsets,
+                )));
+            } else {
+                syntax::read_continuations(&mut source, &mut read)?;
+            }
             match self.execute_batch_line(&source, &mut streams)? {
                 ControlFlow::Chain(next) => {
                     streams = *next;
@@ -301,6 +334,7 @@ pub(super) struct BatchFrame {
     pub(super) script: Arc<Script>,
     pub(super) arguments: Vec<String>,
     pub(super) raw_argument_tail: String,
+    pub(super) shifts: usize,
     next_line_index: usize,
     // Keep the first physical line while continuations advance the cursor.
     pub(super) start_line: usize,
@@ -322,6 +356,7 @@ impl BatchFrame {
             script,
             arguments,
             raw_argument_tail: argument_tail.trim_end_matches([' ', '\t']).into(),
+            shifts: 0,
             next_line_index: line,
             start_line: line + 1,
             scope_depth_at_entry,
@@ -331,6 +366,7 @@ impl BatchFrame {
 
 pub(super) struct Script {
     pub(super) path: String,
+    debug_source: Option<Arc<crate::syntax::location::Source>>,
     source: String,
     lines: Vec<Range<usize>>,
     labels: BTreeMap<String, Vec<usize>>,
@@ -376,7 +412,9 @@ mod tests {
         shell.set_errorlevel(7);
         shell.set_command_status(3);
         shell.frames.push(BatchFrame {
+            shifts: 0,
             script: Arc::new(Script {
+                debug_source: None,
                 path: "context.cmd".into(),
                 source: String::new(),
                 lines: Vec::new(),

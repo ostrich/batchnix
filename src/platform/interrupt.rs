@@ -63,6 +63,10 @@ impl CommandInterrupt<'_> {
         Cancellation(self.owner.0)
     }
 
+    pub(crate) fn cancel(&self) {
+        self.owner.0.store(true, Ordering::Relaxed);
+    }
+
     pub(crate) fn finish(self) -> bool {
         self.owner.0.swap(false, Ordering::Relaxed)
     }

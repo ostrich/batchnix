@@ -2,6 +2,7 @@
 
 mod batch;
 mod control;
+mod debug;
 mod diagnostics;
 mod dispatch;
 mod doskey;
@@ -42,6 +43,7 @@ pub(crate) struct Shell {
     pub(crate) completion: bool,
     pub(crate) verify: bool,
     pub(crate) tracing: bool,
+    debug: Option<Box<crate::debugger::Debugger>>,
     // /Q suppresses command display independently of the ECHO setting.
     quiet: bool,
     pub(crate) echo: bool,
@@ -133,6 +135,7 @@ impl Shell {
             completion: true,
             verify: false,
             tracing: false,
+            debug: None,
             quiet: false,
             echo: true,
             extensions: true,
@@ -265,6 +268,7 @@ impl Shell {
             completion: self.completion,
             verify: self.verify,
             tracing: self.tracing,
+            debug: self.debug.clone(),
             quiet: self.quiet,
             echo: self.echo,
             extensions: self.extensions,
