@@ -11,6 +11,12 @@ use crate::platform::interrupt::Cancellation;
 use crate::platform::metadata::{self, FileIdentity, copy_times, same_file};
 use crate::platform::transfer::{StagedFile, copy_interruptible, remove_moved_source};
 
+pub(super) enum Notice {
+    Retry(io::Error),
+    LowSpace,
+    Resumed,
+}
+
 pub(super) struct Outcome {
     pub(super) removal_error: Option<io::Error>,
 }
@@ -21,7 +27,7 @@ pub(super) fn execute(
     request: &Request,
     interrupt: Cancellation<'_>,
     log_path: Option<&Path>,
-    mut report_retry: impl FnMut(io::Error) -> io::Result<()>,
+    mut report: impl FnMut(Notice) -> io::Result<()>,
 ) -> io::Result<Outcome> {
     if contains_log(&file.destination, log_path) {
         return Err(io::Error::other("Destination is the active ROBOCOPY log"));
@@ -31,12 +37,19 @@ pub(super) fn execute(
         if request.flag("/PF") {
             request.wait_for_hours(interrupt)?;
         }
+        if let Some(floor) = request.floor
+            && action == FileAction::Data
+        {
+            let parent = file.destination.parent().unwrap();
+            check_path(parent)?;
+            floor.wait(parent, file.source.len(), interrupt, &mut report)?;
+        }
         match attempt(file, action, request, interrupt, log_path) {
             Ok(outcome) => return Ok(outcome),
             Err(error)
                 if retries < request.retries && retryable(&error) && !interrupt.requested() =>
             {
-                report_retry(error)?;
+                report(Notice::Retry(error))?;
                 interrupt.wait(Duration::from_secs(request.wait))?;
                 retries += 1;
             }

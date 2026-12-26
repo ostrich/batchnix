@@ -15,7 +15,7 @@ use super::{Executor, FAILED, options::Request, plan, transfer};
 use crate::platform::interrupt::Cancellation;
 
 enum Event {
-    Retry(io::Error),
+    Notice(transfer::Notice),
     Done(usize, io::Result<transfer::Outcome>),
 }
 
@@ -97,9 +97,9 @@ impl Batch<'_> {
                 && !file.depth_blocked
             {
                 let result =
-                    transfer::execute(file, action, request, interrupt, log_path, |error| {
+                    transfer::execute(file, action, request, interrupt, log_path, |notice| {
                         self.events
-                            .send(Event::Retry(error))
+                            .send(Event::Notice(notice))
                             .map_err(|_| io::ErrorKind::BrokenPipe.into())
                     });
                 if self.events.send(Event::Done(index, result)).is_err() {
@@ -139,7 +139,7 @@ impl Executor<'_, '_> {
         let mut results: Vec<_> = std::iter::repeat_with(|| None).take(files.len()).collect();
         for event in pool.dispatch(files, threads)? {
             match event {
-                Event::Retry(error) => self.report_retry(&error)?,
+                Event::Notice(notice) => self.report_notice(notice)?,
                 Event::Done(index, result) => results[index] = Some(result),
             }
         }
@@ -156,7 +156,18 @@ impl Executor<'_, '_> {
         Ok(())
     }
 
-    pub(super) fn report_retry(&mut self, error: &io::Error) -> io::Result<()> {
+    pub(super) fn report_notice(&mut self, event: transfer::Notice) -> io::Result<()> {
+        let error = match event {
+            transfer::Notice::LowSpace => {
+                return self
+                    .report
+                    .line("Low free space. Waiting for space on the destination...");
+            }
+            transfer::Notice::Resumed => {
+                return self.report.line("Free space available. Resuming copy.");
+            }
+            transfer::Notice::Retry(error) => error,
+        };
         self.report.line(&format!("ERROR : {error}"))?;
         self.report.line(&format!(
             "Waiting {} seconds... Retrying...",

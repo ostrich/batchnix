@@ -1,5 +1,6 @@
 //! ROBOCOPY command-line options and selection operands.
 
+use super::space::Floor;
 use crate::calendar::{self, Date};
 use crate::filesystem::{PathPattern, ShellPaths};
 
@@ -75,6 +76,7 @@ pub(super) struct Request {
     pub(super) save: Option<String>,
     pub(super) job_options: Vec<String>,
     pub(super) hours: Option<Hours>,
+    pub(super) floor: Option<Floor>,
     pub(super) gap_ms: Option<u32>,
     pub(super) threads: Option<usize>,
     pub(super) include_attributes: u32,
@@ -179,6 +181,7 @@ impl Request {
             save: None,
             job_options: Vec::new(),
             hours: None,
+            floor: None,
             gap_ms: None,
             threads: None,
             include_attributes: 0,
@@ -192,6 +195,9 @@ impl Request {
         }
         if request.threads.is_some() && request.gap_ms.is_some() {
             return Err("/IPG cannot be used with /MT".into());
+        }
+        if request.floor.is_some() && request.threads.is_some() {
+            return Err("The /LFSM option cannot be used with the /MT or /EFSRAW options.".into());
         }
         let save_only = request.save.is_some() && request.flag("/QUIT");
         if (request.source.is_empty() || request.destination.is_empty()) && !save_only {
@@ -258,6 +264,7 @@ impl Request {
                         | "/DD"
                         | "/SAVE"
                         | "/RH"
+                        | "/LFSM"
                         | "/IPG"
                         | "/MT"
                         | "/IA"
@@ -311,6 +318,10 @@ impl Request {
                 "/NOSD" => request.source.clear(),
                 "/NODD" => request.destination.clear(),
                 "/SAVE" if !value.is_empty() => request.save = Some(value.into()),
+                "/LFSM" => {
+                    request.floor =
+                        Some(Floor::parse(arg.contains(':').then_some(value)).ok_or_else(invalid)?);
+                }
                 "/IPG" => request.gap_ms = Some(value.parse().map_err(|_| invalid())?),
                 "/RH" => request.hours = Some(Hours::parse(value).ok_or_else(invalid)?),
                 "/MT" => {

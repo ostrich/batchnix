@@ -136,7 +136,8 @@ Bare `ROBOCOPY` and `ROBOCOPY.EXE` use the bundled command under the normal comp
 | Jobs | `/JOB` and `/SAVE` read and write `.RCJ` files for supported options, and `/QUIT` processes arguments without running the copy. Command-line operands override job defaults. Legacy job text uses the native console code page on Windows and the shell page on Unix, with 1252 used for legacy jobs under UTF-8. |
 | Names | `/FAT` uses short names supplied by Windows where available. Otherwise Batchnix generates deterministic 8.3 aliases per directory. These may differ from NTFS and can change when colliding names are added or removed. Preview with `/L` before moving or mirroring. `/256` checks resolved host paths against legacy limits of 248 UTF-16 units for directories and 260 for files, including the terminator. |
 | Scheduling | `/RH:hhmm-hhmm` waits for a local time window before scanning. The window can cross midnight. `/PF` repeats the check before each file attempt. `/L` and `/QUIT` skip waiting. `/IPG:n` waits n milliseconds between 64 KiB chunks and is incompatible with `/MT`. Host buffering and network packet sizes can change actual throughput. |
-| Advanced modes | Backup mode, restartable copies, EFS raw mode, explicit sparse or block-cloning controls, SMB offload and compression, monitoring, registry defaults, free-space mode, and bandwidth targets are unavailable. An unsupported switch fails before file replication begins. |
+| Low free space | `/LFSM` reserves 10% of the destination volume. `/LFSM:n` accepts bytes, K/M/G (powers of 1024) or a percentage. Before each data copy Batchnix waits until the new file fits above the floor. The previous destination still occupies space. An unattainable floor waits until interrupted. `/L` never waits. |
+| Advanced modes | Backup mode, restartable copies, EFS raw mode, explicit sparse or block-cloning controls, SMB offload and compression, monitoring, registry defaults, and bandwidth targets are unavailable. An unsupported switch fails before file replication begins. |
 
 When ROBOCOPY scans a directory present in both trees, a destination-only subdirectory excluded by `/XD` can still count as an extra. It is preserved during purge, and verbose output labels it `*named dir`.
 
@@ -150,6 +151,6 @@ An interactive Ctrl+C stops scheduling new transfers, interrupts retry waits and
 
 `/MOV` and `/MOVE` remove selected source files after the requested operation succeeds, including metadata-only updates and `/CREATE`, as on stock Windows. Windows removes the verified source by handle. Unix checks the identity immediately before unlinking the pathname, so concurrent pathname changes can still race that check.
 
-The unsupported stock option families include `/Z`, `/B`, `/ZB`, `/J`, `/EFSRAW`, `/COPYALL`, `/COPY:O`, `/COPY:U`, `/IM`, `/SJ`, `/NOOFFLOAD`, `/COMPRESS`, `/SPARSE`, `/NOCLONE`, `/IO*:`, `/THRESHOLD:`, `/MON:`, `/MOT:`, `/REG`, `/TBD`, `/LFSM`, and `/ETA`.
+The unsupported stock option families include `/Z`, `/B`, `/ZB`, `/J`, `/EFSRAW`, `/COPYALL`, `/COPY:O`, `/COPY:U`, `/IM`, `/SJ`, `/NOOFFLOAD`, `/COMPRESS`, `/SPARSE`, `/NOCLONE`, `/IO*:`, `/THRESHOLD:`, `/MON:`, `/MOT:`, `/REG`, `/TBD`, and `/ETA`.
 
 See the [ROBOCOPY test instructions](../tests/README.md#robocopy) for candidate and reference runs.

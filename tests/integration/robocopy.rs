@@ -481,3 +481,37 @@ fn parent_move_rejects_redirected_targets_before_copying() -> io::Result<()> {
     assert!(!root.join("item").exists());
     Ok(())
 }
+
+#[test]
+fn low_space_mode_checks_options_before_purge_and_skips_dry_runs() -> io::Result<()> {
+    let root = tempfile::tempdir()?;
+    let path = root.path();
+    fs::create_dir(path.join("src"))?;
+    fs::create_dir(path.join("dst"))?;
+    fs::write(path.join("src/data"), b"payload")?;
+    fs::write(path.join("dst/keep"), b"extra")?;
+    for option in [
+        "/lfsm:",
+        "/lfsm:1T",
+        "/lfsm:1KB",
+        "/lfsm:1.5G",
+        "/lfsm:-1",
+        "/lfsm /mt:1",
+    ] {
+        let result = run(path, &format!("robocopy src dst /mir /r:0 {option}"))?;
+        assert_eq!(result.status.code(), Some(16), "{option} {result:?}");
+        assert!(path.join("dst/keep").exists());
+        assert!(!path.join("dst/data").exists());
+    }
+    for option in ["/lfsm", "/lfsm:100%", "/lfsm:999999G"] {
+        let result = run(path, &format!("robocopy src dst /mir /l /r:0 {option}"))?;
+        assert_eq!(result.status.code(), Some(3), "{option} {result:?}");
+        assert!(String::from_utf8_lossy(&result.stdout).contains(" /LFSM "));
+        assert!(path.join("dst/keep").exists());
+        assert!(!path.join("dst/data").exists());
+    }
+    let result = run(path, "robocopy src dst /lfsm:1K /r:0")?;
+    assert_eq!(result.status.code(), Some(3), "{result:?}");
+    assert_eq!(fs::read(path.join("dst/data"))?, b"payload");
+    Ok(())
+}

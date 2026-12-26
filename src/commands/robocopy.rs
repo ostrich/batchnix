@@ -7,6 +7,7 @@ mod plan;
 mod purge;
 mod report;
 mod selection;
+mod space;
 mod transfer;
 mod workers;
 
@@ -341,7 +342,7 @@ impl Executor<'_, '_> {
                         self.request,
                         self.interrupt,
                         log_path.as_deref(),
-                        |error| self.report_retry(&error),
+                        |event| self.report_notice(event),
                     )
                 }
             };

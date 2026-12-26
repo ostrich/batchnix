@@ -8,6 +8,7 @@ Copy files between directories. The default file mask is *.*.
   /DCOPY:E                    Copy directory extended attributes if available.
   /FAT /256                   Use 8.3 names or enforce legacy path lengths.
   /RH:hhmm-hhmm /PF           Limit start hours, optionally checking each file.
+  /LFSM[:floor]               Pause below a free space floor (bytes, K/M/G or %, default 10%).
   /IPG:n                      Delay n ms between chunks. Incompatible with /MT.
   /NOCOPY /NODCOPY            Use an empty file or directory copy mask.
   /TIMFIX                     Update timestamps on skipped files.
