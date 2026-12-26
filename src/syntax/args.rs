@@ -82,24 +82,24 @@ pub fn split_first_raw_word(input: &str) -> (&str, &str) {
 }
 
 /// Yield each argument exactly as written, including quotes and carets.
-pub(crate) fn raw_argument_words(mut input: &str) -> impl Iterator<Item = RawWord<'_>> {
+pub(crate) fn raw_argument_words(input: &str) -> impl Iterator<Item = RawWord<'_>> {
+    words(input, char::is_whitespace)
+}
+
+/// Plain FOR lists also use batch delimiters. FOR /F has its own input grammar.
+pub(crate) fn for_words(input: &str) -> impl Iterator<Item = RawWord<'_>> {
+    words(input, |ch| ch.is_whitespace() || is_batch_delimiter(ch))
+}
+
+fn words(mut input: &str, delimiter: impl Fn(char) -> bool) -> impl Iterator<Item = RawWord<'_>> {
     std::iter::from_fn(move || {
-        input = input.trim_start();
+        input = input.trim_start_matches(&delimiter);
         if input.is_empty() {
             return None;
         }
-        let (head, tail) = split_raw(input, char::is_whitespace, true);
+        let (head, tail) = split_raw(input, &delimiter, true);
         input = tail;
         Some(RawWord(head))
-    })
-}
-
-/// Plain FOR lists use batch delimiters. FOR /F has its own input grammar.
-pub(crate) fn for_words(mut input: &str) -> impl Iterator<Item = RawWord<'_>> {
-    std::iter::from_fn(move || {
-        let (head, tail) = split_caret_escaped_batch_word(input);
-        input = tail;
-        (!head.is_empty()).then_some(RawWord(head))
     })
 }
 

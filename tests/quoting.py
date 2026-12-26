@@ -23,6 +23,7 @@ CASES = [
     ('/c', 'call echo ok>out.txt'), ('/c', 'echo "a&b"'),
     ('/c', 'start "" /b /wait cmd /d /c "echo child"'),
     ('/c', 'test.cmd'), ('/c', 'echo-block.cmd'),
+    ('/q /c', 'quiet.cmd'), ('/c', 'cmd /q /c quiet.cmd'),
 ]
 
 
@@ -34,6 +35,9 @@ def capture(binary):
         (root / 'test.cmd').write_bytes(
             b'@echo off\r\nset "v=abc"\r\ncall echo %%v%%\r\n'
             b'call :show "x y"\r\nexit /b\r\n:show\r\necho [%1] [%~1]\r\n')
+        (root / 'quiet.cmd').write_bytes(
+            b'@prompt $G\r\necho\r\necho on\r\necho\r\necho hello\r\n'
+            b'for %%i in (a b) do echo %%i\r\n')
         (root / 'echo-block.cmd').write_bytes(
             b'@prompt $G\r\n(echo one)\r\n(echo one & echo two)\r\n'
             b'(\r\n echo one\r\n  echo two\r\n)\r\n'
@@ -41,6 +45,7 @@ def capture(binary):
             b'(echo a&&echo b)\r\nif 1==1 (echo one)\r\n'
             b'(if 1==1 (echo a & echo b) else (echo c))\r\n'
             b'echo abc>out.txt 2>&1\r\necho ^& done\r\n'
+            b'for %%i in (a\r\nb c) do echo [%%i]\r\n'
             b'for %%i in ("a b" c,d;e=f) do echo %%i\r\n'
             b'for /l %%i in (1,1,2) do (echo %%i & echo hi)\r\n'
             b'for %%i in (one two) do @echo %%i\r\n')

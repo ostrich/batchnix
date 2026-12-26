@@ -99,14 +99,14 @@ impl Shell {
         body: &syntax::Body<'_>,
         streams: &mut Streams,
     ) -> ExecutionResult {
-        if self.echo && self.in_batch() {
+        if self.echo && !self.quiet && self.in_batch() {
             self.echo_command(&self.expand_for_variables(body.source()), streams)?;
         }
         self.execute_statement(body.statement(), streams)
     }
 
     fn echo_command(&self, command: &str, streams: &mut Streams) -> io::Result<()> {
-        if self.echo && !command.is_empty() && !command.starts_with(['@', ':']) {
+        if self.echo && !self.quiet && !command.is_empty() && !command.starts_with(['@', ':']) {
             let command = syntax::batch_echo(command);
             streams.write_stdout_line("")?;
             for (index, line) in command.split('\n').enumerate() {

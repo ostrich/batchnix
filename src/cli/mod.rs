@@ -41,7 +41,7 @@ fn print_usage() {
   /V:ON | /V:OFF             Enable or disable delayed expansion
   /F:ON | /F:OFF             Enable or disable interactive filename completion
   /T:bf                      Set terminal background and foreground colors in hex
-  /Q                         Start with command echoing off
+  /Q                         Suppress batch command echoing
   /A                         Write redirected shell text using the active code page
   /U                         Write redirected shell text as UTF-16LE
   /S                         Strip outer command quotes for /C or /K

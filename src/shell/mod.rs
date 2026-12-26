@@ -42,6 +42,8 @@ pub(crate) struct Shell {
     pub(crate) completion: bool,
     pub(crate) verify: bool,
     pub(crate) tracing: bool,
+    // /Q suppresses command display independently of the ECHO setting.
+    quiet: bool,
     pub(crate) echo: bool,
     pub(crate) extensions: bool,
     pub(crate) delayed: bool,
@@ -131,6 +133,7 @@ impl Shell {
             completion: true,
             verify: false,
             tracing: false,
+            quiet: false,
             echo: true,
             extensions: true,
             delayed: false,
@@ -245,7 +248,11 @@ impl Shell {
     /// Nested CMD inherits variables, including the current FOR values.
     /// It starts with an empty call stack and no active SETLOCAL scopes.
     fn detached_child(&self) -> Self {
-        self.child(self.env.fork(), Vec::new())
+        Self {
+            quiet: false,
+            echo: true,
+            ..self.child(self.env.fork(), Vec::new())
+        }
     }
 
     fn child(&self, env: Environment, frames: Vec<BatchFrame>) -> Self {
@@ -258,6 +265,7 @@ impl Shell {
             completion: self.completion,
             verify: self.verify,
             tracing: self.tracing,
+            quiet: self.quiet,
             echo: self.echo,
             extensions: self.extensions,
             delayed: self.delayed,

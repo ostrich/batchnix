@@ -49,7 +49,7 @@ Put startup options before the script name, `/C`, or `/K`.
 | `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
 | `/F:ON`, `/F:OFF` | Enable or disable Tab completion at the interactive prompt. It defaults to on. |
 | `/T:bf` | Set the background and foreground colors with hexadecimal digits, as in `/T:1F`. |
-| `/Q` | Start with command echoing off. |
+| `/Q` | Suppress batch command echoing even after `ECHO ON`. The state reported by `ECHO` is unchanged. |
 | `/A` | Write redirected shell text using the active code page, initially 437. |
 | `/U` | Write redirected shell text as UTF-16LE. |
 | `/S` | Strip outer quotes from the `/C` or `/K` command. |

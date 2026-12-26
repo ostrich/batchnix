@@ -60,7 +60,7 @@ Batchnix implements parenthesized blocks, caret continuations, command chains, p
 
 Batchnix supports 64 simultaneous batch frames, including the initial script. Calling a subroutine or another script with `CALL` creates a frame. Starting another script without `CALL` replaces the current frame and keeps its redirections.
 
-Plain `FOR` preserves quotes around literal values. Use `%%~I` to remove the quotes. `FOR /R` reads each directory when traversal reaches it. Its root uses percent expansion, so a literal `!root!` in that position does not select the delayed variable. A missing root produces no iterations.
+Plain `FOR` splits unquoted lists at whitespace, commas, semicolons and equals signs. It preserves quotes around literal values. Use `%%~I` to remove the quotes. `FOR /R` reads each directory when traversal reaches it. Its root uses percent expansion, so a literal `!root!` in that position does not select the delayed variable. A missing root produces no iterations.
 
 Environment variable names are case-insensitive. SET preserves an existing spelling until the variable is deleted. If the host supplies multiple spellings, Batchnix prefers uppercase and otherwise uses the first spelling in lexical order.
 

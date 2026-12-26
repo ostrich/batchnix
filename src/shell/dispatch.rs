@@ -168,7 +168,7 @@ impl Shell {
                     crate::io::terminal::set_colors(streams.stdout_mut(), Some(code))?;
                 }
             }
-            CmdSwitch::Quiet => self.echo = false,
+            CmdSwitch::Quiet => self.quiet = true,
             CmdSwitch::OemOutput => streams.output_encoding = OutputEncoding::ConsolePage,
             CmdSwitch::UnicodeOutput => streams.output_encoding = OutputEncoding::Utf16Le,
             CmdSwitch::DisableAutoRun | CmdSwitch::StripCommandQuotes | CmdSwitch::Command(_) => {}

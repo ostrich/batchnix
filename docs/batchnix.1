@@ -82,7 +82,10 @@ Each batch statement uses its first physical line number.
 Script redirections do not redirect the trace.
 Expanded text can include secrets.
 .It Cm /Q
-Start with command echoing off.
+Suppress batch command echoing, even after
+.Cm ECHO ON .
+The switch does not change the state reported by
+.Cm ECHO .
 .It Cm /D
 Skip interactive startup scripts.
 Configured executable mappings still apply.
