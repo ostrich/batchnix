@@ -28,7 +28,7 @@ use std::sync::atomic::AtomicU16;
 use crate::filesystem::ShellPaths;
 use crate::io::Streams;
 use crate::platform::interrupt::Cancellation;
-use crate::syntax::PreparedStatement;
+use crate::syntax::Body;
 use batch::BatchFrame;
 use program_lookup::is_batch;
 
@@ -197,14 +197,14 @@ impl Shell {
     pub(crate) fn execute_with_for_variables(
         &mut self,
         values: Vec<(char, String)>,
-        body: &PreparedStatement<'_>,
+        body: &Body<'_>,
         streams: &mut Streams,
     ) -> ExecutionResult {
         let old: Vec<_> = values
             .into_iter()
             .map(|(key, value)| (key, self.for_variables.insert(key, value)))
             .collect();
-        let result = self.execute_statement(body, streams);
+        let result = self.execute_loop_body(body, streams);
         for (key, value) in old.into_iter().rev() {
             self.restore_for_binding(key, value);
         }
@@ -215,11 +215,11 @@ impl Shell {
         &mut self,
         key: char,
         value: String,
-        body: &PreparedStatement<'_>,
+        body: &Body<'_>,
         streams: &mut Streams,
     ) -> ExecutionResult {
         let prior = self.for_variables.insert(key, value);
-        let result = self.execute_statement(body, streams);
+        let result = self.execute_loop_body(body, streams);
         self.restore_for_binding(key, prior);
         result
     }

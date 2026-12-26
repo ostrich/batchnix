@@ -52,7 +52,7 @@ Batchnix implements parenthesized blocks, caret continuations, command chains, p
 
 | Area | Behavior to account for |
 | --- | --- |
-| Command echo | Batchnix formats simple parenthesized blocks and IF branches when echoing commands. Nested blocks, mixed separators, and repeated FOR body echoes can differ from CMD. Use `@ECHO OFF` when comparing a script’s actual output. |
+| Command echo | Batchnix formats command chains, nested blocks, IF branches and redirections. FOR echoes the body again with each iteration’s values. Whitespace and unusual escaping can still differ from CMD. Use `@ECHO OFF` to compare script output alone. |
 | Redirection | Native child processes receive descriptors 0–2. Extra descriptors such as `3>log.txt` work for shell redirections and descriptor duplication such as `2>&3`. |
 | Startup | `/D` skips [interactive startup scripts](usage.md#interactive-startup). Batchnix does not run Windows registry AutoRun commands. Pass a single command argument to `/C` or `/K`. `/S` strips outer quotes from that command. Without `/S`, a quoted executable name containing spaces can keep its quotes. The CLI also accepts a quoted explicit program path followed by quoted arguments. `/T:bf` sets terminal colors and `/F:ON` or `/F:OFF` controls Tab completion. |
 | Dynamic variables | With command extensions enabled, Batchnix provides `CD`, `CMDCMDLINE`, `CMDEXTVERSION`, `DATE`, `ERRORLEVEL`, `RANDOM`, and `TIME`. An environment variable of the same name takes precedence. `DATE` uses English weekday names and month/day/year order. `CMDCMDLINE` reconstructs the invocation from arguments on Linux and macOS. |

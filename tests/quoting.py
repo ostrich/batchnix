@@ -38,7 +38,12 @@ def capture(binary):
             b'@prompt $G\r\n(echo one)\r\n(echo one & echo two)\r\n'
             b'(\r\n echo one\r\n  echo two\r\n)\r\n'
             b'if 1==1 (\r\n echo one\r\n echo two\r\n) else ( echo three )\r\n'
-            b'(echo a&&echo b)\r\nif 1==1 (echo one)\r\n')
+            b'(echo a&&echo b)\r\nif 1==1 (echo one)\r\n'
+            b'(if 1==1 (echo a & echo b) else (echo c))\r\n'
+            b'echo abc>out.txt 2>&1\r\necho ^& done\r\n'
+            b'for %%i in ("a b" c,d;e=f) do echo %%i\r\n'
+            b'for /l %%i in (1,1,2) do (echo %%i & echo hi)\r\n'
+            b'for %%i in (one two) do @echo %%i\r\n')
         for switches, command in CASES:
             output = root / 'out.txt'
             output.unlink(missing_ok=True)

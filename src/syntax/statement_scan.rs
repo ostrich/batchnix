@@ -258,7 +258,7 @@ fn is_remark(command: &str, tail: &str) -> bool {
 
 fn opens_group(input: &str, index: usize) -> bool {
     let prefix = &input[..index];
-    let command_prefix = prefix.rsplit(['\n', '&', '|']).next().unwrap_or("");
+    let command_prefix = prefix.rsplit(['\n', '&', '|', ')']).next().unwrap_or("");
     let command_prefix = command_prefix.trim_start().trim_start_matches('@');
     if command_prefix.trim().is_empty() {
         return true;

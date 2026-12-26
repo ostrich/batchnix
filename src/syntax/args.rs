@@ -94,6 +94,15 @@ pub(crate) fn raw_argument_words(mut input: &str) -> impl Iterator<Item = RawWor
     })
 }
 
+/// Plain FOR lists use batch delimiters. FOR /F has its own input grammar.
+pub(crate) fn for_words(mut input: &str) -> impl Iterator<Item = RawWord<'_>> {
+    std::iter::from_fn(move || {
+        let (head, tail) = split_caret_escaped_batch_word(input);
+        input = tail;
+        (!head.is_empty()).then_some(RawWord(head))
+    })
+}
+
 pub(crate) fn split_batch_word(input: &str) -> (&str, &str) {
     split_raw(
         input.trim_start_matches(is_batch_delimiter),

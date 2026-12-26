@@ -8,6 +8,8 @@ use super::args::decode_operand;
 #[derive(Clone, Debug)]
 pub struct Redirect<'a> {
     pub fd: usize,
+    // Preserve quotes and the operator for batch command echo.
+    pub spelling: &'a str,
     pub target: Target<'a>,
 }
 
@@ -26,7 +28,7 @@ pub fn parse_redirections(input: &str) -> Result<(Cow<'_, str>, Vec<Redirect<'_>
     let mut chars = input.char_indices().peekable();
     let mut quotes = QuoteState::default();
     let mut digit = None;
-    while let Some((_, ch)) = chars.next() {
+    while let Some((index, ch)) = chars.next() {
         match ch {
             '^' if quotes.is_unquoted() => {
                 result.push(ch);
@@ -49,7 +51,21 @@ pub fn parse_redirections(input: &str) -> Result<(Cow<'_, str>, Vec<Redirect<'_>
                     result.pop();
                 }
                 let target = parse_target(input, &mut chars, ch)?;
-                redirects.push(Redirect { fd, target });
+                let end = chars.peek().map_or(input.len(), |&(i, _)| i);
+                // Whitespace separating adjacent redirects belongs to
+                // neither the command nor its arguments. ECHO exposes it
+                // in the file contents if we leave it in the command.
+                let rest = input[end..].trim_start();
+                if rest.starts_with(['>', '<'])
+                    || matches!(rest.as_bytes(), [b'0'..=b'9', b'>' | b'<', ..])
+                {
+                    while chars.next_if(|&(_, c)| c.is_whitespace()).is_some() {}
+                }
+                redirects.push(Redirect {
+                    fd,
+                    target,
+                    spelling: &input[index..end],
+                });
             }
             _ => {
                 digit = (quotes.is_unquoted())

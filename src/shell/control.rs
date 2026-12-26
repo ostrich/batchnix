@@ -7,7 +7,7 @@ use crate::filesystem::{self, WildcardMode};
 use crate::io::Streams;
 use crate::shell::{ControlFlow, ExecutionResult, Shell};
 use crate::syntax::{
-    self, Condition, ForKind, PreparedFor, PreparedIf, PreparedStatement, decode_argument_words,
+    self, Body, Condition, ForKind, PreparedFor, PreparedIf, decode_argument_words,
 };
 
 pub(crate) fn conditional(
@@ -109,7 +109,7 @@ pub(crate) fn loop_command(
     // Expand the list in `IN (...)` once. Each time the DO command runs,
     // it reads the current loop variable and any delayed `!variables!`.
     let set = shell.expand_late(operands.set);
-    let body = operands.body.statement();
+    let body = &operands.body;
     match kind {
         ForKind::Count => {
             let bounds: Vec<_> = set
@@ -147,8 +147,8 @@ pub(crate) fn loop_command(
             if !directory.is_dir() {
                 return Ok(ControlFlow::Continue);
             }
-            let patterns: Vec<_> = decode_argument_words(&set)
-                .into_iter()
+            let patterns: Vec<_> = syntax::for_words(&set)
+                .map(|raw| raw.decode())
                 .map(|word| {
                     let mask = filesystem::has_wildcards(&word)
                         .then(|| filesystem::Wildcard::new(&word, WildcardMode::Dos));
@@ -180,7 +180,7 @@ pub(crate) fn loop_command(
         }
         ForKind::Files | ForKind::Directories => {
             let mut values = Vec::new();
-            for raw in syntax::raw_argument_words(&set) {
+            for raw in syntax::for_words(&set) {
                 let word = raw.decode();
                 if filesystem::has_wildcards(&word) {
                     let (prefix, _) = filesystem::parent_pattern(&word);
@@ -226,7 +226,7 @@ fn for_text(
     set: &str,
     options: &TextOptions,
     key: char,
-    body: &PreparedStatement<'_>,
+    body: &Body<'_>,
     streams: &mut Streams,
 ) -> ExecutionResult {
     let set = set.trim();

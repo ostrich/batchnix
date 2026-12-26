@@ -85,6 +85,22 @@ impl Shell {
             Err(unexpected) => return self.invalid_substitution(unexpected, streams),
         };
         let command = expanded.trim_start();
+        self.echo_command(command, streams)?;
+        self.execute_percent_expanded_source(command, streams)
+    }
+
+    pub(super) fn execute_loop_body(
+        &mut self,
+        body: &syntax::Body<'_>,
+        streams: &mut Streams,
+    ) -> ExecutionResult {
+        if self.echo && self.in_batch() {
+            self.echo_command(&self.expand_for_variables(body.source()), streams)?;
+        }
+        self.execute_statement(body.statement(), streams)
+    }
+
+    fn echo_command(&self, command: &str, streams: &mut Streams) -> io::Result<()> {
         if self.echo && !command.is_empty() && !command.starts_with(['@', ':']) {
             let command = syntax::batch_echo(command);
             streams.write_stdout_line("")?;
@@ -96,7 +112,7 @@ impl Shell {
                 }
             }
         }
-        self.execute_percent_expanded_source(command, streams)
+        Ok(())
     }
 
     pub(super) fn invalid_substitution(
