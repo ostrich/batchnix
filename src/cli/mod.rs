@@ -86,8 +86,7 @@ pub(crate) fn run_with_arguments(
     {
         shell.command_line = crate::platform::process::command_line().map(Into::into);
     }
-    #[cfg(not(windows))]
-    {
+    if adapter.is_some() || cfg!(not(windows)) {
         let program = std::env::args_os().next().unwrap_or_default();
         shell.command_line = Some(
             std::iter::once(quote_argument(&program.to_string_lossy()))

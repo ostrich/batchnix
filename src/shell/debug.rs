@@ -12,6 +12,25 @@ use crate::syntax::location::{Source, SourceMap};
 use crate::syntax::{self, Condition, PreparedIf};
 
 impl Shell {
+    // A terminal or DAP session can terminate while a foreground program
+    // is running. Reap the child we launched, leaving START processes alone.
+    pub(super) fn debug_wait(
+        &self,
+        process: &mut std::process::Command,
+    ) -> io::Result<std::process::ExitStatus> {
+        let mut child = process.spawn()?;
+        loop {
+            if let Some(status) = child.try_wait()? {
+                return Ok(status);
+            }
+            if self.cancellation().requested() {
+                let _ = child.kill();
+                return child.wait();
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
     pub(crate) fn debug_startup_environment(&mut self) {
         self.startup_env = self.env.fork();
     }

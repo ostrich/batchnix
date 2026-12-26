@@ -30,6 +30,13 @@ impl fmt::Display for Observation<'_> {
 impl Shell {
     #[inline]
     pub(super) fn observe(&mut self, event: Observation<'_>) {
+        if self.tracing || self.debug.is_some() {
+            self.report(event);
+        }
+    }
+
+    #[cold]
+    fn report(&mut self, event: Observation<'_>) {
         if self.tracing {
             self.write_trace(&event);
         }

@@ -50,20 +50,25 @@ impl Shell {
         trace::record(Event::Percent);
         self.observe(Observation::Source(source));
         let expanded = if self.debug.is_some() {
-            let mut replacements = Vec::new();
-            let expanded =
-                self.expand_recording(source, |a, b, c, d| replacements.push((a, b, c, d)))?;
-            if let Some(d) = &mut self.debug
-                && let Some(map) = &mut d.map
-            {
-                Arc::make_mut(map).expanded(&expanded, &replacements);
-            }
-            expanded
+            self.debug_expand(source)?
         } else {
             self.expand_percent(source)?
         };
         if (self.tracing || self.debug.is_some()) && expanded != source {
             self.observe(Observation::Expanded(&expanded));
+        }
+        Ok(expanded)
+    }
+
+    #[cold]
+    fn debug_expand<'a>(&mut self, source: &'a str) -> Result<Cow<'a, str>, &'a str> {
+        let mut replacements = Vec::new();
+        let expanded =
+            self.expand_recording(source, |a, b, c, d| replacements.push((a, b, c, d)))?;
+        if let Some(d) = &mut self.debug
+            && let Some(map) = &mut d.map
+        {
+            Arc::make_mut(map).expanded(&expanded, &replacements);
         }
         Ok(expanded)
     }

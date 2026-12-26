@@ -151,7 +151,11 @@ impl Shell {
         }
         let mut process = self.build_child_command(&path, streams)?;
         launch::append_native_arguments(&mut process, argument_tail);
-        let status = process.status()?;
+        let status = if self.debug.is_some() {
+            self.debug_wait(&mut process)?
+        } else {
+            process.status()?
+        };
         self.complete_with_status(status.code().unwrap_or(130))
     }
 

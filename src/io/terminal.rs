@@ -14,6 +14,9 @@ pub fn key(streams: &mut Streams, wait: Option<Duration>) -> io::Result<Option<c
         let mut byte = [0];
         return Ok((streams.stdin_mut().read(&mut byte)? != 0).then(|| char::from(byte[0])));
     }
+    // A stopped pipeline peer may have the debugger prompt open. Wait
+    // for it to relinquish console input before switching to raw mode.
+    let _input = io::stdin().lock();
     let raw_mode = RawMode::enter()?;
     let result = terminal_key(wait);
     raw_mode.restore()?;
