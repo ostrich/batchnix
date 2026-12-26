@@ -11,6 +11,13 @@ impl Shell {
     pub(crate) fn call(&mut self, argument_tail: &str, streams: &mut Streams) -> ExecutionResult {
         #[cfg(test)]
         trace::record(Event::CallReparse);
+        // On the second parse an escaped separator would turn CALL's
+        // single command into a chain or a pipe. CMD discards that call.
+        if syntax::argument_chars(argument_tail, true)
+            .any(|(_, item)| matches!(item, syntax::ArgumentChar::Escaped('&' | '|')))
+        {
+            return self.succeed_preserving_errorlevel();
+        }
         // CMD expands %variables% once when it reads the line and again for
         // CALL. Run the result directly so we don't expand it a third time.
         // CALL doubles literal carets before parsing again. Inside quotes
@@ -77,7 +84,16 @@ impl Shell {
             let flow = self.execute_batch_script(&path, head, rest, streams)?;
             return self.finish_call(flow);
         }
-        let flow = self.execute_percent_expanded_source(&reparsed, streams)?;
+        // CALL repeats percent expansion. A literal ! that survived the
+        // caller's delayed expansion must not be expanded a second time.
+        let flow = match syntax::PreparedStatement::new(&reparsed) {
+            syntax::PreparedStatement::Single(syntax::Atom::Command(command)) => {
+                let command = self.expand_for_variables(command);
+                self.dispatch(super::dispatch::ExpandedCommand(command), streams)?
+            }
+            syntax::PreparedStatement::Chain(_) => return self.succeed_preserving_errorlevel(),
+            statement => self.execute_statement(&statement, streams)?,
+        };
         let name = syntax::decode_command_name(syntax::split_first_raw_word(&reparsed).0);
         if is_batch(Path::new(name.as_ref())) && self.command_status() == 9009 {
             return self.complete_with_status(1);

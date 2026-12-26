@@ -306,8 +306,19 @@ impl Shell {
         self.expand_delayed_impl(text, false)
     }
 
-    pub(super) fn expand_delayed_for_dispatch<'a>(&self, text: &'a str) -> Cow<'a, str> {
-        self.expand_delayed_impl(text, true)
+    pub(super) fn expand_delayed_for_dispatch<'a>(
+        &self,
+        text: &'a str,
+        pipe: bool,
+    ) -> Cow<'a, str> {
+        if !self.delayed || !text.contains('!') {
+            return Cow::Borrowed(text);
+        }
+        // The initial parse consumes unquoted escapes. The delayed pass
+        // sees the surviving carets even inside quotes. A pipe then parses
+        // the result again, including carets from expanded variables.
+        let parsed = crate::syntax::unescape_carets(text);
+        Cow::Owned(self.expand_delayed_impl(&parsed, !pipe).into_owned())
     }
 
     fn expand_delayed_impl<'a>(&self, text: &'a str, protect_carets: bool) -> Cow<'a, str> {
@@ -321,7 +332,7 @@ impl Shell {
             match ch {
                 '^' => {
                     if let Some(next) = chars.next() {
-                        if next != '!' {
+                        if next == '^' && protect_carets && quotes.is_unquoted() {
                             output.push('^');
                         }
                         output.push(next);

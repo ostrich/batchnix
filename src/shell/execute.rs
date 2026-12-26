@@ -167,7 +167,7 @@ impl Shell {
                 if self.cancellation().requested() {
                     return self.interrupt_execution();
                 }
-                let result = self.execute_atom(atom, streams);
+                let result = self.execute_atom(atom, streams, false);
                 self.finish_atom(result, streams)
             }
             PreparedStatement::Chain(operations) => {
@@ -185,7 +185,7 @@ impl Shell {
                         continue;
                     }
                     let result = match operation {
-                        Operation::Atom(atom) => self.execute_atom(atom, streams),
+                        Operation::Atom(atom) => self.execute_atom(atom, streams, false),
                         Operation::Pipeline(stages) => self.pipeline(stages, streams),
                     };
                     let flow = self.finish_atom(result, streams)?;
@@ -252,9 +252,9 @@ impl Shell {
             return 130;
         }
         let result = match stage {
-            Stage::Evaluate(atom) => self.execute_atom(atom, streams),
+            Stage::Evaluate(atom) => self.execute_atom(atom, streams, true),
             Stage::Restart { source, end, text } => match Stage::restart(source, *end, text) {
-                Some(restarted) => self.execute_atom(&Atom::new(restarted), streams),
+                Some(restarted) => self.execute_atom(&Atom::new(restarted), streams, false),
                 None => self.complete_with_status(1),
             },
         };
@@ -272,13 +272,20 @@ impl Shell {
         }
     }
 
-    fn execute_atom(&mut self, atom: &Atom<'_>, streams: &mut Streams) -> ExecutionResult {
+    fn execute_atom(
+        &mut self,
+        atom: &Atom<'_>,
+        streams: &mut Streams,
+        pipe: bool,
+    ) -> ExecutionResult {
         match atom {
             Atom::Empty => self.succeed_preserving_errorlevel(),
             Atom::Error(error) => Err(io::Error::other(*error)),
-            Atom::Command(command) => self.dispatch(self.expand_for_dispatch(command), streams),
+            Atom::Command(command) => {
+                self.dispatch(self.expand_for_dispatch(command, pipe), streams)
+            }
             Atom::Redirected(node) => {
-                let command = self.expand_for_dispatch(&node.command);
+                let command = self.expand_for_dispatch(&node.command, pipe);
                 let mut redirected = self.apply_redirections(streams, &node.redirects)?;
                 let result = self.dispatch(command, &mut redirected);
                 self.finish_atom(result, &mut redirected)
@@ -296,13 +303,13 @@ impl Shell {
         }
     }
 
-    fn expand_for_dispatch<'a>(&self, command: &'a str) -> ExpandedCommand<'a> {
+    fn expand_for_dispatch<'a>(&self, command: &'a str, pipe: bool) -> ExpandedCommand<'a> {
         #[cfg(test)]
         trace::record(Event::ForVariables);
         let variables = self.expand_for_variables(command);
         #[cfg(test)]
         trace::record(Event::Delayed);
-        ExpandedCommand(match self.expand_delayed_for_dispatch(&variables) {
+        ExpandedCommand(match self.expand_delayed_for_dispatch(&variables, pipe) {
             Cow::Borrowed(_) => variables,
             Cow::Owned(expanded) => Cow::Owned(expanded),
         })

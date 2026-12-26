@@ -136,7 +136,13 @@ pub(crate) fn loop_command(
             }
         }
         ForKind::Text => {
-            let parsed = TextOptions::parse(&operands.settings)?;
+            let parsed = match TextOptions::parse(&operands.settings) {
+                Ok(options) => options,
+                Err(error) => {
+                    streams.write_stderr_line(&error.to_string())?;
+                    return shell.succeed_preserving_errorlevel();
+                }
+            };
             return for_text(shell, &set, &parsed, key, body, streams);
         }
         ForKind::Recursive => {
@@ -334,12 +340,12 @@ impl TextOptions {
         while !rest.is_empty() {
             let lowercase = rest.to_ascii_lowercase();
             if let Some(delimiters) = lowercase.strip_prefix("delims=") {
-                // A trailing delimiter specification can include spaces and tabs.
-                let next = [" eol=", " skip=", " tokens=", " usebackq"]
-                    .iter()
-                    .filter_map(|key| delimiters.find(key))
-                    .min();
-                let end = next.unwrap_or(delimiters.len());
+                // Only trailing whitespace is part of the delimiter set.
+                // In "delims= ," the comma starts another (invalid) option.
+                let end = delimiters
+                    .trim_end()
+                    .find(char::is_whitespace)
+                    .unwrap_or(delimiters.len());
                 options.delimiters = rest[7..7 + end].into();
                 rest = rest[7 + end..].trim_start();
                 continue;
@@ -377,7 +383,9 @@ impl TextOptions {
                 options.tokens.sort_unstable();
                 options.tokens.dedup();
             } else {
-                return Err(io::Error::other(format!("Unknown FOR /F option: {option}")));
+                return Err(io::Error::other(format!(
+                    "{rest}\" was unexpected at this time."
+                )));
             }
             rest = tail.trim_start();
         }
