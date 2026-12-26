@@ -8,6 +8,7 @@ Batchnix is one Rust crate. Its executable calls `run_cli()`, which builds a she
 | `cli/` | Startup arguments, prompts, completion, and the interactive loop. Completion can query logical paths and use the CMD word decoder. |
 | `syntax/` | Argument views, logical-statement scanning, borrowed prepared statements, IF and FOR grammar, and redirect syntax. |
 | `shell/` | Interpreter state, batch frames, scope snapshots, expansion, execution of IF and FOR, descriptor application, dispatch, program lookup, and launch policy. |
+| [`debugger/`](../src/debugger/mod.rs) | Session control, logical breakpoints, stepping, terminal commands and editor protocol. |
 | `commands/` | The registry and command-specific switches, operands, diagnostics, and status. Aliases share handlers where their behavior agrees. |
 | `filesystem/` | Logical drives and path resolution, DOS wildcard rules, directory enumeration, traversal, and attribute matching. |
 | `io/` | Standard streams, numbered descriptors, terminal input, and shared byte I/O. |
@@ -34,6 +35,18 @@ Top-level and nested CMD share startup switch parsing and the transition from ru
 Redirection expands FOR variables and delayed values in a filename before resolving the destination, including the bare `NUL` device. Descriptor duplication takes a reference to the stream bound at that point in the sequence. Commands write through named stdout and stderr methods. The executor uses checked descriptor access for redirection. [Streams](../src/io/streams.rs) · [Redirection execution](../src/shell/execute.rs)
 
 Pipeline stages and FORFILES copy batch frames and scope journals so they can use the caller's batch context without changing it. Command capture, nested CMD, and START begin with the current environment and independent batch and scope stacks. Capture and grouped pipeline restarts disable delayed expansion in the child. START `/I` selects the startup environment for the process. [Child construction](../src/shell/mod.rs) · [START launch](../src/shell/launch.rs)
+
+## Debugging boundaries
+
+Keep the normal interpreter as the sole executor. [Observations](../src/shell/diagnostics.rs) describe values and decisions that execution has already produced. The trace formatter writes those observations directly. A debugger session also keeps a bounded history. Never repeat expansion to reconstruct an event.
+
+[Source maps](../src/syntax/location.rs) relate prepared slices to decoded physical lines. Continuation scanning records the join boundaries, percent expansion records replacements and pipeline restarts record the parts copied into the new string. The executor keeps the enclosing map alive across calls, then restores it for the next operation. File identity includes the original host path for editors and the logical path for shell output.
+
+The [shell bridge](../src/shell/debug.rs) pauses before an eligible operation. Command-name breakpoints use a second boundary after FOR and delayed expansion, before redirects. A watch compares state after execution. Only the suspended interpreter thread may edit its shell. Evaluation runs in a child with independent descriptors, frames and scope records. Live evaluation applies the resulting differences through the caller's environment journal.
+
+Synchronous child shells share the stepping plan. Each concurrent pipeline or capture worker has its own plan. Workers send stop snapshots and service resume and edit requests while paused. The controller stays outside the pipeline joins and capture drain. Never wait for a stop, command or pipe while holding a breakpoint lock.
+
+The [DAP adapter](../src/debugger/dap/mod.rs) reserves stdio for protocol messages. A separate interpreter uses a private local connection for debugging and inherits either a terminal or captured streams for script I/O. Frame and variable references expire when the owning thread resumes. Only explicit REPL requests can execute batch text.
 
 ## Filesystem boundaries
 

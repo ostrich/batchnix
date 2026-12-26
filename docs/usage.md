@@ -43,6 +43,9 @@ Put startup options before the script name, `/C`, or `/K`.
 | `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
 | `-x`, `--exe NAME.exe=PROGRAM` | Set a native fallback on Linux or macOS. Repeat for multiple programs. |
 | `-c`, `--config FILE` | Read only this configuration file. |
+| `--debug` | [Debug a script or /C command](debugger.md) in the terminal. |
+| `--debug-commands FILE` | Read debugger commands from a file. Implies `--debug`. |
+| `--dap` | Serve an editor session over the Debug Adapter Protocol on stdio. |
 | `--trace` | Write script locations, expansions, branches and status to standard error. |
 | `-n`, `--no-config` | Skip all configuration files. Explicit `-x` mappings still apply. |
 | `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |

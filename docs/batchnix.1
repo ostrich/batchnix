@@ -1,4 +1,4 @@
-.Dd December 18, 2026
+.Dd December 26, 2026
 .Dt BATCHNIX 1
 .Os Batchnix
 .Sh NAME
@@ -23,6 +23,8 @@
 .Fl h | Fl Fl help | Cm /?
 .Nm
 .Fl v | Fl Fl version
+.Nm
+.Fl Fl dap
 .Sh DESCRIPTION
 .Nm
 interprets Windows batch files
@@ -75,6 +77,29 @@ or
 .Cm /K .
 Without this switch, quotes around an executable path containing spaces
 can be preserved.
+.It Fl Fl debug
+Pause at the first executable command of a script or
+.Cm /C
+command string.
+Use the controlling terminal for debugger commands.
+Enter
+.Cm help
+to list commands.
+Both
+.Cm exec
+and
+.Cm exec!
+can change files and start programs.
+.It Fl Fl debug-commands Ar file
+Read debugger commands from
+.Ar file
+and write debugger output to standard error.
+Implies
+.Fl Fl debug .
+End of input at a stop cancels the session.
+.It Fl Fl dap
+Run the Debug Adapter Protocol on standard input and output for an editor.
+Use this option alone.
 .It Fl Fl trace
 Write source lines, expanded commands, branch decisions, command status and
 ERRORLEVEL to standard error.

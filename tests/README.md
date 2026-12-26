@@ -151,3 +151,32 @@ Use `--only INDEX` with `compare` to replay one recorded case.
 For a candidate-only check use `smoke --binary target/release/batchnix`.
 The quick, standard and extended profiles generate 120, 3,000 and 12,000
 cases respectively. Use `--start` and `--count` for a specific range.
+
+## Debugger tests
+
+The standard candidate job runs [scripted integration tests](integration/debugger.rs)
+when building from source, plus the [adapter protocol tests](debug_adapter.py)
+and [seeded debugger tests](debugger_stress.py). The latter run with a native
+binary and Python on each platform. They compare normal, traced and debugged
+programs in separate temporary directories. Windows also compares the programs
+with stock CMD. Only bounded counts and literals come from the seed. All file
+operands are fixed relative names.
+
+```sh
+cargo test --locked debugger
+python3 tests/debug_adapter.py target/debug/batchnix
+python3 tests/debugger_stress.py target/debug/batchnix --seed 1729 --count 200
+```
+
+The [editor smoke test](editors/smoke.py) launches Neovim with a clean
+configuration and VS Code with a temporary profile. Put `code` and `nvim` on
+PATH and provide a checkout of nvim-dap. A graphical session or a virtual
+display is required for Code.
+
+```sh
+python3 tests/editors/smoke.py target/debug/batchnix --nvim-dap /path/to/nvim-dap
+```
+
+The test opens a disposable batch file, starts an integrated terminal, checks
+the entry and next stack positions, continues and verifies the output file.
+A successful launch alone does not establish that stepping worked.
