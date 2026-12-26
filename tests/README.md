@@ -70,7 +70,7 @@ When a comparison fails, start with the case ID and observation diff. Compound w
 
 On Linux or macOS, build with `cargo build --locked` and run `python3 tests/filesystem_stress.py`. The default seeds are 1729, 31415 and 65537. Repeat `--seed` to choose seeds and use `--count` to set the number of generated files per seed. Pass `--binary target/release/batchnix` for an optimized build.
 
-The harness checks mapped names, binary data, hard and symbolic links, read-only flags, declined overwrites, dry runs and purge effects in temporary trees. A pseudo-terminal checks Ctrl+C during serial and parallel moves, purge and retry waits. The retry case needs a non-root user to enforce mode 000. Linux integration tests also exercise a cross-device move when `/dev/shm` is writable and on a different filesystem.
+The harness checks mapped names, binary data, hard and symbolic links, read-only flags, declined overwrites, dry runs and purge effects in temporary trees. A pseudo-terminal checks Ctrl+C during serial and parallel moves, purge, retry waits, paced transfers and low-space waits. It interrupts a restartable copy and verifies the resumed file contents. The low-space test requests a 100% floor so the transfer pauses without filling the disk. The retry case needs a non-root user to enforce mode 000. Linux integration tests also exercise cross-device file and directory moves when `/dev/shm` is writable and on a different filesystem.
 
 ## Continuous integration
 

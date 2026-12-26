@@ -17,6 +17,8 @@ Batchnix is one Rust crate. Its executable calls `run_cli()`, which builds a she
 
 Percent expansion precedes statement preparation. The executor expands FOR variables and delayed values when it reaches an atom, then applies redirections in source order. A skipped branch skips its late expansion and redirects. Prepared loop bodies borrow the statement, while conditions and values are evaluated live. CALL reparses its tail, and grouped pipeline stages restart in an isolated child shell. [Prepared statements](../src/syntax/statement.rs) · [Executor and phase tests](../src/shell/execute.rs)
 
+[Command echo](../src/syntax/echo.rs) formats a statement for the script’s output stream. Execution always uses the original statement. [Tracing](../src/shell/diagnostics.rs) reports decisions from the executor to process stderr, so enabling it leaves script redirections alone. Each batch frame keeps the first line of the current statement separately from the cursor that reads continuations.
+
 Batch frames, redirected stdin, and the interactive prompt share the logical-line scanner. The caller decides how to handle incomplete input. Shell command chains track branch eligibility separately from the two status values. Each SETLOCAL record owns the saved modes and variable journal. ENDLOCAL pops one record, and frame exit unwinds to the frame's entry depth. Plain script chaining replaces the current frame. The execution loop resumes with the new script and the descriptor bindings from the invocation. Pipeline and FORFILES children inherit frame data and start their own loop for new scripts.
 
 The interactive loop starts one [interrupt scope](../src/platform/interrupt.rs) per submitted command. The shell passes a read-only `Cancellation` to child interpreters, pipeline stages, and ROBOCOPY discovery, transfers, retry waits and purge. Only the foreground executor finishes the scope, after all workers join. Polling from one operation leaves the request visible to the others.
@@ -40,6 +42,8 @@ Use [logical paths](../src/filesystem/paths.rs) for drive translation. For masks
 Use [metadata](../src/platform/metadata.rs) for host identity and DOS attributes. `same_entry` compares names in resolved parent directories. `same_file` follows links and recognizes hard links. For regular files on Unix, `readonly` checks both the owner write bit and Samba’s DOS flags. The [Unix attribute store](../src/platform/dos_attributes.rs) owns the Samba record layout and the private flags that Samba does not preserve. Use the [attribute filters](../src/filesystem/attributes.rs) for listing and selection, including DIR's distinct handling of dotfiles.
 
 The [transfer module](../src/platform/transfer.rs) owns link replacement, cross-filesystem moves and identity checks before source removal. [StagedFile](../src/platform/transfer/staged.rs) binds temporary output to its destination. Use `install` for ordinary output and `install_with_attributes` when the staged file already carries the intended Windows attributes.
+
+For [cross-volume directory moves](../src/platform/transfer/directory.rs), stage the whole tree before publishing it. Remove only verified entries, children first. For [restartable copies](../src/platform/transfer/restart.rs), the checkpoint holds file data until the complete file can enter ordinary staging. ROBOCOPY owns the policy for [waiting for free space](../src/commands/robocopy/space.rs). The [platform layer](../src/platform/space.rs) reports space available to the current user.
 
 ## Adding a command
 

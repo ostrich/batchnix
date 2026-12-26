@@ -30,6 +30,8 @@ For scripts that call `curl.exe`, `tar.exe`, or `git.exe`, try the supplied [nat
 
 At the Batchnix prompt, enter `HELP` to list commands or `FINDSTR /?` for command help.
 
+To follow a script as it runs, use [`--trace`](docs/usage.md#tracing-a-script) before the script name. The trace includes expanded values, which can contain secrets.
+
 ## Install on Arch Linux
 
 From the repository root, build and install `batchnix-git`.
