@@ -1,0 +1,58 @@
+{
+  "name": "batchnix",
+  "displayName": "Batchnix Debugger",
+  "description": "Step through Windows batch files with Batchnix.",
+  "publisher": "ostrich",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.90.0" },
+  "repository": { "type": "git", "url": "https://github.com/ostrich/batchnix.git" },
+  "categories": ["Debuggers"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "main": "./extension.js",
+  "files": ["extension.js", "README.md", "LICENSE"],
+  "activationEvents": ["onDebugResolve:batchnix", "onDebugInitialConfigurations"],
+  "contributes": {
+    "configuration": {
+      "title": "Batchnix",
+      "properties": {
+        "batchnix.executable": {
+          "type": "string",
+          "scope": "machine",
+          "default": "batchnix",
+          "description": "Batchnix executable on PATH or an absolute path."
+        }
+      }
+    },
+    "breakpoints": [{ "language": "bat" }],
+    "debuggers": [{
+      "type": "batchnix",
+      "label": "Batchnix",
+      "languages": ["bat"],
+      "configurationAttributes": {
+        "launch": {
+          "properties": {
+            "program": { "type": "string", "description": "Path to the batch file." },
+            "args": { "type": "array", "items": { "type": "string" } },
+            "command": { "type": "string", "description": "Use a /C command instead of a script." },
+            "cwd": { "type": "string" },
+            "env": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
+            "stopOnEntry": { "type": "boolean", "default": false },
+            "console": { "enum": ["internalConsole", "integratedTerminal"], "default": "integratedTerminal" },
+            "trace": { "type": "boolean" },
+            "delayedExpansion": { "type": "boolean" },
+            "noConfig": { "type": "boolean" },
+            "config": { "type": "string" },
+            "encoding": { "type": "string" },
+            "drives": { "type": "object", "additionalProperties": { "type": "string" } },
+            "executables": { "type": "object", "additionalProperties": { "type": "string" } }
+          }
+        }
+      },
+      "initialConfigurations": [{
+        "type": "batchnix", "request": "launch", "name": "Debug current batch file",
+        "program": "${file}", "cwd": "${fileDirname}", "stopOnEntry": true
+      }]
+    }]
+  }
+}
