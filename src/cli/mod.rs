@@ -36,6 +36,7 @@ fn print_usage() {
   -x, --exe NAME.exe=PROGRAM Map a native executable on Linux or macOS (repeatable)
   -c, --config FILE          Use only this configuration file
   -n, --no-config            Skip configuration files
+  --trace                    Trace script execution to standard error
   /E:ON | /E:OFF             Enable or disable command extensions
   /V:ON | /V:OFF             Enable or disable delayed expansion
   /F:ON | /F:OFF             Enable or disable interactive filename completion
@@ -130,6 +131,7 @@ fn run_with_arguments(args: Vec<String>) -> io::Result<i32> {
                         .ok_or_else(|| io::Error::other("Missing configuration file"))?,
                 );
             }
+            "--trace" => shell.tracing = true,
             "-n" | "--no-config" => config.disabled = true,
             #[cfg(windows)]
             "-x" | "--exe" => {

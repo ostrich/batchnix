@@ -46,7 +46,12 @@ impl Shell {
     fn expand_source<'a>(&self, source: &'a str) -> Result<Cow<'a, str>, &'a str> {
         #[cfg(test)]
         trace::record(Event::Percent);
-        self.expand_percent(source)
+        self.trace_event(format_args!("source {source:?}"));
+        let expanded = self.expand_percent(source)?;
+        if self.tracing && expanded != source {
+            self.trace_event(format_args!("expanded {expanded:?}"));
+        }
+        Ok(expanded)
     }
 
     pub(crate) fn execute_interactive(
@@ -168,7 +173,9 @@ impl Shell {
                     return self.interrupt_execution();
                 }
                 let result = self.execute_atom(atom, streams, false);
-                self.finish_atom(result, streams)
+                let flow = self.finish_atom(result, streams)?;
+                self.trace_status();
+                Ok(flow)
             }
             PreparedStatement::Chain(operations) => {
                 let mut chain_gate = ChainGate::default();
@@ -181,6 +188,17 @@ impl Shell {
                     let allowed = chain_gate.allows(*gate, self.command_status());
                     #[cfg(test)]
                     trace::record(Event::Branch(allowed));
+                    if self.tracing && *gate != Operator::Always {
+                        let op = if *gate == Operator::Success {
+                            "&&"
+                        } else {
+                            "||"
+                        };
+                        self.trace_event(format_args!(
+                            "branch {op} {}",
+                            if allowed { "run" } else { "skip" }
+                        ));
+                    }
                     if !allowed {
                         continue;
                     }
@@ -189,6 +207,7 @@ impl Shell {
                         Operation::Pipeline(stages) => self.pipeline(stages, streams),
                     };
                     let flow = self.finish_atom(result, streams)?;
+                    self.trace_status();
                     if !matches!(flow, ControlFlow::Continue) {
                         return Ok(flow);
                     }

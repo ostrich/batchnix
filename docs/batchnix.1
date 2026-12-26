@@ -75,6 +75,12 @@ or
 .Cm /K .
 Without this switch, quotes around an executable path containing spaces
 can be preserved.
+.It Fl Fl trace
+Write source lines, expanded commands, branch decisions, command status and
+ERRORLEVEL to standard error.
+Each batch statement uses its first physical line number.
+Script redirections do not redirect the trace.
+Expanded text can include secrets.
 .It Cm /Q
 Start with command echoing off.
 .It Cm /D

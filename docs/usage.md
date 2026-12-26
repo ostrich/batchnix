@@ -43,6 +43,7 @@ Put startup options before the script name, `/C`, or `/K`.
 | `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
 | `-x`, `--exe NAME.exe=PROGRAM` | Set a native fallback on Linux or macOS. Repeat for multiple programs. |
 | `-c`, `--config FILE` | Read only this configuration file. |
+| `--trace` | Write script locations, expansions, branches and status to standard error. |
 | `-n`, `--no-config` | Skip all configuration files. Explicit `-x` mappings still apply. |
 | `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |
 | `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
@@ -81,6 +82,18 @@ Start Batchnix and type `ll` to try the macro. The script runs in the current sh
 Startup is opt-in. Relative script paths resolve from the configuration file's directory. The shell keeps its launch directory unless the script changes it. On Linux and macOS, a script configured in `/etc/batchnix.toml` runs first, followed by the user script. Set `startup = false` in your user file to skip the system script.
 
 Both standard input and output must be terminals. Script launches, `/C` commands and nested CMD invocations skip startup. Use `/D` to bypass startup for one launch or `-n` to skip configuration entirely. If a startup script cannot be read, Batchnix reports the error and continues.
+
+## Tracing a script
+
+Run `batchnix --trace build.cmd 2>trace.log` to see source text, percent
+expansion, commands after FOR and delayed expansion, IF decisions and
+conditional execution. Each statement uses its first physical line, including
+multiline blocks. The command status controls `&&` and `||`. A command can
+succeed while leaving `%ERRORLEVEL%` unchanged.
+
+Trace output goes to the process’s standard error even when a script redirects
+its own diagnostics. Pipeline stages can report in any order. Treat trace files
+as sensitive because expanded commands can contain secrets.
 
 ## Script encodings
 

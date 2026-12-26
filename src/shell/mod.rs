@@ -2,6 +2,7 @@
 
 mod batch;
 mod control;
+mod diagnostics;
 mod dispatch;
 mod doskey;
 mod environment;
@@ -40,6 +41,7 @@ pub(crate) struct Shell {
     status: Status,
     pub(crate) completion: bool,
     pub(crate) verify: bool,
+    pub(crate) tracing: bool,
     pub(crate) echo: bool,
     pub(crate) extensions: bool,
     pub(crate) delayed: bool,
@@ -128,6 +130,7 @@ impl Shell {
             program_lookup_cache: program_lookup::ProgramLookupCache::default(),
             completion: true,
             verify: false,
+            tracing: false,
             echo: true,
             extensions: true,
             delayed: false,
@@ -254,6 +257,7 @@ impl Shell {
             status: self.status,
             completion: self.completion,
             verify: self.verify,
+            tracing: self.tracing,
             echo: self.echo,
             extensions: self.extensions,
             delayed: self.delayed,

@@ -40,6 +40,7 @@ impl Shell {
             streams.output_encoding = OutputEncoding::ConsolePage;
         }
         let command_text = command.0.as_ref();
+        self.trace_event(format_args!("run {command_text:?}"));
         let (raw_command_word, tail) = syntax::split_first_raw_word(command_text);
         // Check the original path first, including PATHEXT. A real dir/w
         // program takes precedence over the compact spelling of DIR /W.

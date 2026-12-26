@@ -248,6 +248,7 @@ impl Shell {
                 return Ok(ControlFlow::Continue);
             };
             frame.next_line_index += 1;
+            frame.start_line = frame.next_line_index;
             if line.trim().is_empty() || line.trim_start().starts_with(':') {
                 continue;
             }
@@ -301,6 +302,8 @@ pub(super) struct BatchFrame {
     pub(super) arguments: Vec<String>,
     pub(super) raw_argument_tail: String,
     next_line_index: usize,
+    // Keep the first physical line while continuations advance the cursor.
+    pub(super) start_line: usize,
     pub(super) scope_depth_at_entry: usize,
 }
 
@@ -320,6 +323,7 @@ impl BatchFrame {
             arguments,
             raw_argument_tail: argument_tail.trim_end_matches([' ', '\t']).into(),
             next_line_index: line,
+            start_line: line + 1,
             scope_depth_at_entry,
         }
     }
@@ -382,6 +386,7 @@ mod tests {
             arguments: vec!["context.cmd".into(), "argument".into()],
             raw_argument_tail: "argument".into(),
             next_line_index: 0,
+            start_line: 1,
             scope_depth_at_entry: 0,
         });
 

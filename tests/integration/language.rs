@@ -334,3 +334,44 @@ fn file_time_modifier_uses_local_time_across_a_dst_gap() {
         expect(&result, 0, expected);
     }
 }
+
+#[test]
+fn trace_follows_frames_without_changing_script_streams_or_status() {
+    let root = Fixture::new();
+    root.write(
+        "trace.cmd",
+        concat!(
+            "@echo off\r\n",
+            "setlocal EnableDelayedExpansion\r\n",
+            "set x=before\r\n",
+            "if defined x (\r\n",
+            "set x=after\r\n",
+            "echo %x% !x!\r\n",
+            ") 2>inside.txt\r\n",
+            "call :work && echo wrong || echo failed\r\n",
+            "exit /b 7\r\n",
+            ":work\r\n",
+            "exit /b 3\r\n"
+        ),
+    );
+    let plain = root.run(&["trace.cmd"]);
+    expect(&plain, 7, "before after\nfailed\n");
+    let traced = root.run(&["--trace", "trace.cmd"]);
+    assert_eq!(traced.status.code(), plain.status.code());
+    assert_eq!(traced.stdout, plain.stdout);
+    assert!(fs::read(root.0.join("inside.txt")).unwrap().is_empty());
+    let events = String::from_utf8(traced.stderr).unwrap();
+    for event in [
+        "trace.cmd:4 source",
+        "trace.cmd:4 expanded",
+        "trace.cmd:4 if true",
+        "trace.cmd:4 run \"echo before after\"",
+        "trace.cmd:11 run \"exit /b 3\"",
+        "trace.cmd:8 branch && skip",
+        "trace.cmd:8 branch || run",
+        "trace.cmd:9 status=7 errorlevel=7",
+    ] {
+        assert!(events.contains(event), "missing {event} in {events}");
+    }
+    assert!(!events.contains("run \"echo wrong"));
+}

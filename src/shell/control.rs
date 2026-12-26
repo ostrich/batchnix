@@ -82,6 +82,7 @@ pub(crate) fn conditional(
     if branch.then.source().is_empty() {
         return Err(io::Error::other("IF requires a command"));
     }
+    shell.trace_event(format_args!("if {}", matched != *negate));
     if matched != *negate {
         shell.execute_statement(branch.then.statement(), streams)
     } else if let Some(alternative) = &branch.otherwise {
