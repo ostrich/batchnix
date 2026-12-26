@@ -11,11 +11,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from compact_switches import record, replay
+from workloads.compact import cases
+from workloads.isolated.runner import record, replay
 from workloads.compact.cases import COMMANDS, SIZE, generate
-from workloads.compact.sandbox import Sandbox
-from workloads.compact.windows import check_session, require_no_shares
-from workloads.compact.worker import attributes, observe, snapshot
+from workloads.isolated.sandbox import Sandbox
+from workloads.isolated.windows import check_session, require_no_shares
+from workloads.isolated.worker import attributes, observe, snapshot
 
 
 def observation(line):
@@ -57,7 +58,7 @@ class CompactTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 require_no_shares(text)
 
-    @patch("workloads.compact.windows.subprocess.check_output")
+    @patch("workloads.isolated.windows.subprocess.check_output")
     def test_recording_permissions_are_independent(self, query):
         system = Path("System32")
         with self.assertRaisesRegex(RuntimeError, "allow-elevated"):
@@ -82,9 +83,9 @@ class CompactTests(unittest.TestCase):
 
     # Replace only the sandbox module's view of sys. On macOS, sysconfig
     # uses the real platform to locate Python's build settings.
-    @patch("workloads.compact.sandbox.sys", SimpleNamespace(platform="linux", executable=sys.executable))
-    @patch("workloads.compact.sandbox.runtime", return_value=[])
-    @patch("workloads.compact.sandbox.subprocess.run")
+    @patch("workloads.isolated.sandbox.sys", SimpleNamespace(platform="linux", executable=sys.executable))
+    @patch("workloads.isolated.sandbox.runtime", return_value=[])
+    @patch("workloads.isolated.sandbox.subprocess.run")
     def test_probe_failure_never_falls_back(self, launch, _runtime):
         launch.return_value.returncode = 1
         launch.return_value.stderr = b"permission denied"
@@ -115,7 +116,7 @@ class CompactTests(unittest.TestCase):
                 snapshot(Path(root))
 
     @unittest.skipUnless(os.name == "posix", "Linux sandbox guard")
-    @patch("workloads.compact.worker.subprocess.Popen")
+    @patch("workloads.isolated.worker.subprocess.Popen")
     def test_driver_refuses_a_plain_temp_directory(self, launch):
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaisesRegex(RuntimeError, "Missing sandbox"):
@@ -124,11 +125,11 @@ class CompactTests(unittest.TestCase):
 
     def test_replay_and_reduction(self):
         data = StringIO()
-        record(data, observation, 1729, 0, 10)
+        record(cases, data, observation, 1729, 0, 10)
         output = StringIO()
         with redirect_stdout(StringIO()):
-            self.assertEqual(replay(StringIO(data.getvalue()), output, observation, None), 0)
-            self.assertEqual(replay(StringIO(data.getvalue()), output,
+            self.assertEqual(replay(cases, StringIO(data.getvalue()), output, observation, None), 0)
+            self.assertEqual(replay(cases, StringIO(data.getvalue()), output,
                                     lambda line: {**observation(line), "tree": {"extra": {}}}, 0), 1)
         report = json.loads(output.getvalue())
         self.assertEqual(report["index"], 0)
@@ -136,10 +137,10 @@ class CompactTests(unittest.TestCase):
 
     def test_recording_cannot_supply_commands(self):
         data = StringIO()
-        record(data, observation, 1, 0, 1)
+        record(cases, data, observation, 1, 0, 1)
         header, row = data.getvalue().splitlines()
         obj = json.loads(row)
         obj["observations"]["del *"] = {}
         for source in (header + "\n", header + "\n" + json.dumps(obj)):
             with self.assertRaises(ValueError):
-                replay(StringIO(source), StringIO(), self.fail, None)
+                replay(cases, StringIO(source), StringIO(), self.fail, None)

@@ -18,6 +18,7 @@ COMMANDS = {
     "attrib": (r"+h src\*.txt", "s d l q a r h x z zz"),
     "robocopy": ("src dst /r:0 /w:0 /njh /njs /np /ndl /nfl", "l s e mir purge mov move xx xo zz"),
 }
+FORMAT = "compact-switches-v1"
 PROFILES = {"quick": 500, "standard": 10000, "extended": 100000}
 FORMS = ("attached", "prefix", "suffix", "separate", "letters", "double")
 GROUPS = tuple(ids for length in (1, 2, 3) for ids in product(range(10), repeat=length))
@@ -60,3 +61,13 @@ def generate(seed, start, count):
         tokens = COMMANDS[name][1].split()
         flags = tuple(tokens[i].upper() if upper else tokens[i] for i in GROUPS[group])
         yield index, Case(name, FORMS[form], flags)
+
+
+PROFILES["exhaustive"] = SIZE
+
+
+def normalize(line, result):
+    if line.startswith("robocopy "):
+        from observations import normalize_observation
+        return normalize_observation({"comparison": "robocopy-report"}, result)
+    return result

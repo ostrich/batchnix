@@ -6,7 +6,7 @@ from pathlib import Path
 
 from workloads.utility_suites import xcopy
 
-from .worker import FILES
+from ..isolated.worker import FILES
 
 
 def verify(run):
