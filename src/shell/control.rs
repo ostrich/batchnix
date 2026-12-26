@@ -1,5 +1,6 @@
 //! Runtime evaluation of prepared IF and FOR statements.
 
+use super::diagnostics::Observation;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
 
@@ -82,7 +83,7 @@ pub(crate) fn conditional(
     if branch.then.source().is_empty() {
         return Err(io::Error::other("IF requires a command"));
     }
-    shell.trace_event(format_args!("if {}", matched != *negate));
+    shell.observe(Observation::Condition(matched != *negate));
     if matched != *negate {
         shell.execute_statement(branch.then.statement(), streams)
     } else if let Some(alternative) = &branch.otherwise {

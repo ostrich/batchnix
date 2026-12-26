@@ -1,5 +1,6 @@
 //! Dispatch to shell commands, batch files, and native programs.
 
+use super::diagnostics::Observation;
 use std::{borrow::Cow, io};
 
 use super::{ControlFlow, ExecutionResult, Shell, is_batch, launch};
@@ -40,7 +41,7 @@ impl Shell {
             streams.output_encoding = OutputEncoding::ConsolePage;
         }
         let command_text = command.0.as_ref();
-        self.trace_event(format_args!("run {command_text:?}"));
+        self.observe(Observation::Run(command_text));
         let (raw_command_word, tail) = syntax::split_first_raw_word(command_text);
         // Check the original path first, including PATHEXT. A real dir/w
         // program takes precedence over the compact spelling of DIR /W.

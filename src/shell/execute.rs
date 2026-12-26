@@ -1,5 +1,6 @@
 //! Prepared-statement execution, stream routing, and pipelines.
 
+use super::diagnostics::Observation;
 use std::{
     borrow::Cow,
     fs::{File, OpenOptions},
@@ -43,13 +44,13 @@ impl ChainGate {
 }
 
 impl Shell {
-    fn expand_source<'a>(&self, source: &'a str) -> Result<Cow<'a, str>, &'a str> {
+    fn expand_source<'a>(&mut self, source: &'a str) -> Result<Cow<'a, str>, &'a str> {
         #[cfg(test)]
         trace::record(Event::Percent);
-        self.trace_event(format_args!("source {source:?}"));
+        self.observe(Observation::Source(source));
         let expanded = self.expand_percent(source)?;
         if self.tracing && expanded != source {
-            self.trace_event(format_args!("expanded {expanded:?}"));
+            self.observe(Observation::Expanded(&expanded));
         }
         Ok(expanded)
     }
@@ -194,10 +195,7 @@ impl Shell {
                         } else {
                             "||"
                         };
-                        self.trace_event(format_args!(
-                            "branch {op} {}",
-                            if allowed { "run" } else { "skip" }
-                        ));
+                        self.observe(Observation::Branch(op, allowed));
                     }
                     if !allowed {
                         continue;
