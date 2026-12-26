@@ -7,7 +7,15 @@ use std::io::{self, BufRead, BufReader, Write};
 use rustyline::{Editor, history::DefaultHistory};
 
 use super::breakpoints::Target;
-use super::{Controller, Edit, Event, Id, Location, Resume, Shell, Snapshot};
+use super::{Controller, Edit, Event, Id, Location, Resume, Shell, Snapshot, console_text};
+
+// Format an entire diagnostic before escaping it. File names, arguments and
+// even errors can contain script text. Only the debugger supplies line breaks.
+macro_rules! diagnostic {
+    ($out:expr, $($args:tt)*) => {
+        writeln!($out, "{}", console_text(&format!($($args)*)))
+    };
+}
 
 const HELP: &[(&str, &str)] = &[
     ("step", "s   Enter the next command or call"),
@@ -210,11 +218,12 @@ impl Terminal {
                 c.rx.try_recv().map_err(|_| ())
             } {
                 match &event {
-                    Event::Log(text) => writeln!(self.out, "{text}")?,
-                    Event::Stop(p) if c.stops.contains_key(&self.selected) => writeln!(
+                    Event::Log(text) => diagnostic!(self.out, "{text}")?,
+                    Event::Stop(p) if c.stops.contains_key(&self.selected) => diagnostic!(
                         self.out,
                         "Thread {} stopped at {}",
-                        p.id, p.view.stack[0].location
+                        p.id,
+                        p.view.stack[0].location
                     )?,
                     _ => {}
                 }
@@ -233,7 +242,7 @@ impl Terminal {
             };
             match self.command(c, line.trim()) {
                 Ok(true) => return Ok(None),
-                Err(err) => writeln!(self.out, "Error: {err}")?,
+                Err(err) => diagnostic!(self.out, "Error: {err}")?,
                 _ => {}
             }
         }
@@ -247,10 +256,10 @@ impl Terminal {
         self.selected = id;
         self.frame = 0;
         let loc = &stop.view.stack[0].location;
-        writeln!(self.out, "{} in {loc} [thread {id}]", stop.reason)?;
+        diagnostic!(self.out, "{} in {loc} [thread {id}]", stop.reason)?;
         self.list(loc, loc.line, 2)?;
         for key in &self.displays {
-            writeln!(
+            diagnostic!(
                 self.out,
                 "{key} = {}",
                 stop.view.value(key, 0).unwrap_or("<undefined>")
@@ -269,7 +278,8 @@ impl Terminal {
                 } else {
                     ">"
                 };
-                writeln!(self.out, "{i:5} {marker} {text}")?;
+                // The color around the marker belongs to the debugger.
+                writeln!(self.out, "{i:5} {marker} {}", console_text(text))?;
             }
         }
         Ok(())
@@ -331,7 +341,7 @@ impl Terminal {
                 p.condition = condition.into();
                 p.temporary = name == "tbreak";
                 p.log = log;
-                writeln!(
+                diagnostic!(
                     self.out,
                     "{} {id} at {spec}",
                     if name == "watch" {
@@ -383,7 +393,7 @@ impl Terminal {
             }
             "info" => {
                 for (id, p) in &c.session.points.lock().unwrap().items {
-                    writeln!(
+                    diagnostic!(
                         self.out,
                         "{id} {} {:?} hits={} {}",
                         if p.enabled { "enabled" } else { "disabled" },
@@ -410,7 +420,7 @@ impl Terminal {
             )?,
             "bt" | "where" => {
                 for (i, f) in view.stack.iter().enumerate() {
-                    writeln!(self.out, "#{i} {}  {}", f.location, f.tail)?;
+                    diagnostic!(self.out, "#{i} {}  {}", f.location, f.tail)?;
                 }
             }
             "frame" | "up" | "down" => {
@@ -426,7 +436,7 @@ impl Terminal {
             "threads" => {
                 for (key, info) in &c.threads {
                     let name = &info.name;
-                    writeln!(
+                    diagnostic!(
                         self.out,
                         "{} {key} {name}  {}",
                         if *key == id { "*" } else { " " },
@@ -442,7 +452,7 @@ impl Terminal {
             "help" | "h" | "?" => {
                 for (key, help) in HELP {
                     if arg.is_empty() || arg == *key {
-                        writeln!(self.out, "{key:12} {help}")?;
+                        diagnostic!(self.out, "{key:12} {help}")?;
                     }
                 }
             }
@@ -459,8 +469,8 @@ impl Terminal {
                     _ => Edit::Eval(arg.into(), name == "exec!"),
                 };
                 let output = stop.edit(edit)?;
-                if !output.is_empty() {
-                    writeln!(self.out, "{output}")?;
+                for line in output.lines() {
+                    diagnostic!(self.out, "{line}")?;
                 }
             }
             _ => inspect(&mut self.out, view, self.frame, name, arg)?,
@@ -484,7 +494,7 @@ fn inspect(
 ) -> io::Result<()> {
     let frame = &v.stack[index];
     match command {
-        "p" | "print" => writeln!(
+        "p" | "print" => diagnostic!(
             out,
             "{arg} = {}",
             v.value(arg, index).unwrap_or("<undefined>")
@@ -492,55 +502,55 @@ fn inspect(
         "env" | "status" => {
             for (k, val) in if command == "env" { &v.env } else { &v.state } {
                 if k.to_uppercase().starts_with(&arg.to_uppercase()) {
-                    writeln!(out, "{k}={val}")?;
+                    diagnostic!(out, "{k}={val}")?;
                 }
             }
         }
         "locals" | "args" => {
-            writeln!(out, "SHIFT={}  %*={}", frame.shifts, frame.tail)?;
+            diagnostic!(out, "SHIFT={}  %*={}", frame.shifts, frame.tail)?;
             for (i, val) in frame.args.iter().enumerate() {
-                writeln!(out, "%{i}={val}")?;
+                diagnostic!(out, "%{i}={val}")?;
             }
             if command == "locals" {
                 for (key, val) in &v.bindings {
-                    writeln!(out, "%%{key}={val}")?;
+                    diagnostic!(out, "%%{key}={val}")?;
                 }
             }
         }
         "history" => {
             for line in &v.history {
-                writeln!(out, "{line}")?;
+                diagnostic!(out, "{line}")?;
             }
         }
         "expand" => {
             let loc = &frame.location;
-            writeln!(
+            diagnostic!(
                 out,
                 "Source   {}",
                 loc.file.line(loc.line).unwrap_or("").trim()
             )?;
             if index == 0 {
-                writeln!(out, "Percent  {}", v.percent)?;
+                diagnostic!(out, "Percent  {}", v.percent)?;
                 if let Some(ready) = &v.ready {
-                    writeln!(out, "Ready    {ready}")?;
+                    diagnostic!(out, "Ready    {ready}")?;
                 } else if v.state["delayed"] == "true" {
                     for name in v.percent.split('!').skip(1).step_by(2) {
                         if let Some(value) = v.value(name, index) {
-                            writeln!(out, "Live {name} = {value:?}")?;
+                            diagnostic!(out, "Live {name} = {value:?}")?;
                         }
                     }
-                    writeln!(out, "Delayed  pending")?;
+                    diagnostic!(out, "Delayed  pending")?;
                 }
             }
         }
         "last" => {
             if let Some(i) = v.history.iter().rposition(|e| e.starts_with("run ")) {
-                writeln!(out, "{}", v.history[i])?;
+                diagnostic!(out, "{}", v.history[i])?;
                 if let Some(status) = v.history[i..].iter().find(|e| e.starts_with("status=")) {
-                    writeln!(out, "{status}")?;
+                    diagnostic!(out, "{status}")?;
                 }
             } else {
-                writeln!(out, "No command dispatched")?;
+                diagnostic!(out, "No command dispatched")?;
             }
         }
         _ => return Err(io::Error::other("Unknown debugger command. Try help.")),

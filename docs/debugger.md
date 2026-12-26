@@ -41,6 +41,11 @@ Batchnix expanded `%name%` when it read the whole block. The assignment on
 line 5 changed the live variable. The debugger edit changes it again before
 Batchnix expands `!name!`. Inspecting a command never repeats its expansion.
 
+The terminal debugger displays control characters as text. For example,
+`expand` shows a screen clear as `\x1b[2J`. Editor logpoints use the same
+notation. The script's own output and values read through the editor's
+Variables view keep their original characters.
+
 ## Execution control
 
 | Command | Action |

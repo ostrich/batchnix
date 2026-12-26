@@ -120,6 +120,31 @@ def exercise(binary, root, terminal):
         client.close()
 
 
+def console_controls(binary, root):
+    """Logpoints are printable, editor variables and script output stay literal."""
+    script = root / "controls.cmd"
+    script.write_bytes(b'@echo off\r\nset "wipe=\x1b[2J"\r\necho %wipe%board\r\n')
+    client = Client(binary, root)
+    try:
+        client.request("initialize", adapterID="batchnix")
+        launch = client.send(type="request", command="launch",
+                             arguments=dict(program=str(script), noConfig=True))
+        client.wait(event="initialized")
+        client.request("setBreakpoints", source=dict(path=str(script)),
+                       breakpoints=[dict(line=3, logMessage="value={wipe}"), dict(line=3)])
+        client.request("configurationDone")
+        assert client.wait(request_seq=launch)["success"]
+        client.wait(event="stopped")
+        assert r"value=\x1b[2J" in client.output and "\x1b" not in client.output, repr(client.output)
+        result = client.request("evaluate", expression="wipe", context="watch")
+        assert result["result"] == "\x1b[2J", result
+        client.request("continue", threadId=1)
+        client.wait(event="terminated")
+        assert "\x1b[2Jboard" in client.output, repr(client.output)
+    finally:
+        client.close()
+
+
 def interrupt(binary, root):
     """Pause a running interpreter, then disconnect with work still pending."""
     client = Client(binary, root)
@@ -180,6 +205,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as directory:
             exercise(args.binary.resolve(), Path(directory), terminal)
     with tempfile.TemporaryDirectory() as directory:
+        console_controls(args.binary.resolve(), Path(directory))
         pipeline(args.binary.resolve(), Path(directory))
         interrupt(args.binary.resolve(), Path(directory))
     print("PASS debugger DAP consoles, worker stepping, pause and disconnect")

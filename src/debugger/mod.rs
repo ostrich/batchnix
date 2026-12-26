@@ -8,6 +8,7 @@ mod breakpoints;
 pub(crate) mod dap;
 mod terminal;
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, VecDeque};
 use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -21,6 +22,24 @@ use breakpoints::{Breakpoints, Reason};
 pub(crate) use terminal::start;
 
 type Id = usize;
+
+/// A debugger may show a command that clears the screen or moves the cursor.
+/// Display its control characters literally. The interpreter and editors still
+/// receive the original strings through script I/O and structured DAP fields.
+fn console_text(text: &str) -> Cow<'_, str> {
+    if !text.contains(char::is_control) {
+        return Cow::Borrowed(text);
+    }
+    let mut result = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '\x1b' => result.push_str(r"\x1b"),
+            ch if ch.is_control() => result.extend(ch.escape_debug()),
+            ch => result.push(ch),
+        }
+    }
+    Cow::Owned(result)
+}
 
 #[derive(Clone, Copy)]
 enum Resume {

@@ -12,7 +12,7 @@ use interprocess::local_socket::Stream;
 use serde_json::{Value, json};
 
 use super::breakpoints::{Reason, Target, same_file};
-use super::{Controller, Event, Id, Resume, Shell};
+use super::{Controller, Event, Id, Resume, Shell, console_text};
 use variables::Handle;
 
 pub(crate) use transport::{serve, worker};
@@ -253,7 +253,7 @@ impl Adapter {
     fn output(&self, line: &str) -> io::Result<()> {
         self.send(event(
             "output",
-            json!({"category":"console","output":format!("{line}\n")}),
+            json!({"category":"console","output":format!("{}\n",console_text(line))}),
         ))
     }
 

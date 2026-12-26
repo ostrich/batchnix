@@ -170,3 +170,42 @@ fn logpoints_and_conditions_treat_metacharacters_as_data() {
     assert!(log.contains("%%i = 3"), "{log}");
     assert!(!root.0.join("unexpected").exists());
 }
+
+#[test]
+fn inspecting_ansi_text_never_sends_controls_to_the_debugger_console() {
+    let root = Fixture::new();
+    root.write(
+        "probe.cmd",
+        "@echo off\r\nset \"wipe=\x1b[2J\x1b[H\"\r\necho %wipe%board\r\n",
+    );
+    root.write(
+        "steps",
+        concat!(
+            "b 3\nlog 3 value={wipe}\ndisplay wipe\nc\n",
+            "expand\np wipe\nenv wipe\nexec echo %wipe%preview\n",
+            "b command echo\nc\nexpand\nc\n"
+        ),
+    );
+    let output = root.run(&["--debug-commands", "steps", "probe.cmd"]);
+    let log = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success(), "{log:?}");
+    assert!(!log.contains('\x1b'), "{log:?}");
+    for line in [
+        r#"set "wipe=\x1b[2J\x1b[H""#,
+        r"value=\x1b[2J\x1b[H",
+        r"wipe = \x1b[2J\x1b[H",
+        r"wipe=\x1b[2J\x1b[H",
+        r"Percent  echo \x1b[2J\x1b[Hboard",
+        r"Ready    echo \x1b[2J\x1b[Hboard",
+        r"\x1b[2J\x1b[Hpreview",
+    ] {
+        assert!(log.contains(line), "Missing {line} in {log}");
+    }
+    // The script still owns its actual stdout, including its screen controls.
+    assert_eq!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "\x1b[2J\x1b[Hboard\n"
+    );
+}
