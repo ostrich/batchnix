@@ -132,7 +132,7 @@ pub(super) fn move_files(
         {
             Err(io::Error::from(io::ErrorKind::PermissionDenied))
         } else {
-            move_entry(&source, &destination)
+            move_entry(&source, &destination, shell.cancellation())
         };
         match transfer {
             Ok(()) => count += 1,

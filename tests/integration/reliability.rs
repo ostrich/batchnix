@@ -240,3 +240,62 @@ fn robocopy_reuses_workers_across_different_directory_sizes() {
         }
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn cross_device_directory_move_publishes_only_a_complete_tree() {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+    use std::os::unix::net::UnixListener;
+    let f = Fixture::new();
+    let Ok(other) = tempfile::tempdir_in("/dev/shm") else {
+        return;
+    };
+    if f.0.metadata().unwrap().dev() == other.path().metadata().unwrap().dev() {
+        return;
+    }
+    let source = f.0.join("source");
+    let target = other.path().join("source");
+    let command = format!("move /y source \"{}\"", other.path().display());
+    fs::create_dir_all(source.join("sub/empty")).unwrap();
+    f.write("source/sub/data", "payload");
+    f.write("outside", "keep");
+    let data = source.join("sub/data");
+    fs::set_permissions(&data, fs::Permissions::from_mode(0o640)).unwrap();
+    fs::hard_link(&data, source.join("second")).unwrap();
+    symlink(f.0.join("outside"), source.join("outside")).unwrap();
+    symlink("missing", source.join("dangling")).unwrap();
+
+    let socket = UnixListener::bind(source.join("socket")).unwrap();
+    let failed = f.run(&["/c", &command]);
+    assert!(!failed.status.success());
+    assert_eq!(fs::read_dir(other.path()).unwrap().count(), 0);
+    assert!(data.exists());
+    drop(socket);
+    fs::remove_file(source.join("socket")).unwrap();
+
+    fs::create_dir(&target).unwrap();
+    assert!(!f.run(&["/c", &command]).status.success());
+    assert!(data.exists());
+    fs::remove_dir(&target).unwrap();
+
+    let modified = source.metadata().unwrap().modified().unwrap();
+    let result = f.run(&["/c", &command]);
+    assert!(result.status.success(), "{result:?}");
+    assert!(!source.exists());
+    assert!(target.join("sub/empty").is_dir());
+    assert_eq!(target.metadata().unwrap().modified().unwrap(), modified);
+    let copied = target.join("sub/data");
+    assert_eq!(fs::read(&copied).unwrap(), b"payload");
+    assert_eq!(copied.metadata().unwrap().mode() & 0o777, 0o640);
+    assert_eq!(
+        copied.metadata().unwrap().ino(),
+        target.join("second").metadata().unwrap().ino()
+    );
+    assert_eq!(
+        fs::read_link(target.join("outside")).unwrap(),
+        f.0.join("outside")
+    );
+    assert_eq!(fs::read(f.0.join("outside")).unwrap(), b"keep");
+    assert!(target.join("dangling").is_symlink());
+    assert_eq!(fs::read_dir(other.path()).unwrap().count(), 1);
+}

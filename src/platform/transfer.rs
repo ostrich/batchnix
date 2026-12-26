@@ -1,5 +1,6 @@
 //! Native file transfer and permission operations.
 
+mod directory;
 mod staged;
 pub(crate) use staged::{StagedFile, replace_blocking_file};
 
@@ -255,7 +256,11 @@ pub(crate) fn remove_moved_source(
     fs::remove_file(path)
 }
 
-pub(crate) fn move_entry(source: &Path, destination: &Path) -> io::Result<()> {
+pub(crate) fn move_entry(
+    source: &Path,
+    destination: &Path,
+    interrupt: super::interrupt::Cancellation<'_>,
+) -> io::Result<()> {
     use super::metadata::{FileIdentity, is_link};
     let error = match fs::rename(source, destination) {
         Ok(()) => return Ok(()),
@@ -266,28 +271,57 @@ pub(crate) fn move_entry(source: &Path, destination: &Path) -> io::Result<()> {
     let identity = FileIdentity::at(source)?;
     if is_link(&metadata) {
         copy_link(source, destination)?;
+    } else if metadata.is_dir() {
+        return directory::move_tree(source, destination, identity, interrupt);
     } else if metadata.is_file() {
-        let input = fs::File::open(source)?;
-        if FileIdentity::from_file(&input)? != identity {
-            return Err(io::Error::other("Source changed before move"));
-        }
         let staged = StagedFile::new(destination)?;
+        copy_for_move(
+            source,
+            staged.path(),
+            staged.as_file().try_clone()?,
+            identity,
+            interrupt,
+        )?;
         #[cfg(unix)]
         {
-            io::copy(&mut &input, &mut staged.as_file())?;
+            super::metadata::set_times(staged.as_file(), &metadata)?;
             super::metadata::copy_stored(source, staged.path(), 0, 0)?;
             staged.as_file().set_permissions(metadata.permissions())?;
-        }
-        #[cfg(windows)]
-        {
-            // Use native copy to include alternate streams.
-            fs::copy(source, staged.path())?;
         }
         staged.install_with_attributes()?;
     } else {
         return Err(error);
     }
     remove_moved_source(source, identity)
+}
+
+fn copy_for_move(
+    source: &Path,
+    _path: &Path,
+    _output: fs::File,
+    identity: super::metadata::FileIdentity,
+    interrupt: super::interrupt::Cancellation<'_>,
+) -> io::Result<()> {
+    if interrupt.requested() {
+        return Err(io::ErrorKind::Interrupted.into());
+    }
+    let input = fs::File::open(source)?;
+    if super::metadata::FileIdentity::from_file(&input)? != identity {
+        return Err(io::Error::other("Source changed before MOVE"));
+    }
+    #[cfg(unix)]
+    {
+        let mut output = _output;
+        let mut input = input;
+        copy_interruptible(&mut input, &mut output, interrupt, 0)?;
+    }
+    #[cfg(windows)]
+    {
+        // Use native copy to include alternate streams.
+        drop(_output);
+        fs::copy(source, _path)?;
+    }
+    Ok(())
 }
 
 pub(crate) fn copy_link(source: &Path, destination: &Path) -> io::Result<()> {

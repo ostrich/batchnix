@@ -115,10 +115,14 @@ pub(crate) fn same_file(left: &Path, right: &Path) -> io::Result<bool> {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct FileIdentity(u64, u64);
 
 impl FileIdentity {
+    pub(crate) fn same_volume(self, other: Self) -> bool {
+        self.0 == other.0
+    }
+
     pub(crate) fn at(path: &Path) -> io::Result<Self> {
         #[cfg(unix)]
         return Ok(Self::from_metadata(&path.symlink_metadata()?));

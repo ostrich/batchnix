@@ -78,7 +78,7 @@ Mapped drive components use case-insensitive lookup. An exact spelling wins when
 
 `COPY /B first+second first` stages the combined data before replacing `first`. Batchnix rejects concatenation when the destination is a different hard link or symbolic link to an input, or when the same symbolic link names both input and output.
 
-`MOVE` uses a native rename when possible. Across filesystems it stages regular files and links beside the destination, installs them, then verifies the source identity before removal. Cross-filesystem directory moves are unsupported. Unix permissions are copied for regular files. Extended attributes and other filesystem-specific metadata may be lost. If source cleanup fails, both entries may remain.
+`MOVE` uses a native rename when possible. Across filesystems it stages files, links and directory trees beside the destination before removing verified source entries. A directory requires a new destination name. Links are copied without following them, and hard links within the tree are preserved. Special files and nested volumes stop the copy. Unix permissions, stored DOS flags and modification times are copied for ordinary files and directories. Extended attributes and other filesystem-specific metadata may be lost. If source cleanup fails, both entries may remain.
 
 ### COMP
 
