@@ -60,3 +60,18 @@ py -3 tools/benchmark.py target/release/batchnix.exe --cmd --files --samples 15
 ```
 
 Use `--only` to select workload names by prefix. For example, append `--only ROBOCOPY` to run all four copy comparisons. Keep `--files` enabled for SORT, FC and ROBOCOPY.
+
+## Comparing local builds
+
+Use `--baseline` to alternate two executables in the same run. Add `--json`
+to save the individual samples, medians, 95th percentiles and executable sizes
+in a new file. The report includes only workloads that passed the output
+checks. Executable sizes exclude shared libraries and companion utilities.
+
+```sh
+python3 tools/benchmark.py target/release/batchnix --baseline ./baseline --files --samples 15 --json timings.json
+```
+
+Compare builds with the same target, release settings and stripping policy.
+Run on an otherwise idle machine. A single slow sample can dominate the 95th
+percentile in a short run.

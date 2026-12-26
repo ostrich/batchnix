@@ -1,6 +1,7 @@
 """Time the same batch workloads on Batchnix and optional reference shells."""
 
 import argparse
+import json
 import os
 import pathlib
 import shutil
@@ -78,6 +79,24 @@ def file_workloads(cwd):
     return workloads
 
 
+def summarize(samples):
+    # Nearest-rank p95 includes the slowest trial for fewer than 20 runs.
+    return {shell: {"median_ms": statistics.median(values),
+                    "p95_ms": sorted(values)[(95 * len(values) + 99) // 100 - 1],
+                    "samples_ms": values}
+            for shell, values in samples.items()}
+
+
+def write_report(path, shells, measurements):
+    # Keep machine-specific paths, command lines and environment values out
+    # of reports. File sizes are for the shell executables themselves.
+    sizes = {name: pathlib.Path(command[0]).stat().st_size for name, command in shells}
+    with path.open("x", encoding="utf-8") as output:
+        json.dump({"format": "batchnix-benchmark-v1", "executable_bytes": sizes,
+                   "workloads": measurements}, output, indent=2, allow_nan=False)
+        output.write("\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=pathlib.Path)
@@ -85,10 +104,15 @@ def main():
     parser.add_argument("--picobat", action="store_true")
     parser.add_argument("--cmd", action="store_true")
     parser.add_argument("--files", action="store_true", help="include SORT, FC and ROBOCOPY workloads")
+    parser.add_argument("--json", type=pathlib.Path, metavar="FILE",
+                        help="save samples, medians, p95 and executable sizes to a new file")
     parser.add_argument("--samples", type=int, default=10)
     parser.add_argument("--only", action="append", default=[], metavar="PREFIX",
                         help="measure only workloads whose names start with a supplied prefix")
     options = parser.parse_args()
+    if options.json and options.json.exists():
+        parser.error("Choose a new JSON output file")
+    measurements = {}
     if options.samples < 1:
         parser.error("--samples must be positive")
     shells = [("Batchnix", [str(options.binary.resolve(strict=True))])]
@@ -167,9 +191,12 @@ def main():
                 samples = measure(shells, cwd, probe.name, workload, options.samples, env)
             except RuntimeError as error:
                 parser.exit(1, f"{name} | {error}\n")
-            for shell, values in samples.items():
-                p95 = sorted(values)[(95 * len(values) + 99) // 100 - 1]
-                print(f"{name} | {shell} | {statistics.median(values):.2f} ms median, {p95:.2f} ms p95", flush=True)
+            measurements[name] = summarize(samples)
+            for shell, stats in measurements[name].items():
+                print(f"{name} | {shell} | {stats['median_ms']:.2f} ms median, "
+                      f"{stats['p95_ms']:.2f} ms p95", flush=True)
+    if options.json:
+        write_report(options.json, shells, measurements)
 
 
 if __name__ == "__main__":
