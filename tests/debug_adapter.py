@@ -145,6 +145,45 @@ def console_controls(binary, root):
         client.close()
 
 
+def reloaded_breakpoints(binary, root):
+    """Repeated CALLs should only notify the editor when verification changes."""
+    parent = root / "parent.cmd"
+    child = root / "child.cmd"
+    versions = ["echo first", "echo first", "echo second", "rem skipped", "echo first", "echo first"]
+    parent.write_text("@echo off\n" + "call child.cmd\n" * len(versions) + "exit /b 0\n")
+    client = Client(binary, root)
+    try:
+        client.request("initialize", adapterID="batchnix")
+        launch = client.send(type="request", command="launch",
+                             arguments=dict(program=str(parent), noConfig=True))
+        client.wait(event="initialized")
+        # Stop in the caller so each rewrite happens between invocations.
+        client.request("setFunctionBreakpoints", breakpoints=[dict(name="call")])
+        source = dict(path=str(child))
+        points = [dict(line=2, logMessage="entered child"), dict(line=99)]
+        line, missing = client.request("setBreakpoints", source=source, breakpoints=points)["breakpoints"]
+        assert not line["verified"] and not missing["verified"]
+        client.request("configurationDone")
+        assert client.wait(request_seq=launch)["success"]
+        for i, version in enumerate(versions):
+            client.wait(event="stopped")
+            if i == len(versions) - 1:
+                # Replacing the list after reverting the file must use its
+                # current contents. The reply already verifies both points.
+                reply = client.request("setBreakpoints", source=source, breakpoints=points)
+                assert [p["verified"] for p in reply["breakpoints"]] == [True, False], reply
+            child.write_text("@echo off\n" + version + "\n")
+            client.request("continue", threadId=1)
+        client.wait(event="terminated")
+        changes = [m["body"]["breakpoint"] for m in client.pending if m.get("event") == "breakpoint"]
+        assert [(p["id"], p["verified"]) for p in changes] == [
+            (line["id"], True), (missing["id"], False), (line["id"], False), (line["id"], True)
+        ], changes
+        assert client.output.count("entered child") == 5, client.output
+    finally:
+        client.close()
+
+
 def interrupt(binary, root):
     """Pause a running interpreter, then disconnect with work still pending."""
     client = Client(binary, root)
@@ -206,6 +245,7 @@ if __name__ == "__main__":
             exercise(args.binary.resolve(), Path(directory), terminal)
     with tempfile.TemporaryDirectory() as directory:
         console_controls(args.binary.resolve(), Path(directory))
+        reloaded_breakpoints(args.binary.resolve(), Path(directory))
         pipeline(args.binary.resolve(), Path(directory))
         interrupt(args.binary.resolve(), Path(directory))
     print("PASS debugger DAP consoles, worker stepping, pause and disconnect")

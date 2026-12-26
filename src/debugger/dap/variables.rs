@@ -1,30 +1,17 @@
 //! DAP handles are valid only while their owning interpreter is stopped.
 
 use std::io;
-use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use super::{Adapter, Controller, Id, number, string};
 use crate::debugger::{Edit, Snapshot};
-use crate::syntax::location::Source;
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) struct Handle {
     pub thread: Id,
     frame: usize,
     scope: &'static str,
-}
-
-fn source(file: &Arc<Source>, index: usize) -> Value {
-    let mut result = json!({"name":file.name,"sourceReference":index+1});
-    if let Some(path) = &file.path {
-        result["path"] = json!(path);
-        result["name"] = json!(path.file_name().unwrap_or_default().to_string_lossy());
-        // A real path lets the editor bind the frame to its existing buffer.
-        result["sourceReference"] = json!(0);
-    }
-    result
 }
 
 impl Adapter {
@@ -53,16 +40,11 @@ impl Adapter {
     ) -> io::Result<Value> {
         let missing = || io::Error::other("No matching suspended frame");
         match command {
-            "loadedSources" => Ok(
-                json!({"sources":c.files.iter().enumerate().map(|(i,f)|source(f,i)).collect::<Vec<_>>()}),
-            ),
+            "loadedSources" => Ok(json!({"sources":self.sources.list()})),
             "source" => {
                 let id = number(&args["sourceReference"])?;
-                let file = c
-                    .files
-                    .get(id.checked_sub(1).ok_or_else(missing)?)
-                    .ok_or_else(missing)?;
-                Ok(json!({"content":file.text,"mimeType":"text/plain"}))
+                let text = self.sources.text(id).ok_or_else(missing)?;
+                Ok(json!({"content":text,"mimeType":"text/plain"}))
             }
             "stackTrace" => {
                 let thread = number(&args["threadId"])?;
@@ -75,20 +57,13 @@ impl Adapter {
                 let mut frames = Vec::new();
                 for (i, frame) in stack.iter().enumerate().skip(start).take(count) {
                     let loc = &frame.location;
-                    let index = c
-                        .files
-                        .iter()
-                        .position(|f| {
-                            Arc::ptr_eq(f, &loc.file)
-                                || (f.path == loc.file.path && f.text == loc.file.text)
-                        })
-                        .ok_or_else(missing)?;
+                    let source = self.sources.source(&loc.file).ok_or_else(missing)?;
                     let id = self.handle(Handle {
                         thread,
                         frame: i,
                         scope: "",
                     });
-                    frames.push(json!({"id":id,"name":loc.file.name,"source":source(&loc.file,index),"line":loc.line-self.line_offset,"column":loc.column-self.column_offset}));
+                    frames.push(json!({"id":id,"name":loc.file.name,"source":source,"line":loc.line-self.line_offset,"column":loc.column-self.column_offset}));
                 }
                 Ok(json!({"stackFrames":frames,"totalFrames":stack.len()}))
             }

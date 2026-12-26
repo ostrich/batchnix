@@ -381,7 +381,6 @@ struct Controller {
     rx: mpsc::Receiver<Event>,
     threads: BTreeMap<Id, ThreadInfo>,
     stops: BTreeMap<Id, Pause>,
-    files: Vec<Arc<Source>>,
 }
 
 impl Controller {
@@ -420,16 +419,7 @@ impl Controller {
             Event::Stop(stop) => {
                 self.stops.insert(stop.id, *stop);
             }
-            Event::Loaded(file) => {
-                if !self
-                    .files
-                    .iter()
-                    .any(|s| s.path == file.path && s.text == file.text)
-                {
-                    self.files.push(file);
-                }
-            }
-            Event::Log(_) | Event::Request(_) => {}
+            Event::Loaded(_) | Event::Log(_) | Event::Request(_) => {}
             Event::Done(status) => return Some(status),
         }
         None
@@ -456,7 +446,6 @@ fn run(
         rx,
         threads: BTreeMap::new(),
         stops: BTreeMap::new(),
-        files: Vec::new(),
     };
     let result = std::thread::scope(|scope| {
         // The normal process stack accommodates 64 batch frames. The OS

@@ -1,6 +1,7 @@
 //! One DAP launch per session. The terminal and DAP both control paused
 //! interpreters through the same typed requests and immutable snapshots.
 
+mod sources;
 mod transport;
 mod variables;
 
@@ -11,8 +12,9 @@ use std::sync::{Arc, mpsc};
 use interprocess::local_socket::Stream;
 use serde_json::{Value, json};
 
-use super::breakpoints::{Reason, Target, same_file};
+use super::breakpoints::{Reason, Target};
 use super::{Controller, Event, Id, Resume, Shell, console_text};
+use sources::Sources;
 use variables::Handle;
 
 pub(crate) use transport::{serve, worker};
@@ -61,6 +63,7 @@ pub(crate) struct Adapter {
     line_offset: usize,
     column_offset: usize,
     handles: BTreeMap<usize, Handle>,
+    sources: Sources,
     next: usize,
 }
 
@@ -72,6 +75,7 @@ impl Adapter {
             line_offset: usize::from(init["linesStartAt1"] == false),
             column_offset: usize::from(init["columnsStartAt1"] == false),
             handles: BTreeMap::new(),
+            sources: Sources::default(),
             next: 1,
         }
     }
@@ -224,15 +228,7 @@ impl Adapter {
                     }
                     self.send(event("stopped", info))?;
                 }
-                Event::Loaded(file) => {
-                    for (&id, point) in &c.session.points.lock().unwrap().items {
-                        if let Target::Line(name, line, column) = &point.target
-                            && same_file(name, file)
-                        {
-                            self.send(event("breakpoint",json!({"reason":"changed","breakpoint":self.verified(id,*line,*column,file)})))?;
-                        }
-                    }
-                }
+                Event::Loaded(file) => self.source_loaded(c, file)?,
                 Event::Done(_) => {}
             }
             if let Some(result) = c.update(item) {
@@ -305,29 +301,6 @@ impl Adapter {
         Ok(json!({}))
     }
 
-    fn verified(
-        &self,
-        id: Id,
-        line: usize,
-        column: Option<usize>,
-        file: &crate::syntax::location::Source,
-    ) -> Value {
-        let valid = file.line(line).is_some_and(|s| {
-            let text = s.trim_start();
-            !text.is_empty()
-                && !text.starts_with(':')
-                && !crate::syntax::split_first_raw_word(text)
-                    .0
-                    .eq_ignore_ascii_case("rem")
-                && column.is_none_or(|n| n <= s.encode_utf16().count())
-        });
-        let mut result = json!({"id":id,"line":line-self.line_offset,"verified":valid});
-        if let Some(col) = column {
-            result["column"] = json!(col - self.column_offset);
-        }
-        result
-    }
-
     fn breakpoints(&self, c: &Controller, command: &str, args: &Value) -> io::Result<Value> {
         let path = args["source"]["path"]
             .as_str()
@@ -377,14 +350,12 @@ impl Adapter {
             p.condition = entry["condition"].as_str().unwrap_or_default().into();
             p.log = entry["logMessage"].as_str().map(String::from);
             let answer = if let Target::Line(_, line, column) = p.target {
-                c.files
-                    .iter()
-                    .rev()
-                    .find(|f| same_file(path, f))
-                    .map_or_else(
-                        || json!({"id":id,"verified":false,"message":"Pending script load"}),
-                        |f| self.verified(id, line, column, f),
-                    )
+                self.sources.latest(path).map_or_else(
+                    || json!({"id":id,"verified":false,"message":"Pending script load"}),
+                    |f| {
+                        self.line_breakpoint(id, line, column, sources::executable(f, line, column))
+                    },
+                )
             } else {
                 json!({"id":id,"verified":true})
             };
