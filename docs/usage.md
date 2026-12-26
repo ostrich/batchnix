@@ -1,6 +1,8 @@
 # Using Batchnix
 
-[Build Batchnix](../README.md#quick-start) with Rust 1.95 or newer and a native linker. The examples below use the executable from the release build.
+The examples use `batchnix` on PATH. After a [source build](../README.md#quick-start),
+substitute `./target/release/batchnix` on Linux or macOS, or
+`.\target\release\batchnix.exe` in Windows PowerShell.
 
 ## Run a script or command
 
@@ -11,68 +13,95 @@ Save this as `hello.cmd`.
 echo Hello %~1
 ```
 
-### Linux and macOS
+`batchnix hello.cmd "Ada Lovelace"` passes one argument and prints
+`Hello Ada Lovelace`. Everything after the filename goes to the script.
+
+Quote the entire command string so Batchnix handles pipes and redirections.
+Use single quotes in a Unix shell or PowerShell and double quotes in
+Windows Command Prompt.
 
 ```sh
-./target/release/batchnix hello.cmd "Ada Lovelace"
-./target/release/batchnix /C 'echo ready | findstr /L ready'
-./target/release/batchnix /K 'echo ready'
+batchnix /C 'echo ready | findstr /L ready'
+batchnix /K 'echo ready'
 ```
 
-### Windows PowerShell
+`/C` exits after the command. `/K` leaves the prompt open. Run `batchnix`
+alone to open a prompt. Use the arrow keys for history, Tab for filename
+completion and `EXIT` to leave. `HELP` lists commands. `HELP COPY` and
+`COPY /?` show the switches for COPY.
 
-```powershell
-.\target\release\batchnix.exe hello.cmd 'Ada Lovelace'
-.\target\release\batchnix.exe /C 'echo ready | findstr /L ready'
-.\target\release\batchnix.exe /K 'echo ready'
+## Tracing a script
+
+`batchnix --trace hello.cmd "Ada Lovelace" 2>trace.log` runs the script
+without pausing. Here is the trace for line 2 with the path shortened.
+
+```text
+[trace] hello.cmd:2 source "echo Hello %~1"
+[trace] hello.cmd:2 expanded "echo Hello Ada Lovelace"
+[trace] hello.cmd:2 run "echo Hello Ada Lovelace"
+[trace] hello.cmd:2 status=0 errorlevel=0
 ```
 
-`/C` runs a command and exits. `/K` runs a command and then accepts more input. Quote the command string as one argument so the launching shell leaves Batchnix metacharacters such as `|` and `&` intact. When using Command Prompt to launch Batchnix, use double quotes around the command string.
+`expanded` appears when percent expansion changes the text. `run` includes
+FOR substitutions and delayed expansion. The trace also shows IF decisions
+and skipped commands. `status` controls `&&` and `||`. A successful command
+can leave `ERRORLEVEL` unchanged.
 
-Run Batchnix without a script or command to open its prompt. The prompt supports line editing, history, and filename completion with Tab. Use `EXIT` to leave. Use `HELP` to list commands and `HELP COPY` or `COPY /?` to view command help.
+A trace identifies a block by its first line. To pause inside the block
+while recording a trace, combine [`--debug`](debugger.md) with `--trace`.
+
+Trace output goes to standard error even when the script redirects its
+own diagnostics. Pipeline stages can report in any order. Expanded values
+can contain secrets.
 
 ## Startup options
 
-Put startup options before the script name, `/C`, or `/K`.
+Put options before the filename, `/C` or `/K`. Use `--dap` on its own.
 
 | Option | Effect |
 | --- | --- |
-| `-h`, `--help`, `/?` | Print startup help. |
-| `-v`, `--version` | Print the Batchnix version. |
-| `-d`, `--drive C=/path` | Map a Windows drive letter to an existing absolute directory on Linux or macOS. Repeat for multiple drives. |
-| `-e`, `--encoding LABEL` | Set the encoding used to read batch scripts. |
-| `-x`, `--exe NAME.exe=PROGRAM` | Set a native fallback on Linux or macOS. Repeat for multiple programs. |
-| `-c`, `--config FILE` | Read only this configuration file. |
-| `--debug` | [Debug a script or /C command](debugger.md) in the terminal. |
-| `--debug-commands FILE` | Read debugger commands from a file. Implies `--debug`. |
-| `--dap` | Serve an editor session over the Debug Adapter Protocol on stdio. |
-| `--trace` | Write script locations, expansions, branches and status to standard error. |
-| `-n`, `--no-config` | Skip all configuration files. Explicit `-x` mappings still apply. |
-| `/E:ON`, `/E:OFF` | Enable or disable command extensions. They default to on. |
-| `/V:ON`, `/V:OFF` | Enable or disable delayed expansion. It defaults to off. |
-| `/F:ON`, `/F:OFF` | Enable or disable Tab completion at the interactive prompt. It defaults to on. |
-| `/T:bf` | Set the background and foreground colors with hexadecimal digits, as in `/T:1F`. |
-| `/Q` | Suppress batch command echoing even after `ECHO ON`. The state reported by `ECHO` is unchanged. |
-| `/A` | Write redirected shell text using the active code page, initially 437. |
-| `/U` | Write redirected shell text as UTF-16LE. |
+| `-h`, `--help`, `/?` | Show startup help. |
+| `-v`, `--version` | Print the version. |
+| `-c`, `--config FILE` | Read only this [configuration file](#configuration-files). |
+| `-n`, `--no-config` | Skip configuration files. Explicit mappings still apply. |
+| `-d`, `--drive C=/path` | [Map a drive](#drive-mapping-and-external-programs) on Linux or macOS. Repeatable. |
+| `-x`, `--exe NAME.exe=PROGRAM` | Set a [native fallback](#native-executable-mappings) on Linux or macOS. Repeatable. |
+| `-e`, `--encoding LABEL` | Choose the [script encoding](#script-encodings). |
+| `--trace` | Write an [execution trace](#tracing-a-script) to standard error. |
+| `--debug` | [Step through a script or a `/C` command](debugger.md). |
+| `--debug-commands FILE` | Read [debugger commands](debugger.md#scripted-sessions) from a file. Implies `--debug`. |
+| `--dap` | Start the [editor adapter](debugger.md#editors) on standard input and output. |
+| `/E:ON`, `/E:OFF` | Command extensions. Default on. |
+| `/V:ON`, `/V:OFF` | Delayed expansion. Default off. |
+| `/F:ON`, `/F:OFF` | Tab completion at the prompt. Default on. |
+| `/T:bf` | Set background and foreground colors in hexadecimal, as in `/T:1F`. |
+| `/Q` | Suppress command echoing even after `ECHO ON`. The state reported by `ECHO` is unchanged. |
+| `/A`, `/U` | Write redirected shell text in the active code page (`/A`) or UTF-16LE (`/U`). |
 | `/S` | Strip outer quotes from the `/C` or `/K` command. |
 | `/D` | Skip [interactive startup scripts](#interactive-startup) while keeping executable mappings. |
 
+## Configuration files
+
+| Platform | Files in load order |
+| --- | --- |
+| Linux and macOS | `/etc/batchnix.toml`, then `$XDG_CONFIG_HOME/batchnix/batchnix.toml` (normally `~/.config/batchnix/batchnix.toml`) |
+| Windows | `%APPDATA%\batchnix\batchnix.toml` |
+
+Batchnix skips missing defaults and never searches the working directory.
+Use `-c batchnix.toml` to select the [supplied file](../batchnix.toml) from
+the repository root. An explicit file must exist. `-c` and `-n` are mutually
+exclusive.
+
 ## Interactive startup
 
-To set up your prompt, add the following section to your user configuration file.
-
-| Platform | User configuration |
-| --- | --- |
-| Linux and macOS | `$XDG_CONFIG_HOME/batchnix/batchnix.toml`, normally `~/.config/batchnix/batchnix.toml` |
-| Windows | `%APPDATA%\batchnix\batchnix.toml` |
+To customize the prompt, add this section to your user configuration.
 
 ```toml
 [interactive]
 startup = "autoexec.cmd"
 ```
 
-Create `autoexec.cmd` beside the TOML file. For example, this script increases the history limit and defines a macro that accepts arguments.
+Create `autoexec.cmd` beside the TOML file.
 
 ```bat
 @echo off
@@ -80,59 +109,59 @@ doskey /listsize=500
 doskey ll=dir /a $*
 ```
 
-Start Batchnix and type `ll` to try the macro. The script runs in the current shell before the first prompt or the initial `/K` command. Environment changes and macros persist, and startup commands stay out of the prompt history. Use `exit /b` to return from the script. A plain `exit` closes the shell.
+Start Batchnix and type `ll` to try the macro. Startup runs before the
+first prompt or initial `/K` command. Macros and environment changes
+persist. Startup commands stay out of history. `EXIT /B` returns from
+the script. A plain `EXIT` closes the shell.
 
-Startup is opt-in. Relative script paths resolve from the configuration file's directory. The shell keeps its launch directory unless the script changes it. On Linux and macOS, a script configured in `/etc/batchnix.toml` runs first, followed by the user script. Set `startup = false` in your user file to skip the system script.
+Relative paths resolve from the configuration file's directory. The shell
+keeps its launch directory unless the script changes it. The system script
+runs first. Set `startup = false` in the user file to skip it. An unreadable
+script produces a diagnostic and startup continues.
 
-Both standard input and output must be terminals. Script launches, `/C` commands and nested CMD invocations skip startup. Use `/D` to bypass startup for one launch or `-n` to skip configuration entirely. If a startup script cannot be read, Batchnix reports the error and continues.
-
-## Tracing a script
-
-Run `batchnix --trace build.cmd 2>trace.log` to see source text, percent
-expansion, commands after FOR and delayed expansion, IF decisions and
-conditional execution. Each statement uses its first physical line, including
-multiline blocks. The command status controls `&&` and `||`. A command can
-succeed while leaving `%ERRORLEVEL%` unchanged.
-
-Trace output goes to the process’s standard error even when a script redirects
-its own diagnostics. Pipeline stages can report in any order. Treat trace files
-as sensitive because expanded commands can contain secrets.
+Startup requires a terminal on both standard input and output. Script
+launches, `/C` and nested CMD invocations skip it. Use `/D` to bypass
+startup for one session.
 
 ## Script encodings
 
-Batchnix reads scripts as UTF-8 by default and accepts LF or CRLF line endings. Choose an explicit encoding for a legacy script.
-
-```sh
-./target/release/batchnix --encoding windows-1252 legacy.cmd
-```
-
-```powershell
-.\target\release\batchnix.exe --encoding windows-1252 legacy.cmd
-```
-
-`--encoding` sets script decoding. See [compatibility](compatibility.md#encoding-and-console) for console encoding and utility behavior.
+Batchnix reads UTF-8 scripts with LF or CRLF line endings by default.
+For a legacy script, try `batchnix --encoding windows-1252 legacy.cmd`.
+The `-e` option overrides `BATCHNIX_ENCODING`. The [console code page](compatibility.md#encoding-and-console)
+is independent of script decoding.
 
 ## Drive mapping and external programs
 
-On Linux and macOS, map a drive letter when a script expects a path such as `C:\input.txt`.
+On Linux and macOS, map a letter to an existing absolute directory when
+a script expects a path such as `C:\input.txt`.
 
 ```sh
-./target/release/batchnix --drive "C=$PWD" /C 'C: & dir /b C:\'
+batchnix --drive "C=$PWD" /C 'C: & dir /b C:\'
 ```
 
-Mapped paths work with built-ins, redirections, and program lookup. Native programs run with the resolved host working directory and receive their original argument values. Pass a host path when a native program needs to open a file.
+Built-ins, redirections and program lookup understand mapped paths.
+[Drive mappings](compatibility.md#files-and-utilities) provide no isolation.
+Native programs run in the resolved host working directory and receive
+their original argument values. Pass a host path for files they open.
 
-Shell built-ins take precedence over program lookup. For bundled utilities such as FINDSTR, an unqualified name checks the current directory, then the bundled utility, then PATH. Use an explicit executable path to select a particular program. Windows-only tools require an installed Windows executable and a host that can run it.
+Shell built-ins take precedence over program lookup. For an unqualified
+utility name such as FINDSTR, Batchnix checks the current directory, then
+the bundled utility, then PATH. Use an explicit path to select a particular
+executable. Windows-only programs need a host that can run them.
 
 ## Native executable mappings
 
-On Linux and macOS, a script can use a native program when an executable such as `curl.exe` is missing. To try a mapping for a single invocation, run
+On Linux and macOS, a missing `.exe` can fall back to a native program.
+Try a mapping for one launch with `-x`.
 
 ```sh
-./target/release/batchnix -x curl.exe=curl -x tar.exe=bsdtar /C 'where curl.exe tar.exe'
+batchnix -x curl.exe=curl -x tar.exe=bsdtar /C 'where curl.exe tar.exe'
 ```
 
-Batchnix loads `/etc/batchnix.toml` first, then `$XDG_CONFIG_HOME/batchnix/batchnix.toml` (normally `~/.config/batchnix/batchnix.toml`). Missing default files are optional. Each user entry overrides the corresponding system entry. Use `false` to disable a mapping.
+For persistent mappings, use `[executables]` in your
+[configuration file](#configuration-files). User entries override system
+entries. Use `false` to disable a mapping. Command-line entries take
+precedence, and the last `-x` for a name wins.
 
 ```toml
 [executables]
@@ -141,7 +170,9 @@ Batchnix loads `/etc/batchnix.toml` first, then `$XDG_CONFIG_HOME/batchnix/batch
 "git.exe" = false
 ```
 
-The Arch package installs [batchnix.toml](../batchnix.toml) at `/etc/batchnix.toml`. Install the native tools you need separately. The file enables these fallbacks and includes commented examples you can copy into your own `[executables]` table.
+A standalone binary has no built-in mappings. The Arch package installs
+these defaults. Install the native tools separately. The `tar.exe` mapping
+uses bsdtar for ZIP and 7z support.
 
 | Windows names | Native programs | Arch packages |
 | --- | --- | --- |
@@ -151,14 +182,26 @@ The Arch package installs [batchnix.toml](../batchnix.toml) at `/etc/batchnix.to
 | `ffmpeg.exe`, `ffprobe.exe` | `ffmpeg`, `ffprobe` | `ffmpeg` |
 | `ssh.exe`, `scp.exe`, `sftp.exe` | `ssh`, `scp`, `sftp` | `openssh` |
 
-The `tar.exe` mapping uses bsdtar because it can extract ZIP and 7z archives. A Cargo build has no built-in mappings. To use the supplied file directly, run
+Normal lookup runs first. Only bare names ending in `.exe` qualify.
+Keys ignore ASCII case. Targets can be program names on PATH or absolute
+executable paths. Batchnix passes arguments through unchanged, without
+chaining mappings or trying `PATHEXT` on the target.
+
+Direct commands, `CALL` and `START` share these mappings. An exact
+`WHERE curl.exe` search returns the native path if no matching file exists.
+Explicit paths, wildcards, recursive searches and directory or environment
+selectors keep their usual filesystem behavior.
+
+## Manual page
+
+The Arch package includes [batchnix(1)](batchnix.1). To preview it from
+the repository root, run `man -l docs/batchnix.1`. To install it for
+your account, run
 
 ```sh
-./target/release/batchnix --config batchnix.toml script.cmd
+mkdir -p "$HOME/.local/share/man/man1"
+install -m 644 docs/batchnix.1 "$HOME/.local/share/man/man1/batchnix.1"
 ```
 
-Batchnix never searches the working directory for a configuration file. Use either `--config` or `--no-config`. Command-line mappings take precedence over file entries, and the last `-x` for a name wins.
-
-Normal command lookup runs first. Only bare names ending in `.exe` qualify for fallback. Mapping keys ignore ASCII case. Use a native program name on the current `PATH` or an absolute executable path as the value. Batchnix passes arguments through unchanged and does not expand another mapping or try `PATHEXT` on the target.
-
-Direct commands, `CALL`, and `START` share these mappings. An exact `WHERE curl.exe` search returns the native path if it finds no matching file. Explicit paths, wildcard searches, recursive searches, and directory or environment selectors keep their usual filesystem behavior.
+If your manual search path omits that directory, use
+`man -M "$HOME/.local/share/man" batchnix`.

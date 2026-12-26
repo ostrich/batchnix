@@ -66,7 +66,7 @@ Environment variable names are case-insensitive. SET preserves an existing spell
 
 ## Files and utilities
 
-- Windows DOS-style searches can match filesystem-provided 8.3 names. Linux and macOS use a portable wildcard matcher. Map Windows drive letters to local absolute directories with [`--drive`](usage.md). UNC paths require Windows. `PUSHD` does not allocate temporary drive letters for UNC shares.
+- Windows DOS-style searches can match filesystem-provided 8.3 names. Linux and macOS use a portable wildcard matcher. Map Windows drive letters to local absolute directories with [`--drive`](usage.md#drive-mapping-and-external-programs). UNC paths require Windows. `PUSHD` does not allocate temporary drive letters for UNC shares.
 - `DIR /W` fills rows across the terminal. `DIR /D` fills columns from top to bottom. Both use the longest name in the listing to size every column. Redirected and piped listings use an 80-character line width.
 - `DIR /R` lists alternate data streams on Windows. `DIR /X` displays short names on Windows. Bare listings (`/B`) accept `/X` on either host and omit the short-name column. XCOPY archive selection (`/A`, `/M`) uses the same flags as ATTRIB. Security copying (`/O`, `/X`) requires Windows. COPY `/D` and XCOPY `/G` for decrypted copies, `/Z` for restartable transfers, and XCOPY `/COMPRESS` depend on Windows and filesystem support.
 - FINDSTR uses the Windows byte-pattern dialect. Case folding with `/I` and character-class ranges use OEM code page 437, even after a script changes its active console code page.
@@ -108,7 +108,7 @@ MKLINK creates file and directory symbolic links and hard links. Relative symbol
 
 ## Encoding and console
 
-Scripts default to UTF-8 and accept LF or CRLF. Use [`--encoding`](usage.md) to read scripts in another encoding. By default, `FOR /F` reads UTF-8 files and falls back to OEM 437 for invalid UTF-8 lines. After CHCP selects a page, file input uses that page.
+Scripts default to UTF-8 and accept LF or CRLF. Use [`--encoding`](usage.md#script-encodings) to read scripts in another encoding. By default, `FOR /F` reads UTF-8 files and falls back to OEM 437 for invalid UTF-8 lines. After CHCP selects a page, file input uses that page.
 
 Shell-generated pipe and file lines use CRLF. Inherited output normally uses the host line ending. After an explicit CHCP selection, redirected shell text uses that page and CRLF unless overridden by `/U`. `/A` writes redirected shell text and diagnostics using the active page, initially 437. `/U` writes them as UTF-16LE without a byte-order mark. These switches leave terminal output in the host encoding. With `/U`, TYPE decodes byte files using the active page and recognizes UTF-16LE files with a byte-order mark. Pipeline stages, nested CMD, and companion commands use their own output settings.
 

@@ -18,7 +18,7 @@ Batchnix is one Rust crate. Its executable calls `run_cli()`, which builds a she
 
 Percent expansion precedes statement preparation. The executor expands FOR variables and delayed values when it reaches an atom, then applies redirections in source order. A skipped branch skips its late expansion and redirects. Prepared loop bodies borrow the statement, while conditions and values are evaluated live. CALL reparses its tail, and grouped pipeline stages restart in an isolated child shell. [Prepared statements](../src/syntax/statement.rs) · [Executor and phase tests](../src/shell/execute.rs)
 
-[Command echo](../src/syntax/echo.rs) formats a statement for the script’s output stream. Execution always uses the original statement. [Tracing](../src/shell/diagnostics.rs) reports decisions from the executor to process stderr, so enabling it leaves script redirections alone. Each batch frame keeps the first line of the current statement separately from the cursor that reads continuations.
+[Command echo](../src/syntax/echo.rs) formats a statement for the script’s output stream. Execution always uses the original statement.
 
 Batch frames, redirected stdin, and the interactive prompt share the logical-line scanner. The caller decides how to handle incomplete input. Shell command chains track branch eligibility separately from the two status values. Each SETLOCAL record owns the saved modes and variable journal. ENDLOCAL pops one record, and frame exit unwinds to the frame's entry depth. Plain script chaining replaces the current frame. The execution loop resumes with the new script and the descriptor bindings from the invocation. Pipeline and FORFILES children inherit frame data and start their own loop for new scripts.
 
@@ -38,15 +38,17 @@ Pipeline stages and FORFILES copy batch frames and scope journals so they can us
 
 ## Debugging boundaries
 
-Keep the normal interpreter as the sole executor. [Observations](../src/shell/diagnostics.rs) describe values and decisions that execution has already produced. The trace formatter writes those observations directly. A debugger session also keeps a bounded history. Never repeat expansion to reconstruct an event.
+The shell is the only executor. [Tracing and debugging](../src/shell/diagnostics.rs) consume the same observations. Tracing writes to process stderr, independent of script redirections. The debugger keeps a bounded history. Never repeat expansion to reconstruct a value.
 
-[Source maps](../src/syntax/location.rs) relate prepared slices to decoded physical lines. Continuation scanning records the join boundaries, percent expansion records replacements and pipeline restarts record the parts copied into the new string. The executor keeps the enclosing map alive across calls, then restores it for the next operation. File identity includes the original host path for editors and the logical path for shell output.
+**Locations.** Each batch frame tracks the statement's first line separately from its read cursor. Tracing uses that line. [Source maps](../src/syntax/location.rs) track individual commands through line joining, percent expansion and pipeline restarts. Restore the enclosing map after a call. Editors use host paths and the shell displays logical paths.
 
-The [shell bridge](../src/shell/debug.rs) pauses before an eligible operation. Command-name breakpoints use a second boundary after FOR and delayed expansion, before redirects. A watch compares state after execution. Only the suspended interpreter thread may edit its shell. Evaluation runs in a child with independent descriptors, frames and scope records. Live evaluation applies the resulting differences through the caller's environment journal.
+**Stops.** The [shell](../src/shell/debug.rs) checks source breakpoints before FOR and delayed expansion. For simple commands it checks the resulting command name before opening redirects. Watches compare values after execution. Only the stopped interpreter may edit its shell. Evaluation runs in a child with separate descriptors, frames and scopes. Live edits pass through the caller's environment journal.
 
-Synchronous child shells share the stepping plan. Each concurrent pipeline or capture worker has its own plan. Workers send stop snapshots and service resume and edit requests while paused. The controller stays outside the pipeline joins and capture drain. Never wait for a stop, command or pipe while holding a breakpoint lock.
+**Concurrency.** Synchronous calls share a stepping plan. Each pipeline or capture worker owns its plan and sends a snapshot to the controller when stopped. The controller must stay available while a worker waits for a pipe or a child. Release breakpoint locks before waiting for input or sending editor messages.
 
-The [DAP adapter](../src/debugger/dap/mod.rs) reserves stdio for protocol messages. A separate interpreter uses a private local connection for debugging and inherits either a terminal or captured streams for script I/O. Frame and variable references expire when the owning thread resumes. Only explicit REPL requests can execute batch text.
+**Display.** Escape control characters in [terminal diagnostics](../src/debugger/terminal.rs) and editor logpoints. Preserve original values in script I/O and structured editor responses. Hover and watch requests must never run commands.
+
+**Editors.** The [DAP adapter](../src/debugger/dap/mod.rs) reserves stdio for the protocol and connects to a separate interpreter over a private local channel. Frame and variable handles expire on resume. [Source references](../src/debugger/dap/sources.rs) stay stable across reloads. Report initial breakpoint verification and subsequent changes in validity.
 
 ## Filesystem boundaries
 

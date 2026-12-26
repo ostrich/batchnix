@@ -42,6 +42,7 @@ Pass `--binary PATH` to `candidate`, `differential`, or `wildcards` to supply a 
 | Host-specific behavior across a process boundary | [Rust integration tests](integration/) |
 | Behavior that should match stock CMD or a Windows utility | [Conformance cases](conformance/cases/) and their saved Windows observations |
 | Prompts, keys, history, completion, or terminal recovery | [Terminal scenarios](conformance/console/) |
+| Stepping, breakpoints, editor integration and execution with tracing enabled | [Debugger tests](#debugger-tests) |
 
 Use `--only PREFIX` to replay a case or group. The direct `tests/conformance/run.py` harness also supports `--show-output` and a `coverage` report that lists command and switch links.
 
@@ -154,29 +155,30 @@ cases respectively. Use `--start` and `--count` for a specific range.
 
 ## Debugger tests
 
-The standard candidate job runs [scripted integration tests](integration/debugger.rs)
-when building from source, plus the [adapter protocol tests](debug_adapter.py)
-and [seeded debugger tests](debugger_stress.py). The latter run with a native
-binary and Python on each platform. They compare normal, traced and debugged
-programs in separate temporary directories. Windows also compares the programs
-with stock CMD. Only bounded counts and literals come from the seed. All file
-operands are fixed relative names.
+The standard candidate job runs [terminal debugger tests](integration/debugger.rs)
+when building from source. With either a source build or a supplied binary,
+it checks the [editor protocol](debug_adapter.py) and runs
+[seeded batch programs](debugger_stress.py).
 
 ```sh
 cargo test --locked debugger
+cargo build --locked
 python3 tests/debug_adapter.py target/debug/batchnix
 python3 tests/debugger_stress.py target/debug/batchnix --seed 1729 --count 200
 ```
 
-The [editor smoke test](editors/smoke.py) launches Neovim with a clean
-configuration and VS Code with a temporary profile. Put `code` and `nvim` on
-PATH and provide a checkout of nvim-dap. A graphical session or a virtual
-display is required for Code.
+The generator varies literals and bounded loop counts. It compares exit status,
+output and files across ordinary, traced and debugged runs in separate temporary
+directories. On Windows, add `--reference` to include stock CMD. The candidate
+job does this automatically.
+
+For a [real editor session](editors/smoke.py), put `code` and `nvim` on PATH
+and supply a checkout of nvim-dap. VS Code needs a graphical or virtual display.
 
 ```sh
 python3 tests/editors/smoke.py target/debug/batchnix --nvim-dap /path/to/nvim-dap
 ```
 
-The test opens a disposable batch file, starts an integrated terminal, checks
-the entry and next stack positions, continues and verifies the output file.
-A successful launch alone does not establish that stepping worked.
+The test uses a clean Neovim configuration and a temporary VS Code profile.
+In each editor it launches a disposable script in an integrated terminal,
+checks the first two stops and verifies the output file after continuing.

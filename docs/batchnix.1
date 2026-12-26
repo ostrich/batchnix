@@ -3,7 +3,7 @@
 .Os Batchnix
 .Sh NAME
 .Nm batchnix
-.Nd run Windows batch scripts and provide an interactive command prompt
+.Nd run and debug Windows batch scripts
 .Sh SYNOPSIS
 .Nm
 .Op Ar options
@@ -54,7 +54,7 @@ Put options before the script name,
 .Cm /C
 or
 .Cm /K .
-Option names are case-insensitive.
+CMD switches are case-insensitive.
 .Ss General
 .Bl -tag -width Ds
 .It Fl h , Fl Fl help , Cm /?
@@ -77,35 +77,6 @@ or
 .Cm /K .
 Without this switch, quotes around an executable path containing spaces
 can be preserved.
-.It Fl Fl debug
-Pause at the first executable command of a script or
-.Cm /C
-command string.
-Use the controlling terminal for debugger commands.
-Enter
-.Cm help
-to list commands.
-Both
-.Cm exec
-and
-.Cm exec!
-can change files and start programs.
-.It Fl Fl debug-commands Ar file
-Read debugger commands from
-.Ar file
-and write debugger output to standard error.
-Implies
-.Fl Fl debug .
-End of input at a stop cancels the session.
-.It Fl Fl dap
-Run the Debug Adapter Protocol on standard input and output for an editor.
-Use this option alone.
-.It Fl Fl trace
-Write source lines, expanded commands, branch decisions, command status and
-ERRORLEVEL to standard error.
-Each batch statement uses its first physical line number.
-Script redirections do not redirect the trace.
-Expanded text can include secrets.
 .It Cm /Q
 Suppress batch command echoing, even after
 .Cm ECHO ON .
@@ -114,6 +85,39 @@ The switch does not change the state reported by
 .It Cm /D
 Skip interactive startup scripts.
 Configured executable mappings still apply.
+.El
+.Ss Tracing and debugging
+These modes execute the script.
+Expanded commands and variables can reveal secrets.
+.Bl -tag -width Ds
+.It Fl Fl trace
+Write source text, expansions, branch decisions, status and ERRORLEVEL
+to standard error, independent of script redirections.
+Each statement uses its first physical line number.
+.It Fl Fl debug
+Pause at the first command of a script or
+.Cm /C
+command string.
+Use the controlling terminal to step through commands inside blocks,
+set breakpoints and inspect variables.
+Enter
+.Cm help
+at the debugger prompt for a command list.
+Both
+.Cm exec
+and
+.Cm exec!
+can modify files and start programs.
+.It Fl Fl debug-commands Ar file
+Read one debugger command per line from
+.Ar file
+and write the transcript to standard error.
+Implies
+.Fl Fl debug .
+.It Fl Fl dap
+Serve one editor session over the Debug Adapter Protocol on standard
+input and output.
+Use this option alone.
 .El
 .Ss Configuration and paths
 .Bl -tag -width Ds
@@ -344,6 +348,7 @@ Windows user configuration.
 .Nm
 returns the command or script status.
 Invalid option values and configuration errors return 1.
+Quitting the debugger or exhausting a command file at a stop returns 130.
 On Unix only the low eight bits of the process status are available
 to the parent.
 Use
@@ -373,6 +378,16 @@ batchnix /D
 Run a script with a single argument containing spaces.
 .Bd -literal -offset indent
 batchnix build.cmd "release files"
+.Ed
+.Pp
+Step through two commands.
+At the debugger prompt, enter
+.Cm next
+to run the first and
+.Cm continue
+to finish.
+.Bd -literal -offset indent
+batchnix --debug /C 'echo one & echo two'
 .Ed
 .Pp
 Run a pipeline or start a prompt with delayed expansion enabled.

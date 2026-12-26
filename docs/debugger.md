@@ -1,17 +1,16 @@
 # Debugging batch scripts
 
-Run `batchnix --debug build.cmd` to pause at the first executable command.
-Arguments after the filename go to the script. Use `batchnix --debug /C "echo one & echo two"`
-to step through a command string.
+Use `--debug` with a script or a `/C` command to pause before execution.
+Put script arguments after the filename. You can also [debug in an editor](#editors)
+or [trace execution](usage.md#tracing-a-script) without pausing.
 
-Debugging runs the actual script. File operations, processes and network
-requests have their usual effects. Use a disposable working directory when
-experimenting with destructive commands. Source text, expanded commands and
-the environment can contain secrets.
+**Debugging runs real commands.** Scripts can change files and start
+programs. Expanded text and environment values can contain secrets.
 
 ## A first session
 
-Save this as `build.cmd`.
+Save this as `build.cmd`. Running it normally prints `before after`.
+Why do the two references to `name` give different values?
 
 ```bat
 @echo off
@@ -23,8 +22,8 @@ if defined name (
 )
 ```
 
-At the `(bn)` prompt, enter `break 6`, then `continue`. The debugger shows
-the enclosing source lines and marks the next command with `>`.
+Run `batchnix --debug build.cmd`. At `(bn)`, enter `break 6`, then
+`continue`. When `>` points to the `echo` inside the block, try this edit.
 
 ```text
 (bn) expand
@@ -37,100 +36,113 @@ Delayed  pending
 before edited
 ```
 
-Batchnix expanded `%name%` when it read the whole block. The assignment on
-line 5 changed the live variable. The debugger edit changes it again before
-Batchnix expands `!name!`. Inspecting a command never repeats its expansion.
+Batchnix expanded `%name%` to `before` when it read the block on line 4.
+Line 5 changed the live variable to `after`. By the time `echo` expanded
+`!name!`, your edit had changed it again. `expand` shows the state at the
+stop without repeating any expansion.
 
-The terminal debugger displays control characters as text. For example,
-`expand` shows a screen clear as `\x1b[2J`. Editor logpoints use the same
-notation. The script's own output and values read through the editor's
-Variables view keep their original characters.
+## Stepping
 
-## Execution control
+Try `batchnix --debug /C "echo one & echo two"`. Enter `next` to run
+the first command, then `continue` to finish.
 
 | Command | Action |
 | --- | --- |
-| `step` or `s` | Enter the next executable operation, including a call or loop body. |
-| `next` or `n` | Complete the current operation, including its nested commands. |
-| `finish` | Run until the current batch frame returns. At the outermost level this runs to completion. |
-| `continue` or `c` | Resume all stopped threads. Use `continue thread` for just the selected thread. |
-| `until 42` | Continue with a temporary breakpoint at the requested location. |
-| `threads`, `thread 2` | List interpreters or select a stopped one. |
-| `quit` or `q` | Cancel the session. The terminal debugger returns 130. |
-| `help`, `help break` | List commands or show the syntax of one command. |
+| `step` or `s` | Advance one command, entering calls, branches and loop bodies. |
+| `next` or `n` | Step over the current command and its nested commands. |
+| `finish` | Run until the current frame returns or the script ends. |
+| `continue` or `c` | Resume all threads. |
+| `until 42` | Resume with a temporary breakpoint at line 42. |
+| `quit` or `q` | Cancel the session with status 130. |
+| `help`, `help break` | List commands or show one command's syntax. |
 
-Breakpoints interrupt stepping. A source stop happens after percent expansion,
-before the operation's FOR and delayed substitutions and its own redirects.
-An enclosing group can already have opened its redirects. Branches skipped by
-IF, `&&` or `||` have no execution stops. A plain invocation of another batch
-file replaces the current frame. Use CALL when the caller should resume.
+Breakpoints interrupt stepping. `CALL` creates a frame you can return
+from. Invoking another batch file directly replaces the current frame.
 
-Each pipeline stage and each FOR /F command capture runs in a separate
-debugger thread. A stopped stage can hold up its peers when a pipe fills.
-Switch to the stopped thread or use `continue` to resume them together.
-Commands in other threads can still have side effects while you inspect a stop.
-Native programs and separate processes launched by START run outside the debugger.
+### Interactive scripts and pipelines
+
+Enter debugger commands at `(bn)`. Resume before answering `CHOICE` or
+`SET /P`. The controlling terminal stays available to the debugger even
+with redirected script input. The clock keeps running during stops, so
+`%TIME%` can advance.
+
+Each pipeline stage and `FOR /F` command capture has its own thread.
+Other threads can keep running or block on a pipe. Use `threads` to find
+a stopped stage, `thread 2` to select it and `continue thread` to resume
+it alone. Native programs and separate `START` processes run outside the debugger.
 
 ## Breakpoints and watches
 
-| Example | Meaning |
+A **source breakpoint** stops after percent expansion, before FOR and
+delayed substitutions. For a simple command, a **command breakpoint**
+stops after those substitutions. Both precede the command's redirections.
+A surrounding group may already have opened its files. Skipped commands
+never stop.
+
+| Example | Effect |
 | --- | --- |
-| `break 8`, `b 8:12` | Break on line 8 or at a specific command column. |
-| `break lib.cmd:27` | Match a script when it loads. Use a full path to disambiguate filenames. |
-| `break :copy` | Break at the first executable line after the label. |
-| `break command del` | Match a command name after expansion and before its redirects. `expand` shows the prepared command under `Ready`. |
-| `tbreak 19` | Remove the breakpoint on its first hit. |
-| `break 14 if %%i GEQ 3` | Test a loop binding. |
-| `condition 1 defined output` | Set a condition on breakpoint 1. Omit the condition to remove it. |
-| `ignore 1 5` | Ignore the next five matching hits. |
+| `break 8`, `b 8:12` | Stop on line 8, optionally at column 12. |
+| `break lib.cmd:27` | Stop in another file. Use a full path for duplicate filenames. |
+| `break :copy` | Stop at the first executable line after the label. |
+| `break command del` | Match the expanded command name. Inspect `Ready` with `expand`. |
+| `break 14 if %%i GEQ 3` | Stop on line 14 when the loop variable reaches 3 or higher. |
 | `log 14 file={file} index={%%i}` | Print live values and keep running. |
-| `watch output`, `unwatch output` | Stop after an operation changes an environment variable, including changes from scope restoration. |
-| `failures on`, `failures off` | Stop on nonzero command status. Disabled by default because commands such as ROBOCOPY use nonzero success codes. |
-| `info`, `disable 1`, `enable 1` | List breakpoints or change whether one is active. |
-| `clear 8`, `delete 1`, `delete all` | Remove a location, a numbered breakpoint or all breakpoints. |
+| `watch output`, `unwatch output` | Stop when a command or scope exit changes `output`. Changes undone within one command go unseen. |
+| `failures on`, `failures off` | Stop on nonzero status. Off by default because commands such as ROBOCOPY use nonzero success codes. |
 
-Lines and columns start at one. Columns count UTF-16 code units. Several
-operations can share a line. An expansion that introduces a command points
-back to the expression that produced it. Command strings use `<command>` as
-their source name. A watch compares values at command boundaries and cannot
-see a change undone within the same operation.
+Lines and columns start at one. Columns count UTF-16 code units.
+Generated commands point back to the expression that produced them.
+`/C` uses the source name `<command>`.
 
-Conditions accept `defined NAME`, `errorlevel N`, and comparisons with `==`,
-`EQU`, `NEQ`, `LSS`, `LEQ`, `GTR` or `GEQ`. Use `/i` for case-insensitive
-comparison and `not` for negation. An operand can be a literal, a variable
-reference such as `%name%`, a positional argument or a FOR binding. These
-expressions read the current state and cannot execute commands.
+### Conditions and hit counts
+
+Conditions read live values without executing commands. Use `defined NAME`,
+`errorlevel N` (at least N), or compare literals, `%name%`, `%1` and FOR
+bindings with `==`, `EQU`, `NEQ`, `LSS`, `LEQ`, `GTR` or `GEQ`. Use `/i`
+for case-insensitive comparison and `not` for negation.
+
+| Command | Effect |
+| --- | --- |
+| `info` | List breakpoint numbers, conditions and hit counts. |
+| `condition 1 defined output` | Set a condition on breakpoint 1. Use `condition 1` to remove it. |
+| `ignore 1 5` | Skip the next five matching hits. |
+| `tbreak 19` | Stop at line 19 once, then remove the breakpoint. |
+| `disable 1`, `enable 1` | Suspend or reactivate a breakpoint. |
+| `clear 8`, `delete 1`, `delete all` | Remove by location, by number or all at once. |
 
 ## Inspection and edits
 
-| Command | Action |
+| Command | What it shows or changes |
 | --- | --- |
-| `list [line]` or `l` | Show the source around a line. |
-| `where` or `bt`, `frame 0`, `up`, `down` | Show or navigate the batch call stack. Frame 0 is live. |
-| `args`, `locals` | Inspect shifted arguments and the original `%*` tail. `locals` also shows active FOR bindings. |
-| `print name` or `p name` | Inspect a variable, `%1`, `%*` or `%%i`. |
-| `display name`, `undisplay name` | Add or remove an expression printed at every stop. |
-| `env [prefix]` | List matching environment entries. |
-| `status` | Show command status, ERRORLEVEL, expansion modes, SETLOCAL depth, code page, directories and drive mappings. |
-| `expand`, `last`, `history` | Inspect the current expansion, last dispatch or up to 128 recent execution events. |
-| `set name=value`, `unset name` | Edit the live environment through the current SETLOCAL scope. |
+| `list [line]` or `l` | Source around the current or chosen line. |
+| `where` or `bt`, `up`, `down`, `frame 0` | Show the call stack, move to a caller or callee, or select the live frame. |
+| `args`, `locals` | Shifted arguments and the original `%*` tail. `locals` also shows active FOR bindings. |
+| `print name` or `p name` | A variable, positional argument, `%*` or FOR binding such as `%%i`. |
+| `display name`, `undisplay name` | Start or stop printing a value at each stop. |
+| `env [prefix]` | Matching environment entries. |
+| `status` | Command status, ERRORLEVEL, shell modes, SETLOCAL depth, code page, directories and drives. |
+| `expand`, `last`, `history` | Current expansion, last command dispatched or up to 128 recent execution events. |
+| `set name=value`, `unset name` | Change the live environment within the current SETLOCAL scope. |
 
-Caller frames show their own source and arguments. The environment is the
-current interpreter's environment. `status` separates the result used by
-`&&` and `||` from the ERRORLEVEL visible to the script.
+Caller frames show their own arguments and the live environment. Select
+`frame 0` to edit it. `status` separates the result used by `&&` and `||`
+from ERRORLEVEL.
 
-Use `exec dir` to run a batch command with copied interpreter state. Use
-`exec! set /a count+=1` to apply environment, directory and status changes on
-normal completion. Both commands execute in frame 0 with empty standard input
-and capture up to 1 MiB of combined output. Control transfers cannot move the
-suspended instruction pointer. **Both forms can change files and start real
-processes.** Neither form rolls back external effects.
+The terminal debugger and editor logpoints show control characters as
+text, such as `\x1b[2J` for a screen clear. Script output and editor
+variable values keep the original characters.
+
+### Running commands while stopped
+
+`exec dir` uses a copy of the interpreter state. `exec! set /a count+=1`
+applies environment, directory and status changes on normal completion.
+**Both forms can modify files and start processes.** They run in frame 0
+with empty standard input, show up to 1 MiB of combined output and leave
+the suspended script at the same command.
 
 ## Scripted sessions
 
-Interactive debugging uses the controlling terminal, leaving redirected script
-input and output available. For unattended runs, put one debugger command per
-line in a file. Blank lines and lines starting with `#` are ignored.
+To inspect [the example](#a-first-session) without edits, save this as `steps.txt`.
 
 ```text
 break 6
@@ -139,68 +151,57 @@ expand
 continue
 ```
 
-Run `batchnix --debug-commands steps.txt build.cmd 2>session.log`. Debugger
-output goes to standard error. Reaching the end of the command file while
-stopped cancels the session. Use [tracing](usage.md#tracing-a-script) for
-unattended diagnostics without stops.
+Run `batchnix --debug-commands steps.txt build.cmd 2>session.log`.
+The script prints `before after`. The log captures debugger output and
+script diagnostics on standard error. Batchnix skips blank lines and lines
+starting with `#`. Running out of commands at a stop cancels the session
+with status 130.
 
 ## Editors
 
 ### VS Code
 
-Build an installable extension from the repository root with Node.js and npm.
+From the repository root, package the extension with Node.js and npm.
 
 ```sh
 cd editors/vscode
 npx @vscode/vsce package --no-dependencies
 ```
 
-Use **Extensions → Install from VSIX** and select the resulting file. Put
-Batchnix on PATH or set `batchnix.executable` to its absolute path in User
-Settings. Open a trusted workspace and press F5 on a saved batch file. Choose
-**Batchnix**. A launch configuration can supply arguments and a working directory.
-
-```json
-{
-  "version": "0.2.0",
-  "configurations": [{
-    "type": "batchnix",
-    "request": "launch",
-    "name": "Debug current batch file",
-    "program": "${file}",
-    "cwd": "${fileDirname}",
-    "args": ["release"],
-    "stopOnEntry": true,
-    "console": "integratedTerminal"
-  }]
-}
-```
+Choose **Extensions → Install from VSIX**. See the [VS Code quick start](../editors/vscode/README.md)
+for F5 and `launch.json` setup.
 
 ### Neovim
 
-Install [nvim-dap](https://github.com/mfussenegger/nvim-dap) and put Batchnix on
-PATH. Copy [the configuration](../editors/neovim/batchnix.lua) to
-`lua/batchnix.lua` in your Neovim configuration directory. Load it with
-`require("batchnix")` after nvim-dap. In a `dosbatch` buffer, use
-`:lua require("dap").continue()`. The configuration contains the program,
-working directory and argument array.
+Install [nvim-dap](https://github.com/mfussenegger/nvim-dap) and put
+`batchnix` on PATH. Copy [batchnix.lua](../editors/neovim/batchnix.lua)
+to `lua/batchnix.lua` under your Neovim configuration directory.
+Load it with `require("batchnix")` after nvim-dap. In a `dosbatch` buffer,
+run `:lua require("dap").continue()`.
+
+### Editor controls
+
+Set a function breakpoint on a command name or `:label`. A hit count of
+`3` stops on the third match and every match after it. File breakpoints
+stay pending until the script loads. If you edit the file, Batchnix checks
+the location again on the next load. Pause takes effect at command boundaries.
+
+Hover and Watch only inspect values. Edit variables in the live frame's
+Environment scope or use `exec` and `exec!` in the Debug Console.
 
 ### Adapter settings
 
-Other Debug Adapter Protocol clients can launch `batchnix --dap` over stdio.
-Use a `launch` request with `program` and an optional string array `args`, or
-use `command` for a single `/C` command. Supported options include `cwd`, `env`,
-`stopOnEntry`, `trace`, `encoding`, `delayedExpansion`, `config`, `noConfig`,
-`drives` and `executables`. The last two accept name-to-path mappings on Unix.
+Launch `batchnix --dap` over standard input and output. A Debug Adapter
+Protocol `launch` request takes `program` and an optional string array
+`args`, or `command` for a `/C` command.
 
-The editor examples use `integratedTerminal` for interactive input. This requires
-a client with `runInTerminal` support. The adapter defaults to `internalConsole`
-with captured UTF-8 output and empty standard input. A launch runs a separate
-Batchnix interpreter connected over a private local socket or named pipe.
+| Setting | Purpose |
+| --- | --- |
+| `cwd`, `env` | Working directory and environment overrides. `null` removes a variable. |
+| `console` | `integratedTerminal` supports input via `runInTerminal`. The adapter default, `internalConsole`, captures UTF-8 output with empty input. |
+| `stopOnEntry`, `trace` | Pause on entry or trace execution. Both default to false. |
+| `encoding`, `delayedExpansion` | Script encoding and initial delayed expansion mode. |
+| `config`, `noConfig` | Select one configuration file or skip configuration. |
+| `drives`, `executables` | Drive and executable mappings on Linux and macOS. |
 
-Use the editor's Variables view to inspect arguments, FOR bindings, state,
-expansion and environment. Edit environment values in the live frame. Function
-breakpoints accept a command name or `:label`. Hit conditions accept a positive
-integer and stop from that matching hit onward. Hover and Watch expressions
-only inspect values. The Debug Console also accepts explicit `exec` and `exec!`
-commands. Pause requests take effect at interpreter command boundaries.
+The supplied editor configurations select `integratedTerminal` and stop on entry.

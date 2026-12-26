@@ -1,6 +1,6 @@
 # Batchnix
 
-Batchnix runs Windows batch scripts (`.bat` and `.cmd`) on Linux, macOS, and Windows. It includes an interactive command prompt and utilities such as FINDSTR, SORT, FC, XCOPY, and ROBOCOPY.
+Batchnix runs and debugs Windows batch files (`.bat` and `.cmd`) on Linux, macOS, and Windows. It includes an interactive command prompt and utilities such as FINDSTR, SORT, FC, XCOPY, and ROBOCOPY.
 
 ## Quick start
 
@@ -10,53 +10,35 @@ Build with Rust 1.95 or newer and a native linker.
 cargo build --release --locked
 ```
 
-### Linux and macOS
+Run `./target/release/batchnix` on Linux or macOS, or `.\target\release\batchnix.exe` in Windows PowerShell. Enter `HELP` to list commands, `FINDSTR /?` for command help, or `EXIT` to leave.
 
-```sh
-./target/release/batchnix
-./target/release/batchnix script.cmd "argument with spaces"
-./target/release/batchnix /C 'echo ready | findstr /L ready'
-```
+From your usual shell, substitute that path for `batchnix` below.
 
-For scripts that call `curl.exe`, `tar.exe`, or `git.exe`, try the supplied [native executable mappings](docs/usage.md#native-executable-mappings) with `./target/release/batchnix -c batchnix.toml script.cmd`. The Arch package installs these mappings in `/etc/batchnix.toml`.
+| Task | Command |
+| --- | --- |
+| Run a script with an argument | `batchnix build.cmd "release files"` |
+| Run a command and exit | `batchnix /C "echo ready"` |
+| [Trace execution](docs/usage.md#tracing-a-script) without pausing | `batchnix --trace build.cmd 2>trace.log` |
+| [Step through a script](docs/debugger.md) and inspect variables | `batchnix --debug build.cmd` |
 
-### Windows PowerShell
-
-```powershell
-.\target\release\batchnix.exe
-.\target\release\batchnix.exe script.cmd 'argument with spaces'
-.\target\release\batchnix.exe /C 'echo ready | findstr /L ready'
-```
-
-At the Batchnix prompt, enter `HELP` to list commands or `FINDSTR /?` for command help.
-
-Run `batchnix --debug build.cmd` to step through a script, set breakpoints and inspect variable expansion. The [debugger guide](docs/debugger.md) also covers VS Code and Neovim.
-
-To follow a script as it runs, use [`--trace`](docs/usage.md#tracing-a-script) before the script name. The trace includes expanded values, which can contain secrets.
+On Linux and macOS, try `batchnix -c batchnix.toml build.cmd` for scripts that call `curl.exe`, `tar.exe` or `git.exe`. The supplied [executable mappings](docs/usage.md#native-executable-mappings) use native tools installed on your system.
 
 ## Install on Arch Linux
 
-From the repository root, build and install `batchnix-git`.
+Build and install `batchnix-git` from the repository root.
 
 ```sh
 cd packaging/arch
 makepkg -si
 ```
 
+The package includes `man batchnix` and installs the mappings in `/etc/batchnix.toml`.
+
 ## Documentation
 
-The Arch package includes `man batchnix`. On Linux and macOS, preview the [manual page](docs/batchnix.1) with `man -l docs/batchnix.1` from the repository root. To install it for your user account, run
-
-```sh
-mkdir -p "$HOME/.local/share/man/man1"
-install -m 644 docs/batchnix.1 "$HOME/.local/share/man/man1/batchnix.1"
-```
-
-If your manual search path omits that directory, use `man -M "$HOME/.local/share/man" batchnix`.
-
-- [User guide](docs/usage.md)
-- [Batch debugger and editor integration](docs/debugger.md)
-- [Windows compatibility](docs/compatibility.md)
-- [Performance on stock Windows and Batchnix](docs/performance.md)
+- [User guide](docs/usage.md) and [manual page](docs/usage.md#manual-page)
+- [Debugger commands](docs/debugger.md#stepping) and [editor setup](docs/debugger.md#editors) for VS Code and Neovim
+- [Windows compatibility](docs/compatibility.md) and [performance comparisons](docs/performance.md)
+- [Architecture](docs/architecture.md) and [testing](tests/README.md)
 
 Batchnix is [MIT-licensed](LICENSE).
