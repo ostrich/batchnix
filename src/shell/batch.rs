@@ -194,7 +194,7 @@ impl Shell {
             debug_source: self.debug.as_ref().map(|d| {
                 let file = crate::syntax::location::Source::new(
                     self.paths.display_path(path),
-                    Some(path.to_owned()),
+                    Some(crate::filesystem::ScriptPath::new(path)),
                     source.clone(),
                 );
                 d.loaded(file.clone());

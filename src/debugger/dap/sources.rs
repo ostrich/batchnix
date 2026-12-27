@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use super::{Adapter, Controller, Id, Target, event};
 use crate::debugger::breakpoints::same_file;
+use crate::filesystem::ScriptPath;
 use crate::syntax::location::Source;
 
 #[derive(Default)]
@@ -39,7 +40,7 @@ impl Sources {
         self.recent.push(index);
     }
 
-    pub fn latest(&self, name: &str) -> Option<&Source> {
+    pub fn latest(&self, name: &ScriptPath) -> Option<&Source> {
         self.recent
             .iter()
             .rev()
@@ -65,6 +66,7 @@ impl Sources {
         let file = &self.files[index];
         if let Some(path) = &file.path {
             // A real path lets the editor bind the frame to its existing buffer.
+            let path = path.as_path();
             let name = path.file_name().unwrap_or_default().to_string_lossy();
             json!({"name":name, "path":path, "sourceReference":0})
         } else {
@@ -155,6 +157,7 @@ mod tests {
         assert_eq!(list[0]["sourceReference"], 1);
         assert_eq!(sources.text(1), Some("echo one"));
         assert_eq!(sources.text(2), Some("echo two"));
-        assert_eq!(sources.latest("<command>").unwrap().text, "echo one");
+        let command = ScriptPath::new("<command>");
+        assert_eq!(sources.latest(&command).unwrap().text, "echo one");
     }
 }

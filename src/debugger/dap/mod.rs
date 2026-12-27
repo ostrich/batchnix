@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 
 use super::breakpoints::{Reason, Target};
 use super::{Controller, Event, Id, Resume, Shell, console_text};
+use crate::filesystem::ScriptPath;
 use sources::Sources;
 use variables::Handle;
 
@@ -306,10 +307,11 @@ impl Adapter {
             .as_str()
             .or_else(|| args["source"]["name"].as_str())
             .unwrap_or("");
+        let path = ScriptPath::new(path);
         let mut points = c.session.points.lock().unwrap();
         // DAP replaces one file's list, or the entire data/function list.
         points.items.retain(|_, p| match &p.target {
-            Target::Line(name, ..) => command != "setBreakpoints" || name != path,
+            Target::Line(name, ..) => command != "setBreakpoints" || !name.matches(&path),
             Target::Watch(_) => command != "setDataBreakpoints",
             _ => command != "setFunctionBreakpoints",
         });
@@ -332,7 +334,7 @@ impl Adapter {
                     } else {
                         Some(number(&entry["column"])?.saturating_add(self.column_offset))
                     };
-                    Target::Line(path.into(), line, column)
+                    Target::Line(path.clone(), line, column)
                 }
             };
             let ignore = if let Some(hit) = entry["hitCondition"].as_str().filter(|s| !s.is_empty())
@@ -350,7 +352,7 @@ impl Adapter {
             p.condition = entry["condition"].as_str().unwrap_or_default().into();
             p.log = entry["logMessage"].as_str().map(String::from);
             let answer = if let Target::Line(_, line, column) = p.target {
-                self.sources.latest(path).map_or_else(
+                self.sources.latest(&path).map_or_else(
                     || json!({"id":id,"verified":false,"message":"Pending script load"}),
                     |f| {
                         self.line_breakpoint(id, line, column, sources::executable(f, line, column))

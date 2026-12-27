@@ -362,7 +362,7 @@ impl Terminal {
                     .lock()
                     .unwrap()
                     .items
-                    .retain(|_, p| p.target != point);
+                    .retain(|_, p| !p.target.same_location(&point));
             }
             "delete" | "enable" | "disable" | "ignore" | "condition" => {
                 let mut points = c.session.points.lock().unwrap();

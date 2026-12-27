@@ -1,17 +1,19 @@
 //! Relate slices of a prepared statement to the decoded script on disk.
 
-use std::{path::PathBuf, sync::Arc};
+use std::sync::Arc;
+
+use crate::filesystem::ScriptPath;
 
 #[derive(Debug)]
 pub(crate) struct Source {
     pub name: String,
-    pub path: Option<PathBuf>,
+    pub path: Option<ScriptPath>,
     pub text: String,
     starts: Vec<usize>,
 }
 
 impl Source {
-    pub fn new(name: String, path: Option<PathBuf>, text: String) -> Arc<Self> {
+    pub fn new(name: String, path: Option<ScriptPath>, text: String) -> Arc<Self> {
         let starts = std::iter::once(0)
             .chain(text.match_indices('\n').map(|(at, _)| at + 1))
             .collect();

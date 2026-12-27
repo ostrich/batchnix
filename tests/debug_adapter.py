@@ -145,10 +145,17 @@ def console_controls(binary, root):
         client.close()
 
 
-def reloaded_breakpoints(binary, root):
+def reloaded_breakpoints(binary, root, *, via_symlink=False):
     """Repeated CALLs should only notify the editor when verification changes."""
     parent = root / "parent.cmd"
     child = root / "child.cmd"
+    editor_path = child
+    if via_symlink:
+        # The editor opened the directory through a link. CALL uses the
+        # working directory, and child.cmd doesn't exist at setup time.
+        alias = root / "link"
+        alias.symlink_to(".", target_is_directory=True)
+        editor_path = alias / child.name
     versions = ["echo first", "echo first", "echo second", "rem skipped", "echo first", "echo first"]
     parent.write_text("@echo off\n" + "call child.cmd\n" * len(versions) + "exit /b 0\n")
     client = Client(binary, root)
@@ -159,7 +166,7 @@ def reloaded_breakpoints(binary, root):
         client.wait(event="initialized")
         # Stop in the caller so each rewrite happens between invocations.
         client.request("setFunctionBreakpoints", breakpoints=[dict(name="call")])
-        source = dict(path=str(child))
+        source = dict(path=str(editor_path))
         points = [dict(line=2, logMessage="entered child"), dict(line=99)]
         line, missing = client.request("setBreakpoints", source=source, breakpoints=points)["breakpoints"]
         assert not line["verified"] and not missing["verified"]
@@ -172,6 +179,10 @@ def reloaded_breakpoints(binary, root):
                 # current contents. The reply already verifies both points.
                 reply = client.request("setBreakpoints", source=source, breakpoints=points)
                 assert [p["verified"] for p in reply["breakpoints"]] == [True, False], reply
+                if via_symlink:
+                    # Switching to the host path must replace the logpoint,
+                    # or the final CALL will log twice.
+                    client.request("setBreakpoints", source=dict(path=str(child.resolve())), breakpoints=points)
             child.write_text("@echo off\n" + version + "\n")
             client.request("continue", threadId=1)
         client.wait(event="terminated")
@@ -248,4 +259,7 @@ if __name__ == "__main__":
         reloaded_breakpoints(args.binary.resolve(), Path(directory))
         pipeline(args.binary.resolve(), Path(directory))
         interrupt(args.binary.resolve(), Path(directory))
+    if os.name == "posix":
+        with tempfile.TemporaryDirectory() as directory:
+            reloaded_breakpoints(args.binary.resolve(), Path(directory), via_symlink=True)
     print("PASS debugger DAP consoles, worker stepping, pause and disconnect")

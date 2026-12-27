@@ -5,6 +5,7 @@ use std::fmt;
 use std::sync::mpsc;
 
 use super::{Boundary, Event, Id, Location, Shell};
+use crate::filesystem::ScriptPath;
 use crate::syntax;
 
 pub(super) enum Reason {
@@ -30,24 +31,20 @@ impl fmt::Display for Reason {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum Target {
-    Line(String, usize, Option<usize>),
+    Line(ScriptPath, usize, Option<usize>),
     Label(String),
     Command(String),
     Watch(String),
 }
 
-pub(super) fn same_file(name: &str, file: &syntax::location::Source) -> bool {
-    let matches = |candidate: &str| {
-        if cfg!(windows) {
-            candidate.eq_ignore_ascii_case(name)
-        } else {
-            candidate == name
-        }
-    };
-    matches(&file.name)
-        || file.path.as_ref().is_some_and(|p| {
-            matches(&p.to_string_lossy())
-                || p.file_name().is_some_and(|n| matches(&n.to_string_lossy()))
+pub(super) fn same_file(target: &ScriptPath, file: &syntax::location::Source) -> bool {
+    target.matches_name(file.name.as_ref())
+        || file.path.as_ref().is_some_and(|path| {
+            target.matches(path)
+                || path
+                    .as_path()
+                    .file_name()
+                    .is_some_and(|n| target.matches_name(n))
         })
 }
 
@@ -68,7 +65,16 @@ impl Target {
                 Err(_) => (spec.rsplit_once(':')?.0, last, None),
             },
         };
-        (line > 0).then(|| Self::Line(file.trim_matches('"').into(), line, column))
+        (line > 0).then(|| Self::Line(ScriptPath::new(file.trim_matches('"')), line, column))
+    }
+
+    pub fn same_location(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Line(a, line, col), Self::Line(b, other_line, other_col)) => {
+                line == other_line && col == other_col && a.matches(b)
+            }
+            _ => self == other,
+        }
     }
 
     fn matches(&self, loc: &Location, text: &str) -> bool {

@@ -1,8 +1,9 @@
 //! Logical drives and host path resolution.
 
 use std::collections::BTreeMap;
-use std::io;
+use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
+use std::{fmt, io};
 
 /// Resolve links in an existing prefix even when the final directories
 /// have not been created. Both recursive copy commands check overlap
@@ -25,6 +26,61 @@ pub(crate) fn resolved(path: &Path) -> io::Result<PathBuf> {
             }
             Err(error) => return Err(error),
         }
+    }
+}
+
+/// Keep the spelling used by the editor or shell for display. Resolve links
+/// once, when a script loads or a breakpoint is set, even for a future file.
+#[derive(Clone, PartialEq)]
+pub(crate) struct ScriptPath {
+    original: PathBuf,
+    resolved: Option<PathBuf>,
+}
+
+impl ScriptPath {
+    pub(crate) fn new(path: impl Into<PathBuf>) -> Self {
+        let original = path.into();
+        // A bare name can match in any directory. Mapped DOS paths on
+        // Unix have meaning only to the shell that loaded the script.
+        let resolved = if original.is_absolute() {
+            resolved(&original).ok()
+        } else {
+            None
+        };
+        Self { original, resolved }
+    }
+
+    pub(crate) fn as_path(&self) -> &Path {
+        &self.original
+    }
+
+    pub(crate) fn matches_name(&self, name: &OsStr) -> bool {
+        same_spelling(self.original.as_os_str(), name)
+    }
+
+    // Keep exact paths distinct in source history. A breakpoint can match
+    // either spelling, including the original if a link has been replaced.
+    pub(crate) fn matches(&self, other: &Self) -> bool {
+        self.matches_name(other.original.as_os_str())
+            || self
+                .resolved
+                .as_ref()
+                .zip(other.resolved.as_ref())
+                .is_some_and(|(a, b)| same_spelling(a.as_os_str(), b.as_os_str()))
+    }
+}
+
+fn same_spelling(left: &OsStr, right: &OsStr) -> bool {
+    if cfg!(windows) {
+        left.eq_ignore_ascii_case(right)
+    } else {
+        left == right
+    }
+}
+
+impl fmt::Debug for ScriptPath {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.original.fmt(f)
     }
 }
 

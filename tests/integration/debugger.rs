@@ -57,6 +57,42 @@ fn maps_continuations_and_generated_separators() {
     assert!(log.contains("probe.cmd:4:3"), "{log}");
 }
 
+#[cfg(unix)]
+#[test]
+fn breakpoints_follow_symlinks_without_matching_unrelated_scripts() {
+    let root = Fixture::new();
+    fs::create_dir(root.0.join("lib")).unwrap();
+    std::os::unix::fs::symlink("lib", root.0.join("alias")).unwrap();
+    root.write(
+        "parent.cmd",
+        "@echo off\ncall child.cmd\ncall lib/child.cmd\ncall lib/child.cmd\n",
+    );
+    root.write("child.cmd", "@echo off\necho other\n");
+    root.write("lib/child.cmd", "@echo off\necho selected\n");
+    let alias = root.0.join("alias/child.cmd");
+    let physical = alias.canonicalize().unwrap();
+    // Clear through the other spelling before the second visit.
+    root.write(
+        "steps",
+        &format!(
+            "break {}:2\nc\nclear {}:2\nc\n",
+            alias.display(),
+            physical.display()
+        ),
+    );
+
+    let output = root.run(&["--debug-commands", "steps", "parent.cmd"]);
+    let log = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success(), "{log}");
+    assert_eq!(output.stdout, b"other\nselected\nselected\n");
+    assert_eq!(log.matches("Breakpoint 1 in ").count(), 1, "{log}");
+    assert!(log.contains("lib/child.cmd:2:1"), "{log}");
+    assert!(
+        log.contains(&format!("Breakpoint 1 at {}:2", alias.display())),
+        "{log}"
+    );
+}
+
 #[test]
 fn debugger_commands_preserve_script_stdin_and_scope_journals() {
     let root = Fixture::new();
