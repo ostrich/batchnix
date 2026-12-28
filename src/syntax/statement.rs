@@ -135,6 +135,15 @@ pub(crate) struct Group<'a> {
 }
 
 impl<'a> Atom<'a> {
+    /// A plain group only organizes its children. A redirected group has
+    /// its own stop before the shell opens the group's files.
+    pub fn stop_source(&self) -> Option<&'a str> {
+        match self {
+            Self::Group(group) if group.redirects.is_empty() => None,
+            _ => self.source(),
+        }
+    }
+
     pub fn source(&self) -> Option<&'a str> {
         match self {
             Self::Empty => None,

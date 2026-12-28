@@ -354,9 +354,7 @@ impl Adapter {
             let answer = if let Target::Line(_, line, column) = p.target {
                 self.sources.latest(&path).map_or_else(
                     || json!({"id":id,"verified":false,"message":"Pending script load"}),
-                    |f| {
-                        self.line_breakpoint(id, line, column, sources::executable(f, line, column))
-                    },
+                    |f| self.line_breakpoint(id, line, column, f.can_break(line, column)),
                 )
             } else {
                 json!({"id":id,"verified":true})

@@ -340,8 +340,7 @@ impl Shell {
         pipe: bool,
     ) -> ExecutionResult {
         if self.debug.is_some()
-            && let Some(source) = atom.source()
-            && !matches!(atom,Atom::Group(g) if g.redirects.is_empty())
+            && let Some(source) = atom.stop_source()
         {
             let boundary = if matches!(atom, Atom::If(..) | Atom::For(..)) {
                 Boundary::Control

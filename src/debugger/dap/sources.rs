@@ -40,11 +40,11 @@ impl Sources {
         self.recent.push(index);
     }
 
-    pub fn latest(&self, name: &ScriptPath) -> Option<&Source> {
+    pub fn latest(&self, name: &ScriptPath) -> Option<&Arc<Source>> {
         self.recent
             .iter()
             .rev()
-            .map(|&i| self.files[i].as_ref())
+            .map(|&i| &self.files[i])
             .find(|f| same_file(name, f))
     }
 
@@ -75,18 +75,6 @@ impl Sources {
     }
 }
 
-pub(super) fn executable(file: &Source, line: usize, column: Option<usize>) -> bool {
-    file.line(line).is_some_and(|s| {
-        let text = s.trim_start();
-        !text.is_empty()
-            && !text.starts_with(':')
-            && !crate::syntax::split_first_raw_word(text)
-                .0
-                .eq_ignore_ascii_case("rem")
-            && column.is_none_or(|n| n <= s.encode_utf16().count())
-    })
-}
-
 impl Adapter {
     pub(super) fn line_breakpoint(
         &self,
@@ -111,6 +99,7 @@ impl Adapter {
             return Ok(());
         }
 
+        let current = previous_index.map_or(file, |i| &self.sources.files[i]);
         let mut changes = Vec::new();
         for (&id, point) in &c.session.points.lock().unwrap().items {
             let Target::Line(name, line, column) = &point.target else {
@@ -119,11 +108,11 @@ impl Adapter {
             if !same_file(name, file) {
                 continue;
             }
-            let valid = executable(file, *line, *column);
+            let valid = current.can_break(*line, *column);
             if self
                 .sources
                 .latest(name)
-                .is_none_or(|previous| executable(previous, *line, *column) != valid)
+                .is_none_or(|previous| previous.can_break(*line, *column) != valid)
             {
                 changes.push(self.line_breakpoint(id, *line, *column, valid));
             }

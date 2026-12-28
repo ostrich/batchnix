@@ -1,6 +1,9 @@
 //! Relate slices of a prepared statement to the decoded script on disk.
 
-use std::sync::Arc;
+mod commands;
+
+use std::collections::BTreeSet;
+use std::sync::{Arc, OnceLock};
 
 use crate::filesystem::ScriptPath;
 
@@ -10,6 +13,7 @@ pub(crate) struct Source {
     pub path: Option<ScriptPath>,
     pub text: String,
     starts: Vec<usize>,
+    commands: OnceLock<BTreeSet<(usize, usize)>>,
 }
 
 impl Source {
@@ -22,7 +26,20 @@ impl Source {
             path,
             text,
             starts,
+            commands: OnceLock::new(),
         })
+    }
+
+    /// Build the index only for sources where an editor asks to bind a breakpoint.
+    pub fn can_break(self: &Arc<Self>, line: usize, column: Option<usize>) -> bool {
+        let starts = self.commands.get_or_init(|| commands::collect(self));
+        match column {
+            Some(col) => starts.contains(&(line, col)),
+            None => starts
+                .range((line, 1)..=(line, usize::MAX))
+                .next()
+                .is_some(),
+        }
     }
 
     pub fn line(&self, number: usize) -> Option<&str> {

@@ -94,6 +94,12 @@ Lines and columns start at one. Columns count UTF-16 code units.
 Generated commands point back to the expression that produced them.
 `/C` uses the source name `<command>`.
 
+Editors verify breakpoints against the script before expansion. For a
+column breakpoint, select the start of the command, such as the `e` in
+`@echo off`. A closing parenthesis or an item in a multiline `FOR` list
+on its own line has no command to stop on. Expansion can change which
+commands exist at runtime.
+
 ### Conditions and hit counts
 
 Conditions read live values without executing commands. Use `defined NAME`,

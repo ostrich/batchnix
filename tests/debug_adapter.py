@@ -200,6 +200,52 @@ def reloaded_breakpoints(binary, root, *, via_symlink=False):
         client.close()
 
 
+def command_locations(binary, root):
+    """Only verify positions that can stop, including commands inside loops."""
+    script = root / "locations.cmd"
+    script.write_text(
+        "@echo off\n"
+        "for %%p in (\n"
+        "    one\n"
+        "    two\n"
+        ") do (\n"
+        "    for /f %%a in (\"%%p\") do (\n"
+        "        echo %%a\n"
+        "    )\n"
+        ")\n"
+        "echo end\n"
+    )
+    client = Client(binary, root)
+    try:
+        client.request("initialize", adapterID="batchnix")
+        launch = client.send(type="request", command="launch",
+                             arguments=dict(program=str(script), noConfig=True, stopOnEntry=True))
+        client.wait(event="initialized")
+        source = dict(path=str(script))
+        points = [dict(line=line, logMessage=f"hit-{line}") for line in range(1, 11)]
+        points += [dict(line=7, column=1), dict(line=7, column=9)]
+        pending = client.request("setBreakpoints", source=source, breakpoints=points)["breakpoints"]
+        client.request("configurationDone")
+        assert client.wait(request_seq=launch)["success"]
+        client.wait(event="stopped")
+        changes = [m["body"]["breakpoint"] for m in client.pending if m.get("event") == "breakpoint"]
+        verified = {p["id"]: p["verified"] for p in changes}
+        expected = [True, True, False, False, False, True, True, False, False, True, False, True]
+        assert [verified[p["id"]] for p in pending] == expected, changes
+        bound = client.request("setBreakpoints", source=source, breakpoints=points)["breakpoints"]
+        assert [p["verified"] for p in bound] == expected, bound
+        for _ in range(2):
+            client.request("continue", threadId=1)
+            assert client.wait(event="stopped")["body"]["hitBreakpointIds"] == [bound[-1]["id"]]
+            frame = client.request("stackTrace", threadId=1)["stackFrames"][0]
+            assert (frame["line"], frame["column"]) == (7, 9), frame
+        client.request("continue", threadId=1)
+        client.wait(event="terminated")
+        assert client.output.count("hit-7") == 2, client.output
+    finally:
+        client.close()
+
+
 def interrupt(binary, root):
     """Pause a running interpreter, then disconnect with work still pending."""
     client = Client(binary, root)
@@ -261,6 +307,7 @@ if __name__ == "__main__":
             exercise(args.binary.resolve(), Path(directory), terminal)
     with tempfile.TemporaryDirectory() as directory:
         console_controls(args.binary.resolve(), Path(directory))
+        command_locations(args.binary.resolve(), Path(directory))
         reloaded_breakpoints(args.binary.resolve(), Path(directory))
         pipeline(args.binary.resolve(), Path(directory))
         interrupt(args.binary.resolve(), Path(directory))
