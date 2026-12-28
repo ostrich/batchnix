@@ -533,7 +533,7 @@ fn inspect(
                 diagnostic!(out, "Percent  {}", v.percent)?;
                 if let Some(ready) = &v.ready {
                     diagnostic!(out, "Ready    {ready}")?;
-                } else if v.state["delayed"] == "true" {
+                } else if v.delayed_pending {
                     for name in v.percent.split('!').skip(1).step_by(2) {
                         if let Some(value) = v.value(name, index) {
                             diagnostic!(out, "Live {name} = {value:?}")?;

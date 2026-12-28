@@ -174,6 +174,28 @@ fn command_breakpoints_see_dynamic_names_before_redirects() {
 }
 
 #[test]
+fn watchpoint_keeps_the_command_that_changed_the_value() {
+    let (out, log) = session(
+        concat!(
+            "@echo off\nsetlocal EnableDelayedExpansion\nset value=old\n",
+            "call :change\necho !value!\nexit /b 0\n",
+            ":change\nset value=!value!-new\nexit /b\n"
+        ),
+        "tbreak 4\nc\nwatch value\ns\nexpand\nc\nexpand\nset value=edited\nexpand\nc\n",
+    );
+    assert_eq!(out, "edited\n");
+    let (before, after) = log.split_once("Watchpoint 2  value =").unwrap();
+    assert!(before.contains("Delayed  pending"), "{log}");
+    assert!(!before.contains("Ready"), "{log}");
+    assert!(!after.contains("Delayed  pending"), "{log}");
+    assert_eq!(
+        after.matches("Ready    set value=old-new").count(),
+        2,
+        "{log}"
+    );
+}
+
+#[test]
 fn nested_scope_return_triggers_watch_and_temporary_label_only_once() {
     let (output, log) = session(
         "@echo off\nset x=initial\ncall :foo\ncall :foo\necho %x%\nexit /b 0\n:foo\nsetlocal\nset x=changed\nexit /b 0\n",

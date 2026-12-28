@@ -94,6 +94,7 @@ pub(crate) struct Snapshot {
     pub history: Vec<String>,
     pub percent: String,
     pub ready: Option<String>,
+    pub delayed_pending: bool,
 }
 
 impl Snapshot {
@@ -187,7 +188,7 @@ pub(crate) struct Debugger {
     pub current: Option<Location>,
     pub callers: Vec<Location>,
     depth: usize,
-    ready: Option<String>,
+    pub ready: Option<String>,
     history: VecDeque<String>,
     watched: BTreeMap<Id, Option<String>>,
 }
@@ -231,9 +232,10 @@ impl Debugger {
         self.history.push_back(event.to_string());
     }
 
-    fn snapshot(&self, shell: &Shell, source: &str) -> Snapshot {
+    fn snapshot(&self, shell: &Shell, source: &str, after: bool) -> Snapshot {
         let mut view = shell.debug_snapshot(self);
         view.ready = self.ready.clone();
+        view.delayed_pending = !after && view.ready.is_none() && shell.delayed;
         view.percent = source.trim().to_string();
         view.history = self.history.iter().cloned().collect();
         view
@@ -242,7 +244,8 @@ impl Debugger {
     pub fn dispatch(&mut self, shell: &mut Shell, source: &str, expanded: &str) {
         let Some(loc) = &self.current else { return };
         let session = &self.worker.session;
-        let reason = session.points.lock().unwrap().before(
+        let mut points = session.points.lock().unwrap();
+        let reason = points.before(
             self.worker.id,
             shell,
             loc,
@@ -250,10 +253,14 @@ impl Debugger {
             Boundary::Dispatch,
             &session.events,
         );
-        if let Some(reason) = reason {
+        // A watch or failure can stop us after execution. Expanding again
+        // then would use the new values, including any changed by this command.
+        if reason.is_some() || !self.watched.is_empty() || points.failures {
             self.ready = Some(expanded.to_owned());
+        }
+        drop(points);
+        if let Some(reason) = reason {
             self.pause(shell, source, reason);
-            self.ready = None;
             self.baseline(shell);
         }
     }
@@ -320,10 +327,11 @@ impl Debugger {
     fn pause(&mut self, shell: &mut Shell, source: &str, reason: Reason) {
         let (send, receive) = mpsc::channel();
         let worker = &self.worker;
+        let after = matches!(reason, Reason::Change(..) | Reason::Failure(_));
         let stop = Pause {
             id: worker.id,
             reason,
-            view: self.snapshot(shell, source),
+            view: self.snapshot(shell, source, after),
             send,
         };
         if worker
@@ -350,7 +358,7 @@ impl Debugger {
                         Edit::Set(name, value) => shell.debug_set(name, value),
                         Edit::Eval(text, live) => shell.debug_eval(&text, live),
                     };
-                    let _ = reply.send((self.snapshot(shell, source), result));
+                    let _ = reply.send((self.snapshot(shell, source, after), result));
                 }
                 Err(mpsc::RecvTimeoutError::Timeout) => continue,
                 Err(_) => return,

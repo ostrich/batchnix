@@ -128,6 +128,10 @@ Caller frames show their own arguments and the live environment. Select
 `frame 0` to edit it. `status` separates the result used by `&&` and `||`
 from ERRORLEVEL.
 
+At a watchpoint, `expand` shows the dispatched command under `Ready` when
+available. Its arguments keep the values used before the change. Use
+`print` to read the new value.
+
 The terminal debugger and editor logpoints show control characters as
 text, such as `\x1b[2J` for a screen clear. Script output and editor
 variable values keep the original characters.

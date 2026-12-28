@@ -65,6 +65,8 @@ impl Shell {
     ) -> ExecutionResult {
         let mut debug = self.debug.take().unwrap();
         let parent = debug.current.clone();
+        // A nested operation has its own expansion, even on the same line.
+        let parent_ready = debug.ready.take();
         let map = debug.map.clone();
         debug.enter(self, source, boundary);
         self.debug = Some(debug);
@@ -77,6 +79,7 @@ impl Shell {
         debug.map = map;
         debug.leave(self, source, result.is_ok());
         debug.current = parent;
+        debug.ready = parent_ready;
         self.debug = Some(debug);
         result
     }

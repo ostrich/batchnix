@@ -111,6 +111,11 @@ def exercise(binary, root, terminal):
         client.request("continue", threadId=1)
         assert client.wait(event="stopped")["body"]["reason"] == "data breakpoint"
         client.request("variables", False, variablesReference=ref)
+        frame = client.request("stackTrace", threadId=1)["stackFrames"][0]["id"]
+        scopes = client.request("scopes", frameId=frame)["scopes"]
+        expansion = next(s["variablesReference"] for s in scopes if s["name"] == "Expansion")
+        values = client.request("variables", variablesReference=expansion)["variables"]
+        assert {v["name"]: v["value"] for v in values}.get("Ready") == "set name=changed", values
         client.request("continue", threadId=1)
         assert client.wait(event="exited")["body"]["exitCode"] == 7
         client.wait(event="terminated")
